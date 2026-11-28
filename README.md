@@ -1,0 +1,30 @@
+# Amenus UI
+
+A pnpm and Turborepo workspace for a shadcn-based component library and source registry. The Vite app in `apps/web` previews components from `@amenus/ui` in `packages/ui`.
+
+## Develop
+
+Use Node.js 22.13+ and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+The docs run at http://localhost:3000. To enable the React Scan overlay, use `pnpm dev:scan` in place of `pnpm dev`.
+
+Run lint, format verification, type checking, and React Doctor with `pnpm check`. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
+
+## Components and registry
+
+1. Add shadcn primitives from the docs workspace with `pnpm exec shadcn add <component> --cwd apps/web`. The app's `components.json` maps `aliases.ui` to the shared package.
+2. Put custom components in `packages/ui/src/components/`. Add distributable components to `registry.json` under `items`. Each `items[].files[].path` points to the source file. Set `items[].files[].target` to `@ui/<filename>` to place it under the consumer's `components.json` → `aliases.ui` directory. List required npm packages in `items[].dependencies` and other registry items in `items[].registryDependencies`.
+3. After changing an item, run `pnpm registry:build` to regenerate `apps/web/public/r/`. Both `pnpm dev` and `pnpm build` generate the registry before starting.
+
+To test from a separate shadcn project while the docs server is running:
+
+```sh
+pnpm dlx shadcn@latest add http://localhost:3000/r/status-badge.json
+```
+
+To publish the registry, set `registry.json` → `homepage` to the deployed docs URL and run `pnpm build` from the workspace root and deploy `apps/web/dist`. The generated catalog is served at `/r/registry.json`, and item payloads are served at `/r/{name}.json`.

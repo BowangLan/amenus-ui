@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "amenus-ui",
+  "homepage": "http://localhost:3000",
+  "items": [
+    {
+      "name": "status-badge",
+      "type": "registry:ui",
+      "title": "Status Badge",
+      "description": "A compact badge for labeling the state of an item.",
+      "dependencies": ["class-variance-authority@^0.7.1", "tailwind-merge@^3.5.0"],
+      "files": [
+        {
+          "path": "packages/ui/src/components/status-badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/status-badge.tsx"
+        }
+      ]
+    }
+  ]
+}

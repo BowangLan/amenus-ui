@@ -1,0 +1,29 @@
+{
+  "name": "@amenus/docs",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:scan": "vite --mode scan",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amenus/ui": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@amenus/typescript-config": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "6.3.0",
+    "react-scan": "0.5.7",
+    "typescript": "^5",
+    "vite": "8.4.0"
+  }
+}
