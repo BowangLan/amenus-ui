@@ -1,6 +1,6 @@
 # Amenus UI
 
-A pnpm and Turborepo workspace for a shadcn-based component library and source registry. The Vite app in `apps/web` previews components from `@amenus/ui` in `packages/ui`.
+A pnpm and Turborepo workspace for a shadcn component library using Base UI and source registry. The Vite app in `apps/web` previews components from `@amenus/ui` in `packages/ui`.
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 

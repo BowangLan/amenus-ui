@@ -15,7 +15,7 @@ A draft pushed to the public GitHub repository is visible as source code. The en
 
 ## shadcn baseline
 
-The checklist uses the general-purpose items with `items[].type` set to `registry:ui` in the [Radix Nova registry](https://ui.shadcn.com/r/styles/radix-nova/registry.json). The preset is set in `packages/ui/components.json` → `style`.
+The checklist uses the general-purpose items with `items[].type` set to `registry:ui` in the [Base Nova registry](https://ui.shadcn.com/r/styles/base-nova/registry.json). The preset is set in `packages/ui/components.json` → `style`.
 
 ### Foundations
 
@@ -52,8 +52,9 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 - [ ] `empty`
 - [ ] `progress`
 - [ ] `skeleton`
-- [ ] `sonner` (toast notifications)
+- [ ] `sonner`
 - [ ] `spinner`
+- [ ] `toast`
 
 ### Layout and data display
 
@@ -93,6 +94,6 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 
 ### Docs recipes
 
-- [ ] [Data Table](https://ui.shadcn.com/docs/components/radix/data-table) with Table and TanStack Table.
-- [ ] [Date Picker](https://ui.shadcn.com/docs/components/radix/date-picker) with Calendar and Popover.
+- [ ] [Data Table](https://ui.shadcn.com/docs/components/base/data-table) with Table and TanStack Table.
+- [ ] [Date Picker](https://ui.shadcn.com/docs/components/base/date-picker) with Calendar and Popover.
 - [ ] [Typography](https://ui.shadcn.com/docs/typeset) for headings, body text, and prose.
