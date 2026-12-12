@@ -19,78 +19,89 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 
 ### Foundations
 
-- [ ] `avatar`
-- [ ] `badge`
-- [ ] `button`
-- [ ] `button-group`
-- [ ] `direction`
-- [ ] `kbd`
-- [ ] `separator`
-- [ ] `toggle`
-- [ ] `toggle-group`
+- [ ] `avatar` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `badge` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `button` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `button-group` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `direction` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `kbd` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `separator` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `toggle` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `toggle-group` — **In progress** (imported from shadcn `base-nova`)
 
 ### Forms and inputs
 
-- [ ] `checkbox`
-- [ ] `combobox`
-- [ ] `field`
-- [ ] `form`
-- [ ] `input`
-- [ ] `input-group`
-- [ ] `input-otp`
-- [ ] `label`
-- [ ] `native-select`
-- [ ] `radio-group`
-- [ ] `select`
-- [ ] `slider`
-- [ ] `switch`
-- [ ] `textarea`
+- [ ] `checkbox` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `combobox` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `field` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `form` (not emitted as a file by shadcn `base-nova --all`)
+- [ ] `input` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `input-group` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `input-otp` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `label` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `native-select` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `radio-group` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `select` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `slider` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `switch` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `textarea` — **In progress** (imported from shadcn `base-nova`)
 
 ### Feedback and status
 
-- [ ] `alert`
-- [ ] `empty`
-- [ ] `progress`
-- [ ] `skeleton`
-- [ ] `sonner`
-- [ ] `spinner`
-- [ ] `toast`
+- [ ] `alert` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `empty` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `progress` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `skeleton` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `sonner` (not included in shadcn `base-nova --all`)
+- [ ] `spinner` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `toast` — **In progress** (imported from shadcn `base-nova`)
 
 ### Layout and data display
 
-- [ ] `accordion`
-- [ ] `aspect-ratio`
-- [ ] `calendar`
-- [ ] `card`
-- [ ] `carousel`
-- [ ] `chart`
-- [ ] `collapsible`
-- [ ] `item`
-- [ ] `resizable`
-- [ ] `scroll-area`
-- [ ] `table`
+- [ ] `accordion` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `aspect-ratio` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `calendar` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `card` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `carousel` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `chart` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `collapsible` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `item` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `resizable` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `scroll-area` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `table` — **In progress** (imported from shadcn `base-nova`)
 
 ### Navigation
 
-- [ ] `breadcrumb`
-- [ ] `menubar`
-- [ ] `navigation-menu`
-- [ ] `pagination`
-- [ ] `sidebar`
-- [ ] `tabs`
+- [ ] `breadcrumb` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `menubar` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `pagination` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `sidebar` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `tabs` — **In progress** (imported from shadcn `base-nova`)
 
 ### Overlays and menus
 
-- [ ] `alert-dialog`
-- [ ] `command`
-- [ ] `context-menu`
-- [ ] `dialog`
-- [ ] `drawer`
-- [ ] `dropdown-menu`
-- [ ] `hover-card`
-- [ ] `popover`
-- [ ] `sheet`
-- [ ] `tooltip`
+- [ ] `alert-dialog` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `command` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `dialog` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `drawer` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `popover` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `sheet` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `tooltip` — **In progress** (imported from shadcn `base-nova`)
+
+### AI and conversation
+
+- [ ] `attachment` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `bubble` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `code-block` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `marker` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `message` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `message-scroller` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `questionnaire` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `trace` — **In progress** (imported from shadcn `base-nova`)
 
 ### Docs recipes
 
