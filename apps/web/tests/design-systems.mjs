@@ -96,16 +96,15 @@ try {
       )
     assert.deepEqual(actual, expected, selector + (pseudo ?? "") + " " + JSON.stringify(actual))
   }
-  const expectControlRow = async (selector, height, { wraps = false, radius } = {}) => {
+  const expectControlRow = async (selector, height, { wraps = false } = {}) => {
     const boxes = await page.locator(selector).evaluateAll((controls) =>
       controls.map((control) => {
         const { top, height, width } = control.getBoundingClientRect()
-        const { borderRadius, paddingInline } = getComputedStyle(control)
+        const { paddingInline } = getComputedStyle(control)
         return {
           top,
           height,
           width,
-          borderRadius,
           paddingInline,
           iconOnly: control.classList.contains("ui-control-icon"),
         }
@@ -115,7 +114,6 @@ try {
     for (const box of boxes) {
       assert.equal(box.height, height, selector)
       if (!wraps) assert.equal(box.top, boxes[0].top, selector)
-      if (radius) assert.equal(box.borderRadius, radius, selector)
       if (box.iconOnly) {
         assert.equal(box.width, height, selector)
         assert.equal(box.paddingInline, "0px", selector)
@@ -186,7 +184,7 @@ try {
       await target.mouse.move(0, 0)
       await expectStyle(inactiveItem + " > svg", { color }, target)
       await expectStyle("main", { borderTopWidth: width, borderTopColor: border }, target)
-      const geometry = { height: "28px", borderRadius: "9999px", borderWidth: width }
+      const geometry = { height: "28px", borderRadius: "8px", borderWidth: width }
       await expectStyle(searchGroup, geometry, target)
       await expectStyle(
         "header fieldset .ui-button",
@@ -282,7 +280,7 @@ try {
       {
         boxShadow: stroke(rest),
         inset: thin,
-        borderRadius: "9999px",
+        borderRadius: "8px",
       },
       target,
       "::after",
@@ -486,17 +484,22 @@ try {
       { top: 126, height: 44 },
     ],
   )
-  await expectControlRow(catalogControls, 28, { radius: "9999px" })
+  await expectControlRow(catalogControls, 28)
   await expectStyle("main header > div", { height: "44px" })
   await expectStyle("header [type=search]", { lineHeight: "19.5px" })
   const search = page.getByRole("searchbox", { name: "Search components" })
   await search.focus()
   assert.match(await search.evaluate((el) => getComputedStyle(el.parentElement).boxShadow), /inset/)
-  await page.keyboard.press("Tab")
+  // Other toolbar actions may sit between the search field and the picker.
+  const controlCount = await page.locator(catalogControls).count()
+  for (let step = 0; step < controlCount; step++) {
+    await page.keyboard.press("Tab")
+    if (await picker.evaluate((el) => el.matches(":focus-visible"))) break
+  }
   assert.match(await picker.evaluate((el) => getComputedStyle(el).boxShadow), /inset/)
   await choose("chatgpt")
   await expectSidebarRows(page, sidebarRows.chatgpt)
-  await expectControlRow(catalogControls, 36, { radius: "8px" })
+  await expectControlRow(catalogControls, 36)
   await expectStyle("main header > div", { height: "52px" })
   await expectStyle("header [type=search]", { lineHeight: "21px" })
   await expectStyle(searchGroup, { borderRadius: "8px" })
@@ -544,9 +547,11 @@ try {
     assert.equal(icon.labelStart, 36)
   }
   await page.setViewportSize({ width: 375, height: 800 })
-  await expectControlRow(catalogControls, 36, { wraps: true, radius: "8px" })
+  await expectControlRow(catalogControls, 36, { wraps: true })
   await choose("linear")
-  await expectControlRow(catalogControls, 28, { wraps: true, radius: "9999px" })
+  await expectControlRow(catalogControls, 28, { wraps: true })
+  await expectStyle(searchGroup, { borderRadius: "8px" })
+  await expectStyle("header select", { borderRadius: "8px" })
   await page.setViewportSize({ width: 1280, height: 800 })
 
   const stage = '[aria-label="Live component stage"] '
@@ -708,6 +713,12 @@ try {
         :root[data-design-system="test"] {
           --ui-control: 42px;
           --ui-control-radius: 4px;
+          --ui-action-radius: 21px;
+          --ui-field-radius: 3px;
+          --ui-picker-radius: 7px;
+          --ui-toggle-radius: var(--ui-action-radius);
+          --ui-popup-trigger-radius: var(--ui-action-radius);
+          --ui-tab-radius: 11px;
           --ui-control-gutter: 17px;
           --ui-control-gap: 9px;
         }
@@ -720,20 +731,34 @@ try {
       document.documentElement.dataset.designSystem = "test"
     })
   }
-  const frame = { height: "42px", borderRadius: "4px" }
-  const control = { ...frame, paddingInline: "17px", gap: "9px" }
+  const frame = { height: "42px", borderRadius: "3px" }
+  const control = { height: "42px", borderRadius: "7px", paddingInline: "17px", gap: "9px" }
+  const command = { ...control, borderRadius: "21px" }
   await openTestProfile("input")
   const invite = '[aria-label="Invite email (default)"]'
   const group = '.ui-field-group:has([aria-label="Username (default)"])'
   await expectStyle(invite, { ...frame, paddingInline: "17px" })
-  await expectStyle(invite + " + button", control)
+  await expectStyle(invite + " + button", command)
   await expectStyle(group, frame)
   await expectStyle(group + " [data-align=inline-start]", { paddingInlineStart: "17px" })
   await expectStyle(group + " input", { paddingInline: "9px 17px" })
   await expectStyle('[aria-label="Access (default)"]', control)
   await expectStyle('[aria-label="Team (default)"]', { ...control, paddingInline: "17px 40px" })
+  await openTestProfile("navigation-menu")
+  await expectStyle("[data-slot=navigation-menu-trigger]", control)
+  await expectStyle("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", control)
+  await openTestProfile("combobox")
+  await expectStyle('[data-slot=combobox-trigger][aria-label="Framework"]', control)
+  await openTestProfile("toggle")
+  await expectStyle('[aria-label="Default toggle"]', command)
+  await openTestProfile("tabs")
+  await expectStyle("[data-slot=tabs-list][data-variant=default] .ui-tab", { borderRadius: "11px" })
+  await openTestProfile("dropdown-menu")
+  await expectStyle("[data-slot=dropdown-menu-trigger]", { borderRadius: "21px" })
   await openTestProfile("button")
-  await expectStyle(action, control)
+  await expectStyle(action, command)
+  await expectStyle(stage + ".ui-radius-action", command)
+  await expectStyle(stage + ".ui-radius-picker", control)
   const outline = stage + ".ui-button.ui-outline"
   await page.locator(outline).first().hover()
   await expectStyle(outline, { textDecorationLine: "underline" })

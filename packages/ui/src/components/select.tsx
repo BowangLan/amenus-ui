@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { overlayVariants, fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
 const Select = SelectPrimitive.Root
@@ -41,8 +41,8 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        fieldVariants({ size, surface: "picker" }),
-        "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-(--ui-control-gap) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
+        pickerTriggerVariants({ size }),
+        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-(--ui-control-gap)",
         className,
       )}
       {...props}

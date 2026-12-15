@@ -8,7 +8,11 @@ import {
 } from "@amenus/ui/components/avatar"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
-import { ButtonGroup, ButtonGroupSeparator } from "@amenus/ui/components/button-group"
+import {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+} from "@amenus/ui/components/button-group"
 import { DirectionProvider, useDirection } from "@amenus/ui/components/direction"
 import { Kbd, KbdGroup } from "@amenus/ui/components/kbd"
 import { Separator } from "@amenus/ui/components/separator"
@@ -158,6 +162,19 @@ export const foundationsItems: ShowcaseItem[] = [
         ),
       },
       {
+        label: "Corner roles",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" radiusRole="action">
+              Save view
+            </Button>
+            <Button variant="outline" radiusRole="picker">
+              Choose view
+            </Button>
+          </div>
+        ),
+      },
+      {
         label: "Sizes",
         render: () => (
           <div className="flex flex-wrap items-center gap-2">
@@ -262,6 +279,16 @@ export const foundationsItems: ShowcaseItem[] = [
             <Button variant="outline" size="sm">
               Zoom out
             </Button>
+          </ButtonGroup>
+        ),
+      },
+      {
+        label: "With label",
+        render: () => (
+          <ButtonGroup aria-label="Export format">
+            <ButtonGroupText>Export</ButtonGroupText>
+            <Button variant="outline">CSV</Button>
+            <Button variant="outline">PDF</Button>
           </ButtonGroup>
         ),
       },
@@ -408,6 +435,21 @@ export const foundationsItems: ShowcaseItem[] = [
             <ToggleGroupItem value="left">Left</ToggleGroupItem>
             <ToggleGroupItem value="center">Center</ToggleGroupItem>
             <ToggleGroupItem value="right">Right</ToggleGroupItem>
+          </ToggleGroup>
+        ),
+      },
+      {
+        label: "Joined",
+        render: () => (
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            defaultValue={["week"]}
+            aria-label="Time range"
+          >
+            <ToggleGroupItem value="day">Day</ToggleGroupItem>
+            <ToggleGroupItem value="week">Week</ToggleGroupItem>
+            <ToggleGroupItem value="month">Month</ToggleGroupItem>
           </ToggleGroup>
         ),
       },

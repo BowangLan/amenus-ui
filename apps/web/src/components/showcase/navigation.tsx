@@ -229,9 +229,7 @@ export const navigationItems: ShowcaseItem[] = [
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavigationMenuLink href="#components" className="px-3 py-1.5 text-sm font-medium">
-              Components
-            </NavigationMenuLink>
+            <NavigationMenuLink href="#components">Components</NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>

@@ -51,7 +51,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger ui-toolbar-item inline-flex w-max items-center justify-center rounded-full px-2.5 text-control font-medium transition-colors outline-none hover:bg-accent focus:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-accent data-open:bg-muted/50 data-open:hover:bg-accent data-open:focus:bg-accent",
+  "group/navigation-menu-trigger ui-toolbar-item inline-flex w-max items-center justify-center font-medium hover:bg-accent focus:bg-accent disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-accent data-open:bg-muted/50 data-open:hover:bg-accent data-open:focus:bg-accent",
 )
 
 function NavigationMenuTrigger({
@@ -65,9 +65,9 @@ function NavigationMenuTrigger({
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
-      {children}{" "}
+      {children}
       <ChevronDownIcon
-        className="relative top-px ml-1 size-3 transition duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180"
+        className="shrink-0 transition-transform duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180"
         aria-hidden="true"
       />
     </NavigationMenuPrimitive.Trigger>
@@ -121,7 +121,7 @@ function NavigationMenuLink({ className, ...props }: NavigationMenuPrimitive.Lin
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex items-center gap-2 rounded-lg p-2 text-sm transition-colors outline-none hover:bg-accent focus:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md data-active:bg-muted/50 data-active:hover:bg-accent data-active:focus:bg-accent [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center hover:bg-accent focus:bg-accent data-active:bg-muted/50 data-active:hover:bg-accent data-active:focus:bg-accent",
         className,
       )}
       {...props}

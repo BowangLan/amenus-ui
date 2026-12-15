@@ -21,17 +21,18 @@ Choose the meaning, emphasis, and size independently. Omit `intent` when the sur
 <Button size="sm" iconOnly aria-label="Invite"><Plus /></Button>
 ```
 
-| Decision     | Component API                                                                                                                | Effect                                                                                                                                                                                               |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intent       | `Button.intent`, `Badge.intent`, `Alert.intent`, `Toggle.intent`, `ToggleGroup.intent`                                       | `neutral`, `accent`, `success`, `warning`, or `danger` selects the color family for ink, fill, and interaction states. A nested action resolves its own intent.                                      |
-| Emphasis     | `Button.variant`, `Badge.variant`                                                                                            | `solid`, `soft`, `outline`, `ghost`, and `link` determine which parts of that family are visible. The older `default`, `secondary`, and `destructive` spellings map to solid, soft, and soft danger. |
-| Density      | `Button.size`, `Toggle.size`, `ToggleGroup.size`, `Input.size`, `InputGroup.size`, `SelectTrigger.size`, `NativeSelect.size` | `xs`, `sm`, `default`, and `lg` line up within a row. A numeric `Input.size` retains the native HTML meaning.                                                                                        |
-| Icon action  | `Button.iconOnly`, `Toggle.iconOnly`, `ToggleGroup.iconOnly`                                                                 | The hit area is square. Provide an accessible label. The older `Button.size="icon-sm"` and related spellings still work.                                                                             |
-| Conversation | `Bubble.variant`, `InputGroup.variant`                                                                                       | `incoming` allows a full-width reply or a contained bubble. `outgoing` defaults to end alignment. `composer` coordinates field text, padding, submit action, and focus.                              |
+| Decision     | Component API                                                                                                                                        | Effect                                                                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intent       | `Button.intent`, `Badge.intent`, `Alert.intent`, `Toggle.intent`, `ToggleGroup.intent`                                                               | `neutral`, `accent`, `success`, `warning`, or `danger` selects the color family for ink, fill, and interaction states. A nested action resolves its own intent.                                      |
+| Emphasis     | `Button.variant`, `Badge.variant`                                                                                                                    | `solid`, `soft`, `outline`, `ghost`, and `link` determine which parts of that family are visible. The older `default`, `secondary`, and `destructive` spellings map to solid, soft, and soft danger. |
+| Density      | `Button.size`, `Toggle.size`, `ToggleGroup.size`, `Input.size`, `InputGroup.size`, `SelectTrigger.size`, `NativeSelect.size`, `ComboboxTrigger.size` | `xs`, `sm`, `default`, and `lg` line up within a row. A numeric `Input.size` retains the native HTML meaning.                                                                                        |
+| Corners      | `Button.radiusRole`                                                                                                                                  | Use `action` or `picker` to override the profile’s choice for a particular button. The button preview shows both with the same outline emphasis.                                                     |
+| Icon action  | `Button.iconOnly`, `Toggle.iconOnly`, `ToggleGroup.iconOnly`                                                                                         | The hit area is square. Provide an accessible label. The older `Button.size="icon-sm"` and related spellings still work.                                                                             |
+| Conversation | `Bubble.variant`, `InputGroup.variant`                                                                                                               | `incoming` allows a full-width reply or a contained bubble. `outgoing` defaults to end alignment. `composer` coordinates field text, padding, submit action, and focus.                              |
 
 ## Align controls in a toolbar or navbar
 
-Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon actions, fields, pickers, toggles, and tabs, including controls inside layout wrappers. Use `ui-toolbar-item` for a custom link. Labels, badges, and separators keep their natural size.
+Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon actions, fields, pickers, toggles, and tabs, including controls inside layout wrappers. Use `ui-toolbar-item` for a link that shares button padding, label size, and icon spacing. Menubar triggers, top-level NavigationMenu links, and toolbar utilities use `--ui-navigation-radius`. Popup links expand to fit their descriptions. Labels, badges, and separators keep their natural size.
 
 ```tsx
 import { Settings } from "lucide-react"
@@ -69,20 +70,39 @@ The height scale aligns controls on the same row. Other properties follow the co
 | `default` | `--ui-control`    | 28px   | 36px    |
 | `lg`      | `--ui-control-lg` | 32px   | 40px    |
 
-Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. For standalone single-line controls, change the following roles once per profile. Buttons, toggles, default tabs, inputs, inline field groups, and both select triggers use them together.
+Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. Single-line controls share the following spacing roles. Their corner radius follows their purpose.
 
 | Role                  | CSS property                             | Linear | ChatGPT |
 | --------------------- | ---------------------------------------- | ------ | ------- |
-| `--ui-control-radius` | `border-radius`                          | 9999px | 8px     |
 | `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    |
 | `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     |
 | `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    |
 
 - `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
-- `SelectTrigger` places its default caret in the row like a trailing icon. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
-- Icon-only actions center their icon in a square with the same corner radius. ChatGPT composer buttons keep their pill treatment. Joined controls share internal edges. Multiline fields and other sizes retain their own insets and corners.
+- `SelectTrigger` and a standalone `ComboboxTrigger` with a label use `pickerTriggerVariants`. The default caret sits in the row like a trailing icon. A combobox with an inline search field already has an `InputGroup` frame. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
+- Icon-only actions center their icon in a square. ChatGPT composer buttons keep their pill treatment. Calendar month controls and pagination links with hidden labels use the same square dimensions.
+- `ButtonGroup` and `ToggleGroup` with `spacing={0}` share `joinedControlEdges`. The group keeps each control’s padding and flattens the corners where controls touch. The preceding control owns the divider unless a separator is present. Vertical groups cap the corner radius at half the row height to protect the label.
 - `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. ChatGPT uses 20px and 18px respectively. `--ui-menu-row` is a minimum so longer menu text can wrap.
 - `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries. Linear maps these to `sidebarLinkBg` and `sidebarLinkBgActive` from its sidebar theme.
+
+## Choose corners by purpose
+
+| Profile setting      | Used for                                                       | Linear | ChatGPT |
+| -------------------- | -------------------------------------------------------------- | ------ | ------- |
+| `--ui-action-radius` | Buttons that perform a command                                 | 9999px | 8px     |
+| `--ui-picker-radius` | Default Select, NativeSelect, and standalone Combobox triggers | 8px    | 8px     |
+| `--ui-field-radius`  | Text inputs, search bars, and input groups                     | 8px    | 8px     |
+
+`--ui-control-radius` supplies the base radius for pickers. ChatGPT also uses it for actions and fields. Linear’s `--ui-field-radius` follows `--ui-picker-radius`. In both profiles, standalone inputs and input groups match the adjacent selects at each size. Linear uses 6px for `sm` and 8px otherwise. ChatGPT uses 4px for `xs` and 8px otherwise. A combobox with search in its popup uses the picker radius on the trigger and the field radius on the focused input. The popup panel uses `--ui-popup-radius` and option highlights use `--ui-menu-radius`.
+
+Set these aliases on the profile root to choose a family for each use. Both built-in profiles default them to `var(--ui-picker-radius)`.
+
+- `--ui-popup-trigger-radius` controls dropdown and popover triggers, including triggers rendered with a Button.
+- `--ui-toggle-radius` controls toggles and buttons with `aria-pressed`. `--ui-tab-radius` controls standard tabs.
+- `--ui-navigation-radius` controls navigation, pagination, calendar month arrows, and non-solid toolbar actions.
+- `--ui-button-group-radius` controls the outside corners of joined buttons and labels.
+
+For a single exception, use `<Button radiusRole="action">` or `<Button radiusRole="picker">`. Either choice follows the active profile as it changes. It leaves height, padding, and emphasis intact.
 
 ## Settings cards and pickers
 
@@ -126,6 +146,11 @@ Load a stylesheet after the package stylesheet. The base roles on `:root` provid
 :root[data-design-system="studio"] {
   --ui-control: 42px;
   --ui-control-radius: 4px;
+  --ui-action-radius: 21px;
+  --ui-field-radius: 3px;
+  --ui-picker-radius: 7px;
+  --ui-toggle-radius: var(--ui-action-radius);
+  --ui-popup-trigger-radius: var(--ui-action-radius);
 }
 
 @layer components {

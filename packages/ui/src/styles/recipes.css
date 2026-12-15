@@ -54,6 +54,7 @@
   }
   .ui-toolbar-item,
   [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"],
+  [data-slot="button-group-text"],
   .ui-button,
   .ui-toggle,
   .ui-tab,
@@ -64,12 +65,15 @@
     --control-icon: var(--ui-icon);
     height: var(--control-height);
   }
+  .ui-toolbar-item,
+  [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"],
+  [data-slot="button-group-text"],
   .ui-button,
   .ui-toggle,
   .ui-tab {
     padding-inline: var(--ui-control-gutter);
     gap: var(--ui-control-gap);
-    border-radius: var(--ui-control-radius);
+    border-radius: var(--control-radius);
     font-size: var(--ui-control-text);
     line-height: var(--ui-control-leading);
     transition:
@@ -88,6 +92,62 @@
     }
   }
 
+  /* Choose corners by what the control does. A button can also act as a
+     disclosure, a navigation link, or a persistent choice. */
+  .ui-button {
+    --control-radius: var(--ui-action-radius);
+  }
+  .ui-toolbar-item,
+  [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"],
+  .ui-button:where(
+    [data-slot="pagination-link"],
+    [data-slot="calendar"] nav *,
+    .ui-toolbar :not(.ui-solid)
+  ) {
+    --control-radius: var(--ui-navigation-radius);
+  }
+  .ui-tab {
+    --control-radius: var(--ui-tab-radius);
+  }
+  .ui-toggle,
+  .ui-button:where([aria-pressed]) {
+    --control-radius: var(--ui-toggle-radius);
+  }
+  [data-slot="button-group-text"],
+  :where(.ui-button-group) > .ui-button {
+    --control-radius: var(--ui-button-group-radius);
+  }
+  [data-slot="dropdown-menu-trigger"],
+  [data-slot="popover-trigger"],
+  .ui-button:where([aria-haspopup="menu"]) {
+    --control-radius: var(--ui-popup-trigger-radius);
+    border-radius: var(--control-radius);
+  }
+  .ui-button:where([data-slot="combobox-trigger"], [aria-haspopup="listbox"]) {
+    --control-radius: var(--ui-picker-radius);
+  }
+  :where(.ui-field-group) .ui-button {
+    --control-radius: var(--ui-field-radius);
+  }
+  .ui-button.ui-radius-action {
+    --control-radius: var(--ui-action-radius);
+  }
+  .ui-button.ui-radius-picker {
+    --control-radius: var(--ui-picker-radius);
+  }
+
+  /* Only top-level navigation links are controls. Popup links can span
+     several lines and must size to their content. */
+  [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"] {
+    @apply font-medium;
+  }
+  [data-slot="navigation-menu-content"] [data-slot="navigation-menu-link"] {
+    @apply gap-2 rounded-md p-2 text-sm transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring;
+    & svg:where(:not([class*="size-"])) {
+      @apply size-4;
+    }
+  }
+
   .ui-control-xs {
     --control-size: var(--ui-control-xs);
     --control-icon: var(--ui-icon-sm);
@@ -99,18 +159,16 @@
     --control-size: var(--ui-control-lg);
     --control-icon: var(--ui-icon-lg);
   }
-  /* Default single-line fields use the same outer geometry as actions.
+  /* Default single-line fields share spacing with actions.
      A grouped input inherits its size and insets from the enclosing field. */
   .ui-control-default:where(
     .ui-entry:not(.ui-field > *),
     .ui-field-group:not(:has(> textarea, > [data-align^="block"]))
   ) {
-    --ui-field-radius: var(--ui-control-radius);
     --ui-field-gutter: var(--ui-control-gutter);
     --ui-field-gap: var(--ui-control-gap);
   }
   .ui-control-default:where(.ui-picker, [data-slot="native-select-wrapper"]) {
-    --ui-picker-radius: var(--ui-control-radius);
     --ui-picker-gutter: var(--ui-control-gutter);
     --ui-picker-gap: var(--ui-control-gap);
     --ui-picker-text: var(--ui-control-text);
@@ -130,6 +188,23 @@
   .ui-control-icon {
     width: var(--control-height);
     padding-inline: 0;
+  }
+
+  /* A label stretches to the adjacent controls in a horizontal group. */
+  [data-slot="button-group-text"] {
+    border-width: 1px;
+  }
+  .ui-button-group[data-orientation="horizontal"] > [data-slot="button-group-text"] {
+    height: auto;
+  }
+  /* Only one end of a vertical stack is rounded on each item. Keep a
+     pill's end cap within half a row so it cannot clip the label. */
+  :where(
+      .ui-button-group,
+      [data-slot="toggle-group"][data-spacing="0"]
+    )[data-orientation="vertical"]
+    > :is(.ui-button, .ui-toggle, [data-slot="button-group-text"]) {
+    border-radius: min(var(--control-radius), var(--control-height) / 2);
   }
 
   /* Resolve intent locally so a button inside a warning alert stays independent. */
@@ -224,9 +299,6 @@
     &.ui-toggle-outline {
       border: 1px solid var(--input);
     }
-    &:not(.ui-control-default) {
-      border-radius: var(--radius);
-    }
   }
   .ui-tab,
   .ui-toggle {
@@ -237,7 +309,10 @@
     &:is([aria-pressed="true"], [data-active]) {
       color: var(--intent-ink, var(--foreground));
       background-color: var(--intent-tint, var(--secondary));
-      box-shadow: inset 0 0 0 1px var(--ui-control-border);
+      /* Outline toggles already own their stroke, including at group seams. */
+      &:not(.ui-toggle-outline) {
+        box-shadow: inset 0 0 0 1px var(--ui-control-border);
+      }
     }
   }
 

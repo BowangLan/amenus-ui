@@ -9,6 +9,8 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
 } from "@amenus/ui/components/combobox"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
@@ -80,12 +82,25 @@ function FruitSelect({
   )
 }
 
-function ComboboxDemo() {
+function ComboboxDemo({ popupSearch = false }: { popupSearch?: boolean }) {
   const [value, setValue] = useState<string | null>("Vite")
   return (
     <Combobox items={FRAMEWORKS} value={value} onValueChange={setValue}>
-      <ComboboxInput placeholder="Select framework..." showClear />
+      {popupSearch ? (
+        <ComboboxTrigger aria-label="Framework" className="w-44">
+          <ComboboxValue placeholder="Select framework" />
+        </ComboboxTrigger>
+      ) : (
+        <ComboboxInput className="w-44" placeholder="Select framework..." showClear />
+      )}
       <ComboboxContent>
+        {popupSearch && (
+          <ComboboxInput
+            placeholder="Search frameworks"
+            aria-label="Search frameworks"
+            showTrigger={false}
+          />
+        )}
         <ComboboxEmpty>No framework found.</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (
@@ -169,7 +184,10 @@ export const formsItems: ShowcaseItem[] = [
     id: "combobox",
     title: "Combobox",
     category: "forms",
-    render: () => <ComboboxDemo />,
+    variants: [
+      { label: "Inline search", render: () => <ComboboxDemo /> },
+      { label: "Search in popup", render: () => <ComboboxDemo popupSearch /> },
+    ],
   },
   {
     id: "field",

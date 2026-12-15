@@ -19,6 +19,15 @@ export const controlLayout = {
   iconOnly: { true: "ui-control-icon" },
 }
 
+// Joined controls retain their outside corners and share one stroke at each seam.
+// Logical edges keep the first and last items correct in both writing directions.
+export const joinedControlEdges = {
+  horizontal:
+    "[&>[data-slot]:has(~[data-slot])]:rounded-e-none [&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
+  vertical:
+    "[&>[data-slot]:has(~[data-slot])]:rounded-b-none [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+}
+
 export const fieldVariants = cva("", {
   variants: {
     size: controlSizes,
@@ -32,6 +41,17 @@ export const fieldVariants = cva("", {
   defaultVariants: { size: "default", surface: "entry" },
 })
 export type FieldSize = NonNullable<VariantProps<typeof fieldVariants>["size"]>
+
+// Select and Combobox share a value button. Native selects use the same
+// picker surface with browser-managed text layout instead of flex children.
+export function pickerTriggerVariants({ size }: { size?: FieldSize } = {}) {
+  return fieldVariants({
+    size,
+    surface: "picker",
+    className:
+      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
+  })
+}
 
 // Intent describes meaning. Variant describes visual emphasis. Omitting intent
 // delegates the choice to the profile and the enclosing component (e.g. composer).

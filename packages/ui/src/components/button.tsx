@@ -4,11 +4,12 @@ import { cn } from "cn"
 import { controlLayout, surfaceVariants } from "@amenus/ui/lib/foundation"
 
 const buttonVariants = cva(
-  "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none in-data-[slot=button-group]:rounded-lg disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       ...surfaceVariants,
       ...controlLayout,
+      radiusRole: { action: "ui-radius-action", picker: "ui-radius-picker" },
       size: {
         ...controlLayout.size,
         icon: `ui-control-icon ${controlLayout.size.default}`,
@@ -28,6 +29,7 @@ function Button({
   className,
   intent,
   iconOnly,
+  radiusRole,
   variant = "default",
   size = "default",
   ...props
@@ -35,7 +37,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, intent, iconOnly, size, className }))}
+      className={cn(buttonVariants({ variant, intent, iconOnly, radiusRole, size, className }))}
       {...props}
     />
   )

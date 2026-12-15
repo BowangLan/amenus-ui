@@ -22,6 +22,7 @@
   --ui-control-leading: 1;
   --ui-control-gutter: 12px;
   --ui-control-radius: 8px;
+  --ui-action-radius: var(--ui-control-radius);
   --ui-control-border: transparent;
   --ui-icon: 18px;
   --ui-icon-sm: 16px;
@@ -39,10 +40,9 @@
   --ui-cursor: pointer;
 
   /* Field boundaries and selection controls */
-  --ui-field-radius: 8px;
+  --ui-field-radius: var(--ui-control-radius);
   --ui-field-gap: 8px;
   --ui-field-leading: 1.5;
-  --ui-picker-radius: var(--ui-field-radius);
   --ui-picker-gutter: var(--ui-field-gutter);
   --ui-picker-gap: 8px;
   --ui-field-ring: 0px;

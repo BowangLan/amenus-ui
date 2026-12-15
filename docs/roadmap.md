@@ -23,30 +23,30 @@ The [design system profiles](design-systems.md) share component roles, variants,
 
 - [ ] `avatar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Sizes and fallback initials follow the profile scale.
 - [ ] `badge` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Verified height, spacing, and corners in both profiles.
-- [ ] `button` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with shared size, emphasis, intent, and icon-only variants). Default text buttons share the control height, corner radius, padding, and gap with both pickers, including inside toolbars.
-- [ ] `button-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with single dividers for horizontal and vertical groups and mirrored corners in RTL)
+- [ ] `button` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. The preview compares both `Button.radiusRole` choices with identical height, inset, and emphasis.
+- [ ] `button-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with single dividers for horizontal and vertical groups and mirrored corners in RTL). The export preview checks `--ui-button-group-radius`, padding, and shared edges in both writing directions.
 - [ ] `direction` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `kbd` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `separator` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `toggle` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Default and outline toggles share the standard button insets and corners.
-- [ ] `toggle-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Spaced toggles follow the default control geometry. Joined toggles retain shared edges.
+- [ ] `toggle` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Default and outline toggles use `--ui-toggle-radius` with the standard control insets. Pressed outline toggles draw a single stroke.
+- [ ] `toggle-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The joined time range preview uses the same logical edges as ButtonGroup and preserves the default label padding.
 
 ### Forms and inputs
 
 - [ ] `checkbox` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Verified the profile sizes and corner radii.
-- [ ] `combobox` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The default input uses the shared single-line control geometry and options reserve a selection column.
+- [ ] `combobox` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The preview includes inline search and search in a popup. Verified the picker radius on the value trigger and the field radius on both inline and focused popup search.
 - [ ] `field` — **In progress** (imported from shadcn `base-nova`, adapted to Linear)
 - [ ] `form` (not emitted as a file by shadcn `base-nova --all`)
-- [ ] `input` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with paired field and action sizes). The preview compares all four sizes with grouped fields and both pickers. Default inputs share button geometry, including the Linear search pill from _GeoSpatios › Documents.mhtml_.
-- [ ] `input-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with composer variant). Inline add-ons share the field inset and leave the text gap to the group. Default inline groups use the same corners and outer padding as standalone inputs.
+- [ ] `input` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with paired field and action sizes). The preview compares all four sizes with grouped fields and both pickers. Linear’s `--ui-field-radius` follows `--ui-picker-radius` at every size. Verified standalone and grouped inputs against both pickers at 1× and 2×.
+- [ ] `input-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with composer variant). Inline add-ons share the field inset and leave the text gap to the group. The outer frame matches the adjacent picker corners at each size, including when the input has focus.
 - [ ] `input-otp` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `label` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `native-select` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with shared toolbar sizing). The default trigger shares button geometry and reserves room for its caret. The wrapper paints the same Linear edge and low shadow as the custom picker.
+- [ ] `native-select` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with shared toolbar sizing). The trigger and wrapper stroke use `--ui-picker-radius`. Native padding reserves room for the caret. The wrapper paints the same Linear edge and low shadow as the custom picker.
 - [ ] `radio-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Profile spacing and selection marks are checked separately.
-- [ ] `select` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The default trigger uses button sizing, insets, and corners. The preview compares all four `SelectTrigger.size` values on Dots, Plain, and Muted surfaces and shows a settings card. Linear’s `lg` trigger follows `general.displayNames-control` in _GeoSpatios › Documents.mhtml_. Checked the 30px height, margins, caret, background, and hover edge at 1× and 2×.
+- [ ] `select` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The default trigger uses `--ui-picker-radius` with standard sizing and insets. The preview compares all four `SelectTrigger.size` values on Dots, Plain, and Muted surfaces and shows a settings card. Linear’s `lg` trigger follows `general.displayNames-control` in _GeoSpatios › Documents.mhtml_. Checked the 30px height, margins, caret, background, and hover edge at 1× and 2×. Select and standalone Combobox triggers share the picker layout.
 - [ ] `slider` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `switch` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
-- [ ] `textarea` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Uses the field outline and text rhythm while retaining multiline sizing.
+- [ ] `textarea` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Uses the field outline, radius, and text rhythm while retaining multiline sizing.
 
 ### Feedback and status
 
@@ -62,7 +62,7 @@ The [design system profiles](design-systems.md) share component roles, variants,
 
 - [ ] `accordion` — **In progress** (imported from shadcn `base-nova`, adapted to Linear)
 - [ ] `aspect-ratio` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `calendar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
+- [ ] `calendar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Month navigation uses square icon buttons with `--ui-navigation-radius`. Day cells keep their range styling.
 - [ ] `card` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). The settings section in _GeoSpatios › Documents.mhtml_ supplies the raised surface and inset outline. Card and Select share `--shadow-low`.
 - [ ] `carousel` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `chart` — **In progress** (imported from shadcn `base-nova`, adapted to Linear)
@@ -75,11 +75,11 @@ The [design system profiles](design-systems.md) share component roles, variants,
 ### Navigation
 
 - [ ] `breadcrumb` — **In progress** (imported from shadcn `base-nova`, adapted to Linear)
-- [ ] `menubar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with triggers sized by the toolbar). Popups share the action menu layout. Menubar choices reserve a leading indicator column.
-- [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with equal-height top-level links and triggers)
-- [ ] `pagination` — **In progress** (imported from shadcn `base-nova`). The ellipsis follows the default page action height.
+- [ ] `menubar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with triggers sized by the toolbar). Popups share the action menu layout. Menubar choices reserve a leading indicator column. Top-level triggers use `--ui-navigation-radius` and the shared control spacing.
+- [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with equal-height top-level links and triggers). The top row shares the control height and uses `--ui-navigation-radius`. Popup links retain content-based height.
+- [ ] `pagination` — **In progress** (imported from shadcn `base-nova`). Previous and Next use the default action insets and become square icon buttons on narrow screens. The ellipsis shares the icon size and row height.
 - [ ] `sidebar` — **In progress** (imported from shadcn `base-nova`, with ChatGPT icons calibrated against the supplied screenshot, Linear menu labels and icons using the sidebar theme’s `labelMuted` at rest, and inset edges using `bgBorderFaintThin`, `thinPixel`, and `shadowLow`). Verified `--ui-sidebar-row` and `--ui-sidebar-gap` against consecutive ChatGPT project and chat rows and Linear desktop links at 1× and 2×. Hover and selection use separate sidebar roles.
-- [ ] `tabs` — **In progress** (imported from shadcn `base-nova`, adapted to both profiles with toolbar sizing and an issue views preview using sample data and the shared interactive row). Default tabs share button geometry. Preview section headers use the profile section height.
+- [ ] `tabs` — **In progress** (imported from shadcn `base-nova`, adapted to both profiles with toolbar sizing and an issue views preview using sample data and the shared interactive row). Default tabs use `--ui-tab-radius` and standard button sizing. Preview section headers use the profile section height.
 
 ### Overlays and menus
 
@@ -88,9 +88,9 @@ The [design system profiles](design-systems.md) share component roles, variants,
 - [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Rows, selection marks, dividers, and submenus use the action menu layout from the Linear and ChatGPT profiles.
 - [ ] `dialog` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `drawer` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
-- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Linear uses the supplied Issues archive’s ActionMenu row, inset highlight, divider, and menu theme. The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×.
+- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Linear uses the supplied Issues archive’s ActionMenu row, inset highlight, divider, and menu theme. The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×. The trigger uses `--ui-popup-trigger-radius` independently of the popup panel.
 - [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
-- [ ] `popover` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
+- [ ] `popover` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). The opening button follows `--ui-popup-trigger-radius`.
 - [ ] `sheet` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `tooltip` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 
@@ -107,7 +107,7 @@ The [design system profiles](design-systems.md) share component roles, variants,
 
 ### Docs recipes
 
-- [ ] [Toolbar and navbar sizing](design-systems.md#align-controls-in-a-toolbar-or-navbar) — **In progress**. Shared Amenus UI `toolbarVariants` recipe previewed in the catalog header, component navigation, and iteration toolbar.
+- [ ] [Toolbar and navbar sizing](design-systems.md#align-controls-in-a-toolbar-or-navbar) — **In progress**. Shared Amenus UI `toolbarVariants` recipe previewed in the catalog header, component navigation, and iteration toolbar. Custom links using `ui-toolbar-item` share button spacing and use navigation corners.
 
 - [ ] Conversation with a composer — **In progress** in the `message` preview. Uses local sample messages and the ChatGPT reference above.
 

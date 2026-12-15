@@ -23,11 +23,21 @@
   --ui-control-leading: normal;
   --ui-control-gutter: 10px;
   --ui-control-gap: 6px;
-  --ui-control-radius: 9999px;
+  --ui-control-radius: var(--radius);
   --ui-control-border: var(--input);
   --ui-icon: 14px;
   --ui-icon-sm: 12px;
   --ui-icon-lg: 16px;
+
+  /* Corner roles are independent of the shared height and spacing scale.
+     Profiles can point each mixed-use control at either shape family. */
+  --ui-action-radius: 9999px;
+  --ui-picker-radius: var(--ui-control-radius);
+  --ui-popup-trigger-radius: var(--ui-picker-radius);
+  --ui-toggle-radius: var(--ui-picker-radius);
+  --ui-tab-radius: var(--ui-picker-radius);
+  --ui-navigation-radius: var(--ui-picker-radius);
+  --ui-button-group-radius: var(--ui-picker-radius);
 
   /* Default action hierarchy and interaction feedback */
   --ui-action: var(--primary);
@@ -43,11 +53,10 @@
 
   /* Field boundaries and selection controls */
   --ui-field: var(--background);
-  --ui-field-radius: 5px;
+  --ui-field-radius: var(--ui-picker-radius);
   --ui-field-gutter: 12px;
   --ui-field-gap: 6px;
   --ui-field-icon: var(--ui-icon);
-  --ui-picker-radius: var(--radius);
   --ui-picker-gutter: var(--ui-control-gutter);
   --ui-picker-gap: 8px;
   --ui-picker-caret-width: 10px;
@@ -163,6 +172,7 @@
         padding-inline-end: 6px;
       }
     }
+    [data-slot="button-group-text"],
     :is(.ui-button, .ui-field, .ui-toggle).ui-control-default {
       border-width: var(--thin-pixel);
     }
@@ -179,18 +189,18 @@
       box-shadow: var(--shadow-low);
     }
 
-    :is(.ui-picker, [data-slot="native-select-wrapper"]) {
-      &.ui-control-sm {
-        --ui-picker-radius: 6px;
-      }
-      /* The settings trigger takes 30px of a 32px row. A toolbar sets
-         the height of the visible controls directly, without margins. */
-      &.ui-control-lg:not(.ui-toolbar *) {
-        --picker-margin: 1px;
-        --control-size: calc(var(--ui-control-lg) - 2 * var(--picker-margin));
-        &:not(select) {
-          margin-block: var(--picker-margin);
-        }
+    :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-sm {
+      --ui-picker-radius: 6px;
+      --ui-field-radius: var(--ui-picker-radius);
+    }
+
+    /* The settings trigger takes 30px of a 32px row. A toolbar sets
+       the height of the visible controls directly, without margins. */
+    :is(.ui-picker, [data-slot="native-select-wrapper"]).ui-control-lg:not(.ui-toolbar *) {
+      --picker-margin: 1px;
+      --control-size: calc(var(--ui-control-lg) - 2 * var(--picker-margin));
+      &:not(select) {
+        margin-block: var(--picker-margin);
       }
     }
 
@@ -402,12 +412,14 @@
     .ui-toggle[aria-pressed="true"] {
       background-color: var(--intent-tint, var(--control-hover));
     }
+    .ui-toolbar-item,
+    [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"],
     .ui-tab {
       border: var(--thin-pixel) solid transparent;
-      &[data-active] {
-        box-shadow: none;
-        border-color: var(--input);
-      }
+    }
+    .ui-tab[data-active] {
+      box-shadow: none;
+      border-color: var(--input);
     }
   }
 }

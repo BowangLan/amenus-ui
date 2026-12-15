@@ -50,7 +50,7 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Dro
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
-        "ui-toolbar-item flex items-center rounded-lg px-2 text-control font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-accent",
+        "ui-toolbar-item flex items-center font-medium select-none hover:bg-accent aria-expanded:bg-accent",
         className,
       )}
       {...props}

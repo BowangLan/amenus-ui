@@ -2,6 +2,7 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { joinedControlEdges } from "@amenus/ui/lib/foundation"
 
 import { Separator } from "@amenus/ui/components/separator"
 
@@ -12,13 +13,12 @@ const buttonGroupVariants = cva(
       orientation: {
         // The preceding control owns the join unless an explicit separator takes its place.
         horizontal: [
-          "[&>[data-slot]:has(~[data-slot])]:rounded-e-none",
-          "[&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
+          joinedControlEdges.horizontal,
           "[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-e-0",
         ],
         vertical: [
-          "flex-col [&>[data-slot]:has(~[data-slot])]:rounded-b-none",
-          "[&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+          "flex-col",
+          joinedControlEdges.vertical,
           "[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-b-0",
         ],
       },
@@ -51,7 +51,7 @@ function ButtonGroupText({ className, render, ...props }: useRender.ComponentPro
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex items-center gap-1.5 rounded-lg border border-input bg-muted px-2.5 text-control font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--ui-icon)",
+          "flex items-center border-input bg-muted font-medium [&_svg]:pointer-events-none",
           className,
         ),
       },

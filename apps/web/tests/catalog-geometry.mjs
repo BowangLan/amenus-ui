@@ -11,7 +11,7 @@ function measureControls(stage, heights) {
   const failures = []
   const linear = document.documentElement.dataset.designSystem === "linear"
   const controls = stage.querySelectorAll(
-    ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=pagination-ellipsis]",
+    ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=button-group-text], [data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]",
   )
   const sizeOf = (element) =>
     Object.keys(heights).find((size) => element.classList.contains("ui-control-" + size)) ??
@@ -40,7 +40,11 @@ function measureControls(stage, heights) {
       height += parseFloat(margins.marginBlockStart) + parseFloat(margins.marginBlockEnd)
     }
     const width = parseFloat(style.width)
-    if (height !== expected || (control.matches(".ui-control-icon") && width !== expected)) {
+    // Previous and Next collapse to icon-only links at the small breakpoint.
+    const square =
+      control.matches(".ui-control-icon") ||
+      (innerWidth < 640 && control.matches("[data-slot=pagination-link]"))
+    if (height !== expected || (square && (width !== expected || style.paddingInline !== "0px"))) {
       failures.push({ slot: control.dataset.slot, size, expected, height, width })
     }
     if (control.matches(".ui-picker") && control.scrollHeight > control.clientHeight) {
@@ -56,11 +60,17 @@ function measureControls(stage, heights) {
   return failures
 }
 
-function defaultControl(system) {
+// Equal row heights must not imply equal corner radii.
+const corners = {
+  linear: { action: "9999px", picker: "8px", field: "8px" },
+  chatgpt: { action: "8px", picker: "8px", field: "8px" },
+}
+
+function defaultControl(system, role = "picker") {
   const chat = system === "chatgpt"
   return {
     height: sizes[system].default + "px",
-    borderRadius: chat ? "8px" : "9999px",
+    borderRadius: corners[system][role],
     paddingInline: chat ? "12px" : "10px",
     paddingBlock: "0px",
     borderWidth: chat ? "0px" : "1px",
@@ -70,6 +80,64 @@ function defaultControl(system) {
   }
 }
 
+async function checkNavigation(page, id, system, check) {
+  const standard = defaultControl(system)
+  const icon = { ...standard, paddingInline: "0px", width: standard.height }
+  const glyph = { width: system === "linear" ? "14px" : "18px" }
+  if (id === "menubar") await check("[data-slot=menubar-trigger]", standard)
+  if (id === "navigation-menu") {
+    const trigger = "[data-slot=navigation-menu-trigger]"
+    await check(trigger, standard)
+    await check(trigger + " svg", glyph)
+    await check("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", standard)
+    await page.locator(trigger).press("Enter")
+    const link = "[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]"
+    await check(link, { padding: "8px", borderRadius: "6px" })
+    assert.ok(
+      await page
+        .locator(link)
+        .first()
+        .evaluate((el) => el.clientHeight >= el.scrollHeight),
+    )
+    await page.keyboard.press("Escape")
+  }
+  if (id === "pagination") {
+    await check('[aria-label="Go to previous page"]', standard)
+    await check('[aria-label="Go to next page"]', standard)
+    await check("[data-slot=pagination-link][aria-current=page]", icon)
+    await check("[data-slot=pagination-ellipsis]", icon)
+  }
+  if (id === "calendar") {
+    const arrow = "[data-slot=calendar] nav button"
+    await check(arrow, icon)
+    await check(arrow + " svg", glyph)
+  }
+}
+
+async function checkJoinedControls(page, id, system, check) {
+  const group = id === "button-group" ? '[aria-label="Export format"]' : '[aria-label="Time range"]'
+  const standard = defaultControl(system)
+  const radius = standard.borderRadius
+  await check(group + " > :first-child", {
+    ...standard,
+    borderWidth: "1px",
+    borderRadius: radius + " 0px 0px " + radius,
+  })
+  const joined = { ...standard, borderWidth: "1px 1px 1px 0px" }
+  await check(group + " > :nth-child(2)", { ...joined, borderRadius: "0px", boxShadow: "none" })
+  await check(group + " > :last-child", {
+    ...joined,
+    borderRadius: "0px " + radius + " " + radius + " 0px",
+  })
+  await page.getByRole("button", { name: "LTR", exact: true }).click()
+  await check(group + " > :first-child", { borderRadius: "0px " + radius + " " + radius + " 0px" })
+  await check(group + " > :last-child", {
+    borderRadius: radius + " 0px 0px " + radius,
+    borderWidth: "1px 0px 1px 1px",
+  })
+  await page.getByRole("button", { name: "RTL", exact: true }).click()
+}
+
 async function checkFields(system, expectStyle) {
   const standard = defaultControl(system)
   for (const [size, height] of Object.entries(sizes[system])) {
@@ -77,7 +145,7 @@ async function checkFields(system, expectStyle) {
     const large = size === "lg"
     const regular = size === "default"
     const chat = system === "chatgpt"
-    const radius = regular ? standard.borderRadius : chat ? (compact ? "4px" : "8px") : "5px"
+    const radius = chat && compact ? "4px" : !chat && size === "sm" ? "6px" : corners[system].field
     const gutter = regular
       ? standard.paddingInline
       : chat && compact
@@ -98,10 +166,10 @@ async function checkFields(system, expectStyle) {
     await expectStyle(
       invite + " + button",
       regular
-        ? standard
+        ? defaultControl(system, "action")
         : {
             ...box,
-            borderRadius: chat ? radius : "9999px",
+            borderRadius: chat && compact ? "4px" : corners[system].action,
             ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
           },
     )
@@ -131,7 +199,7 @@ async function checkFields(system, expectStyle) {
       await expectStyle(`[aria-label="${picker} (${size})"]`, {
         height: !chat && large ? "30px" : box.height,
         paddingInlineStart: chat ? gutter : "10px",
-        borderRadius: chat ? radius : size === "sm" ? "6px" : "8px",
+        borderRadius: radius,
         fontSize: chat ? (compact ? "12px" : "14px") : "13px",
       })
     }
@@ -199,6 +267,34 @@ export async function checkCatalog(page, origin, expectStyle) {
       try {
         const chat = system === "chatgpt"
         assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
+        if (["menubar", "navigation-menu", "pagination", "calendar"].includes(id))
+          await checkNavigation(page, id, system, check)
+        if (id === "button-group" || id === "toggle-group")
+          await checkJoinedControls(page, id, system, check)
+        if (id === "button") {
+          await check(".ui-button.ui-radius-action", defaultControl(system, "action"))
+          await check(".ui-button.ui-radius-picker", defaultControl(system, "picker"))
+        }
+        if (id === "dropdown-menu" || id === "popover") {
+          await check(`[data-slot=${id}-trigger]`, { borderRadius: corners[system].picker })
+        }
+        if (id === "combobox") {
+          const entry = { height: heights.default + "px", borderRadius: corners[system].field }
+          await check('[aria-label="Live component stage"] .ui-field-group', entry)
+          const trigger = '[data-slot=combobox-trigger][aria-label="Framework"]'
+          await check(trigger, defaultControl(system))
+          await check(trigger + " svg", { width: chat ? "18px" : "10px" })
+          if (!chat)
+            await expectStyle(trigger, { borderRadius: corners[system].picker }, page, "::after")
+          await page.locator(trigger).click()
+          const search = page.getByRole("combobox", { name: "Search frameworks", exact: true })
+          await search.fill("ast")
+          await check("[data-slot=combobox-content] .ui-field-group:focus-within", entry)
+          await search.press("ArrowDown")
+          await search.press("Enter")
+          await search.waitFor({ state: "hidden" })
+          assert.equal(await page.locator(trigger).innerText(), "Astro")
+        }
         if (id === "input") await checkFields(system, check)
         if (id === "toggle") {
           await check('[aria-label="Default toggle"]', defaultControl(system))
