@@ -62,25 +62,29 @@ export const surfaceVariants = {
   },
 }
 
+// Actions and choices share the same pointer and keyboard highlight. The
+// indicator column belongs to the row, even when the choice is unchecked.
+export const actionMenuItemVariants = cva(
+  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  {
+    variants: {
+      indicator: { start: "ui-menu-choice-start", end: "ui-menu-choice-end" },
+    },
+  },
+)
+
 // Lists own their scroll padding. Menus put it directly on the popup.
 // Positioning and available dimensions stay with the Base UI primitive.
 export const overlayVariants = cva(
-  "duration-(--ui-overlay-duration) text-popover-foreground ring-(length:--ui-popup-ring) ring-input motion-reduce:animate-none! data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+  "text-popover-foreground ring-(length:--ui-popup-ring) ring-input motion-reduce:animate-none!",
   {
     variants: {
       surface: {
-        menu: "ui-menu p-(--ui-menu-padding)",
+        menu: "ui-menu ui-action-menu",
         list: "ui-menu",
         popover: "ui-popover",
         dialog: "ui-dialog",
       },
     },
-    compoundVariants: [
-      {
-        surface: ["menu", "list", "popover"],
-        class:
-          "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-      },
-    ],
   },
 )

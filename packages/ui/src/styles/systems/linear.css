@@ -94,7 +94,7 @@
   --ui-menu-surface: var(--popover);
   --ui-menu-shadow: var(--popup-shadow);
   --ui-menu-filter: none;
-  --ui-menu-width: 176px;
+  --ui-menu-width: 175px;
   --ui-menu-row: var(--ui-control);
   --ui-menu-icon: var(--ui-icon);
   --ui-menu-indicator: var(--ui-icon);
@@ -160,6 +160,128 @@
       }
       &.ui-control-sm:has([data-icon="inline-end"]) {
         padding-inline-end: 6px;
+      }
+    }
+    /* Linear ActionMenu. The list fills the panel horizontally. Its focus
+       rectangle has its own inset, independent of text and pointer geometry. */
+    .ui-action-menu {
+      --ui-menu-surface: var(--menu-background);
+      --ui-menu-shadow: var(--shadow-medium);
+      --ui-menu-highlight: var(--menu-focus);
+      --ui-menu-gutter: 6px;
+      --ui-menu-highlight-inset: var(--ui-menu-gutter);
+      --ui-popup-radius: 12px;
+      --ui-popup-ring: 0px;
+      --ui-menu-row: 32px;
+      --ui-menu-radius: 8px;
+      --ui-menu-icon: 16px;
+      --ui-menu-indicator: 16px;
+      --ui-menu-item-gutter: 14px;
+      --ui-menu-padding: var(--ui-menu-gutter) 0;
+      --ui-menu-divider-margin: 0px;
+      --popover-foreground: var(--menu-foreground);
+      --accent-foreground: var(--menu-title);
+      --muted-foreground: var(--menu-muted);
+      border: var(--thin-pixel) solid var(--menu-border);
+      width: max-content;
+      max-width: min(400px, var(--available-width));
+      scroll-padding-block: 8px;
+      scrollbar-width: none;
+
+      /* Scale around the trigger without the directional slide of other overlays. */
+      &:is([data-open], [data-closed]) {
+        animation: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        &:not(.ui-submenu) {
+          transition:
+            scale 220ms cubic-bezier(0.22, 0.75, 0.3, 1),
+            opacity 54ms ease-out;
+          &:is([data-starting-style], [data-ending-style]) {
+            opacity: 0;
+            scale: 0.98;
+          }
+          &[data-ending-style] {
+            transition-duration: 120ms;
+          }
+        }
+      }
+      &.ui-submenu {
+        --ui-menu-shadow: var(--shadow-high);
+        position: relative;
+        /* Match the first action to its parent, accounting for the thin stroke. */
+        &.ui-align-submenu[data-align="start"] {
+          top: calc(-1 * (var(--ui-menu-gutter) + var(--thin-pixel)));
+        }
+        &.ui-join-submenu[data-side="right"] {
+          right: 2px;
+        }
+        &.ui-join-submenu[data-side="left"] {
+          left: 2px;
+        }
+      }
+      /* A leading group label already provides its own top padding. */
+      &:has(> .ui-menu-label:first-child, > :first-child > .ui-menu-label:first-child) {
+        padding-top: 0;
+      }
+      & .ui-menu-label {
+        height: 30px;
+        padding-block: 8px;
+        font: 500 12px/normal var(--ui-sans);
+      }
+      & .ui-menu-item {
+        padding-block: 0;
+        font: var(--ui-weight) var(--ui-text)/normal var(--ui-sans);
+        white-space: nowrap;
+        &:not(.ui-menu-choice-end) {
+          padding-inline-end: 18px;
+        }
+        &[data-disabled] {
+          color: var(--menu-muted);
+        }
+        &:not([data-variant="destructive"]) svg {
+          color: var(--menu-muted);
+        }
+        /* Render a filled disclosure caret and a compact check in the
+           icon set's 24-unit viewBox, keeping both 16px columns intact. */
+        & .ui-menu-arrow {
+          margin-inline-end: -5px;
+          fill: currentColor;
+          stroke: none;
+          & path {
+            d: path(
+              "M9 8.7Q9 7.4 10.2 8.1L15.75 11.35Q16.86 12 15.75 12.65L10.2 15.9Q9 16.6 9 15.3Z"
+            );
+          }
+        }
+        &:not([data-popup-open]) > .ui-menu-arrow {
+          color: var(--menu-faint);
+        }
+        & .ui-menu-check {
+          stroke-width: 2.25;
+          & path {
+            d: path("M5.625 11.625L10.5 16.875L18.375 7.125");
+          }
+        }
+        &.ui-menu-choice-end .ui-menu-check {
+          margin-inline-end: 1px;
+        }
+        &:is(:focus, [data-highlighted]):not([data-disabled], [data-variant="destructive"]) svg {
+          color: var(--menu-title);
+        }
+        &[data-popup-open]:not(:focus) {
+          --ui-menu-highlight: var(--menu-shade);
+        }
+      }
+      & .ui-menu-divider {
+        height: 12px;
+        padding-top: 6px;
+        background: transparent;
+        &::after {
+          content: "";
+          display: block;
+          border-bottom: var(--thin-pixel) solid var(--menu-divider);
+        }
       }
     }
     .ui-badge {

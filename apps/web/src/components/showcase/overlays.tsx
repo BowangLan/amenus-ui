@@ -1,4 +1,4 @@
-import { Copy, Share, Archive } from "lucide-react"
+import { Copy, Share, Archive, Link, Mail } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,6 +54,9 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@amenus/ui/components/dropdown-menu"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@amenus/ui/components/hover-card"
@@ -190,16 +193,27 @@ export const overlaysItems: ShowcaseItem[] = [
         <DropdownMenuContent>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             <DropdownMenuItem>
               <Copy />
               Duplicate
             </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Share />
+                Share
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>
+                  <Link />
+                  Copy link
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Mail />
+                  Email
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuItem>
-              <Share />
-              Share
-            </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive">
               <Archive />
               Archive
             </DropdownMenuItem>

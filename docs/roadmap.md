@@ -75,7 +75,7 @@ The [design system profiles](design-systems.md) share component roles, variants,
 ### Navigation
 
 - [ ] `breadcrumb` — **In progress** (imported from shadcn `base-nova`, adapted to Linear)
-- [ ] `menubar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with triggers sized by the toolbar). Menu choices reserve a leading indicator column.
+- [ ] `menubar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with triggers sized by the toolbar). Popups share the action menu layout. Menubar choices reserve a leading indicator column.
 - [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles with equal-height top-level links and triggers)
 - [ ] `pagination` — **In progress** (imported from shadcn `base-nova`). The ellipsis follows the default page action height.
 - [ ] `sidebar` — **In progress** (imported from shadcn `base-nova`, with ChatGPT icons calibrated against the supplied screenshot, Linear menu labels and icons using the sidebar theme’s `labelMuted` at rest, and inset edges using `bgBorderFaintThin`, `thinPixel`, and `shadowLow`). Verified `--ui-sidebar-row` and `--ui-sidebar-gap` against consecutive ChatGPT project and chat rows and Linear desktop links at 1× and 2×. Hover and selection use separate sidebar roles.
@@ -85,10 +85,10 @@ The [design system profiles](design-systems.md) share component roles, variants,
 
 - [ ] `alert-dialog` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `command` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Search uses the shared field height and results follow menu sizing.
-- [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Rows, selection marks and dividers use shared menu sizing.
+- [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Rows, selection marks, dividers, and submenus use the action menu layout from the Linear and ChatGPT profiles.
 - [ ] `dialog` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `drawer` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
-- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Preview compares leading icons and a checked option.
+- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles). Linear uses the supplied Issues archive’s ActionMenu row, inset highlight, divider, and menu theme. The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×.
 - [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `popover` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)
 - [ ] `sheet` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear and ChatGPT profiles)

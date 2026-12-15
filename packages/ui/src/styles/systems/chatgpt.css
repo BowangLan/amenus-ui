@@ -340,6 +340,16 @@
       border-radius: 16px;
       border: 1px solid color-mix(in oklab, var(--ui-tooltip-fg) 5%, transparent);
     }
+    & .ui-submenu.ui-align-submenu {
+      position: relative;
+      top: -3px;
+      &[data-slot="context-menu-sub-content"] {
+        top: 4px;
+      }
+    }
+    & [data-slot="dropdown-menu-sub-content"] {
+      min-width: min(144px, var(--available-width));
+    }
     & .ui-menu-item {
       padding-block: 6px;
       &[role="option"][aria-selected="true"] {

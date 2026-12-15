@@ -112,16 +112,22 @@ async function checkMenu(page, id, system, expectStyle) {
       })
   }
   const chat = system === "chatgpt"
-  await expectStyle(".ui-menu-item:visible", {
-    height: chat ? "36px" : "28px",
-    borderRadius: chat ? "12px" : "6px",
-    paddingInlineStart: chat ? "10px" : "8px",
-    gap: chat ? "6px" : "8px",
-  })
+  // Action popups and picker options have distinct geometry in Linear.
+  const isAction = ["dropdown-menu", "context-menu", "menubar"].includes(id)
+  const action = { height: "32px", borderRadius: "8px", paddingInlineStart: "14px", gap: "8px" }
+  const option = { height: "28px", borderRadius: "6px", paddingInlineStart: "8px", gap: "8px" }
+  await expectStyle(
+    ".ui-menu-item:visible",
+    chat
+      ? { height: "36px", borderRadius: "12px", paddingInlineStart: "10px", gap: "6px" }
+      : isAction
+        ? action
+        : option,
+  )
   if (id === "dropdown-menu") {
-    await expectStyle(".ui-menu-item > svg", { width: chat ? "20px" : "14px" })
-    await expectStyle("[role=menuitemcheckbox] svg", { width: chat ? "18px" : "14px" })
-    await expectStyle(".ui-menu-divider", { margin: chat ? "8px" : "4px -4px" })
+    await expectStyle(".ui-menu-item > svg", { width: chat ? "20px" : "16px" })
+    await expectStyle("[role=menuitemcheckbox] svg", { width: chat ? "18px" : "16px" })
+    await expectStyle(".ui-menu-divider", { margin: chat ? "8px" : "0px" })
   }
   if (trigger) {
     await page.keyboard.press("Escape")

@@ -75,6 +75,17 @@ The height scale aligns controls on the same row. Other properties follow the co
 - `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. ChatGPT uses 20px and 18px respectively. `--ui-menu-row` is a minimum so longer menu text can wrap.
 - `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries. Linear maps these to `sidebarLinkBg` and `sidebarLinkBgActive` from its sidebar theme.
 
+## Action menus
+
+`overlayVariants({ surface: "menu" })` applies `ui-action-menu` to dropdowns, context menus and menubar popups. `actionMenuItemVariants({ indicator: "start" })` reserves the leading column for a choice and `indicator: "end"` reserves the trailing column. The picker surface `overlayVariants({ surface: "list" })` and inline command results retain their own option geometry.
+
+The saved Linear page has no open dropdown. Its stylesheet and matching app build define the following layout for a single-line action.
+
+- ActionMenu's `ITEM_HEIGHT` sets `--ui-menu-row` to 32px. The row accepts pointer input across its full width. Its highlight uses `--ui-menu-highlight-inset` of 6px and `--ui-menu-radius` of 8px. Both keyboard focus and pointer highlighting use `menuTheme().color.bgFocus`.
+- `ITEM_PADDING_LEFT` sets `--ui-menu-item-gutter` to 14px. `ICON_COLUMN_WIDTH` sets `--ui-menu-icon` to 16px and `LABEL_GAP` sets `--ui-menu-item-gap` to 8px. The label starts 38px from the panel's inner edge when the item has an icon.
+- `GROUP_HEADER_HEIGHT` is 30px. A group heading provides its own top spacing. A menu beginning with an action uses `LIST_PADDING` of 6px above it. `DIVIDER_HEIGHT` reserves 12px around the rule. The stroke uses `--thin-pixel` with `--menu-divider`, independently of the outer `--menu-border`.
+- The root uses `menuTheme().shadowMedium` and the submenu uses `menuTheme().shadowHigh`. The opening transition approximates Linear's spring in CSS and respects reduced motion.
+
 ## List rows and content edges
 
 `SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Both profiles therefore use a 1px gap.

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { cn } from "cn"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
@@ -46,7 +46,7 @@ function ContextMenuContent({
           data-slot="context-menu-content"
           className={cn(
             overlayVariants({ surface: "menu" }),
-            "z-50 max-h-(--available-height) min-w-[min(var(--ui-menu-width),var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
             className,
           )}
           {...props}
@@ -71,7 +71,7 @@ function ContextMenuLabel({
     <ContextMenuPrimitive.GroupLabel
       data-slot="context-menu-label"
       data-inset={inset}
-      className={cn("ui-menu-label py-1 text-xs font-medium text-muted-foreground", className)}
+      className={cn("ui-menu-label", className)}
       {...props}
     />
   )
@@ -91,10 +91,7 @@ function ContextMenuItem({
       data-slot="context-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn(
-        "group/context-menu-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 focus:*:[svg]:text-accent-foreground data-[variant=destructive]:*:[svg]:text-destructive",
-        className,
-      )}
+      className={cn("group/context-menu-item", actionMenuItemVariants(), className)}
       {...props}
     />
   )
@@ -116,23 +113,32 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubmenuTrigger
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      className={cn(
-        "flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants(), className)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon className="ui-menu-arrow ms-auto rtl:rotate-180" />
     </ContextMenuPrimitive.SubmenuTrigger>
   )
 }
 
-function ContextMenuSubContent({ ...props }: React.ComponentProps<typeof ContextMenuContent>) {
+function ContextMenuSubContent({
+  className,
+  alignOffset,
+  sideOffset,
+  ...props
+}: React.ComponentProps<typeof ContextMenuContent>) {
   return (
     <ContextMenuContent
       data-slot="context-menu-sub-content"
-      className="shadow-menu"
+      className={cn(
+        "ui-submenu",
+        alignOffset === undefined && "ui-align-submenu",
+        sideOffset === undefined && "ui-join-submenu",
+        className,
+      )}
+      alignOffset={alignOffset ?? 0}
+      sideOffset={sideOffset ?? 0}
       side="right"
       {...props}
     />
@@ -152,16 +158,13 @@ function ContextMenuCheckboxItem({
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
-      className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       checked={checked}
       {...props}
     >
       <span className="pointer-events-none absolute end-(--ui-menu-item-gutter)">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -185,15 +188,12 @@ function ContextMenuRadioItem({
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       data-inset={inset}
-      className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       {...props}
     >
       <span className="pointer-events-none absolute end-(--ui-menu-item-gutter)">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -205,7 +205,7 @@ function ContextMenuSeparator({ className, ...props }: ContextMenuPrimitive.Sepa
   return (
     <ContextMenuPrimitive.Separator
       data-slot="context-menu-separator"
-      className={cn("ui-menu-divider h-px bg-border", className)}
+      className={cn("ui-menu-divider", className)}
       {...props}
     />
   )
@@ -215,10 +215,7 @@ function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-normal text-muted-foreground group-focus/context-menu-item:text-accent-foreground",
-        className,
-      )}
+      className={cn("ui-menu-shortcut", className)}
       {...props}
     />
   )

@@ -183,6 +183,137 @@ try {
     }
   }
 
+  // The archive has no open menu. These are the ActionMenu layout constants
+  // and the menuTheme() palette from its matching Linear build.
+  const expectLinearMenu = async (target, retina, dark) => {
+    await target.goto(origin + "/components/dropdown-menu")
+    await choose("linear", target)
+    const mode = dark ? "Dark" : "Light"
+    if ((await target.locator("html").evaluate((el) => el.classList.contains("dark"))) !== dark) {
+      await target.getByRole("button", { name: mode, exact: true }).click()
+    }
+    const surface = '[data-slot="dropdown-menu-content"]'
+    const menu = target.locator(surface)
+    await target.getByRole("button", { name: "Open menu" }).click()
+    // Base UI removes the starting style on the next frame, starting the transition.
+    await target.locator(surface + "[data-open]:not([data-starting-style])").waitFor()
+    await settle(target)
+    await expectStyle(
+      surface,
+      {
+        width: "175px",
+        height: retina ? "177px" : "178px",
+        borderWidth: retina ? "0.5px" : "1px",
+        borderColor: dark
+          ? retina
+            ? "lch(25.68 1.93 272)"
+            : "lch(21.36 1.93 272)"
+          : retina
+            ? "lch(91.9 0 282)"
+            : "lch(90.55 0 282)",
+        borderRadius: "12px",
+        padding: "0px 0px 6px",
+        backgroundColor: dark ? "lch(12.72 0.85 272)" : "lch(100 0 282)",
+      },
+      target,
+    )
+    await expectStyle(
+      ".ui-menu-label",
+      {
+        fontSize: "12px",
+        fontWeight: "500",
+        padding: "8px 14px",
+        color: dark ? "lch(64.714 1.425 272)" : "lch(40 1 282)",
+      },
+      target,
+    )
+    const rows = menu.locator(".ui-menu-label, .ui-menu-item, .ui-menu-divider")
+    assert.deepEqual(await rowGeometry(rows, 6), [
+      { top: 0, height: 30 },
+      { top: 30, height: 32 },
+      { top: 62, height: 32 },
+      { top: 94, height: 32 },
+      { top: 126, height: 12 },
+      { top: 138, height: 32 },
+    ])
+    const divider = await menu.locator(".ui-menu-divider").evaluate((el) => {
+      const s = getComputedStyle(el, "::after")
+      return [s.borderBottomWidth, s.borderBottomColor]
+    })
+    assert.deepEqual(divider, [
+      retina ? "0.5px" : "1px",
+      dark
+        ? retina
+          ? "lch(20.28 1.93 272)"
+          : "lch(17.04 1.93 272)"
+        : retina
+          ? "lch(91.9 0 282)"
+          : "lch(97.3 0 282)",
+    ])
+    const duplicate = menu.getByRole("menuitem", { name: "Duplicate" })
+    await duplicate.hover()
+    const content = await duplicate.evaluate((row) => {
+      const icon = row.querySelector("svg").getBoundingClientRect()
+      const label = document.createRange()
+      label.selectNodeContents(row.lastChild)
+      const left = row.getBoundingClientRect().left
+      return [icon.left - left, icon.width, label.getBoundingClientRect().left - left]
+    })
+    assert.deepEqual(content, [14, 16, 38], "Icon inset, icon width and label inset")
+    await expectStyle(
+      ".ui-menu-item:not([data-highlighted])",
+      {
+        color: dark ? "lch(91.1785 1.425 272)" : "lch(20 1 282)",
+      },
+      target,
+    )
+    await expectStyle(
+      ".ui-menu-item[data-highlighted]",
+      {
+        fontSize: "13px",
+        fontWeight: "450",
+        lineHeight: "normal",
+        padding: "0px 18px 0px 14px",
+        color: dark ? "lch(100 0 272)" : "lch(10 0 282)",
+      },
+      target,
+    )
+    const highlight = (row) =>
+      row.evaluate((item) => {
+        const s = getComputedStyle(item, "::before")
+        return {
+          color: s.backgroundColor,
+          left: s.left,
+          right: s.right,
+          height: s.height,
+          radius: s.borderRadius,
+        }
+      })
+    const active = {
+      color: dark ? "lch(20.82 1.3 272)" : "lch(95 0 282)",
+      left: "6px",
+      right: "6px",
+      height: "32px",
+      radius: "8px",
+    }
+    assert.deepEqual(await highlight(duplicate), active)
+    await target.keyboard.press("ArrowDown")
+    const share = menu.getByRole("menuitem", { name: "Share" })
+    assert.deepEqual(await highlight(share), active)
+    await target.keyboard.press("ArrowRight")
+    const sub = target.locator(".ui-submenu")
+    await target.locator(".ui-submenu[data-open]:not([data-starting-style])").waitFor()
+    await settle(target)
+    const trigger = await share.boundingBox()
+    const child = await sub.getByRole("menuitem").first().boundingBox()
+    assert.equal(child.y, trigger.y, "First submenu row aligns with the trigger")
+    assert.equal((await sub.boundingBox()).x, trigger.x + trigger.width - 2)
+    await target.keyboard.press("Escape")
+    await sub.waitFor({ state: "hidden" })
+    await target.keyboard.press("Escape")
+    await menu.waitFor({ state: "hidden" })
+  }
+
   await page.goto(origin)
   assert.equal(await picker.inputValue(), "linear")
   await expectLinearCatalog(page, "1px", "lch(9.84 1.48 272)", "lch(95.24 0 282)")
@@ -209,6 +340,7 @@ try {
       '[data-slot="sidebar-menu-button"]',
       5,
     )
+    for (const dark of [true, false]) await expectLinearMenu(dense, true, dark)
   } finally {
     await retina.close()
   }
@@ -369,6 +501,8 @@ try {
   await page.getByText("Unsubmitted", { exact: true }).waitFor()
 
   // Menu portals live under body, outside the component stage.
+  for (const dark of [true, false]) await expectLinearMenu(page, false, dark)
+  await choose("chatgpt")
   await page.goto(origin + "/components/dropdown-menu")
   await page.getByRole("button", { name: "Open menu" }).click()
   await expectStyle('[role="menu"]', {

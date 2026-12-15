@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
@@ -38,7 +38,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn(
             overlayVariants({ surface: "menu" }),
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-[min(var(--ui-menu-width),var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
             className,
           )}
           {...props}
@@ -63,7 +63,7 @@ function DropdownMenuLabel({
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn("ui-menu-label py-1 text-xs font-medium text-muted-foreground", className)}
+      className={cn("ui-menu-label", className)}
       {...props}
     />
   )
@@ -83,10 +83,7 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn(
-        "group/dropdown-menu-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-[variant=destructive]:*:[svg]:text-destructive",
-        className,
-      )}
+      className={cn("group/dropdown-menu-item", actionMenuItemVariants(), className)}
       {...props}
     />
   )
@@ -108,34 +105,36 @@ function DropdownMenuSubTrigger({
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
-      className={cn(
-        "flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants(), className)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon className="ui-menu-arrow ms-auto rtl:rotate-180" />
     </MenuPrimitive.SubmenuTrigger>
   )
 }
 
 function DropdownMenuSubContent({
   align = "start",
-  alignOffset = -3,
+  alignOffset,
   side = "right",
-  sideOffset = 0,
+  sideOffset,
   className,
   ...props
 }: React.ComponentProps<typeof DropdownMenuContent>) {
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn(overlayVariants({ surface: "menu" }), "w-auto min-w-36", className)}
+      className={cn(
+        "ui-submenu",
+        alignOffset === undefined && "ui-align-submenu",
+        sideOffset === undefined && "ui-join-submenu",
+        className,
+      )}
       align={align}
-      alignOffset={alignOffset}
+      alignOffset={alignOffset ?? 0}
       side={side}
-      sideOffset={sideOffset}
+      sideOffset={sideOffset ?? 0}
       {...props}
     />
   )
@@ -154,10 +153,7 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       checked={checked}
       {...props}
     >
@@ -166,7 +162,7 @@ function DropdownMenuCheckboxItem({
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -190,10 +186,7 @@ function DropdownMenuRadioItem({
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
-      className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       {...props}
     >
       <span
@@ -201,7 +194,7 @@ function DropdownMenuRadioItem({
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -213,7 +206,7 @@ function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("ui-menu-divider h-px bg-border", className)}
+      className={cn("ui-menu-divider", className)}
       {...props}
     />
   )
@@ -223,10 +216,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-normal text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
-        className,
-      )}
+      className={cn("ui-menu-shortcut", className)}
       {...props}
     />
   )
