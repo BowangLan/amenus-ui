@@ -238,7 +238,7 @@
     --ui-cursor: default;
 
     /* Field boundaries and selection controls */
-    --ui-field: var(--background);
+    --ui-field: var(--card);
     --ui-field-radius: var(--ui-picker-radius);
     --ui-field-gutter: 12px;
     --ui-field-gap: 6px;

@@ -104,7 +104,7 @@
     --ui-feedback-duration: 150ms;
     --ui-focus-width: 2px;
     --ui-focus-offset: 2px;
-    --ui-field: var(--background);
+    --ui-field: var(--card);
     --ui-field-gutter: var(--ui-control-gutter);
     --ui-field-gap: var(--ui-control-gap);
     --ui-field-icon: var(--ui-icon);
