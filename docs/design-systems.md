@@ -246,6 +246,39 @@ Open **System map** in the catalog or go directly to `/system-map/button`. Selec
 
 The docs build indexes `base.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
 
+## Review downstream impact
+
+Use **Impact** on the homepage to start with a change in layers 1–3 and see where it can surface in layer 4 and in compositions. From **System map**, follow the impact links under **Source references**. For example, open [ChatGPT checkbox sizing](http://localhost:3000/impact/--ui-check?profile=chatgpt&scheme=light) and compare the checkboxes in Launch checklist with the choices in Workspace setup. Switch to **Components** for standalone examples and other previews that compose the affected primitives. Open a title to inspect its source or use the component iteration controls.
+
+Search for a property, recipe hook, foundation export or component ID. Selecting an item opens its own detail route and preserves your sidebar search and position. The URL records the item, profile, scheme and selected view. **Neutral base** exercises the fallback contract with no matching profile.
+
+The fixed header shows **Derived from** and **Derived values**. Open **Values** to see the source declaration and follow chains in either direction. For example, in [Linear’s control radius](http://localhost:3000/impact/--ui-control-radius?profile=linear&scheme=light&view=values), follow `--radius` upstream or `--ui-picker-radius` downstream. Paths show one route to each match. A path ending in `preview` identifies a dependency of the example alone.
+
+### Try a value
+
+Use the header to preview a color, change a length or duration and its unit, adjust font weight, choose a cursor, or try a preset or CSS expression for a font, line height, filter, margin or shadow. The current valid override applies throughout Impact, including open menus. Switch views to compare the same edit in different examples. **Reset** restores the original styling. Changing items, profiles or schemes also clears the edit. Overrides stay out of source files, storage and shared URLs.
+
+Inline theme aliases compile into their source property, so the editor identifies and changes that property for the preview. For a scoped role with several declarations the editor starts with one example and applies the override across scopes. The Values view lists the original declarations. A value absent in this profile can be inspected by switching profiles.
+
+### Compare a change
+
+From the workspace root, use the same item and options before and after editing. Replace the capture names on subsequent runs to preserve prior results.
+
+```sh
+pnpm impact list sidebar
+pnpm impact --ui-sidebar-gap --profile chatgpt
+pnpm impact --ui-sidebar-gap --profile chatgpt --capture rows-before
+# Edit the profile, then run
+pnpm impact --ui-sidebar-gap --profile chatgpt --capture rows-after --compare rows-before
+```
+
+Open the printed `index.html` under `apps/web/dist-impact/rows-after/`. Review changes side by side. Turn on **Difference overlay** and **Actual pixels** to spot fine strokes or one-pixel shifts. Unchanged pixels appear black. The report compares PNG bytes and lists added or removed matches. A changed image is a prompt for review. Compare with the same browser and fonts. The command builds production CSS and uses Playwright offline with a fixed date and reduced motion. Set `CHROME_PATH` to override the local browser. No running server is required.
+
+- Omit `--profile` to review the neutral base and all five profiles. Both schemes run by default. Use `--scheme light` or `--scheme dark` for a focused pass. Try `--width 375` for wrapping and `--scale 2` for density-dependent borders.
+- Try `pnpm impact .ui-solid`, `pnpm impact controlSizes` or `pnpm -s impact --primary --json`. Use `pnpm impact all` for global changes and when removing or renaming an item. Capture names are local and ignored by Git.
+- Source matching is conservative. Selector combinations, cascade precedence and dynamic variants may produce extra matches or hide effects. New helper or selector patterns may need index support. For uncertain coverage, compare **All previews**. Check the gallery and the individual stages at real sizes, including narrow cards, long labels and adjacent controls.
+- Resting captures miss interactions. Exercise keyboard focus, hover, press, selected and disabled states, open popups and validate forms as relevant. Check icon and baseline alignment, shared edges, touch targets, clipping, contrast and shadows. Compare reference measurements and run `pnpm test:systems` alongside the visual review.
+
 ## Add a profile
 
 Import `@amenus/ui/core.css` (or `@amenus/ui/globals.css`), then load your profile stylesheet after it. [base.css](../packages/ui/src/styles/base.css) provides neutral defaults on `:root` for every token and `--ui-*` role, so a custom profile only needs to declare the values it changes. Keep tokens and roles in `@layer base` (so unlayered `:root` consumer overrides still win) and component refinements in `@layer components` (so utility classes still win):

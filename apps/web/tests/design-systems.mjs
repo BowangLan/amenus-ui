@@ -1,37 +1,15 @@
+import { checkImpact } from "./impact.mjs"
 import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
-import { fileURLToPath, pathToFileURL } from "node:url"
-import { chromium } from "playwright-core"
+import { pathToFileURL } from "node:url"
+import { launch, docsPage as createPage, origin } from "./docs-page.mjs"
 import { checkSystemMap } from "./system-map.mjs"
 import { checkCatalog } from "./catalog-geometry.mjs"
 
 // Run against the production CSS, including Tailwind's class detection and layer order.
 // No server, network access, or private reference archives are needed.
-const origin = "http://localhost"
 const errors = []
-
-// Emulating deviceScaleFactor alone changes media queries, but Chrome still
-// rounds fractional border widths to the host's physical pixel grid.
-const launch = (scale) =>
-  chromium.launch({
-    ...(process.env.CHROME_PATH
-      ? { executablePath: process.env.CHROME_PATH }
-      : { channel: "chrome" }),
-    args: [`--force-device-scale-factor=${scale}`],
-  })
-
-async function docsPage(browser, deviceScaleFactor) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor })
-  page.on("pageerror", (error) => errors.push(error.message))
-  page.setDefaultTimeout(5000)
-  await page.route("**/*", (route) => {
-    const url = new URL(route.request().url())
-    if (url.origin !== origin) return route.abort()
-    const path = url.pathname.startsWith("/assets/") ? url.pathname : "/index.html"
-    return route.fulfill({ path: fileURLToPath(new URL("../dist" + path, import.meta.url)) })
-  })
-  return page
-}
+const docsPage = (browser, scale) => createPage(browser, scale, errors)
 
 // Compare the same layout roles in the built catalog and the original captures.
 // No account identifiers, row labels, or archive paths are stored in fixtures.
@@ -1098,6 +1076,7 @@ try {
   await checkCatalog(page, origin, expectStyle)
   await checkSystemMap(page, origin)
   await checkBlocks(page, origin)
+  await checkImpact(page, origin)
 
   // An application can introduce a third profile without a React branch.
   const openTestProfile = async (id) => {

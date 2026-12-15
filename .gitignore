@@ -10,3 +10,6 @@ coverage/
 
 # Generated shadcn payloads
 /apps/web/public/r/
+
+# Local visual review captures
+/apps/web/dist-impact/

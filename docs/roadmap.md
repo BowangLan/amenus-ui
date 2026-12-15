@@ -137,7 +137,9 @@ All 16 blocks use shared variants for control sizing, interaction states and typ
 
 ### Docs recipes
 
-- [ ] [System map](design-systems.md#explore-the-system-map) — **In progress**. Original docs page at `/system-map` linking the component catalog, shared recipes, profile roles, and tokens. Indexes `base.css`, `core.css`, `recipes.css`, unified `profiles/*.css`, Base UI `state.slot` and `state.sidebar` hooks, compound profile selectors, and transitive variant helpers. Indexes layout spacing roles from the shared source and has no registry item.
+- [ ] [Impact](design-systems.md#review-downstream-impact) — **In progress**. Original docs workflow at `/impact` and `/impact/<item>`. Reuses the system map index to trace shared styles and foundation helpers to live component examples, blocks and docs surfaces. Each item has its own detail route with a fixed header, upstream and downstream value links, and temporary typed overrides with reset. The color editor uses [react-colorful](https://github.com/omgovich/react-colorful) inside the shared Popover for continuous color and opacity adjustments. Sidebar navigation reuses the loaded index. The local `pnpm impact` command lists paths and compares screenshots. No registry item.
+
+- [ ] [System map](design-systems.md#explore-the-system-map) — **In progress**. Original docs page at `/system-map` linking the component catalog, shared recipes, profile roles, and tokens. Indexes `base.css`, `core.css`, `recipes.css`, unified `profiles/*.css`, Base UI `state.slot` and `state.sidebar` hooks, compound profile selectors, and transitive variant helpers. Indexes layout spacing roles from the shared source and links the selected dependencies to Impact. No registry item.
 
 - [ ] [Toolbar and navbar sizing](design-systems.md#align-controls-in-a-toolbar-or-navbar) — **In progress**. Shared Amenus UI `toolbarVariants` recipe previewed in the catalog header, component navigation, and iteration toolbar. Custom links using `ui-toolbar-item` share button spacing and use navigation corners.
 

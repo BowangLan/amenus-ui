@@ -1,3 +1,4 @@
+import { previewSources } from "./index-previews.ts"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { parse, type Container, type Rule } from "postcss"
@@ -16,7 +17,7 @@ import { systems } from "./src/components/showcase/design-systems.ts"
 
 type Properties = Record<string, string>
 type Recipes = Record<string, string[]>
-type OverrideRule = { groups: string[][]; refs: string[] }
+type OverrideRule = { groups: string[][]; refs: string[]; impactRefs: string[] }
 
 const hookPattern = /\.ui-[\w-]+|\[data-(?:slot|sidebar)="[\w-]+"\]/g
 const modifierHooks = new Set([
@@ -157,6 +158,7 @@ function sharedClasses(source: string) {
   if (/import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/lib\/foundation"/.test(source)) {
     classes.push(toolbarVariants(), ...Object.values(controlSizes))
   }
+  if (source.includes("controlLayout")) classes.push("ui-control-icon")
   if (source.includes("controlLayout") || classes.some((value) => value.includes("ui-field")))
     classes.push(...Object.values(controlSizes))
   for (const surface of ["menu", "list", "dialog", "popover"] as const) {
@@ -199,15 +201,25 @@ function sharedClasses(source: string) {
   return classes.join(" ")
 }
 
-function indexSources(watch: (path: string) => void) {
+export function indexSources(watch: (path: string) => void = () => {}) {
   const root = fileURLToPath(new URL("../../packages/ui/src/", import.meta.url))
-  const read = (path: string) => {
-    watch(root + path)
-    return readFileSync(root + path, "utf8")
+  const read = (path: string, dir = root) => {
+    watch(dir + path)
+    return readFileSync(dir + path, "utf8")
   }
   const tokens = new Set<string>()
   const roles = new Set<string>()
   const base: Properties = {}
+  const values: Record<string, Properties> = { neutral: {} }
+  const darkValues: Record<string, Properties> = { neutral: {} }
+  const retina: Record<string, Properties> = {}
+  const retinaDark: Record<string, Properties> = {}
+  const scopedValues: Record<string, Recipes> = { neutral: {} }
+  function recordScoped(system: string, name: string, value: string) {
+    const table = (scopedValues[system] ??= {})
+    const choices = (table[name] ??= [])
+    if (!choices.includes(value)) choices.push(value)
+  }
   const profiles: Record<string, Properties> = {}
   const profileSheets = new Map<string, ReturnType<typeof parse>>()
 
@@ -216,6 +228,7 @@ function indexSources(watch: (path: string) => void) {
     if (layer.params !== "base") return
     layer.walkRules((rule) => {
       for (const [prop, value] of Object.entries(declarations(rule))) {
+        values.neutral![prop] = value
         if (isRoleProp(prop)) {
           base[prop] = value
           roles.add(prop)
@@ -229,6 +242,8 @@ function indexSources(watch: (path: string) => void) {
   // 2. Parse unified profile stylesheets (optional for custom profiles).
   for (const system of Object.keys(systems)) {
     profiles[system] = {}
+    values[system] = {}
+    darkValues[system] = {}
     const relPath = `styles/profiles/${system}.css`
     if (!existsSync(root + relPath)) continue
     const profileSheet = parse(read(relPath))
@@ -237,7 +252,11 @@ function indexSources(watch: (path: string) => void) {
       if (layer.params === "base") {
         layer.walkRules((rule) => {
           const isDark = rule.selector.includes(".dark")
-          for (const [prop, value] of Object.entries(declarations(rule))) {
+          const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
+          const table = dense ? (isDark ? retinaDark : retina) : isDark ? darkValues : values
+          const props = declarations(rule)
+          Object.assign((table[system] ??= {}), props)
+          for (const [prop, value] of Object.entries(props)) {
             if (isRoleProp(prop)) {
               roles.add(prop)
               if (!isDark) profiles[system]![prop] = value
@@ -250,6 +269,7 @@ function indexSources(watch: (path: string) => void) {
         // Collect scoped --ui-* custom properties defined inside @layer components.
         layer.walkDecls(/^--ui-/, (decl) => {
           roles.add(decl.prop)
+          recordScoped(system, decl.prop, decl.value)
           if (!Object.hasOwn(profiles[system]!, decl.prop) && !Object.hasOwn(base, decl.prop)) {
             profiles[system]![decl.prop] = decl.value
           }
@@ -262,12 +282,16 @@ function indexSources(watch: (path: string) => void) {
   const recipesSheet = parse(read("styles/recipes.css"))
   recipesSheet.walkDecls(/^--ui-/, (decl) => {
     roles.add(decl.prop)
+    recordScoped("neutral", decl.prop, decl.value)
   })
 
   // Follow the package's Tailwind aliases as well as explicit var() references.
   const utilities: Recipes = {}
-  parse(read("styles/core.css")).walkAtRules("theme", (theme) => {
+  const themeValues: Properties = {}
+  const core = parse(read("styles/core.css"))
+  core.walkAtRules("theme", (theme) => {
     for (const [prop, value] of Object.entries(declarations(theme))) {
+      themeValues[prop] = value
       const name = prop
         .replace(/--line-height$/, "")
         .replace(/^--font-weight-/, "")
@@ -283,18 +307,26 @@ function indexSources(watch: (path: string) => void) {
           ]
       for (const prefix of prefixes) {
         const key = prefix + "-" + name
-        ;(utilities[key] ??= []).push(...(value.match(/--[\w-]+/g) ?? []))
+        ;(utilities[key] ??= []).push(prop)
       }
     }
   })
-  function refs(text: string) {
+  function refs(text: string, includeTheme = false) {
     const result = new Set(text.match(/--[\w-]+/g))
     for (const word of text.match(/[a-z][\w-]+/g) ?? []) {
       if (Object.hasOwn(utilities, word)) utilities[word]?.forEach((ref) => result.add(ref))
     }
-    return [...result].filter((ref) => tokens.has(ref) || roles.has(ref))
+    if (!includeTheme) {
+      for (const ref of result) {
+        themeValues[ref]?.match(/--[\w-]+/g)?.forEach((name) => result.add(name))
+      }
+    }
+    return [...result].filter(
+      (ref) =>
+        tokens.has(ref) || roles.has(ref) || (includeTheme && Object.hasOwn(themeValues, ref)),
+    )
   }
-  function collectRuleRefs(block: Container) {
+  function collectRuleRefs(block: Container, includeTheme = false) {
     const body: string[] = []
     block.walkDecls((decl) => {
       if (isRoleProp(decl.prop)) body.push(decl.prop)
@@ -303,22 +335,30 @@ function indexSources(watch: (path: string) => void) {
     block.walkAtRules("apply", (at) => {
       body.push(at.params)
     })
-    return refs(body.join(" "))
+    return refs(body.join(" "), includeTheme)
   }
 
   // Index top-level selectors and include their nested states. This is a
   // source reference map, not an attempt to simulate the browser cascade.
   const selectors: Recipes = {}
+  const impactRecipes: Recipes = {}
+  const globalRefs: string[] = []
+  core.walkAtRules("layer", (layer) => {
+    if (layer.params === "base") globalRefs.push(...collectRuleRefs(layer, true))
+  })
   function addRule(key: string, values: string[], target = selectors) {
-    if (!values.length) return
     target[key] = [...new Set([...(target[key] ?? []), ...values])]
   }
-  recipesSheet.walkAtRules("utility", (rule) => addRule("." + rule.params, collectRuleRefs(rule)))
+  recipesSheet.walkAtRules("utility", (rule) => {
+    addRule("." + rule.params, collectRuleRefs(rule))
+    addRule("." + rule.params, collectRuleRefs(rule, true), impactRecipes)
+  })
   recipesSheet.walkRules((rule) => {
     if (rule.parent?.type !== "atrule" || rule.parent.name !== "layer") return
     const values = collectRuleRefs(rule)
-    if (!values.length) return
+    const impactRefs = collectRuleRefs(rule, true)
     for (const group of selectorHookGroups(rule.selector)) {
+      for (const key of group) addRule(key, impactRefs, impactRecipes)
       const owners = group.filter((hook) => !modifierHooks.has(hook))
       const targets = owners.length > 0 ? owners : group
       for (const key of targets) addRule(key, values)
@@ -332,7 +372,8 @@ function indexSources(watch: (path: string) => void) {
     const indexRefinement = (rule: Rule) => {
       const groups = selectorHookGroups(rule.selector)
       const values = collectRuleRefs(rule)
-      if (groups.length > 0 && values.length > 0) rules.push({ groups, refs: values })
+      if (groups.length)
+        rules.push({ groups, refs: values, impactRefs: collectRuleRefs(rule, true) })
     }
     profileSheet.walkAtRules("layer", (layer) => {
       if (layer.params !== "components") return
@@ -350,12 +391,18 @@ function indexSources(watch: (path: string) => void) {
     overrides[system] = rules
   }
 
-  const components: Record<
-    string,
-    { imports: string[]; helpers: string[]; recipes: Recipes; overrides: Recipes }
-  > = {}
-  for (const file of readdirSync(root + "components").filter((file) => file.endsWith(".tsx"))) {
-    const source = read("components/" + file)
+  // Follow internal foundation dependencies as well as imports in consumers.
+  const foundation = read("lib/foundation.ts").replace(/\/\/.*$/gm, "")
+  const helpers: Recipes = {}
+  const helperNames = [...foundation.matchAll(/^export (?:const|function) (\w+)/gm)]
+  for (const [i, match] of helperNames.entries()) {
+    const body = foundation.slice(match.index, helperNames[i + 1]?.index)
+    helpers[match[1]!] = helperNames
+      .map((entry) => entry[1]!)
+      .filter((name) => name !== match[1] && new RegExp("\\b" + name + "\\b").test(body))
+  }
+
+  function inspect(source: string) {
     const classes = sharedClasses(source) + " " + source
     const recipes: Recipes = {}
     const keys = new Set([
@@ -369,13 +416,18 @@ function indexSources(watch: (path: string) => void) {
       if (selectors[name]?.length) recipes[name] = selectors[name]
     }
     const scoped: Recipes = {}
+    const refinements: Recipes = {}
+    const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
     for (const system of Object.keys(systems)) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
-        if (rule.groups.some((group) => group.every((hook) => keys.has(hook)))) {
-          for (const ref of rule.refs) matched.add(ref)
-        }
+        const groups = rule.groups.filter((group) => group.every((hook) => keys.has(hook)))
+        if (!groups.length) continue
+        for (const hook of groups.flat()) hooks.add(hook)
+        ;(refinements[system] ??= []).push(...rule.impactRefs)
+        for (const ref of rule.refs) matched.add(ref)
       }
+      refinements[system] = [...new Set(refinements[system])]
       scoped[system] = [...matched]
     }
     const helpers =
@@ -387,12 +439,59 @@ function indexSources(watch: (path: string) => void) {
     if (helpers.includes("joinedControlEdges")) recipes.joinedControlEdges = []
     const direct = refs(classes)
     if (direct.length) recipes["Utilities"] = direct
-    const imports = [...source.matchAll(/from "@amenus\/ui\/components\/([\w-]+)"/g)].map(
+    const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(
       (match) => match[1]!,
     )
-    components[file.slice(0, -4)] = { imports, helpers, recipes, overrides: scoped }
+    return {
+      imports,
+      helpers,
+      recipes,
+      overrides: scoped,
+      hooks: [...hooks],
+      direct: refs(classes, true),
+      refinements,
+    }
   }
-  return { base, profiles, components, tokens: [...tokens] }
+  function scan(dir: string) {
+    return Object.fromEntries(
+      readdirSync(root + dir)
+        .filter((file) => file.endsWith(".tsx"))
+        .map((file) => [file.slice(0, -4), inspect(read(dir + "/" + file))]),
+    )
+  }
+  const components = scan("components")
+  const blocks = scan("blocks")
+  const docsDir = fileURLToPath(new URL("./src/components/showcase/", import.meta.url))
+  const docs = {
+    catalog: inspect(read("home-page.tsx", docsDir)),
+    stage: inspect(read("component-detail-page.tsx", docsDir)),
+  }
+  const previews = Object.fromEntries(
+    readdirSync(docsDir)
+      .filter((file) => file.endsWith(".tsx"))
+      .flatMap((file) => {
+        const source = read(file, docsDir)
+        return source.includes("ShowcaseItem[]")
+          ? previewSources(source).map(([id, body]) => [id, inspect(body)])
+          : []
+      }),
+  )
+  const impact = {
+    previews,
+    docs,
+    retina,
+    retinaDark,
+    scopedValues,
+    roles: [...roles],
+    values,
+    darkValues,
+    themeValues,
+    globalRefs,
+    helpers,
+    recipes: impactRecipes,
+    blocks,
+  }
+  return { base, profiles, components, tokens: [...tokens], impact }
 }
 
 export type SystemMap = ReturnType<typeof indexSources>

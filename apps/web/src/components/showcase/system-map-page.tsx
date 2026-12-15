@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
+import { impactUrl } from "../../lib/impact"
 import data from "virtual:system-map"
 import { ALL_ITEMS, getCategoryLabel, getItemById, type ShowcaseItem } from "./index"
 import { SystemPicker } from "./system-picker"
@@ -376,6 +377,25 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
       <footer className="map-inspector">
         <div>
           <h2>Source references</h2>
+          <nav aria-label="Inspect impact" className="flex flex-wrap gap-2">
+            Impact
+            {[item.id, ...component.helpers, recipe, role, token]
+              .filter(
+                (name, i, all) =>
+                  name &&
+                  ![direct, "Utilities", "Profile styles"].includes(name) &&
+                  all.indexOf(name) === i,
+              )
+              .map((name) => (
+                <a
+                  key={name}
+                  className="underline underline-offset-2"
+                  href={impactUrl(name, system, dark)}
+                >
+                  {name}
+                </a>
+              ))}
+          </nav>
           <p>
             <code>{item.id}.tsx</code>
             {recipe && (

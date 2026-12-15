@@ -13,6 +13,9 @@ export function SystemPicker({ onChange }: { onChange?: (id: string) => void }) 
         onChange?.(event.currentTarget.value)
       }}
     >
+      {document.documentElement.dataset.designSystem === "neutral" && (
+        <NativeSelectOption value="neutral">Neutral base</NativeSelectOption>
+      )}
       {Object.entries(systems).map(([id, label]) => (
         <NativeSelectOption key={id} value={id}>
           {label}

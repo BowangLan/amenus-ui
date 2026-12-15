@@ -6,6 +6,7 @@ import {
   Layers,
   Moon,
   Network,
+  Workflow,
   Search,
   Sun,
   ArrowLeft,
@@ -241,6 +242,15 @@ export function HomePage({ block, onMap, dark, onToggleTheme, navigate }: HomePa
                 </InputGroupAddon>
               </InputGroup>
             )}
+            <a
+              href={"/impact?scheme=" + (dark ? "dark" : "light")}
+              className={buttonVariants({ variant: "ghost" })}
+              aria-label="Impact"
+              title="Impact"
+            >
+              <Workflow />
+              <span className="hidden lg:inline">Impact</span>
+            </a>
             <Button variant="ghost" onClick={onMap} aria-label="System map" title="System map">
               <Network />
               <span className="hidden sm:inline">System map</span>

@@ -7,6 +7,7 @@ import { HomePage } from "./components/showcase/home-page"
 import { blocks } from "./components/showcase/blocks"
 import { getItemById } from "./components/showcase/index"
 
+const ImpactPage = lazy(() => import("./components/showcase/impact-page"))
 const SystemMapPage = lazy(() => import("./components/showcase/system-map-page"))
 
 function getComponentIdFromPath(pathname: string): string | null {
@@ -15,21 +16,22 @@ function getComponentIdFromPath(pathname: string): string | null {
 }
 
 export function App() {
-  const [pathname, setPathname] = useState(() => window.location.pathname)
+  const [route, setRoute] = useState(() => location.pathname + location.search)
+  const [pathname = "/", search] = route.split("?")
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"))
 
   useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname)
+    const onPopState = () => setRoute(location.pathname + location.search)
     window.addEventListener("popstate", onPopState)
     return () => window.removeEventListener("popstate", onPopState)
   }, [])
 
-  const navigate = useCallback((nextPath: string) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState(null, "", nextPath)
-    }
-    setPathname(nextPath)
-    window.scrollTo({ top: 0 })
+  const navigate = useCallback((nextPath: string, replace = false) => {
+    if (location.pathname + location.search === nextPath) return
+    if (replace) history.replaceState(null, "", nextPath)
+    else history.pushState(null, "", nextPath)
+    setRoute(nextPath)
+    if (!replace && !nextPath.startsWith("/impact")) window.scrollTo({ top: 0 })
   }, [])
 
   const toggleTheme = useCallback(() => {
@@ -43,11 +45,20 @@ export function App() {
   const selectedId = getComponentIdFromPath(pathname)
   const selectedItem = selectedId ? getItemById(selectedId) : undefined
 
+  const impactRoute = /^\/impact(?:\/([^/]+))?\/?$/.exec(pathname)
   const mapRoute = /^\/system-map(?:\/([^/]+))?\/?$/.exec(pathname)
   return (
     <TooltipProvider>
       <Toaster>
-        {mapRoute ? (
+        {impactRoute ? (
+          <Suspense fallback={<p className="p-4">Loading impact…</p>}>
+            <ImpactPage
+              navigate={navigate}
+              search={search}
+              item={decodeURIComponent(impactRoute[1] ?? "--ui-space-section")}
+            />
+          </Suspense>
+        ) : mapRoute ? (
           <Suspense fallback={<p className="p-4">Loading system map…</p>}>
             <SystemMapPage
               item={getItemById(mapRoute[1] ?? "") ?? getItemById("button")!}

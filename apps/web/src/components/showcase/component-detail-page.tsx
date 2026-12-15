@@ -212,26 +212,38 @@ export function ComponentDetailPage({
                 dir={dir}
                 className="ui-content-frame overflow-x-auto rounded-xl bg-background"
               >
-                {item.variants && item.variants.length > 0 ? (
-                  item.variants.map((variant) => (
-                    <div
-                      key={variant.label}
-                      className={`ui-content-divider last:border-b-0 ${PADDING_CLASSES[padding].className}`}
-                    >
-                      <div className="text-muted-foreground mb-4 text-xs font-medium">
-                        {variant.label}
-                      </div>
-                      {variant.render()}
-                    </div>
-                  ))
-                ) : (
-                  <div className={PADDING_CLASSES[padding].className}>{item.render?.()}</div>
-                )}
+                <ComponentExamples item={item} padding={padding} />
               </div>
             </DirectionProvider>
           </div>
         </section>
       </main>
     </div>
+  )
+}
+
+export function ComponentExamples({
+  item,
+  padding = "compact",
+}: {
+  item: ShowcaseItem
+  padding?: PaddingPreset
+}) {
+  return (
+    <>
+      {item.variants && item.variants.length > 0 ? (
+        item.variants.map((variant) => (
+          <div
+            key={variant.label}
+            className={`ui-content-divider last:border-b-0 ${PADDING_CLASSES[padding].className}`}
+          >
+            <div className="text-muted-foreground mb-4 text-xs font-medium">{variant.label}</div>
+            {variant.render()}
+          </div>
+        ))
+      ) : (
+        <div className={PADDING_CLASSES[padding].className}>{item.render?.()}</div>
+      )}
+    </>
   )
 }
