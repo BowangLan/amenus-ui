@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
 import { CheckIcon, CopyIcon } from "lucide-react"

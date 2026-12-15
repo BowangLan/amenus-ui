@@ -49,7 +49,7 @@ export function pickerTriggerVariants({ size }: { size?: FieldSize } = {}) {
     size,
     surface: "picker",
     className:
-      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
+      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
   })
 }
 

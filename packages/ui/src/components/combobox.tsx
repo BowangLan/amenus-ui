@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"
@@ -122,7 +122,7 @@ function ComboboxContent({
           data-chips={!!anchor}
           className={cn(
             overlayVariants({ surface: "list" }),
-            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:border-(--ui-combobox-search-border) *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0",
             className,
           )}
           {...props}

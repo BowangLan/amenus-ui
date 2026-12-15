@@ -13,7 +13,8 @@
     "typecheck": "turbo typecheck",
     "doctor": "react-doctor . --project '*' --verbose --no-score --no-supply-chain",
     "test:systems": "pnpm --filter @amenus/docs test:systems",
-    "check": "pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check": "pnpm check:architecture && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
   },
   "devDependencies": {
     "oxfmt": "0.80.0",

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 

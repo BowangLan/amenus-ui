@@ -1,6 +1,6 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"

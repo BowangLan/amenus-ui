@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { fieldVariants } from "@amenus/ui/lib/foundation"
 
 import { buttonVariants, type Button } from "@amenus/ui/components/button"

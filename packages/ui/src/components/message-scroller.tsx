@@ -5,7 +5,7 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@shadcn/react/message-scroller"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
 import { ArrowDownIcon } from "lucide-react"

@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import type { ComponentProps } from "react"
-import { twMerge } from "tailwind-merge"
+import { cn } from "@amenus/ui/lib/utils"
 
 const statusBadgeVariants = cva(
   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
@@ -8,8 +8,8 @@ const statusBadgeVariants = cva(
     variants: {
       tone: {
         neutral: "bg-muted text-muted-foreground",
-        success: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
-        warning: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+        success: "bg-(color:--success)/12 text-(color:--success)",
+        warning: "bg-(color:--warning)/12 text-(color:--warning)",
       },
     },
     defaultVariants: { tone: "neutral" },
@@ -22,7 +22,7 @@ export function StatusBadge({ children, className, tone, ...props }: StatusBadge
   return (
     <span
       data-slot="status-badge"
-      className={twMerge(statusBadgeVariants({ tone }), className)}
+      className={cn(statusBadgeVariants({ tone }), className)}
       {...props}
     >
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />

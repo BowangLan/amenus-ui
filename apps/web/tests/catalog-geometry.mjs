@@ -6,6 +6,7 @@ const sizes = {
   linear: { xs: 20, sm: 24, default: 28, lg: 32 },
   notion: { xs: 20, sm: 24, default: 28, lg: 32 },
   chatgpt: { xs: 24, sm: 32, default: 36, lg: 40 },
+  luma: { xs: 24, sm: 30, default: 38, lg: 44 },
 }
 
 function measureControls(stage, heights) {
@@ -46,7 +47,14 @@ function measureControls(stage, heights) {
       control.matches(".ui-control-icon") ||
       (innerWidth < 640 && control.matches("[data-slot=pagination-link]"))
     if (height !== expected || (square && (width !== expected || style.paddingInline !== "0px"))) {
-      failures.push({ slot: control.dataset.slot, size, expected, height, width })
+      failures.push({
+        slot: control.dataset.slot,
+        size,
+        expected,
+        height,
+        width,
+        paddingInline: style.paddingInline,
+      })
     }
     if (control.matches(".ui-picker") && control.scrollHeight > control.clientHeight) {
       failures.push({
@@ -66,6 +74,7 @@ const corners = {
   linear: { action: "9999px", picker: "8px", field: "8px" },
   notion: { action: "6px", picker: "6px", field: "6px" },
   chatgpt: { action: "8px", picker: "8px", field: "8px" },
+  luma: { action: "9999px", picker: "8px", field: "8px" },
 }
 
 function defaultControl(system, role = "picker") {
@@ -73,6 +82,13 @@ function defaultControl(system, role = "picker") {
     linear: { paddingInline: "10px", borderWidth: "1px", fontSize: "12px", lineHeight: "normal" },
     chatgpt: { paddingInline: "12px", borderWidth: "0px", fontSize: "14px", lineHeight: "14px" },
     notion: { paddingInline: "8px", borderWidth: "1px", fontSize: "14px", lineHeight: "16.8px" },
+    luma: {
+      paddingInline: "14px",
+      gap: "8px",
+      borderWidth: "1px",
+      fontSize: "16px",
+      lineHeight: "16px",
+    },
   }
   return {
     height: sizes[system].default + "px",
@@ -84,16 +100,19 @@ function defaultControl(system, role = "picker") {
 }
 
 async function checkNavigation(page, id, system, check) {
-  const standard = defaultControl(system)
-  if (system === "notion") standard.borderWidth = "0px"
-  const icon = { ...standard, paddingInline: "0px", width: standard.height }
-  const glyph = { width: { linear: "14px", notion: "16px", chatgpt: "18px" }[system] }
-  if (id === "menubar") await check("[data-slot=menubar-trigger]", standard)
+  const luma = system === "luma"
+  const standard = defaultControl(system, luma ? "action" : "picker")
+  const toolbarItem = { ...standard, ...((system === "notion" || luma) && { borderWidth: "0px" }) }
+  const ghostAction = { ...standard, ...(system === "notion" && { borderWidth: "0px" }) }
+  const icon = { ...ghostAction, paddingInline: "0px", width: standard.height }
+  const ellipsis = { ...toolbarItem, paddingInline: "0px", width: standard.height }
+  const glyph = { width: { linear: "14px", notion: "16px", chatgpt: "18px", luma: "16px" }[system] }
+  if (id === "menubar") await check("[data-slot=menubar-trigger]", toolbarItem)
   if (id === "navigation-menu") {
     const trigger = "[data-slot=navigation-menu-trigger]"
-    await check(trigger, standard)
+    await check(trigger, toolbarItem)
     await check(trigger + " svg", glyph)
-    await check("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", standard)
+    await check("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", toolbarItem)
     await page.locator(trigger).press("Enter")
     const link = "[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]"
     await check(link, { padding: "8px", borderRadius: "6px" })
@@ -106,13 +125,14 @@ async function checkNavigation(page, id, system, check) {
     await page.keyboard.press("Escape")
   }
   if (id === "pagination") {
-    await check('[aria-label="Go to previous page"]', standard)
-    await check('[aria-label="Go to next page"]', standard)
+    await check('[aria-label="Go to previous page"]', ghostAction)
+    await check('[aria-label="Go to next page"]', ghostAction)
     await check("[data-slot=pagination-link][aria-current=page]", {
-      ...icon,
-      borderWidth: defaultControl(system).borderWidth,
+      ...standard,
+      paddingInline: "0px",
+      width: standard.height,
     })
-    await check("[data-slot=pagination-ellipsis]", icon)
+    await check("[data-slot=pagination-ellipsis]", ellipsis)
   }
   if (id === "calendar") {
     const arrow = "[data-slot=calendar] nav button"
@@ -123,7 +143,7 @@ async function checkNavigation(page, id, system, check) {
 
 async function checkJoinedControls(page, id, system, check) {
   const group = id === "button-group" ? '[aria-label="Export format"]' : '[aria-label="Time range"]'
-  const standard = defaultControl(system)
+  const standard = defaultControl(system, system === "luma" ? "action" : "picker")
   const radius = standard.borderRadius
   await check(group + " > :first-child", {
     ...standard,
@@ -154,10 +174,12 @@ async function checkFields(system, expectStyle) {
     const chat = system === "chatgpt"
     const linear = system === "linear"
     const notion = system === "notion"
+    const luma = system === "luma"
     const radius = {
       linear: size === "sm" ? "6px" : "8px",
       chatgpt: compact ? "4px" : "8px",
       notion: compact ? "4px" : large ? "8px" : "6px",
+      luma: "8px",
     }[system]
     const gutter = regular
       ? standard.paddingInline
@@ -165,8 +187,9 @@ async function checkFields(system, expectStyle) {
           linear: "12px",
           chatgpt: compact ? "8px" : large ? "14px" : "12px",
           notion: compact ? "6px" : large ? "10px" : "8px",
+          luma: compact ? "8px" : large ? "18px" : "10px",
         }[system]
-    const pickerFont = linear ? "13px" : compact ? "12px" : "14px"
+    const pickerFont = linear ? "13px" : compact ? "12px" : luma && large ? "18px" : "14px"
     const font = chat && large ? "16px" : pickerFont
     const invite = `input[aria-label="Invite email (${size})"]`
     const group = `.ui-field-group:has([aria-label="Username (${size})"])`
@@ -183,7 +206,7 @@ async function checkFields(system, expectStyle) {
         ? { ...defaultControl(system, "action"), ...(notion && { borderWidth: "0px" }) }
         : {
             ...box,
-            borderRadius: linear ? corners[system].action : radius,
+            borderRadius: linear || luma ? corners[system].action : radius,
             ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
           },
     )
@@ -201,6 +224,7 @@ async function checkFields(system, expectStyle) {
       linear: "10px",
       chatgpt: compact ? "16px" : "18px",
       notion: compact ? "14px" : "16px",
+      luma: "16px",
     }[system]
     await expectStyle(`[aria-label="Team (${size})"] + svg`, { width: chevron })
     await expectStyle(`[aria-label="Access (${size})"] svg`, { width: chevron })
@@ -210,7 +234,8 @@ async function checkFields(system, expectStyle) {
         ...standard,
         // A native select reserves the trailing icon and gap inside its padding.
         paddingInline:
-          standard.paddingInline + { linear: " 26px", chatgpt: " 36px", notion: " 30px" }[system],
+          standard.paddingInline +
+          { linear: " 26px", chatgpt: " 36px", notion: " 30px", luma: " 38px" }[system],
       })
       continue
     }
@@ -253,6 +278,7 @@ async function checkMenu(page, id, system, expectStyle) {
       linear: isAction ? action : option,
       chatgpt: { height: "36px", borderRadius: "12px", paddingInlineStart: "10px", gap: "6px" },
       notion: { ...option, height: "30px" },
+      luma: { height: "32px", borderRadius: "4px", paddingInlineStart: "8px", gap: "8px" },
     }[system],
   )
   if (id === "dropdown-menu") {
@@ -278,7 +304,7 @@ async function checkMenu(page, id, system, expectStyle) {
     await expectStyle(".ui-menu-item > svg", { width: chat ? "20px" : "16px" })
     await expectStyle("[role=menuitemcheckbox] svg", { width: chat ? "18px" : "16px" })
     await expectStyle(".ui-menu-divider", {
-      margin: { linear: "0px", chatgpt: "8px", notion: "4px 0px" }[system],
+      margin: { linear: "0px", chatgpt: "8px", notion: "4px 0px", luma: "4px 0px" }[system],
     })
   }
   if (trigger) {
@@ -307,6 +333,7 @@ export async function checkCatalog(page, origin, expectStyle) {
       try {
         const chat = system === "chatgpt"
         const notion = system === "notion"
+        const luma = system === "luma"
         assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
         if (["menubar", "navigation-menu", "pagination", "calendar"].includes(id))
           await checkNavigation(page, id, system, check)
@@ -324,9 +351,19 @@ export async function checkCatalog(page, origin, expectStyle) {
             })
           await check(".ui-button.ui-radius-action", defaultControl(system, "action"))
           await check(".ui-button.ui-radius-picker", defaultControl(system, "picker"))
+          for (const size of ["xs", "sm", "lg"]) {
+            const dim = heights[size] + "px"
+            await check(`[aria-label="Add (${size})"]`, {
+              height: dim,
+              width: dim,
+              paddingInline: "0px",
+            })
+          }
         }
         if (id === "dropdown-menu" || id === "popover") {
-          await check(`[data-slot=${id}-trigger]`, { borderRadius: corners[system].picker })
+          await check(`[data-slot=${id}-trigger]`, {
+            borderRadius: luma ? corners[system].action : corners[system].picker,
+          })
         }
         if (id === "combobox") {
           const entry = { height: heights.default + "px", borderRadius: corners[system].field }
@@ -334,7 +371,7 @@ export async function checkCatalog(page, origin, expectStyle) {
           const trigger = '[data-slot=combobox-trigger][aria-label="Framework"]'
           await check(trigger, defaultControl(system))
           await check(trigger + " svg", {
-            width: { linear: "10px", chatgpt: "18px", notion: "16px" }[system],
+            width: { linear: "10px", chatgpt: "18px", notion: "16px", luma: "16px" }[system],
           })
           if (system === "linear")
             await expectStyle(trigger, { borderRadius: corners[system].picker }, page, "::after")
@@ -350,15 +387,18 @@ export async function checkCatalog(page, origin, expectStyle) {
         if (id === "input") await checkFields(system, check)
         if (id === "toggle") {
           await check('[aria-label="Default toggle"]', {
-            ...defaultControl(system),
-            ...(notion && { borderWidth: "0px" }),
+            ...defaultControl(system, luma ? "action" : "picker"),
+            ...((notion || luma) && { borderWidth: "0px" }),
           })
-          await check('[aria-label="Outline toggle"]', defaultControl(system))
+          await check(
+            '[aria-label="Outline toggle"]',
+            defaultControl(system, luma ? "action" : "picker"),
+          )
         }
         if (id === "tabs") {
           await check("[data-slot=tabs-list][data-variant=default] .ui-tab", {
             ...defaultControl(system),
-            ...(notion && { borderRadius: "9999px", borderWidth: "0px" }),
+            ...((notion || luma) && { borderRadius: "9999px", borderWidth: "0px" }),
           })
         }
         if (id === "select") {
@@ -377,7 +417,7 @@ export async function checkCatalog(page, origin, expectStyle) {
           await check(".ui-dialog:visible", {
             width: chat ? "450px" : "384px",
             padding: chat ? "20px" : "16px",
-            borderRadius: chat ? "16px" : "12px",
+            borderRadius: chat || luma ? "16px" : "12px",
           })
           await page.keyboard.press("Escape")
           await page.locator(".ui-dialog").first().waitFor({ state: "hidden" })
@@ -398,6 +438,7 @@ export async function checkCatalog(page, origin, expectStyle) {
               linear: { height: "24px", gap: "6px", paddingInline: "8px" },
               chatgpt: { height: "22px", gap: "4px", borderRadius: "2px", paddingInline: "6px" },
               notion: { height: "20px", gap: "4px", borderRadius: "4px", paddingInline: "6px" },
+              luma: { height: "24px", gap: "6px", borderRadius: "9999px", paddingInline: "8px" },
             }[system],
           )
         }
@@ -418,6 +459,11 @@ export async function checkCatalog(page, origin, expectStyle) {
               [24, 11],
               [32, 13],
             ],
+            luma: [
+              [18, 9],
+              [24, 11],
+              [32, 14],
+            ],
           }[system]
           for (const [i, size] of ["sm", "default", "lg"].entries()) {
             const [diameter, font] = avatars[i]
@@ -430,7 +476,7 @@ export async function checkCatalog(page, origin, expectStyle) {
         }
         if (id === "checkbox") {
           await check("[role=checkbox]", {
-            height: { linear: "14px", chatgpt: "18px", notion: "16px" }[system],
+            height: { linear: "14px", chatgpt: "18px", notion: "16px", luma: "16px" }[system],
             borderRadius: chat ? "2px" : "3px",
           })
         }

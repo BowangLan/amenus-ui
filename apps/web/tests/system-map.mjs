@@ -44,6 +44,41 @@ export async function checkSystemMap(page, origin) {
   await node(".ui-control-sm").click()
   await active("--ui-control-sm")
   assert.match(await node("--ui-control-sm").innerText(), /32px/)
+
+  // Parity assertions for slot, :where(...), transitive helper, and compound-selector indexing.
+  await search.fill("--ui-button-group-radius")
+  await node("button-group").click()
+  await active("button-group")
+  await active("--ui-button-group-radius")
+
+  await page.getByLabel("Design system", { exact: true }).selectOption("chatgpt")
+  await node("sidebar").click()
+  await active("sidebar")
+  assert.equal(await node("Profile styles").count(), 1)
+  await node("Profile styles").click()
+  await active("Profile styles")
+
+  await node("toggle-group").click()
+  await active("toggle-group")
+  assert.equal(await node(".ui-toggle").count(), 1)
+  await node(".ui-toggle").click()
+  await active(".ui-toggle")
+
+  await page.getByLabel("Design system", { exact: true }).selectOption("luma")
+  await node("button").click()
+  await active("button")
+  const buttonRecipes = page.locator('[aria-label="Recipes"] [data-node]')
+  const recipeCount = await buttonRecipes.count()
+  assert.ok(recipeCount > 0)
+  for (let i = 0; i < recipeCount; i++) {
+    await buttonRecipes.nth(i).click()
+    assert.equal(await node("--tag-brand").count(), 0)
+    assert.equal(await node("--tag-green").count(), 0)
+  }
+  await search.fill("--tag-brand")
+  assert.equal(await node("button").count(), 0)
+  await search.fill("")
+
   await page.setViewportSize({ width: 375, height: 812 })
   await node("direction").click()
   assert.equal(await page.locator('[aria-label="Recipes"] [data-node]').count(), 0)

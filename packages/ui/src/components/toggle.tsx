@@ -1,6 +1,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { controlLayout, intents } from "@amenus/ui/lib/foundation"
 
 const toggleVariants = cva(

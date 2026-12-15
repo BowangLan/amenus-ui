@@ -309,7 +309,7 @@ try {
       {
         width: "10px",
         right: "10px",
-        fill: dark ? "lch(64.805 1.65 272)" : "lch(40 1 282)",
+        color: dark ? "lch(64.805 1.65 272)" : "lch(40 1 282)",
       },
       target,
     )
@@ -881,6 +881,189 @@ try {
   await page.getByRole("button", { name: "LTR", exact: true }).click()
   await expectStyle(horizontal + " > button", { borderRadius: "0px 8px 8px 0px" })
 
+  // Targeted regression checks for audit defects.
+  const boxShadowOf = (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).boxShadow)
+  const bgOf = (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+
+  // 1. ChatGPT InputGroup focus-visible & aria-invalid (header toolbar + standalone)
+  await page.goto(origin)
+  await choose("chatgpt")
+  const headerSearchIdle = await boxShadowOf(searchGroup)
+  await page.getByRole("searchbox", { name: "Search components" }).focus()
+  const headerSearchFocus = await boxShadowOf(searchGroup)
+  assert.match(headerSearchFocus, /0px 0px 0px 1px inset/)
+  assert.notEqual(headerSearchFocus, headerSearchIdle)
+  await page.locator(searchGroup).hover()
+  assert.equal(await boxShadowOf(searchGroup), headerSearchFocus)
+  await page.mouse.move(0, 0)
+
+  // 2. ChatGPT SidebarMenuButton :focus-visible
+  await page.locator('[data-slot="sidebar-menu-button"]').first().focus()
+  await page.keyboard.press("Tab")
+  await expectStyle('[data-slot="sidebar-menu-button"]:focus-visible', {
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "-2px",
+    boxShadow: "none",
+  })
+
+  await openPreview(page, "chatgpt", "input", true)
+  const standaloneGroup = '.ui-field-group:has([aria-label="Username (default)"])'
+  const standaloneGroupInput = page.locator('[aria-label="Username (default)"]')
+  const standaloneIdle = await boxShadowOf(standaloneGroup)
+  await standaloneGroupInput.focus()
+  const standaloneFocus = await boxShadowOf(standaloneGroup)
+  assert.match(standaloneFocus, /0px 0px 0px 1px inset/)
+  assert.notEqual(standaloneFocus, standaloneIdle)
+  await page.locator(standaloneGroup).hover()
+  assert.equal(await boxShadowOf(standaloneGroup), standaloneFocus)
+  await page.mouse.move(0, 0)
+  await standaloneGroupInput.evaluate((el) => {
+    el.setAttribute("aria-invalid", "true")
+    el.blur()
+  })
+  const standaloneInvalid = await boxShadowOf(standaloneGroup)
+  assert.match(standaloneInvalid, /0px 0px 0px 1px inset/)
+  assert.notEqual(standaloneInvalid, standaloneIdle)
+  assert.notEqual(standaloneInvalid, standaloneFocus)
+  await page.locator(standaloneGroup).hover()
+  assert.equal(await boxShadowOf(standaloneGroup), standaloneInvalid)
+  await page.mouse.move(0, 0)
+  const invalidInput = `${stage}input[aria-invalid="true"]`
+  const invalidInputShadow = await boxShadowOf(invalidInput)
+  assert.match(invalidInputShadow, /0px 0px 0px 1px inset/)
+  await page.locator(invalidInput).first().hover()
+  assert.equal(await boxShadowOf(invalidInput), invalidInputShadow)
+  await page.mouse.move(0, 0)
+
+  // 3. ChatGPT TabsTrigger inactive vs active font weight
+  await openPreview(page, "chatgpt", "tabs", true)
+  await expectStyle(`${stage}[data-slot="tabs-trigger"]:not([data-active])`, {
+    fontWeight: "400",
+  })
+  await expectStyle(`${stage}[data-slot="tabs-trigger"][data-active]`, { fontWeight: "500" })
+
+  // 4. ChatGPT Button outline & ghost intent="danger" hover/active
+  await openPreview(page, "chatgpt", "button", true)
+  const neutralOutline = stage + ".ui-outline:not(.ui-danger)"
+  const dangerOutline = stage + ".ui-outline.ui-danger"
+  const dangerOutlineRestShadow = await boxShadowOf(dangerOutline)
+  await page.locator(neutralOutline).first().hover()
+  const neutralOutlineHoverShadow = await boxShadowOf(neutralOutline)
+  const neutralOutlineHoverBg = await bgOf(neutralOutline)
+  await page.locator(dangerOutline).first().hover()
+  const dangerOutlineHoverShadow = await boxShadowOf(dangerOutline)
+  const dangerOutlineHoverBg = await bgOf(dangerOutline)
+  assert.equal(dangerOutlineHoverShadow, dangerOutlineRestShadow)
+  assert.notEqual(dangerOutlineHoverShadow, neutralOutlineHoverShadow)
+  assert.notEqual(dangerOutlineHoverBg, neutralOutlineHoverBg)
+  await page.mouse.down()
+  const dangerOutlineActiveBg = await bgOf(dangerOutline)
+  assert.notEqual(dangerOutlineActiveBg, dangerOutlineHoverBg)
+  assert.notEqual(dangerOutlineActiveBg, "rgba(0, 0, 0, 0)")
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+
+  const neutralGhost = stage + ".ui-ghost:not(.ui-danger)"
+  await page.locator(neutralGhost).first().hover()
+  const neutralGhostHoverBg = await bgOf(neutralGhost)
+  await page.mouse.down()
+  const neutralGhostActiveBg = await bgOf(neutralGhost)
+  await page.mouse.move(0, 0)
+  await page.mouse.up()
+  await page.evaluate(() => {
+    const btn = document.createElement("button")
+    btn.type = "button"
+    btn.dataset.testGhostDanger = "true"
+    btn.className = "ui-button ui-ghost ui-danger"
+    btn.textContent = "Danger ghost"
+    document.querySelector('[aria-label="Live component stage"]').append(btn)
+  })
+  try {
+    const dangerGhost = '[data-test-ghost-danger="true"]'
+    await page.locator(dangerGhost).hover()
+    const dangerGhostHoverBg = await bgOf(dangerGhost)
+    assert.notEqual(dangerGhostHoverBg, neutralGhostHoverBg)
+    assert.notEqual(dangerGhostHoverBg, "rgba(0, 0, 0, 0)")
+    await page.mouse.down()
+    const dangerGhostActiveBg = await bgOf(dangerGhost)
+    assert.notEqual(dangerGhostActiveBg, neutralGhostActiveBg)
+    assert.notEqual(dangerGhostActiveBg, dangerGhostHoverBg)
+    await page.mouse.move(0, 0)
+    await page.mouse.up()
+  } finally {
+    await page.evaluate(() => document.querySelector('[data-test-ghost-danger="true"]')?.remove())
+  }
+
+  // 5. NavigationMenuContent link keyboard focus ring
+  await openPreview(page, "linear", "navigation-menu", true)
+  const navTrigger = page.locator('[data-slot="navigation-menu-trigger"]').first()
+  await navTrigger.focus()
+  await navTrigger.press("Enter")
+  const navPopupLink = '[data-slot="navigation-menu-content"] [data-slot="navigation-menu-link"]'
+  await page.locator(navPopupLink).first().waitFor({ state: "visible" })
+  for (let step = 0; step < 4; step++) {
+    await page.keyboard.press("Tab")
+    if ((await page.locator(navPopupLink + ":focus-visible").count()) > 0) break
+  }
+  const navFocusShadow = await boxShadowOf(navPopupLink + ":focus-visible")
+  assert.notEqual(navFocusShadow, "none")
+  assert.match(navFocusShadow, /1px/)
+  await page.keyboard.press("Escape")
+
+  // 6. Luma dark checked Switch thumb contrast
+  await openPreview(page, "luma", "switch", true)
+  await expectStyle(`${stage}[role="switch"][aria-checked="true"]`, {
+    backgroundColor: "rgb(255, 255, 255)",
+  })
+  const lumaThumbBg = await bgOf(
+    `${stage}[role="switch"][aria-checked="true"] [data-slot="switch-thumb"]`,
+  )
+  assert.notEqual(lumaThumbBg, "rgb(255, 255, 255)")
+
+  // 7. Linear dark --primary-active distinct from light
+  await openPreview(page, "linear", "button", false)
+  const linearLightPrimaryActive = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--primary-active").trim(),
+  )
+  assert.equal(linearLightPrimaryActive, "#454bad")
+  await openPreview(page, "linear", "button", true)
+  const linearDarkPrimaryActive = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--primary-active").trim(),
+  )
+  assert.equal(linearDarkPrimaryActive, "#585ec2")
+  assert.notEqual(linearDarkPrimaryActive, linearLightPrimaryActive)
+
+  // 8. Consumer unlayered :root override wins over @layer base profile tokens
+  await openPreview(page, "notion", "button", false)
+  assert.equal(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+    ),
+    "#2783de",
+  )
+  const consumerOverride = await page.addStyleTag({
+    content: ":root { --primary: rgb(1, 2, 3); }",
+  })
+  try {
+    assert.equal(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+      ),
+      "rgb(1, 2, 3)",
+    )
+  } finally {
+    await consumerOverride.evaluate((el) => el.remove())
+  }
+
   await checkCatalog(page, origin, expectStyle)
   await checkSystemMap(page, origin)
 
@@ -890,6 +1073,10 @@ try {
     await page.addStyleTag({
       content: `
         :root[data-design-system="test"] {
+          --radius: 0px;
+          --ui-panel-radius: 0px;
+          --ui-focus-width: 5px;
+          --ui-feedback-duration: 777ms;
           --ui-control: 42px;
           --ui-control-radius: 4px;
           --ui-action-radius: 21px;
@@ -914,15 +1101,40 @@ try {
   const control = { height: "42px", borderRadius: "7px", paddingInline: "17px", gap: "9px" }
   const command = { ...control, borderRadius: "21px" }
   await openTestProfile("input")
+  assert.deepEqual(
+    await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement)
+      return Object.fromEntries(
+        ["--raised-background", "--menu-background", "--thin-pixel", "--shadow-low"].map((name) => [
+          name,
+          style.getPropertyValue(name).trim(),
+        ]),
+      )
+    }),
+    {
+      "--raised-background": "",
+      "--menu-background": "",
+      "--thin-pixel": "",
+      "--shadow-low": "",
+    },
+  )
   const invite = '[aria-label="Invite email (default)"]'
   const group = '.ui-field-group:has([aria-label="Username (default)"])'
   await expectStyle(invite, { ...frame, paddingInline: "17px" })
   await expectStyle(invite + " + button", command)
-  await expectStyle(group, frame)
+  await expectStyle(group, { ...frame, transitionDuration: "0.777s, 0.777s" })
   await expectStyle(group + " [data-align=inline-start]", { paddingInlineStart: "17px" })
   await expectStyle(group + " input", { paddingInline: "9px 17px" })
   await expectStyle('[aria-label="Access (default)"]', control)
   await expectStyle('[aria-label="Team (default)"]', { ...control, paddingInline: "17px 40px" })
+  await openTestProfile("checkbox")
+  await expectStyle(`${stage}[role="checkbox"]`, { transitionDuration: "0.777s" })
+  await openTestProfile("dialog")
+  await page.locator(`${stage}button`).first().click()
+  await expectStyle(".ui-dialog:visible", { borderRadius: "0px" })
+  await page.keyboard.press("Escape")
+  await openTestProfile("alert")
+  await expectStyle(`${stage}.ui-alert`, { borderRadius: "0px" })
   await openTestProfile("navigation-menu")
   await expectStyle("[data-slot=navigation-menu-trigger]", control)
   await expectStyle("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", control)
@@ -938,6 +1150,9 @@ try {
   await expectStyle(action, command)
   await expectStyle(stage + ".ui-radius-action", command)
   await expectStyle(stage + ".ui-radius-picker", control)
+  await page.locator(action).first().focus()
+  await page.keyboard.press("Tab")
+  await expectStyle(stage + ".ui-button:focus-visible", { outlineWidth: "5px" })
   const outline = stage + ".ui-button.ui-outline"
   await page.locator(outline).first().hover()
   await expectStyle(outline, { textDecorationLine: "underline" })

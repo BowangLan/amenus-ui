@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {

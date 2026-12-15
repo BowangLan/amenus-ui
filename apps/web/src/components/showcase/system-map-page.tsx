@@ -48,7 +48,7 @@ function resolve(refs: string[], profile: Record<string, string>) {
 }
 
 function buildCatalog(system: string) {
-  const profile = { ...data.profiles.linear, ...data.profiles[system] }
+  const profile = { ...data.base, ...data.profiles[system] }
   return ALL_ITEMS.map((item) => {
     const source = data.components[item.id]!
     const recipes = { ...source.recipes }
@@ -189,7 +189,7 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
   )
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState({ id: item.id, recipe: "", role: "", token: "" })
-  const catalog = catalogs[system] ?? catalogs.linear!
+  const catalog = catalogs[system] ?? Object.values(catalogs)[0]!
   const component = catalog.find((entry) => entry.id === item.id)!
   const { profile, branches } = component
   const current = selection.id === item.id ? selection : null
@@ -343,7 +343,7 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
                   <small>Bypasses profile roles</small>
                 </>
               ) : (
-                <Property name={name} value={value(name)} />
+                <Property name={name} value={value(name) || profile[name] || ""} />
               )}
             </button>
           ))}

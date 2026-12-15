@@ -1,7 +1,7 @@
 /* The inset frame is conditional on both the desktop breakpoint and sidebar variant. */
 @utility ui-inset-panel {
   margin: var(--ui-sidebar-inset);
-  margin-left: 0;
+  margin-inline-start: 0;
   border: var(--ui-sidebar-border) solid var(--ui-content-border);
   border-radius: var(--ui-sidebar-radius);
   box-shadow: var(--ui-sidebar-shadow);
@@ -24,11 +24,11 @@
     @apply bg-muted;
   }
   [data-slot="table-head"] {
-    @apply font-medium text-foreground first:rounded-l-lg last:rounded-r-lg;
+    @apply font-medium text-foreground first:rounded-s-lg last:rounded-e-lg;
   }
   [data-slot="table-head"],
   [data-slot="table-cell"] {
-    @apply px-2 first:pl-4 last:pr-4;
+    @apply px-2 first:ps-4 last:pe-4;
   }
 
   .ui-item-muted {
@@ -119,6 +119,7 @@
   }
   .ui-tab {
     --control-radius: var(--ui-tab-radius);
+    font-weight: var(--ui-medium);
   }
   .ui-toggle,
   .ui-button:where([aria-pressed]) {
@@ -185,16 +186,16 @@
     --ui-picker-text: var(--ui-control-text);
   }
   :where(.ui-button, .ui-toggle).ui-control-xs {
-    padding-inline: 6px;
-    gap: 4px;
+    --ui-control-gutter: 6px;
+    --ui-control-gap: 4px;
   }
   :where(.ui-button, .ui-toggle).ui-control-sm {
-    padding-inline: 8px;
-    gap: 4px;
+    --ui-control-gutter: 8px;
+    --ui-control-gap: 4px;
   }
   :where(.ui-button, .ui-toggle).ui-control-lg {
-    padding-inline: 12px;
-    font-size: var(--ui-text);
+    --ui-control-gutter: 12px;
+    --ui-control-text: var(--ui-text);
   }
   .ui-control-icon {
     width: var(--control-height);
@@ -218,8 +219,8 @@
     border-radius: min(var(--control-radius), var(--control-height) / 2);
   }
 
-  /* Resolve intent locally so a button inside a warning alert stays independent. */
-  :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab) {
+  /* Resolve intent locally so controls inside a warning/danger alert stay independent. */
+  :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
     --intent: initial;
     --intent-ink: initial;
     --on-intent: initial;
@@ -233,6 +234,8 @@
     --intent: var(--foreground);
     --intent-ink: var(--foreground);
     --on-intent: var(--background);
+    --intent-hover: color-mix(in oklab, var(--intent) 85%, var(--background));
+    --intent-pressed: color-mix(in oklab, var(--intent) 72%, var(--background));
   }
   .ui-accent {
     --intent: var(--primary);
@@ -366,6 +369,41 @@
     @apply pointer-events-none size-(--ui-field-icon) text-muted-foreground;
     inset-inline-end: var(--ui-picker-gutter);
   }
+  .ui-field-group {
+    background-color: var(--ui-field);
+    &:hover:not(:has([data-slot="input-group-control"]:focus-visible)) {
+      border-color: var(--ui-field-hover);
+    }
+    &:has([data-slot="input-group-control"]:focus-visible):not(
+        :has([popover] [data-slot="input-group-control"]:focus-visible)
+      ) {
+      border-color: var(--ui-field-focus);
+      box-shadow: 0 0 0 var(--ui-field-ring) color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+    &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])) {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 1px
+        light-dark(
+          color-mix(in oklab, var(--destructive) 20%, transparent),
+          color-mix(in oklab, var(--destructive) 40%, transparent)
+        );
+    }
+  }
+  .ui-toolbar
+    .ui-field-group:has([data-slot="input-group-control"]:focus-visible):not(
+      :has([popover] [data-slot="input-group-control"]:focus-visible)
+    ) {
+    box-shadow: inset 0 0 0 var(--ui-field-ring) var(--ui-field-focus);
+  }
+  [data-slot="combobox-content"] > [data-slot="input-group"] {
+    border-color: var(--ui-combobox-search-border);
+    background-color: color-mix(in oklab, var(--input) 30%, transparent);
+    box-shadow: none;
+    &:focus-within {
+      border-color: inherit;
+      box-shadow: none;
+    }
+  }
   .ui-entry {
     padding-inline: var(--ui-field-gutter);
     background-color: var(--ui-field);
@@ -374,6 +412,13 @@
     }
     &::placeholder {
       color: var(--ui-placeholder);
+    }
+  }
+  .ui-entry,
+  .ui-picker {
+    &[aria-invalid="true"] {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--destructive) 20%, transparent);
     }
   }
   .ui-field > .ui-field {
@@ -603,18 +648,27 @@
     margin: var(--ui-menu-divider-margin);
   }
 
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"] {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--sidebar-ring);
+    }
+  }
+
   .ui-switch {
-    --track: 18px;
-    --inset: 1px;
+    --_switch-track: 18px;
+    --_switch-inset: 1px;
     width: 32px;
-    height: var(--track);
+    height: var(--_switch-track);
     background-color: light-dark(
       var(--input),
       color-mix(in oklab, var(--foreground) 25%, transparent)
     );
-    transition: background-color 150ms;
+    transition: background-color var(--ui-feedback-duration);
     &[data-size="sm"] {
-      --track: 14px;
+      --_switch-track: 14px;
       width: 24px;
     }
     &[data-checked] {
@@ -625,15 +679,16 @@
     }
     & [data-slot="switch-thumb"] {
       position: absolute;
-      inset-inline-start: var(--inset);
-      height: calc(var(--track) - 2 * var(--inset));
+      inset-inline-start: var(--_switch-inset);
+      height: calc(var(--_switch-track) - 2 * var(--_switch-inset));
       aspect-ratio: 1;
-      background-color: #fff;
+      background-color: var(--ui-switch-thumb, #fff);
       box-shadow: var(--control-shadow);
-      transition: inset-inline-start 150ms;
+      transition: inset-inline-start var(--ui-feedback-duration);
     }
     &[data-checked] [data-slot="switch-thumb"] {
-      inset-inline-start: calc(100% - var(--track) + var(--inset));
+      inset-inline-start: calc(100% - var(--_switch-track) + var(--_switch-inset));
+      background-color: var(--ui-switch-thumb-checked, var(--ui-switch-thumb, #fff));
     }
   }
 }

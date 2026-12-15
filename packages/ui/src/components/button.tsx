@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { controlLayout, surfaceVariants } from "@amenus/ui/lib/foundation"
 
 const buttonVariants = cva(

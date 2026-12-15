@@ -1,0 +1,227 @@
+/* Neutral base contract. Profiles override any subset inside @layer base. */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* Neutral palette & elevation */
+    --background: light-dark(#fff, #09090b);
+    --foreground: light-dark(#18181b, #fafafa);
+    --card: light-dark(#fff, #18181b);
+    --card-foreground: var(--foreground);
+    --popover: light-dark(#fff, #18181b);
+    --popover-foreground: var(--foreground);
+    --primary: light-dark(#18181b, #fafafa);
+    --primary-foreground: light-dark(#fafafa, #18181b);
+    --primary-hover: color-mix(in oklab, var(--primary) 88%, var(--primary-foreground));
+    --primary-active: color-mix(in oklab, var(--primary) 78%, var(--primary-foreground));
+    --secondary: light-dark(#f4f4f5, #27272a);
+    --secondary-foreground: light-dark(#18181b, #fafafa);
+    --muted: light-dark(#f4f4f5, #27272a);
+    --muted-foreground: light-dark(#71717a, #a1a1aa);
+    --accent: light-dark(#f4f4f5, #27272a);
+    --accent-foreground: light-dark(#18181b, #fafafa);
+    --destructive: light-dark(#dc2626, #f87171);
+    --danger-solid: #dc2626;
+    --success: light-dark(#15803d, #4ade80);
+    --success-solid: #16a34a;
+    --warning: light-dark(#a16207, #facc15);
+    --warning-solid: #eab308;
+    --border: light-dark(#e4e4e7, #27272a);
+    --input: light-dark(#e4e4e7, #ffffff26);
+    --ring: light-dark(#18181b, #d4d4d8);
+    --control-hover: light-dark(#e4e4e7, #3f3f46);
+    --selected: color-mix(in oklab, var(--primary) 12%, transparent);
+    --icon: light-dark(#71717a, #a1a1aa);
+    --control-shadow: 0 1px 2px light-dark(#0000000d, #00000040);
+    --popup-shadow:
+      0 4px 12px -4px light-dark(#0002, #0006), 0 12px 32px -8px light-dark(#0001, #0008);
+    --chart-1: #2563eb;
+    --chart-2: #0891b2;
+    --chart-3: #16a34a;
+    --chart-4: #eab308;
+    --chart-5: #dc2626;
+    --sidebar: light-dark(#fafafa, #18181b);
+    --sidebar-foreground: light-dark(#3f3f46, #d4d4d8);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: light-dark(#f4f4f5, #27272a);
+    --sidebar-accent-foreground: light-dark(#18181b, #fafafa);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+
+    /* Shared radii & typography */
+    --radius: 8px;
+    --ui-radius-sm: 4px;
+    --ui-radius-md: 6px;
+    --ui-sans:
+      ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    --ui-mono:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+      monospace;
+    --ui-text-xs: 0.75rem;
+    --ui-text-xs-leading: 1rem;
+    --ui-text: 0.875rem;
+    --ui-leading: 1.25rem;
+    --ui-body-text: var(--ui-text);
+    --ui-body-leading: var(--ui-leading);
+    --ui-weight: 400;
+    --ui-medium: 500;
+    --ui-semibold: 600;
+
+    /* Control density, label rhythm and icon scale */
+    --ui-control-xs: 20px;
+    --ui-control-sm: 24px;
+    --ui-control: 28px;
+    --ui-control-lg: 32px;
+    --ui-control-text: 14px;
+    --ui-control-leading: normal;
+    --ui-control-gutter: 10px;
+    --ui-control-gap: 6px;
+    --ui-control-radius: var(--radius);
+    --ui-control-border: var(--input);
+    --ui-icon: 14px;
+    --ui-icon-sm: 12px;
+    --ui-icon-lg: 16px;
+
+    /* Corner roles */
+    --ui-action-radius: var(--ui-control-radius);
+    --ui-picker-radius: var(--ui-control-radius);
+    --ui-popup-trigger-radius: var(--ui-picker-radius);
+    --ui-toggle-radius: var(--ui-picker-radius);
+    --ui-tab-radius: var(--ui-picker-radius);
+    --ui-navigation-radius: var(--ui-picker-radius);
+    --ui-button-group-radius: var(--ui-picker-radius);
+
+    /* Default action hierarchy and interaction feedback */
+    --ui-action: var(--primary);
+    --ui-action-hover: var(--primary-hover);
+    --ui-action-active: var(--primary-active);
+    --ui-action-fg: var(--primary-foreground);
+    --ui-ghost-fg: var(--muted-foreground);
+    --ui-link: var(--ring);
+    --ui-feedback-duration: 150ms;
+    --ui-focus-width: 2px;
+    --ui-focus-offset: 2px;
+    --ui-cursor: pointer;
+
+    /* Field boundaries and selection controls */
+    --ui-field: var(--background);
+    --ui-field-radius: var(--ui-picker-radius);
+    --ui-field-gutter: 12px;
+    --ui-field-gap: 6px;
+    --ui-field-icon: var(--ui-icon);
+    --ui-picker-gutter: var(--ui-control-gutter);
+    --ui-picker-gap: 8px;
+    --ui-picker-caret-width: 10px;
+    --ui-field-ring: 1px;
+    --ui-field-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
+    --ui-field-focus: var(--ring);
+    --ui-placeholder: var(--muted-foreground);
+    --ui-combobox-chips-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
+    --ui-combobox-search-border: color-mix(in oklab, var(--input) 30%, transparent);
+    --ui-choice-border: color-mix(in oklab, var(--foreground) 30%, transparent);
+    --ui-choice-hover: color-mix(in oklab, var(--foreground) 50%, transparent);
+    --ui-radio-selected: var(--primary);
+    --ui-radio-mark: var(--primary-foreground);
+    --ui-radio: 14px;
+    --ui-radio-indicator: 8px;
+    --ui-radio-gap: 8px;
+    --ui-slider-track: var(--input);
+    --ui-slider-range: var(--primary);
+    --ui-check: 14px;
+    --ui-check-radius: 3px;
+    --ui-switch-thumb: #fff;
+    --ui-switch-thumb-checked: var(--primary-foreground);
+    --ui-control-thumb: #fff;
+
+    /* Status, identity and supporting details */
+    --ui-badge-icon: 14px;
+    --ui-alert-gap: 8px;
+    --ui-avatar-overlap: 6px;
+    --ui-avatar-ring: 2px;
+    --ui-avatar-text: 11px;
+    --ui-avatar-text-sm: 9px;
+    --ui-avatar-text-lg: var(--ui-text);
+    --ui-scrollbar: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --ui-scrollbar-hover: color-mix(in oklab, var(--foreground) 35%, transparent);
+    --ui-scrollbar-active: color-mix(in oklab, var(--foreground) 45%, transparent);
+    --ui-avatar-sm: 18px;
+    --ui-avatar: 24px;
+    --ui-avatar-lg: 32px;
+    --ui-badge: 24px;
+    --ui-key: 18px;
+
+    /* Surface elevation, overlays and menus */
+    --ui-overlay-duration: 100ms;
+    --ui-panel-radius: 12px;
+    --ui-dialog-width: 384px;
+    --ui-dialog-gutter: 16px;
+    --ui-backdrop: #0006;
+    --ui-dialog-shadow: var(--popup-shadow);
+    --ui-dialog-radius: var(--ui-panel-radius);
+    --ui-popup-radius: var(--radius);
+    --ui-popup-ring: 1px;
+    --ui-menu-surface: var(--popover);
+    --ui-menu-shadow: var(--popup-shadow);
+    --ui-menu-filter: none;
+    --ui-menu-width: 175px;
+    --ui-menu-row: var(--ui-control);
+    --ui-menu-icon: var(--ui-icon);
+    --ui-menu-indicator: var(--ui-icon);
+    --ui-menu-item-gutter: 8px;
+    --ui-menu-item-gap: 8px;
+    --ui-menu-divider-margin: 4px -4px;
+    --ui-menu-padding: 4px;
+    --ui-menu-radius: 6px;
+    --ui-tooltip: var(--popover);
+    --ui-tooltip-fg: var(--popover-foreground);
+    --ui-tooltip-shadow: var(--popup-shadow);
+
+    /* List rhythm and navigation */
+    --ui-content-border: var(--border);
+    --ui-content-border-width: 1px;
+    --ui-row-hover: var(--accent);
+    --ui-row-hover-duration: var(--ui-feedback-duration);
+    --ui-row-height: 44px;
+    --ui-section-height: 36px;
+    --ui-toolbar-height: 44px;
+    --ui-sidebar-width: 244px;
+    --ui-sidebar-inset: 0px;
+    --ui-sidebar-border: 0px;
+    --ui-sidebar-shadow: none;
+    --ui-sidebar-radius: 0px;
+    --ui-sidebar-gutter: 12px;
+    --ui-sidebar-row: 28px;
+    --ui-sidebar-gap: 1px;
+    --ui-sidebar-start: 8px;
+    --ui-sidebar-end: 9px;
+    --ui-sidebar-item-fg: var(--sidebar-foreground);
+    --ui-sidebar-hover: var(--sidebar-accent);
+    --ui-sidebar-icon: currentColor;
+    --ui-sidebar-icon-size: var(--ui-icon);
+    --ui-sidebar-weight: var(--ui-medium);
+    --ui-sidebar-label: 12px;
+    --ui-sidebar-label-fg: var(--muted-foreground);
+
+    /* Conversation and composition */
+    --ui-reading-width: 68ch;
+    --ui-chat-text: var(--ui-text);
+    --ui-chat-leading: 20px;
+    --ui-message: var(--primary);
+    --ui-message-fg: var(--primary-foreground);
+    --ui-message-hover: var(--primary-hover);
+    --ui-message-width: 80%;
+    --ui-composer-surface: var(--background);
+    --ui-composer-radius: var(--radius);
+    --ui-composer-gutter: 4px;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  .light {
+    color-scheme: light;
+  }
+}

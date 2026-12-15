@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 
 function AspectRatio({
   ratio,

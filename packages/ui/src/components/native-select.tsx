@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@amenus/ui/lib/utils"
 import { controlSizes, fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 import { ChevronDownIcon } from "lucide-react"
 
@@ -23,7 +23,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
         data-size={size}
         className={cn(
           fieldVariants({ size, surface: "picker" }),
-          "block w-full min-w-0 appearance-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20",
+          "block w-full min-w-0 appearance-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
         )}
         {...props}
       />
