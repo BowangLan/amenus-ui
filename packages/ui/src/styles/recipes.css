@@ -20,6 +20,17 @@
     @apply rounded-xl bg-card text-card-foreground ring-1 ring-border;
   }
 
+  [data-slot="table-header"] th {
+    @apply bg-muted;
+  }
+  [data-slot="table-head"] {
+    @apply font-medium text-foreground first:rounded-l-lg last:rounded-r-lg;
+  }
+  [data-slot="table-head"],
+  [data-slot="table-cell"] {
+    @apply px-2 first:pl-4 last:pr-4;
+  }
+
   .ui-item-muted {
     @apply bg-muted/50;
   }

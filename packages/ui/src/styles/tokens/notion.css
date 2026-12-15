@@ -1,0 +1,68 @@
+/* Links 2 · Default view. The archive defines both :root and .notion-dark-theme. */
+:root[data-design-system="notion"] {
+  --background: light-dark(#fff, #191919);
+  --foreground: light-dark(#2c2c2b, #f0efed);
+  --muted: light-dark(#f9f8f7, #202020);
+  --muted-foreground: light-dark(#7d7a75, #ada9a3);
+  --icon: light-dark(#8e8b86, #ada9a3);
+  --card: light-dark(#fff, #202020);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --border: light-dark(#2a1c0012, #fffff315);
+  --input: light-dark(#1c13011c, #ffffeb1a);
+  --border-strong: light-dark(#1b150030, #fffceb4e);
+  --accent: light-dark(#211b170d, #ffffff0e);
+  --accent-foreground: var(--foreground);
+  --secondary: var(--accent);
+  --secondary-foreground: var(--foreground);
+  /* Notion scales the alpha of --ca-bacIntTra for filled hover and pointer down. */
+  --control-hover: rgb(from var(--accent) r g b / calc(alpha * 1.5));
+  --control-active: rgb(from var(--accent) r g b / calc(alpha * 2));
+  --selected: light-dark(#007cd718, #439bff3d);
+
+  /* Database New action: --c-bluBacAccPri and --c-bluTexInvPri. */
+  --primary: #2783de;
+  --primary-foreground: #f3f9fd;
+  --primary-hover: color-mix(in srgb, var(--primary) 92%, black);
+  --primary-active: color-mix(in srgb, var(--primary) 84%, black);
+  --ring: #2383e2;
+  --link: light-dark(#387dc9, #83abe1);
+  --success: light-dark(#37674c, #8bb79d);
+  --success-solid: #46a171;
+  --warning: light-dark(#836426, #d8c283);
+  --warning-solid: #d8a32f;
+  --destructive: light-dark(#cf5148, #e56458);
+  --danger-solid: #e56458;
+  --chart-1: var(--primary);
+  --chart-2: #b577d6;
+  --chart-3: var(--success-solid);
+  --chart-4: var(--warning-solid);
+  --chart-5: var(--danger-solid);
+
+  /* Database tags pair each hue's TexPri with its translucent BacTerTra. */
+  --tag-blue: light-dark(#0076d934, #51a6ff7e);
+  --tag-blue-text: light-dark(#264a72, #e5f2fc);
+  --tag-green: light-dark(#00602628, #71ffaf56);
+  --tag-green-text: light-dark(#2a533c, #e8f1ec);
+  --tag-yellow: light-dark(#d19c0048, #ffbc3575);
+  --tag-yellow-text: light-dark(#655121, #f9f3dc);
+  --tag-red: light-dark(#ce18002a, #ff746986);
+  --tag-red-text: light-dark(#6d3531, #fce9e7);
+  --tag-gray: light-dark(#1c13011c, #fffceb4e);
+  --tag-gray-text: light-dark(#494846, #f0efed);
+
+  --sidebar: var(--muted);
+  --sidebar-foreground: light-dark(#5f5e59, #bcbab6);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --control-shadow: 0 0 transparent;
+  --popup-shadow:
+    0 0 0 1px light-dark(#2a1c0012, #383836), 0 14px 28px -6px light-dark(#1919190d, #19191933),
+    0 2px 4px -1px light-dark(#19191907, #1919191e);
+  --tooltip: #2c2c2b;
+  --tooltip-text: #f0efed;
+}

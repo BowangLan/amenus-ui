@@ -4,7 +4,7 @@ A pnpm and Turborepo workspace for a shadcn component library using Base UI and 
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 
-Use the **Design system** picker to switch the catalog between Linear and ChatGPT. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
+Use the **Design system** picker to choose Linear, ChatGPT, or Notion in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
 
 ## Develop
 

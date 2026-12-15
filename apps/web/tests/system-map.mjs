@@ -25,6 +25,9 @@ export async function checkSystemMap(page, origin) {
     (await page.locator(".map-wires path").last().getAttribute("d")).split("M").length,
     4,
   )
+  await page.getByLabel("Design system", { exact: true }).selectOption("notion")
+  await active("--primary")
+  assert.match(await node("--primary").innerText(), /#2783de/i)
   await page.getByLabel("Design system", { exact: true }).selectOption("chatgpt")
   await active("--solid")
   const color = () => node("--solid").innerText()

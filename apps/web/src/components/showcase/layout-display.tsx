@@ -6,6 +6,7 @@ import {
   AccordionTrigger,
 } from "@amenus/ui/components/accordion"
 import { AspectRatio } from "@amenus/ui/components/aspect-ratio"
+import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Calendar } from "@amenus/ui/components/calendar"
 import {
@@ -416,17 +417,29 @@ export const layoutItems: ShowcaseItem[] = [
           <TableRow>
             <TableCell className="font-medium">Status Badge</TableCell>
             <TableCell>Foundations</TableCell>
-            <TableCell className="text-right">Published</TableCell>
+            <TableCell className="text-right">
+              <Badge variant="soft" intent="success">
+                Published
+              </Badge>
+            </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">Button</TableCell>
             <TableCell>Foundations</TableCell>
-            <TableCell className="text-right">In progress</TableCell>
+            <TableCell className="text-right">
+              <Badge variant="soft" intent="accent">
+                In progress
+              </Badge>
+            </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">Dialog</TableCell>
             <TableCell>Overlays</TableCell>
-            <TableCell className="text-right">In progress</TableCell>
+            <TableCell className="text-right">
+              <Badge variant="soft" intent="accent">
+                In progress
+              </Badge>
+            </TableCell>
           </TableRow>
         </TableBody>
       </Table>

@@ -1,0 +1,234 @@
+:root[data-design-system="notion"] {
+  --radius: 6px;
+  --ui-sans:
+    ui-sans-serif, -apple-system, system-ui, "Segoe UI Variable Display", "Segoe UI", Helvetica,
+    "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif,
+    "Segoe UI Emoji", "Segoe UI Symbol";
+  --ui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-text: 0.875rem;
+  --ui-leading: 1.3125rem;
+  --ui-body-text: 1rem;
+  --ui-body-leading: 1.5rem;
+  --ui-weight: 400;
+  --ui-semibold: 600;
+
+  /* Sidebar mini actions, page actions, database toolbar and search. */
+  --ui-control-xs: 20px;
+  --ui-control-sm: 24px;
+  --ui-control: 28px;
+  --ui-control-lg: 32px;
+  --ui-control-text: 14px;
+  --ui-control-leading: 1.2;
+  --ui-control-gutter: 8px;
+  --ui-control-border: transparent;
+  --ui-action-radius: var(--ui-control-radius);
+  --ui-tab-radius: 9999px;
+  --ui-icon: 16px;
+  --ui-icon-sm: 14px;
+  --ui-icon-lg: 18px;
+  --ui-action: var(--primary);
+  --ui-link: var(--link);
+  --ui-feedback-duration: 80ms;
+  --ui-focus-width: 2px;
+  --ui-focus-offset: 2px;
+  --ui-cursor: pointer;
+  --ui-field: var(--muted);
+  --ui-field-gutter: var(--ui-control-gutter);
+  --ui-picker-gap: var(--ui-control-gap);
+  --ui-field-hover: var(--border-strong);
+  --ui-field-leading: 1.2;
+  --ui-radio: 16px;
+  --ui-radio-indicator: 6px;
+  --ui-check: 16px;
+  --ui-check-radius: 3px;
+  --ui-badge: 20px;
+  --ui-avatar-sm: 20px;
+  --ui-avatar-text-sm: 10px;
+  --ui-avatar-text-lg: 14px;
+  --ui-scrollbar: var(--input);
+  --ui-scrollbar-hover: var(--border-strong);
+  --ui-scrollbar-active: var(--muted-foreground);
+
+  --ui-panel-radius: 12px;
+  --ui-popup-radius: 12px;
+  --ui-popup-ring: 0px;
+  --ui-menu-width: 240px;
+  --ui-menu-row: 30px;
+  --ui-menu-padding: 4px;
+  --ui-menu-divider-margin: 4px 0;
+  --ui-tooltip: var(--tooltip);
+  --ui-tooltip-fg: var(--tooltip-text);
+
+  /* The 37px database row includes its bottom rule. */
+  --ui-content-border: var(--border);
+  --ui-content-border-width: 1px;
+  --ui-row-hover: var(--accent);
+  --ui-row-height: 37px;
+  --ui-section-height: 36px;
+  --ui-toolbar-height: 44px;
+  --ui-sidebar-width: 270px;
+  --ui-sidebar-inset: 0px;
+  --ui-sidebar-border: 0px;
+  --ui-sidebar-shadow: none;
+  --ui-sidebar-radius: 0px;
+  --ui-sidebar-gutter: 8px;
+  --ui-sidebar-row: 30px;
+  --ui-sidebar-gap: 1px;
+  --ui-sidebar-start: 8px;
+  --ui-sidebar-end: 8px;
+  --ui-sidebar-item-fg: var(--sidebar-foreground);
+  --ui-sidebar-hover: var(--accent);
+  --ui-sidebar-icon: var(--icon);
+  --ui-sidebar-icon-size: 18px;
+
+  --ui-reading-width: 708px;
+  --ui-chat-text: var(--ui-body-text);
+  --ui-chat-leading: var(--ui-body-leading);
+  --ui-message: var(--muted);
+  --ui-message-fg: var(--foreground);
+  --ui-message-hover: var(--control-hover);
+  --ui-composer-surface: var(--card);
+  --ui-composer-radius: var(--ui-panel-radius);
+  --ui-composer-gutter: 8px;
+}
+
+@layer components {
+  :root[data-design-system="notion"] {
+    & .ui-button:not(.ui-outline) {
+      border-width: 0;
+    }
+    /* Keep the selected label distinct when hovering a neighboring control. */
+    & .ui-button.ui-ghost:hover {
+      color: var(--intent-ink, var(--ui-ghost-fg));
+    }
+    & :is(.ui-tab, .ui-toggle):not([data-active], [aria-pressed="true"]) {
+      color: var(--muted-foreground);
+    }
+    & :is(.ui-tab[data-active], .ui-toggle[aria-pressed="true"]):hover {
+      background-color: var(--intent-highlight, var(--control-hover));
+    }
+    &
+      :is(
+        .ui-button.ui-ghost,
+        .ui-button.ui-outline,
+        .ui-button.ui-soft,
+        .ui-toggle,
+        .ui-tab,
+        .ui-picker
+      ):active:not(:disabled, [aria-disabled="true"]) {
+      --pressed-tint: rgb(from var(--intent-tint) r g b / calc(alpha * 2));
+      background-color: var(--pressed-tint, var(--control-active));
+      --ui-feedback-duration: 0ms;
+    }
+    & .ui-item:active {
+      --ui-row-hover: var(--control-active);
+    }
+    & .ui-toolbar-item:active {
+      --accent: var(--control-active);
+    }
+    & :is([data-slot="sidebar-menu-button"], [data-slot="sidebar-menu-sub-button"]) {
+      &:not([data-active]) {
+        --sidebar-accent-foreground: var(--ui-sidebar-item-fg);
+      }
+      &:active {
+        --ui-sidebar-hover: var(--control-active);
+      }
+      /* The archive paints the selected link inside the interactive row. */
+      &[data-active]:is(:hover, :active) {
+        --sidebar-accent: var(--ui-sidebar-hover);
+        background-image: linear-gradient(var(--accent), var(--accent));
+      }
+    }
+    & .ui-control-xs {
+      --ui-control-text: 12px;
+      --ui-field-text: 12px;
+      --ui-picker-text: 12px;
+      --ui-field-icon: var(--ui-icon-sm);
+      --ui-field-gutter: 6px;
+      --ui-picker-gutter: 6px;
+      --ui-field-radius: 4px;
+      --ui-picker-radius: 4px;
+      --ui-action-radius: 4px;
+    }
+    & .ui-control-lg {
+      --ui-field-radius: 8px;
+      --ui-picker-radius: 8px;
+      --ui-action-radius: 8px;
+      --ui-field-gutter: 10px;
+      --ui-picker-gutter: 10px;
+    }
+    & .ui-picker {
+      line-height: var(--ui-control-leading);
+    }
+    /* The popup already supplies the outer 4px inset. */
+    & [data-slot="dropdown-menu-group"] {
+      display: flex;
+      flex-direction: column;
+      row-gap: 1px;
+    }
+    & [data-slot="dropdown-menu-label"] {
+      padding-block: 0;
+      margin-block: 6px 8px;
+      line-height: 120%;
+    }
+    & .ui-badge {
+      border-radius: 4px;
+      gap: 4px;
+      padding-inline: 6px;
+      font-size: 14px;
+      line-height: 1.2;
+      &:not(.ui-outline) {
+        border-width: 0;
+      }
+      &.ui-soft {
+        --intent-tint: var(--tag-gray);
+        --intent-ink: var(--tag-gray-text);
+        &.ui-accent {
+          --intent-tint: var(--tag-blue);
+          --intent-ink: var(--tag-blue-text);
+        }
+        &.ui-success {
+          --intent-tint: var(--tag-green);
+          --intent-ink: var(--tag-green-text);
+        }
+        &.ui-warning {
+          --intent-tint: var(--tag-yellow);
+          --intent-ink: var(--tag-yellow-text);
+        }
+        &.ui-danger {
+          --intent-tint: var(--tag-red);
+          --intent-ink: var(--tag-red-text);
+        }
+      }
+    }
+    & [data-slot="sidebar-menu-button"] > svg:first-child {
+      /* An 18px glyph in a 22px slot followed by 8px to the label. */
+      margin-inline: 2px 4px;
+      stroke-width: 1.75;
+    }
+    & [data-slot="table-head"] {
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-weight: 400;
+      border-radius: 0;
+      box-shadow: inset 0 -1px var(--border);
+    }
+    & [data-slot="table-head"],
+    & [data-slot="table-cell"] {
+      padding-inline: 8px;
+    }
+    & [data-slot="table-body"] [data-slot="table-cell"]:not(:last-child) {
+      border-inline-end: 1px solid var(--border);
+    }
+    & .ui-switch {
+      --inset: 2px;
+      &[data-unchecked] {
+        background-color: var(--border-strong);
+      }
+    }
+    & .ui-incoming > .ui-bubble-content {
+      padding-inline: 0;
+      background: transparent;
+    }
+  }
+}

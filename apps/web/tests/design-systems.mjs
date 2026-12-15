@@ -132,6 +132,7 @@ try {
   const sidebarRows = {
     chatgpt: { height: 36, step: 37 },
     linear: { height: 28, step: 29 },
+    notion: { height: 30, step: 31 },
   }
   const expectSidebarRows = async (target, { height, step }) => {
     const menu = target.locator('[data-slot="sidebar-menu"]').first()
@@ -155,6 +156,43 @@ try {
       assert.equal(row.top - rows[0].top, index * step, `Sidebar row ${index} offset`)
       for (const center of row.centers)
         assert.equal(center, height / 2, `Sidebar row ${index} center`)
+    }
+  }
+
+  // Notion uses the same base tint for an idle selection and an unselected
+  // hover. Selected text stays brighter, and pointer down doubles the alpha.
+  const expectNotionFeedback = async (target, dark, controls) => {
+    const hover = dark ? "rgba(255, 255, 255, 0.055)" : "rgba(33, 27, 23, 0.05)"
+    const filledHover = dark
+      ? "color(srgb 1 1 1 / 0.0823529)"
+      : "color(srgb 0.129412 0.105882 0.0901961 / 0.0764706)"
+    const pressed = dark
+      ? "color(srgb 1 1 1 / 0.109804)"
+      : "color(srgb 0.129412 0.105882 0.0901961 / 0.101961)"
+    for (const [selector, selected] of controls) {
+      const control = target.locator(selector).first()
+      if (selected)
+        await expectStyle(
+          selector,
+          { backgroundColor: hover, color: dark ? "rgb(240, 239, 237)" : "rgb(44, 44, 43)" },
+          target,
+        )
+      await control.hover()
+      await settle(target)
+      const backgroundColor = selected ? filledHover : hover
+      await expectStyle(selector, { backgroundColor }, target)
+      await target.mouse.down()
+      await settle(target)
+      await expectStyle(selector, { backgroundColor: pressed }, target)
+      // Release outside the control to avoid changing the current selection.
+      await target.mouse.move(0, 0)
+      await target.mouse.up()
+      await settle(target)
+      await expectStyle(
+        selector,
+        { backgroundColor: selected ? hover : "rgba(0, 0, 0, 0)" },
+        target,
+      )
     }
   }
 
@@ -441,6 +479,76 @@ try {
       "main section:first-of-type :is(h2 button, a[data-slot=item])",
       4,
     )
+    await choose("notion", dense)
+    await expectSidebarRows(dense, sidebarRows.notion)
+    await expectStyle('[data-slot="sidebar-container"]', { width: "270px" }, dense)
+    await expectStyle(
+      inactiveItem,
+      { fontSize: "14px", fontWeight: "500", borderRadius: "6px" },
+      dense,
+    )
+    await expectStyle("main header > div", { height: "44px" }, dense)
+    await compareArchive(
+      dense,
+      process.env.NOTION_MHTML,
+      'nav a[role="treeitem"]',
+      '[data-slot="sidebar-menu-button"]',
+      5,
+    )
+    for (const dark of [true, false]) {
+      await expectNotionFeedback(dense, dark, [
+        [inactiveItem, false],
+        ["header fieldset .ui-ghost", false],
+        ["header fieldset .ui-soft", true],
+      ])
+      await dense.getByLabel(dark ? "Switch to light mode" : "Switch to dark mode").click()
+      await settle(dense)
+    }
+    await dense.goto(origin + "/components/toggle")
+    await expectNotionFeedback(dense, true, [
+      ['[aria-label="Default toggle"]', false],
+      ['[aria-label="Default pressed"]', true],
+    ])
+    await dense.goto(origin + "/components/tabs")
+    await expectNotionFeedback(dense, true, [
+      ['[data-variant="default"] .ui-tab[data-active]', true],
+    ])
+    await dense.goto(origin + "/components/table")
+    assert.equal(await dense.getByLabel("Design system", { exact: true }).inputValue(), "notion")
+    await expectStyle("th", { height: "36px", paddingInline: "8px", fontWeight: "400" }, dense)
+    await expectStyle(
+      "td",
+      { height: "37px", paddingInline: "8px", borderInlineEndWidth: "1px" },
+      dense,
+    )
+    await compareArchive(
+      dense,
+      process.env.NOTION_MHTML,
+      ".notion-table-view-header-row, .notion-table-view-row",
+      '[data-slot="table-row"]',
+      4,
+    )
+    for (const dark of [true, false]) {
+      await expectStyle(
+        "body",
+        {
+          backgroundColor: dark ? "rgb(25, 25, 25)" : "rgb(255, 255, 255)",
+          color: dark ? "rgb(240, 239, 237)" : "rgb(44, 44, 43)",
+        },
+        dense,
+      )
+      await expectStyle(
+        "td .ui-badge.ui-accent",
+        {
+          color: dark ? "rgb(229, 242, 252)" : "rgb(38, 74, 114)",
+          backgroundColor: dark ? "rgba(81, 166, 255, 0.494)" : "rgba(0, 118, 217, 0.204)",
+        },
+        dense,
+      )
+      await dense.getByRole("button", { name: dark ? "Light" : "Dark", exact: true }).click()
+      await settle(dense)
+    }
+    await dense.goto(origin)
     await choose("chatgpt", dense)
     await expectSidebarRows(dense, sidebarRows.chatgpt)
     // The archive also has 35px shortcut buttons. Use the project/chat list.
@@ -583,6 +691,7 @@ try {
   await page.goto(origin + "/components/navigation-menu")
   for (const [system, regular, compact] of [
     ["linear", 28, 24],
+    ["notion", 28, 24],
     ["chatgpt", 36, 32],
   ]) {
     await choose(system)
@@ -679,7 +788,7 @@ try {
   const horizontal = stage + '.ui-button-group[data-orientation="horizontal"]'
   const vertical = stage + '.ui-button-group[data-orientation="vertical"]'
   const divider = ' > [data-slot="button-group-separator"]'
-  for (const system of ["chatgpt", "linear"]) {
+  for (const system of ["chatgpt", "notion", "linear"]) {
     await choose(system)
     await page.getByRole("button", { name: "Report", exact: true }).hover()
     await expectStyle(horizontal + divider, { width: "1px", margin: "0px" })

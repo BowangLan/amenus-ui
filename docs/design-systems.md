@@ -1,13 +1,13 @@
 # Design system profiles
 
-The same component tree can run with either profile. Import `@amenus/ui/globals.css` once in the application's Tailwind entry point. Set the profile on the document so popups portaled to `body` inherit the same system.
+The same component tree can run with Linear, ChatGPT, or Notion. Import `@amenus/ui/globals.css` once in the application's Tailwind entry point. Set the profile on the document so popups portaled to `body` inherit the same system.
 
 ```ts
-document.documentElement.dataset.designSystem = "chatgpt"
+document.documentElement.dataset.designSystem = "notion"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Set `document.documentElement.dataset.designSystem` to `"linear"` or remove the attribute for Linear. The `html.dark` class controls the color scheme independently. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
+Set `document.documentElement.dataset.designSystem` to `"chatgpt"` for ChatGPT or `"notion"` for Notion. Set it to `"linear"` or omit the attribute for Linear. The `html.dark` class controls the color scheme independently. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
 ## Author a component
 
@@ -57,26 +57,26 @@ export function AppNav() {
 }
 ```
 
-The row resolves `--toolbar-control-height` from the profile's existing control scale. Omitting `size` uses `--ui-control` (28px in Linear and 36px in ChatGPT). The compact example uses `--ui-control-sm` (24px and 32px). The separate `--ui-toolbar-height` describes the whole bar including space around the controls. The recipe leaves the element and its accessibility semantics to the caller.
+The row resolves `--toolbar-control-height` from the profile's existing control scale. Omitting `size` uses `--ui-control` (28px in Linear and Notion, 36px in ChatGPT). The compact example uses `--ui-control-sm` (24px in Linear and Notion, 32px in ChatGPT). The separate `--ui-toolbar-height` describes the whole bar including space around the controls. The recipe leaves the element and its accessibility semantics to the caller.
 
 ## Match the control to its context
 
 The height scale aligns controls on the same row. Other properties follow the control's purpose. The `input` preview pairs fields with actions, grouped inputs, native selects and custom pickers at all four sizes.
 
-| Size prop | Height role       | Linear | ChatGPT |
-| --------- | ----------------- | ------ | ------- |
-| `xs`      | `--ui-control-xs` | 20px   | 24px    |
-| `sm`      | `--ui-control-sm` | 24px   | 32px    |
-| `default` | `--ui-control`    | 28px   | 36px    |
-| `lg`      | `--ui-control-lg` | 32px   | 40px    |
+| Size prop | Height role       | Linear | ChatGPT | Notion |
+| --------- | ----------------- | ------ | ------- | ------ |
+| `xs`      | `--ui-control-xs` | 20px   | 24px    | 20px   |
+| `sm`      | `--ui-control-sm` | 24px   | 32px    | 24px   |
+| `default` | `--ui-control`    | 28px   | 36px    | 28px   |
+| `lg`      | `--ui-control-lg` | 32px   | 40px    | 32px   |
 
 Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. Single-line controls share the following spacing roles. Their corner radius follows their purpose.
 
-| Role                  | CSS property                             | Linear | ChatGPT |
-| --------------------- | ---------------------------------------- | ------ | ------- |
-| `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    |
-| `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     |
-| `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    |
+| Role                  | CSS property                             | Linear | ChatGPT | Notion |
+| --------------------- | ---------------------------------------- | ------ | ------- | ------ |
+| `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    | 8px    |
+| `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     | 6px    |
+| `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    | 14px   |
 
 - `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
 - `SelectTrigger` and a standalone `ComboboxTrigger` with a label use `pickerTriggerVariants`. The default caret sits in the row like a trailing icon. A combobox with an inline search field already has an `InputGroup` frame. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
@@ -87,15 +87,15 @@ Omitting `size` and passing `size="default"` use the same `controlSizes.default`
 
 ## Choose corners by purpose
 
-| Profile setting      | Used for                                                       | Linear | ChatGPT |
-| -------------------- | -------------------------------------------------------------- | ------ | ------- |
-| `--ui-action-radius` | Buttons that perform a command                                 | 9999px | 8px     |
-| `--ui-picker-radius` | Default Select, NativeSelect, and standalone Combobox triggers | 8px    | 8px     |
-| `--ui-field-radius`  | Text inputs, search bars, and input groups                     | 8px    | 8px     |
+| Profile setting      | Used for                                                       | Linear | ChatGPT | Notion |
+| -------------------- | -------------------------------------------------------------- | ------ | ------- | ------ |
+| `--ui-action-radius` | Buttons that perform a command                                 | 9999px | 8px     | 6px    |
+| `--ui-picker-radius` | Default Select, NativeSelect, and standalone Combobox triggers | 8px    | 8px     | 6px    |
+| `--ui-field-radius`  | Text inputs, search bars, and input groups                     | 8px    | 8px     | 6px    |
 
-`--ui-control-radius` supplies the base radius for pickers. ChatGPT also uses it for actions and fields. Linear’s `--ui-field-radius` follows `--ui-picker-radius`. In both profiles, standalone inputs and input groups match the adjacent selects at each size. Linear uses 6px for `sm` and 8px otherwise. ChatGPT uses 4px for `xs` and 8px otherwise. A combobox with search in its popup uses the picker radius on the trigger and the field radius on the focused input. The popup panel uses `--ui-popup-radius` and option highlights use `--ui-menu-radius`.
+`--ui-control-radius` supplies the base radius for pickers. ChatGPT also uses it for actions and fields. Linear’s `--ui-field-radius` follows `--ui-picker-radius`. In all three profiles, standalone inputs and input groups match the adjacent selects at each size. Linear uses 6px for `sm` and 8px otherwise. ChatGPT uses 4px for `xs` and 8px otherwise. Notion uses 4px for `xs`, 8px for `lg`, and 6px otherwise. A combobox with search in its popup uses the picker radius on the trigger and the field radius on the focused input. The popup panel uses `--ui-popup-radius` and option highlights use `--ui-menu-radius`.
 
-Set these aliases on the profile root to choose a family for each use. Both built-in profiles default them to `var(--ui-picker-radius)`.
+Set these aliases on the profile root to choose a family for each use. The default is `var(--ui-picker-radius)`. Notion sets `--ui-tab-radius` to `9999px` for the database view pill.
 
 - `--ui-popup-trigger-radius` controls dropdown and popover triggers, including triggers rendered with a Button.
 - `--ui-toggle-radius` controls toggles and buttons with `aria-pressed`. `--ui-tab-radius` controls standard tabs.
@@ -125,22 +125,31 @@ The saved Linear page has no open dropdown. Its stylesheet and matching app buil
 
 ## List rows and content edges
 
-`SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Both profiles therefore use a 1px gap.
+`SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Notion page links are 30px tall and sit 31px apart. All three profiles use a 1px gap.
 
 `Item` uses `--ui-row-hover` when rendered as a link or button. Use `<Item interactive>` for a row with its own controls, such as a checkbox. This prop adds visual feedback only. The controls retain their keyboard behavior. `TableRow` shares the highlight and keeps `--selected` for selection. Linear maps the highlight to `--background-hover` with `--ui-row-hover-duration: 0ms`. ChatGPT uses `--accent` and a 100ms transition.
 
-Use `ui-content-frame` for a panel and `ui-content-divider` for a header's bottom edge. Both use `--ui-content-border` and `--ui-content-border-width`. Linear's inset `SidebarInset` uses the same edge, plus `--ui-sidebar-shadow`. The profile pairs a higher contrast color with a half-pixel stroke at 2× resolution and above. ChatGPT keeps the header divider and sets `--ui-sidebar-border` to `0px` on the inset.
+Use `ui-content-frame` for a panel and `ui-content-divider` for a header's bottom edge. Both use `--ui-content-border` and `--ui-content-border-width`. Linear's inset `SidebarInset` uses the same edge, plus `--ui-sidebar-shadow`. The profile pairs a higher contrast color with a half-pixel stroke at 2× resolution and above. ChatGPT and Notion keep the header divider and set `--ui-sidebar-border` to `0px` on the inset.
+
+## Notion database controls
+
+The reference is `Links 2 _ Default view _ Notion.mhtml`, saved with `body.notion-dark-theme`. Its stylesheet defines both `:root` and `.notion-dark-theme`. The [Notion palette](../packages/ui/src/styles/tokens/notion.css) maps `--c-bacPri` to `--background`, `--c-bacSec` to `--sidebar`, and `--c-texPri` to `--foreground`.
+
+- The New action uses `--c-bluBacAccPri` for `--primary` and `--c-bluTexInvPri` for `--primary-foreground`. Its 28px height, 8px horizontal padding and 6px outer corners define the default action. The other heights come from sidebar mini actions, page actions and search. Applying this scale to fields and pickers is an adaptation.
+- The saved filter button and view tab use `--ca-bacIntTra` for the base tint. The profile maps it to `--accent`. On the unselected tab, `:hover` uses that tint with muted text. The selected tab keeps the same tint at rest with `--foreground` text. Its `:hover` uses `--control-hover` at 1.5 times the base alpha. On either tab, `:active` uses `--control-active` at twice the base alpha until release.
+- In the Table preview, `--ui-section-height` follows the 36px header and `--ui-row-height` follows the 37px rows, including the 1px rule. The grid uses `--border` from `--ca-borSecTra`.
+- Use `<Badge variant="soft" intent="accent">` for the blue tag and `intent="success"` for green. The 20px tags pair the archive’s `--c-bluTexPri` and `--ca-bluBacTerTra` or their green equivalents. The shared profile extrapolates other controls, including menus, dialogs and the composer.
 
 ## Where decisions live
 
 1. **Palette.** [Token files](../packages/ui/src/styles/tokens) define values such as `--primary`, `--popover`, and `--foreground` for both color schemes.
-2. **Profile.** [Linear](../packages/ui/src/styles/systems/linear.css) and [ChatGPT](../packages/ui/src/styles/systems/chatgpt.css) assign roles and supply component rules. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
+2. **Profile.** [Linear](../packages/ui/src/styles/systems/linear.css), [ChatGPT](../packages/ui/src/styles/systems/chatgpt.css), and [Notion](../packages/ui/src/styles/systems/notion.css) assign roles and supply component rules. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
 3. **Shared recipes.** [Foundation variants](../packages/ui/src/lib/foundation.ts) translate props into classes with Class Variance Authority. [Component CSS](../packages/ui/src/styles/recipes.css) resolves them against the profile. For example, `overlayVariants({ surface: "list" })` shares menu elevation and motion while leaving padding to the scrolling list. A profile can style a part such as `[data-slot="switch-thumb"]` and states such as `[data-checked]`, `:focus-visible`, or `[aria-expanded="true"]` directly.
 4. **Components.** React and Base UI own structure, behavior, and accessibility. Use a shared role for a decision that travels across components. Keep a local detail such as the switch thumb's travel calculation in its recipe. Put profile rules in `@layer components` so caller utilities can override them.
 
 ## Explore the system map
 
-Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which points to `--primary` in Linear and `--solid` in ChatGPT. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
+Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which points to `--primary` in Linear and Notion and `--solid` in ChatGPT. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
 The docs build indexes component imports, common foundation helpers, recipe selectors, profile styles and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows root declarations and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
 
@@ -174,14 +183,15 @@ Start with the reference element that serves the same purpose. Trace its size to
 
 When introducing a role, compare both the standalone component and a nested use. Include the smallest size, the regular size, and the state that changes the layout. Capture the source property, the surrounding role and the measured result. Keep reference measurements separate from decisions made for missing sizes.
 
-Run `pnpm test:systems` with Chrome installed or `CHROME_PATH` set to a Chromium executable. It also runs during `pnpm check`. The [catalog checks](../apps/web/tests/catalog-geometry.mjs) discover previews from the built home page and check shared control geometry and page overflow at 375px and 1280px in both profiles. Add a specific assertion for each new role, especially portaled content and deliberate exceptions such as the questionnaire's 44px mobile touch targets. The interaction tests also exercise both color modes, 1× and 2× content edges, focus, persistence and a third CSS-only profile.
+Run `pnpm test:systems` with Chrome installed or `CHROME_PATH` set to a Chromium executable. It also runs during `pnpm check`. The [catalog checks](../apps/web/tests/catalog-geometry.mjs) discover previews from the built home page and check shared control geometry and page overflow at 375px and 1280px in all three profiles. Add a specific assertion for each new role, especially portaled content and deliberate exceptions such as the questionnaire's 44px mobile touch targets. The interaction tests also exercise both color modes, 1× and 2× content edges, focus, persistence and an additional CSS-only profile.
 
-For a direct comparison, supply one or both original archives. The test opens the files locally with page scripts disabled and HTTP requests blocked. It compares `getBoundingClientRect().height` and relative `getBoundingClientRect().top` across five ChatGPT project and chat entries and a Linear section heading followed by three issues.
+For a direct comparison, supply any of the original archives. The test opens the files locally with page scripts disabled and HTTP requests blocked. It compares `getBoundingClientRect().height` and relative `getBoundingClientRect().top` across five ChatGPT project and chat entries, a Linear section heading followed by three issues, five Notion sidebar links, and the Notion table header followed by three database rows.
 
 ```sh
+NOTION_MHTML="/path/to/Links 2 _ Default view _ Notion.mhtml" \
 CHATGPT_MHTML="/path/to/Evaluate Personal Website.mhtml" \
 LINEAR_MHTML="/path/to/Issues › Assigned.mhtml" \
 pnpm test:systems
 ```
 
-The references are _Issues › Assigned.mhtml_ and _Evaluate Personal Website.mhtml_. The latter used `html[data-appearance-preset="codex"][data-theme="dark"]`. Its CSS sets `--thread-content-max-width` to `48rem`. The narrower rendered width in the saved layout depends on available space. The profiles use archived styles and computed measurements where available. Missing runtime values, unseen states, and components absent from a capture require extrapolation. The tests check selected properties, not whole-page screenshot equality.
+The ChatGPT reference used `html[data-appearance-preset="codex"][data-theme="dark"]`. Its CSS sets `--thread-content-max-width` to `48rem`. The narrower rendered width in the saved layout depends on available space. The profiles use archived styles and computed measurements where available. Missing runtime values, unseen states, and components absent from a capture require extrapolation. The tests check selected properties, not whole-page screenshot equality.
