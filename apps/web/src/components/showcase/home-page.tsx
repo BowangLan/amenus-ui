@@ -1,5 +1,39 @@
 import { useMemo, useState } from "react"
-import { Badge } from "@amenus/ui/components/badge"
+import {
+  Bell,
+  Boxes,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  CircleDashed,
+  Compass,
+  Component,
+  Layers,
+  LayoutList,
+  MessagesSquare,
+  Moon,
+  PanelsTopLeft,
+  Search,
+  SquarePen,
+  Sun,
+} from "lucide-react"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
+import { Item } from "@amenus/ui/components/item"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@amenus/ui/components/sidebar"
 import { Button } from "@amenus/ui/components/button"
 import {
   Empty,
@@ -8,12 +42,75 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@amenus/ui/components/empty"
-import { Input } from "@amenus/ui/components/input"
-import { StatusBadge } from "@amenus/ui/components/status-badge"
 
 import { ALL_ITEMS, CATEGORIES, type CategoryId } from "./index"
 
 type StatusFilter = "all" | "published" | "in-progress"
+
+const categoryIcons = {
+  all: Boxes,
+  foundations: Component,
+  forms: SquarePen,
+  feedback: Bell,
+  layout: LayoutList,
+  navigation: Compass,
+  overlays: PanelsTopLeft,
+  conversation: MessagesSquare,
+}
+
+function CatalogSidebar({
+  category,
+  onSelect,
+}: {
+  category: CategoryId
+  onSelect: (id: CategoryId) => void
+}) {
+  const { setOpenMobile } = useSidebar()
+  return (
+    <Sidebar variant="inset">
+      <SidebarHeader>
+        <div className="flex h-7 items-center gap-1.5 px-[5px] font-semibold tracking-[-0.1px]">
+          <span className="grid size-5 place-items-center rounded-md bg-primary text-primary-foreground">
+            <Layers size={14} />
+          </span>
+          Amenus UI
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Categories</SidebarGroupLabel>
+          <nav aria-label="Component categories">
+            <SidebarMenu>
+              {CATEGORIES.map(({ id, label }) => {
+                const Icon = categoryIcons[id]
+                const count =
+                  id === "all"
+                    ? ALL_ITEMS.length
+                    : ALL_ITEMS.filter((item) => item.category === id).length
+                return (
+                  <SidebarMenuItem key={id}>
+                    <SidebarMenuButton
+                      isActive={category === id}
+                      aria-pressed={category === id}
+                      onClick={() => {
+                        onSelect(id)
+                        setOpenMobile(false)
+                      }}
+                    >
+                      <Icon />
+                      <span>{label}</span>
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge className="text-muted-foreground">{count}</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </nav>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  )
+}
 
 interface HomePageProps {
   dark: boolean
@@ -22,6 +119,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePageProps) {
+  const [collapsed, setCollapsed] = useState<Set<CategoryId>>(new Set())
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<CategoryId>("all")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
@@ -61,163 +159,149 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
       .filter((section) => section.items.length > 0)
   }, [category, filteredItems])
 
+  const filters: { id: StatusFilter; label: string; count: number }[] = [
+    { id: "all", label: "All", count: ALL_ITEMS.length },
+    { id: "published", label: "Published", count: publishedCount },
+    { id: "in-progress", label: "In progress", count: inProgressCount },
+  ]
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-4 sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <h1 className="text-xl font-semibold tracking-tight">Amenus UI</h1>
-              <Badge variant="secondary">{ALL_ITEMS.length}</Badge>
-            </div>
-            <div className="flex items-center gap-2">
-              <Input
+    <SidebarProvider className="h-svh">
+      <CatalogSidebar category={category} onSelect={setCategory} />
+      <SidebarInset className="min-w-0 overflow-hidden">
+        <header className="shrink-0">
+          <div className="flex h-11 items-center gap-2 border-b px-2">
+            <SidebarTrigger />
+            <h1 className="mr-auto truncate font-medium">Components</h1>
+            <InputGroup className="w-36 sm:w-56">
+              <InputGroupInput
+                type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search components..."
-                aria-label="Search components"
-                className="h-8 w-48 sm:w-64"
-              />
-              <Button variant="outline" size="sm" onClick={onToggleTheme}>
-                {dark ? "Light" : "Dark"}
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Component categories" className="flex flex-wrap gap-1">
-              {CATEGORIES.map((cat) => {
-                const count =
-                  cat.id === "all"
-                    ? ALL_ITEMS.length
-                    : ALL_ITEMS.filter((i) => i.category === cat.id).length
-                const active = category === cat.id
-                return (
-                  <Button
-                    key={cat.id}
-                    size="xs"
-                    variant={active ? "default" : "ghost"}
-                    onClick={() => setCategory(cat.id)}
-                  >
-                    {cat.label}
-                    <span className="opacity-65">{count}</span>
-                  </Button>
-                )
-              })}
-            </nav>
-
-            <div className="flex items-center gap-1">
-              <Button
-                size="xs"
-                variant={statusFilter === "all" ? "secondary" : "ghost"}
-                onClick={() => setStatusFilter("all")}
-              >
-                All
-              </Button>
-              <Button
-                size="xs"
-                variant={statusFilter === "published" ? "secondary" : "ghost"}
-                onClick={() => setStatusFilter("published")}
-              >
-                Published
-                <span className="opacity-65">{publishedCount}</span>
-              </Button>
-              <Button
-                size="xs"
-                variant={statusFilter === "in-progress" ? "secondary" : "ghost"}
-                onClick={() => setStatusFilter("in-progress")}
-              >
-                In progress
-                <span className="opacity-65">{inProgressCount}</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-5xl space-y-10 px-6 py-8 sm:px-8">
-        {sections.length === 0 ? (
-          <Empty className="border py-16">
-            <EmptyHeader>
-              <EmptyTitle>No matching components</EmptyTitle>
-              <EmptyDescription>
-                Try clearing your search query or switching filters.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setQuery("")
-                  setCategory("all")
-                  setStatusFilter("all")
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setCollapsed(new Set())
                 }}
+                placeholder="Search"
+                aria-label="Search components"
+              />
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+            </InputGroup>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleTheme}
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </Button>
+          </div>
+          <fieldset
+            className="flex min-w-0 h-11 items-center gap-2 overflow-x-auto px-2"
+            aria-label="Component status"
+          >
+            {filters.map(({ id, label, count }) => (
+              <Button
+                key={id}
+                variant={statusFilter === id ? "secondary" : "ghost"}
+                aria-pressed={statusFilter === id}
+                onClick={() => setStatusFilter(id)}
               >
-                Reset filters
+                {label}
+                <span className="text-muted-foreground tabular-nums">{count}</span>
               </Button>
-            </EmptyContent>
-          </Empty>
-        ) : (
-          sections.map((section) => (
-            <section key={section.id} aria-labelledby={`cat-${section.id}`}>
-              <div className="mb-3 flex items-baseline justify-between">
-                <h2 id={`cat-${section.id}`} className="text-sm font-semibold tracking-tight">
-                  {section.label}
+            ))}
+          </fieldset>
+        </header>
+        <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
+          {sections.length === 0 ? (
+            <Empty className="border py-16">
+              <EmptyHeader>
+                <EmptyTitle>No matching components</EmptyTitle>
+                <EmptyDescription>
+                  Try clearing your search query or switching filters.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("")
+                    setCategory("all")
+                    setStatusFilter("all")
+                  }}
+                >
+                  Reset filters
+                </Button>
+              </EmptyContent>
+            </Empty>
+          ) : (
+            sections.map((section) => (
+              <section key={section.id} aria-labelledby={`cat-${section.id}`}>
+                <h2 id={`cat-${section.id}`}>
+                  <button
+                    className="flex h-9 w-full items-center gap-2 rounded-lg bg-muted px-2 text-left font-medium hover:bg-control-hover focus-visible:outline-1 focus-visible:outline-ring"
+                    aria-expanded={!collapsed.has(section.id)}
+                    onClick={() =>
+                      setCollapsed((previous) => {
+                        const next = new Set(previous)
+                        if (next.has(section.id)) next.delete(section.id)
+                        else next.add(section.id)
+                        return next
+                      })
+                    }
+                  >
+                    {collapsed.has(section.id) ? (
+                      <ChevronRight className="size-4 text-icon" />
+                    ) : (
+                      <ChevronDown className="size-4 text-icon" />
+                    )}
+                    {section.label}
+                    <span className="font-normal text-muted-foreground tabular-nums">
+                      {section.items.length}
+                    </span>
+                  </button>
                 </h2>
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {section.items.length}
-                </span>
-              </div>
-
-              <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
-                {section.items.map((item) => {
-                  const isPublished = item.status === "published"
-                  const href = `/components/${item.id}`
-                  return (
-                    <li key={item.id}>
-                      <a
-                        href={href}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                            return
-                          }
-                          e.preventDefault()
-                          onSelectComponent(item.id)
-                        }}
-                        className="group flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
-                      >
-                        <div className="flex min-w-0 items-baseline gap-3">
-                          <span className="truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">
-                            {item.title}
-                          </span>
-                          <code className="text-muted-foreground hidden text-xs sm:inline">
-                            {item.id}
-                          </code>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-3">
-                          {isPublished ? (
-                            <StatusBadge tone="success">Published</StatusBadge>
+                <ul hidden={collapsed.has(section.id)} className="py-0.5">
+                  {section.items.map((item) => {
+                    const published = item.status === "published"
+                    return (
+                      <li key={item.id}>
+                        <Item
+                          render={<a aria-label={item.title} href={`/components/${item.id}`} />}
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                              return
+                            e.preventDefault()
+                            onSelectComponent(item.id)
+                          }}
+                          className="flex-nowrap hover:bg-accent"
+                        >
+                          {published ? (
+                            <CheckCircle2 className="size-3.5 shrink-0 text-chart-3" />
                           ) : (
-                            <StatusBadge>In progress</StatusBadge>
+                            <CircleDashed className="size-3.5 shrink-0 text-chart-4" />
                           )}
-                          <span
-                            aria-hidden="true"
-                            className="text-muted-foreground text-xs transition-transform group-hover:translate-x-0.5"
-                          >
-                            →
+                          <span className="truncate font-medium">{item.title}</span>
+                          <span className="hidden truncate tracking-[-0.02em] text-muted-foreground sm:inline">
+                            {item.id}
                           </span>
-                        </div>
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))
-        )}
-      </main>
-    </div>
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {published ? "Published" : "In progress"}
+                          </span>
+                          <ChevronRight className="size-3.5 shrink-0 text-icon" />
+                        </Item>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

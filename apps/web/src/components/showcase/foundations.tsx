@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react"
 import {
   Avatar,
   AvatarBadge,
@@ -141,6 +142,10 @@ export const foundationsItems: ShowcaseItem[] = [
             <Button variant="secondary">Secondary</Button>
             <Button variant="outline">Outline</Button>
             <Button variant="ghost">Ghost</Button>
+            <Button variant="ghost">
+              <Plus data-icon="inline-start" />
+              New issue
+            </Button>
             <Button variant="destructive">Destructive</Button>
             <Button variant="link">Link</Button>
           </div>

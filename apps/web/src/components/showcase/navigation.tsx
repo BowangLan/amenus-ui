@@ -1,3 +1,8 @@
+import { CheckCircle2, CircleDashed, CircleDot, CircleEllipsis } from "lucide-react"
+import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
+import { Badge } from "@amenus/ui/components/badge"
+import { Checkbox } from "@amenus/ui/components/checkbox"
+import { Item } from "@amenus/ui/components/item"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -49,6 +54,83 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@amenus/ui/components/tabs"
 
 import type { ShowcaseItem } from "./showcase-card"
+
+const issueViews = [
+  {
+    label: "Assigned",
+    status: "In review",
+    icon: CircleDot,
+    color: "text-chart-4",
+    id: "UI-124",
+    title: "Improve keyboard navigation",
+    tag: "Accessibility",
+  },
+  {
+    label: "Created",
+    status: "Backlog",
+    icon: CircleDashed,
+    color: "text-icon",
+    id: "UI-129",
+    title: "Add compact table rows",
+    tag: "Design",
+  },
+  {
+    label: "Subscribed",
+    status: "In progress",
+    icon: CircleEllipsis,
+    color: "text-chart-2",
+    id: "UI-106",
+    title: "Update the color palette",
+    tag: "Theme",
+  },
+  {
+    label: "Activity",
+    status: "Done",
+    icon: CheckCircle2,
+    color: "text-chart-3",
+    id: "UI-112",
+    title: "Document focus states",
+    tag: "Docs",
+  },
+]
+
+function IssueTabs() {
+  return (
+    <Tabs defaultValue="Assigned" className="min-w-0">
+      <div className="overflow-x-auto py-1">
+        <TabsList aria-label="Issue views">
+          {issueViews.map(({ label }) => (
+            <TabsTrigger key={label} value={label}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      {issueViews.map(({ label, status, icon: Icon, color, id, title, tag }) => (
+        <TabsContent key={label} value={label}>
+          <div className="flex h-9 items-center gap-2 rounded-lg bg-muted px-4 font-medium">
+            <Icon size={14} className={color} />
+            {status}
+            <span className="font-normal text-muted-foreground">1</span>
+          </div>
+          <Item className="mt-0.5 flex-nowrap hover:bg-accent">
+            <Checkbox aria-label={`Select ${id}`} />
+            <span className="shrink-0 tracking-[-0.02em] text-muted-foreground">{id}</span>
+            <Icon size={14} className={`shrink-0 ${color}`} />
+            <span className="mr-auto truncate font-medium">{title}</span>
+            <Badge variant="outline" className="hidden sm:inline-flex">
+              <span className="size-[9px] rounded-full bg-chart-2" />
+              {tag}
+            </Badge>
+            <Avatar size="sm">
+              <AvatarFallback>AM</AvatarFallback>
+            </Avatar>
+          </Item>
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+}
 
 export const navigationItems: ShowcaseItem[] = [
   {
@@ -188,6 +270,7 @@ export const navigationItems: ShowcaseItem[] = [
     title: "Tabs",
     category: "navigation",
     variants: [
+      { label: "Issue views", render: () => <IssueTabs /> },
       {
         label: "Default",
         render: () => (
@@ -239,7 +322,7 @@ export const navigationItems: ShowcaseItem[] = [
     render: () => (
       <div className="relative h-60 overflow-hidden rounded-lg border [transform:translateZ(0)]">
         <SidebarProvider className="min-h-full">
-          <Sidebar collapsible="none" className="w-44 border-r">
+          <Sidebar collapsible="none" className="h-60 shrink-0 border-r max-sm:w-36">
             <SidebarContent>
               <SidebarGroup>
                 <SidebarGroupLabel>Workspace</SidebarGroupLabel>

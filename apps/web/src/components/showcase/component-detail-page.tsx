@@ -19,7 +19,7 @@ const VIEWPORT_WIDTHS: Record<ViewportPreset, { label: string; maxWidth: string 
 }
 
 const PADDING_CLASSES: Record<PaddingPreset, { label: string; className: string }> = {
-  comfortable: { label: "Comfortable", className: "p-8 sm:p-10" },
+  comfortable: { label: "Comfortable", className: "p-4 sm:p-8" },
   compact: { label: "Compact", className: "p-4" },
   flush: { label: "Flush", className: "p-0" },
 }
@@ -40,7 +40,7 @@ export function ComponentDetailPage({
   onSelectComponent,
 }: ComponentDetailPageProps) {
   const [viewport, setViewport] = useState<ViewportPreset>("full")
-  const [surface, setSurface] = useState<SurfacePreset>("dots")
+  const [surface, setSurface] = useState<SurfacePreset>("plain")
   const [padding, setPadding] = useState<PaddingPreset>("comfortable")
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr")
   const [mountKey, setMountKey] = useState(0)
@@ -64,7 +64,7 @@ export function ComponentDetailPage({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-2 sm:px-4">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="ghost"
@@ -86,7 +86,7 @@ export function ComponentDetailPage({
             </Button>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex min-w-0 items-baseline gap-2">
-              <h1 className="truncate text-base font-semibold tracking-tight">{item.title}</h1>
+              <h1 className="truncate text-sm font-semibold tracking-[-0.1px]">{item.title}</h1>
               <code className="text-muted-foreground hidden text-xs sm:inline">{item.id}</code>
             </div>
             <Badge variant="outline" className="hidden md:inline-flex">
@@ -102,7 +102,7 @@ export function ComponentDetailPage({
           <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
-              size="xs"
+              size="sm"
               disabled={!prevItem}
               onClick={() => prevItem && onSelectComponent(prevItem.id)}
               title={prevItem ? `Previous: ${prevItem.title}` : undefined}
@@ -111,7 +111,7 @@ export function ComponentDetailPage({
             </Button>
             <Button
               variant="outline"
-              size="xs"
+              size="sm"
               disabled={!nextItem}
               onClick={() => nextItem && onSelectComponent(nextItem.id)}
               title={nextItem ? `Next: ${nextItem.title}` : undefined}
@@ -119,25 +119,25 @@ export function ComponentDetailPage({
               Next →
             </Button>
             <Separator orientation="vertical" className="mx-1 h-4" />
-            <Button variant="outline" size="xs" onClick={onToggleTheme}>
+            <Button variant="outline" size="sm" onClick={onToggleTheme}>
               {dark ? "Light" : "Dark"}
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl space-y-5 px-6 py-6 sm:px-8">
+      <main className="mx-auto w-full max-w-6xl space-y-2 px-2 py-2 sm:px-4">
         <section
           aria-label="Iteration toolbar"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-3.5 py-2.5"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-2 py-1.5"
         >
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1">
               <span className="text-muted-foreground mr-1 text-xs">Width</span>
               {(Object.keys(VIEWPORT_WIDTHS) as ViewportPreset[]).map((preset) => (
                 <Button
                   key={preset}
-                  size="xs"
+                  size="sm"
                   variant={viewport === preset ? "secondary" : "ghost"}
                   onClick={() => setViewport(preset)}
                 >
@@ -153,7 +153,7 @@ export function ComponentDetailPage({
               {(["dots", "plain", "muted"] as SurfacePreset[]).map((preset) => (
                 <Button
                   key={preset}
-                  size="xs"
+                  size="sm"
                   variant={surface === preset ? "secondary" : "ghost"}
                   onClick={() => setSurface(preset)}
                 >
@@ -169,7 +169,7 @@ export function ComponentDetailPage({
               {(Object.keys(PADDING_CLASSES) as PaddingPreset[]).map((preset) => (
                 <Button
                   key={preset}
-                  size="xs"
+                  size="sm"
                   variant={padding === preset ? "secondary" : "ghost"}
                   onClick={() => setPadding(preset)}
                 >
@@ -181,13 +181,13 @@ export function ComponentDetailPage({
 
           <div className="flex items-center gap-1.5">
             <Button
-              size="xs"
+              size="sm"
               variant="outline"
               onClick={() => setDir((d) => (d === "ltr" ? "rtl" : "ltr"))}
             >
               {dir.toUpperCase()}
             </Button>
-            <Button size="xs" variant="outline" onClick={() => setMountKey((k) => k + 1)}>
+            <Button size="sm" variant="outline" onClick={() => setMountKey((k) => k + 1)}>
               Remount
             </Button>
           </div>
@@ -195,7 +195,7 @@ export function ComponentDetailPage({
 
         <section
           aria-label="Live component stage"
-          className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl border p-4 transition-colors sm:p-8 ${surfaceClass}`}
+          className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl p-1 transition-colors sm:p-3 ${surfaceClass}`}
         >
           <div
             style={{ maxWidth: VIEWPORT_WIDTHS[viewport].maxWidth }}
@@ -205,7 +205,7 @@ export function ComponentDetailPage({
               <div
                 key={`${item.id}-${mountKey}`}
                 dir={dir}
-                className="overflow-hidden rounded-xl border bg-background shadow-xs"
+                className="overflow-x-auto rounded-xl border bg-background"
               >
                 {item.variants && item.variants.length > 0 ? (
                   <div className="divide-y">
