@@ -36,6 +36,10 @@
   --ui-field-gutter: var(--ui-control-gutter);
   --ui-picker-gap: var(--ui-control-gap);
   --ui-field-hover: var(--border-strong);
+  --ui-combobox-chips-hover: var(--ui-field-hover);
+  --ui-combobox-search-border: var(--input);
+  --ui-choice-border: var(--border-strong-translucent);
+  --ui-choice-hover: var(--ui-choice-border);
   --ui-field-leading: 1.2;
   --ui-radio: 16px;
   --ui-radio-indicator: 6px;
@@ -46,7 +50,7 @@
   --ui-avatar-text-sm: 10px;
   --ui-avatar-text-lg: 14px;
   --ui-scrollbar: var(--input);
-  --ui-scrollbar-hover: var(--border-strong);
+  --ui-scrollbar-hover: var(--border-strong-translucent);
   --ui-scrollbar-active: var(--muted-foreground);
 
   --ui-panel-radius: 12px;
@@ -94,6 +98,38 @@
 
 @layer components {
   :root[data-design-system="notion"] {
+    /* Use the palette's primary borders instead of mixing the text with the surface. */
+    & .ui-neutral {
+      --intent-border: var(--input);
+    }
+    & .ui-accent {
+      --intent-border: var(--border-blue);
+    }
+    & .ui-success {
+      --intent-border: var(--border-green);
+    }
+    & .ui-warning {
+      --intent-border: var(--border-yellow);
+    }
+    & .ui-danger {
+      --intent-border: var(--border-red);
+    }
+    & :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+      &[data-checked] {
+        --ui-choice-hover: var(--primary);
+      }
+      &:not([data-checked], [data-disabled]) {
+        &:hover {
+          background-color: rgb(from var(--choice-tint) r g b / calc(alpha * 1.5));
+        }
+        &:active {
+          background-color: rgb(from var(--choice-tint) r g b / calc(alpha * 2));
+        }
+      }
+    }
+    & [data-slot="questionnaire-choice"]:not([data-checked]) > .ui-choice-indicator {
+      border-color: var(--ui-choice-border);
+    }
     & .ui-button:not(.ui-outline) {
       border-width: 0;
     }
@@ -201,6 +237,13 @@
         }
       }
     }
+    /* The inset sidebar owns the edge so the content panel stays flush. */
+    & [data-slot="sidebar"][data-variant="inset"] [data-slot="sidebar-inner"] {
+      box-shadow: inset -1px 0 var(--sidebar-border);
+    }
+    & [data-slot="sidebar"][data-variant="inset"][data-side="right"] [data-slot="sidebar-inner"] {
+      box-shadow: inset 1px 0 var(--sidebar-border);
+    }
     & [data-slot="sidebar-menu-button"] > svg:first-child {
       /* An 18px glyph in a 22px slot followed by 8px to the label. */
       margin-inline: 2px 4px;
@@ -211,19 +254,23 @@
       color: var(--muted-foreground);
       font-weight: 400;
       border-radius: 0;
-      box-shadow: inset 0 -1px var(--border);
+      box-shadow: inset 0 -1px var(--border-secondary-translucent);
     }
     & [data-slot="table-head"],
     & [data-slot="table-cell"] {
       padding-inline: 8px;
     }
-    & [data-slot="table-body"] [data-slot="table-cell"]:not(:last-child) {
-      border-inline-end: 1px solid var(--border);
+    /* Database rules use --ca-borSecTra even over a hovered row. */
+    & [data-slot="table-body"] [data-slot="table-cell"] {
+      border-color: var(--border-secondary-translucent);
+      &:not(:last-child) {
+        border-inline-end-width: 1px;
+      }
     }
     & .ui-switch {
       --inset: 2px;
       &[data-unchecked] {
-        background-color: var(--border-strong);
+        background-color: var(--switch-track);
       }
     }
     & .ui-incoming > .ui-bubble-content {

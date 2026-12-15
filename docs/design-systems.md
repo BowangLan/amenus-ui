@@ -137,8 +137,22 @@ The reference is `Links 2 _ Default view _ Notion.mhtml`, saved with `body.notio
 
 - The New action uses `--c-bluBacAccPri` for `--primary` and `--c-bluTexInvPri` for `--primary-foreground`. Its 28px height, 8px horizontal padding and 6px outer corners define the default action. The other heights come from sidebar mini actions, page actions and search. Applying this scale to fields and pickers is an adaptation.
 - The saved filter button and view tab use `--ca-bacIntTra` for the base tint. The profile maps it to `--accent`. On the unselected tab, `:hover` uses that tint with muted text. The selected tab keeps the same tint at rest with `--foreground` text. Its `:hover` uses `--control-hover` at 1.5 times the base alpha. On either tab, `:active` uses `--control-active` at twice the base alpha until release.
-- In the Table preview, `--ui-section-height` follows the 36px header and `--ui-row-height` follows the 37px rows, including the 1px rule. The grid uses `--border` from `--ca-borSecTra`.
+- In the Table preview, `--ui-section-height` follows the 36px header and `--ui-row-height` follows the 37px rows, including the 1px rule. The header and cell rules use `--border-secondary-translucent` from `--ca-borSecTra` so a row highlight shows through.
 - Use `<Badge variant="soft" intent="accent">` for the blue tag and `intent="success"` for green. The 20px tags pair the archive’s `--c-bluTexPri` and `--ca-bluBacTerTra` or their green equivalents. The shared profile extrapolates other controls, including menus, dialogs and the composer.
+
+### Notion border colors
+
+The Notion profile uses the archive’s opaque palette for field edges and dividers. The capture has no text input, so the field mappings are design choices. The database and checkbox mappings come from the saved elements.
+
+| Use                                                | Profile property                                     | Archive property | Light       | Dark        |
+| -------------------------------------------------- | ---------------------------------------------------- | ---------------- | ----------- | ----------- |
+| Inputs, pickers, popup search and neutral outlines | `--input`                                            | `--c-borPri`     | `#e6e5e3`   | `#383836`   |
+| Field hover                                        | `--ui-field-hover` → `--border-strong`               | `--c-borStr`     | `#d4d3cf`   | `#5f5e59`   |
+| Dividers and sidebar edge                          | `--border`                                           | `--c-borSec`     | `#f0efed`   | `#2c2c2b`   |
+| Database grid                                      | `--border-secondary-translucent`                     | `--ca-borSecTra` | `#2a1c0012` | `#fffff315` |
+| Unchecked checkbox and radio outlines              | `--ui-choice-border` → `--border-strong-translucent` | `--ca-borStrTra` | `#1b150030` | `#fffceb4e` |
+
+The radio and questionnaire indicators follow the checkbox. For colored outlines, `--intent-border` selects the matching hue’s primary border. For example, `intent="warning"` uses `--border-yellow` from `--c-yelBorPri`. The popup shadow follows `--c-shaOutLg`, including its translucent light edge and opaque dark edge.
 
 ## Where decisions live
 

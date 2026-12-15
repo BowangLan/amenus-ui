@@ -251,9 +251,9 @@ try {
     }
   }
 
-  const openLinearPreview = async (target, id, dark) => {
+  const openPreview = async (target, system, id, dark) => {
     await target.goto(origin + "/components/" + id)
-    await choose("linear", target)
+    await choose(system, target)
     const mode = dark ? "Dark" : "Light"
     if ((await target.locator("html").evaluate((el) => el.classList.contains("dark"))) !== dark) {
       await target.getByRole("button", { name: mode, exact: true }).click()
@@ -275,7 +275,7 @@ try {
         : [0.099, 0.124]
       : [retina ? 0.088 : 0.103, 0.147]
 
-    await openLinearPreview(target, "select", dark)
+    await openPreview(target, "linear", "select", dark)
     await expectStyle(
       "[data-slot=card]",
       {
@@ -340,7 +340,7 @@ try {
   // The archive has no open menu. These are the ActionMenu layout constants
   // and the menuTheme() palette from its matching Linear build.
   const expectLinearMenu = async (target, retina, dark) => {
-    await openLinearPreview(target, "dropdown-menu", dark)
+    await openPreview(target, "linear", "dropdown-menu", dark)
     const surface = '[data-slot="dropdown-menu-content"]'
     const menu = target.locator(surface)
     await target.getByRole("button", { name: "Open menu" }).click()
@@ -496,6 +496,15 @@ try {
       5,
     )
     for (const dark of [true, false]) {
+      const divider = dark ? "rgb(44, 44, 43)" : "rgb(240, 239, 237)"
+      await expectStyle("main header > div", { borderBottomColor: divider }, dense)
+      await expectStyle(
+        '[data-slot="sidebar-inner"]',
+        {
+          boxShadow: divider + " -1px 0px 0px 0px inset",
+        },
+        dense,
+      )
       await expectNotionFeedback(dense, dark, [
         [inactiveItem, false],
         ["header fieldset .ui-ghost", false],
@@ -503,6 +512,60 @@ try {
       ])
       await dense.getByLabel(dark ? "Switch to light mode" : "Switch to dark mode").click()
       await settle(dense)
+    }
+    // Opaque field edges should not change with the surrounding surface.
+    for (const dark of [true, false]) {
+      const preview = (id) => openPreview(dense, "notion", id, dark)
+      await preview("input")
+      const borderColor = dark ? "rgb(56, 56, 54)" : "rgb(230, 229, 227)"
+      const strong = dark ? "rgb(95, 94, 89)" : "rgb(212, 211, 207)"
+      const choice = dark ? "rgba(255, 252, 235, 0.306)" : "rgba(27, 21, 0, 0.19)"
+      const input = '[aria-label="Invite email (default)"]'
+      const group = '.ui-field-group:has([aria-label="Username (default)"])'
+      for (const selector of [
+        input,
+        group,
+        '[aria-label="Team (default)"]',
+        '[aria-label="Access (default)"]',
+      ]) {
+        await expectStyle(selector, { borderColor }, dense)
+      }
+      for (const selector of [input, group]) {
+        await dense.locator(selector).hover()
+        await settle(dense)
+        await expectStyle(selector, { borderColor: strong }, dense)
+      }
+      await dense.mouse.move(0, 0)
+      await preview("combobox")
+      await dense.getByLabel("Framework", { exact: true }).click()
+      const search = dense.getByLabel("Search frameworks", { exact: true })
+      await search.waitFor()
+      await dense.locator('[data-slot="combobox-content"]').evaluate(async (popup) => {
+        await Promise.allSettled(
+          popup.getAnimations({ subtree: true }).map((animation) => animation.finished),
+        )
+      })
+      await search.blur()
+      await settle(dense)
+      await expectStyle('[data-slot="combobox-content"] .ui-field-group', { borderColor }, dense)
+      for (const role of ["checkbox", "radio"]) {
+        await preview(role === "checkbox" ? "checkbox" : "radio-group")
+        for (const checked of [false, true]) {
+          const selector = `[role="${role}"][aria-checked="${checked}"]`
+          const edge = { borderColor: checked ? "rgb(39, 131, 222)" : choice }
+          await expectStyle(selector, edge, dense)
+          await dense.locator(selector).first().hover()
+          await settle(dense)
+          await expectStyle(selector, edge, dense)
+          await dense.mouse.move(0, 0)
+        }
+      }
+      await preview("badge")
+      await expectStyle(
+        ".ui-badge.ui-warning.ui-outline",
+        { borderColor: dark ? "rgb(80, 68, 37)" : "rgb(242, 227, 183)" },
+        dense,
+      )
     }
     await dense.goto(origin + "/components/toggle")
     await expectNotionFeedback(dense, true, [
@@ -535,6 +598,11 @@ try {
           backgroundColor: dark ? "rgb(25, 25, 25)" : "rgb(255, 255, 255)",
           color: dark ? "rgb(240, 239, 237)" : "rgb(44, 44, 43)",
         },
+        dense,
+      )
+      await expectStyle(
+        "td",
+        { borderColor: dark ? "rgba(255, 255, 243, 0.082)" : "rgba(42, 28, 0, 0.07)" },
         dense,
       )
       await expectStyle(

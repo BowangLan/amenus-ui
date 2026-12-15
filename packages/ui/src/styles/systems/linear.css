@@ -64,6 +64,10 @@
   --ui-field-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
   --ui-field-focus: var(--ring);
   --ui-placeholder: var(--muted-foreground);
+  --ui-combobox-chips-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --ui-combobox-search-border: color-mix(in oklab, var(--input) 30%, transparent);
+  --ui-choice-border: color-mix(in oklab, var(--foreground) 30%, transparent);
+  --ui-choice-hover: color-mix(in oklab, var(--foreground) 50%, transparent);
   --ui-radio-selected: var(--primary);
   --ui-radio-mark: var(--primary-foreground);
   --ui-radio: 14px;

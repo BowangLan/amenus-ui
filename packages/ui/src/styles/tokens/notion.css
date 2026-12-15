@@ -9,9 +9,18 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --border: light-dark(#2a1c0012, #fffff315);
-  --input: light-dark(#1c13011c, #ffffeb1a);
-  --border-strong: light-dark(#1b150030, #fffceb4e);
+  /* --c-borSec, --c-borPri and --c-borStr stay opaque across surfaces. */
+  --border: light-dark(#f0efed, #2c2c2b);
+  --input: light-dark(#e6e5e3, #383836);
+  --border-strong: light-dark(#d4d3cf, #5f5e59);
+  --border-secondary-translucent: light-dark(#2a1c0012, #fffff315);
+  --border-strong-translucent: light-dark(#1b150030, #fffceb4e);
+  --border-blue: light-dark(#cee3f7, #233850);
+  --border-green: light-dark(#d7e6dd, #263d30);
+  --border-yellow: light-dark(#f2e3b7, #504425);
+  --border-red: light-dark(#f7d9d5, #502c29);
+  --switch-track: light-dark(#8783784d, #caccce4d);
+  --choice-tint: light-dark(#42230308, #fcfcfc08);
   --accent: light-dark(#211b170d, #ffffff0e);
   --accent-foreground: var(--foreground);
   --secondary: var(--accent);
@@ -60,9 +69,12 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --control-shadow: 0 0 transparent;
+  /* --c-shaOutLg uses a translucent light edge and an opaque dark edge. */
   --popup-shadow:
-    0 0 0 1px light-dark(#2a1c0012, #383836), 0 14px 28px -6px light-dark(#1919190d, #19191933),
-    0 2px 4px -1px light-dark(#19191907, #1919191e);
+    0 20px 24px #1919190d, 0 5px 8px #19191907, 0 0 0 1px var(--border-secondary-translucent);
+  &.dark {
+    --popup-shadow: 0 0 0 1px var(--input), 0 14px 28px -6px #19191933, 0 2px 4px -1px #1919191e;
+  }
   --tooltip: #2c2c2b;
   --tooltip-text: #f0efed;
 }
