@@ -1,4 +1,3 @@
-import { useState } from "react"
 import {
   Avatar,
   AvatarBadge,
@@ -18,28 +17,15 @@ import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group
 
 import type { ShowcaseItem } from "./showcase-card"
 
-function DirectionDemo() {
-  const [dir, setDir] = useState<"ltr" | "rtl">("ltr")
-  return (
-    <DirectionProvider direction={dir}>
-      <DirectionPreview onToggle={() => setDir((d) => (d === "ltr" ? "rtl" : "ltr"))} />
-    </DirectionProvider>
-  )
-}
-
-function DirectionPreview({ onToggle }: { onToggle: () => void }) {
+function DirectionBox({ label }: { label: string }) {
   const dir = useDirection()
   return (
     <div
       dir={dir}
-      className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+      className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm"
     >
-      <span>
-        Active direction: <strong>{dir.toUpperCase()}</strong>
-      </span>
-      <Button size="sm" variant="outline" onClick={onToggle}>
-        Switch to {dir === "ltr" ? "RTL" : "LTR"}
-      </Button>
+      <span>{label}</span>
+      <Badge variant="outline">{dir.toUpperCase()}</Badge>
     </div>
   )
 }
@@ -50,172 +36,371 @@ export const foundationsItems: ShowcaseItem[] = [
     title: "Status Badge",
     category: "foundations",
     status: "published",
-    render: () => (
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge>Draft</StatusBadge>
-        <StatusBadge tone="success">Published</StatusBadge>
-        <StatusBadge tone="warning">Pending</StatusBadge>
-        <a
-          className="text-muted-foreground ml-auto text-xs underline underline-offset-4"
-          href="/r/status-badge.json"
-        >
-          JSON
-        </a>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Tones",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusBadge tone="neutral">Neutral</StatusBadge>
+            <StatusBadge tone="success">Success</StatusBadge>
+            <StatusBadge tone="warning">Warning</StatusBadge>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "avatar",
     title: "Avatar",
     category: "foundations",
-    render: () => (
-      <div className="flex flex-wrap items-center gap-4">
-        <Avatar>
-          <AvatarFallback>AM</AvatarFallback>
-          <AvatarBadge className="bg-emerald-500" />
-        </Avatar>
-        <AvatarGroup>
-          <Avatar>
-            <AvatarFallback>AL</AvatarFallback>
-          </Avatar>
-          <Avatar>
-            <AvatarFallback>BK</AvatarFallback>
-          </Avatar>
-          <Avatar>
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-          <AvatarGroupCount>+4</AvatarGroupCount>
-        </AvatarGroup>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Sizes",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar size="sm">
+              <AvatarFallback>SM</AvatarFallback>
+            </Avatar>
+            <Avatar size="default">
+              <AvatarFallback>MD</AvatarFallback>
+            </Avatar>
+            <Avatar size="lg">
+              <AvatarFallback>LG</AvatarFallback>
+            </Avatar>
+          </div>
+        ),
+      },
+      {
+        label: "With badge",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar size="sm">
+              <AvatarFallback>SM</AvatarFallback>
+              <AvatarBadge className="bg-emerald-500" />
+            </Avatar>
+            <Avatar>
+              <AvatarFallback>AM</AvatarFallback>
+              <AvatarBadge className="bg-emerald-500" />
+            </Avatar>
+            <Avatar size="lg">
+              <AvatarFallback>LG</AvatarFallback>
+              <AvatarBadge className="bg-amber-500" />
+            </Avatar>
+          </div>
+        ),
+      },
+      {
+        label: "Group",
+        render: () => (
+          <AvatarGroup>
+            <Avatar>
+              <AvatarFallback>AL</AvatarFallback>
+            </Avatar>
+            <Avatar>
+              <AvatarFallback>BK</AvatarFallback>
+            </Avatar>
+            <Avatar>
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+            <AvatarGroupCount>+4</AvatarGroupCount>
+          </AvatarGroup>
+        ),
+      },
+    ],
   },
   {
     id: "badge",
     title: "Badge",
     category: "foundations",
-    render: () => (
-      <div className="flex flex-wrap gap-2">
-        <Badge>Default</Badge>
-        <Badge variant="secondary">Secondary</Badge>
-        <Badge variant="outline">Outline</Badge>
-        <Badge variant="destructive">Destructive</Badge>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="default">Default</Badge>
+            <Badge variant="secondary">Secondary</Badge>
+            <Badge variant="outline">Outline</Badge>
+            <Badge variant="destructive">Destructive</Badge>
+            <Badge variant="ghost">Ghost</Badge>
+            <Badge variant="link">Link</Badge>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "button",
     title: "Button",
     category: "foundations",
-    render: () => (
-      <div className="flex flex-wrap gap-2">
-        <Button>Primary</Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
-        <Button variant="ghost">Ghost</Button>
-        <Button variant="destructive">Destructive</Button>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="default">Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Destructive</Button>
+            <Button variant="link">Link</Button>
+          </div>
+        ),
+      },
+      {
+        label: "Sizes",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="xs">Extra small</Button>
+            <Button size="sm">Small</Button>
+            <Button size="default">Default</Button>
+            <Button size="lg">Large</Button>
+          </div>
+        ),
+      },
+      {
+        label: "Icon sizes",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="icon-xs" variant="outline" aria-label="Add extra small">
+              +
+            </Button>
+            <Button size="icon-sm" variant="outline" aria-label="Add small">
+              +
+            </Button>
+            <Button size="icon" variant="outline" aria-label="Add default">
+              +
+            </Button>
+            <Button size="icon-lg" variant="outline" aria-label="Add large">
+              +
+            </Button>
+          </div>
+        ),
+      },
+      {
+        label: "Disabled",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button disabled>Default</Button>
+            <Button variant="secondary" disabled>
+              Secondary
+            </Button>
+            <Button variant="outline" disabled>
+              Outline
+            </Button>
+            <Button variant="destructive" disabled>
+              Destructive
+            </Button>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "button-group",
     title: "Button Group",
     category: "foundations",
-    render: () => (
-      <ButtonGroup>
-        <Button variant="outline" size="sm">
-          Archive
-        </Button>
-        <ButtonGroupSeparator />
-        <Button variant="outline" size="sm">
-          Report
-        </Button>
-        <ButtonGroupSeparator />
-        <Button variant="outline" size="sm">
-          Snooze
-        </Button>
-      </ButtonGroup>
-    ),
+    variants: [
+      {
+        label: "Horizontal",
+        render: () => (
+          <ButtonGroup orientation="horizontal">
+            <Button variant="outline" size="sm">
+              Archive
+            </Button>
+            <ButtonGroupSeparator />
+            <Button variant="outline" size="sm">
+              Report
+            </Button>
+            <ButtonGroupSeparator />
+            <Button variant="outline" size="sm">
+              Snooze
+            </Button>
+          </ButtonGroup>
+        ),
+      },
+      {
+        label: "Vertical",
+        render: () => (
+          <ButtonGroup orientation="vertical">
+            <Button variant="outline" size="sm">
+              Zoom in
+            </Button>
+            <ButtonGroupSeparator orientation="horizontal" />
+            <Button variant="outline" size="sm">
+              Reset
+            </Button>
+            <ButtonGroupSeparator orientation="horizontal" />
+            <Button variant="outline" size="sm">
+              Zoom out
+            </Button>
+          </ButtonGroup>
+        ),
+      },
+    ],
   },
   {
     id: "direction",
     title: "Direction",
     category: "foundations",
-    render: () => <DirectionDemo />,
+    variants: [
+      {
+        label: "LTR & RTL",
+        render: () => (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <DirectionProvider direction="ltr">
+              <DirectionBox label="Left-to-right content" />
+            </DirectionProvider>
+            <DirectionProvider direction="rtl">
+              <DirectionBox label="محتوى من اليمين إلى اليسار" />
+            </DirectionProvider>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "kbd",
     title: "Kbd",
     category: "foundations",
-    render: () => (
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-        <KbdGroup>
-          <Kbd>⇧</Kbd>
-          <Kbd>⌘</Kbd>
-          <Kbd>P</Kbd>
-        </KbdGroup>
-        <Kbd>Esc</Kbd>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Single & Groups",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Kbd>Esc</Kbd>
+            <Kbd>Enter</Kbd>
+            <KbdGroup>
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd>
+            </KbdGroup>
+            <KbdGroup>
+              <Kbd>⇧</Kbd>
+              <Kbd>⌘</Kbd>
+              <Kbd>P</Kbd>
+            </KbdGroup>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "separator",
     title: "Separator",
     category: "foundations",
-    render: () => (
-      <div className="space-y-3 text-sm">
-        <div>
-          <p className="font-medium">Amenus UI</p>
-          <p className="text-muted-foreground text-xs">Base UI primitives for shadcn.</p>
-        </div>
-        <Separator />
-        <div className="flex h-5 items-center gap-3 text-xs">
-          <span>Docs</span>
-          <Separator orientation="vertical" />
-          <span>Registry</span>
-          <Separator orientation="vertical" />
-          <span>Source</span>
-        </div>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Horizontal",
+        render: () => (
+          <div className="space-y-3 text-sm">
+            <p className="font-medium">Section A</p>
+            <Separator />
+            <p className="text-muted-foreground">Section B</p>
+          </div>
+        ),
+      },
+      {
+        label: "Vertical",
+        render: () => (
+          <div className="flex h-5 items-center gap-3 text-sm">
+            <span>Overview</span>
+            <Separator orientation="vertical" />
+            <span>Variants</span>
+            <Separator orientation="vertical" />
+            <span>Tokens</span>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "toggle",
     title: "Toggle",
     category: "foundations",
-    render: () => (
-      <div className="flex items-center gap-2">
-        <Toggle variant="outline" defaultPressed aria-label="Toggle bold">
-          B
-        </Toggle>
-        <Toggle variant="outline" aria-label="Toggle italic">
-          I
-        </Toggle>
-        <Toggle variant="outline" aria-label="Toggle underline">
-          U
-        </Toggle>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Toggle variant="default" aria-label="Default toggle">
+              Default
+            </Toggle>
+            <Toggle variant="default" defaultPressed aria-label="Default pressed">
+              Pressed
+            </Toggle>
+            <Toggle variant="outline" aria-label="Outline toggle">
+              Outline
+            </Toggle>
+            <Toggle variant="outline" defaultPressed aria-label="Outline pressed">
+              Outline Pressed
+            </Toggle>
+            <Toggle variant="outline" disabled aria-label="Disabled toggle">
+              Disabled
+            </Toggle>
+          </div>
+        ),
+      },
+      {
+        label: "Sizes",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Toggle variant="outline" size="sm" aria-label="Small">
+              Small
+            </Toggle>
+            <Toggle variant="outline" size="default" aria-label="Default">
+              Default
+            </Toggle>
+            <Toggle variant="outline" size="lg" aria-label="Large">
+              Large
+            </Toggle>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "toggle-group",
     title: "Toggle Group",
     category: "foundations",
-    render: () => (
-      <ToggleGroup variant="outline" defaultValue={["center"]}>
-        <ToggleGroupItem value="left" aria-label="Align left">
-          Left
-        </ToggleGroupItem>
-        <ToggleGroupItem value="center" aria-label="Align center">
-          Center
-        </ToggleGroupItem>
-        <ToggleGroupItem value="right" aria-label="Align right">
-          Right
-        </ToggleGroupItem>
-      </ToggleGroup>
-    ),
+    variants: [
+      {
+        label: "Default",
+        render: () => (
+          <ToggleGroup variant="default" defaultValue={["center"]}>
+            <ToggleGroupItem value="left">Left</ToggleGroupItem>
+            <ToggleGroupItem value="center">Center</ToggleGroupItem>
+            <ToggleGroupItem value="right">Right</ToggleGroupItem>
+          </ToggleGroup>
+        ),
+      },
+      {
+        label: "Outline",
+        render: () => (
+          <ToggleGroup variant="outline" defaultValue={["center"]}>
+            <ToggleGroupItem value="left">Left</ToggleGroupItem>
+            <ToggleGroupItem value="center">Center</ToggleGroupItem>
+            <ToggleGroupItem value="right">Right</ToggleGroupItem>
+          </ToggleGroup>
+        ),
+      },
+      {
+        label: "Sizes",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-4">
+            <ToggleGroup variant="outline" size="sm" defaultValue={["a"]}>
+              <ToggleGroupItem value="a">SM</ToggleGroupItem>
+              <ToggleGroupItem value="b">B</ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup variant="outline" size="default" defaultValue={["a"]}>
+              <ToggleGroupItem value="a">MD</ToggleGroupItem>
+              <ToggleGroupItem value="b">B</ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup variant="outline" size="lg" defaultValue={["a"]}>
+              <ToggleGroupItem value="a">LG</ToggleGroupItem>
+              <ToggleGroupItem value="b">B</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        ),
+      },
+    ],
   },
 ]

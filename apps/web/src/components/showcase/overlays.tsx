@@ -89,9 +89,7 @@ export const overlaysItems: ShowcaseItem[] = [
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action removes the registry draft from your workspace.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -111,9 +109,9 @@ export const overlaysItems: ShowcaseItem[] = [
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Suggestions">
-            <CommandItem>Build registry</CommandItem>
-            <CommandItem>Run typecheck</CommandItem>
-            <CommandItem>Format files</CommandItem>
+            <CommandItem>Calendar</CommandItem>
+            <CommandItem>Search Emoji</CommandItem>
+            <CommandItem>Calculator</CommandItem>
           </CommandGroup>
         </CommandList>
       </Command>
@@ -125,14 +123,14 @@ export const overlaysItems: ShowcaseItem[] = [
     category: "overlays",
     render: () => (
       <ContextMenu>
-        <ContextMenuTrigger className="text-muted-foreground flex h-24 items-center justify-center rounded-lg border border-dashed text-xs">
+        <ContextMenuTrigger className="text-muted-foreground flex h-28 items-center justify-center rounded-lg border border-dashed text-xs">
           Right-click inside this area
         </ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem>Copy import</ContextMenuItem>
-          <ContextMenuItem>Inspect tokens</ContextMenuItem>
+          <ContextMenuItem>Copy</ContextMenuItem>
+          <ContextMenuItem>Duplicate</ContextMenuItem>
           <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive">Remove</ContextMenuItem>
+          <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ),
@@ -146,9 +144,9 @@ export const overlaysItems: ShowcaseItem[] = [
         <DialogTrigger render={<Button variant="outline" size="sm" />}>Open dialog</DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit component metadata</DialogTitle>
+            <DialogTitle>Edit profile</DialogTitle>
             <DialogDescription>
-              Update the registry title and description for this item.
+              Make changes to your profile here. Click save when done.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -190,7 +188,7 @@ export const overlaysItems: ShowcaseItem[] = [
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem>Duplicate</DropdownMenuItem>
-          <DropdownMenuItem>Copy JSON</DropdownMenuItem>
+          <DropdownMenuItem>Share</DropdownMenuItem>
           <DropdownMenuItem variant="destructive">Archive</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -208,7 +206,7 @@ export const overlaysItems: ShowcaseItem[] = [
         <HoverCardContent>
           <p className="font-medium">Amenus UI</p>
           <p className="text-muted-foreground text-xs">
-            Shared Base UI primitives for the Amenus workspace.
+            Shared Base UI primitives for shadcn projects.
           </p>
         </HoverCardContent>
       </HoverCard>
@@ -226,7 +224,7 @@ export const overlaysItems: ShowcaseItem[] = [
         <PopoverContent>
           <PopoverHeader>
             <PopoverTitle>Dimensions</PopoverTitle>
-            <PopoverDescription>Set the spacing tokens for this component.</PopoverDescription>
+            <PopoverDescription>Set the spacing tokens for this layer.</PopoverDescription>
           </PopoverHeader>
         </PopoverContent>
       </Popover>
@@ -236,32 +234,52 @@ export const overlaysItems: ShowcaseItem[] = [
     id: "sheet",
     title: "Sheet",
     category: "overlays",
-    render: () => (
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" size="sm" />}>Open sheet</SheetTrigger>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Component Inspector</SheetTitle>
-            <SheetDescription>Inspect props, tokens, and registry dependencies.</SheetDescription>
-          </SheetHeader>
-          <SheetFooter>
-            <SheetClose render={<Button variant="outline" size="sm" />}>Close</SheetClose>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-    ),
+    variants: [
+      {
+        label: "Sides",
+        render: () => (
+          <div className="flex flex-wrap gap-2">
+            {(["right", "left", "top", "bottom"] as const).map((side) => (
+              <Sheet key={side}>
+                <SheetTrigger render={<Button variant="outline" size="sm" />}>
+                  {side.charAt(0).toUpperCase() + side.slice(1)}
+                </SheetTrigger>
+                <SheetContent side={side}>
+                  <SheetHeader>
+                    <SheetTitle>Sheet ({side})</SheetTitle>
+                    <SheetDescription>Slides in from the {side} edge.</SheetDescription>
+                  </SheetHeader>
+                  <SheetFooter>
+                    <SheetClose render={<Button variant="outline" size="sm" />}>Close</SheetClose>
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
+            ))}
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "tooltip",
     title: "Tooltip",
     category: "overlays",
-    render: () => (
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" size="sm" className="w-fit" />}>
-          Hover me
-        </TooltipTrigger>
-        <TooltipContent>Wrapped by TooltipProvider in App</TooltipContent>
-      </Tooltip>
-    ),
+    variants: [
+      {
+        label: "Sides",
+        render: () => (
+          <div className="flex flex-wrap gap-2">
+            {(["top", "right", "bottom", "left"] as const).map((side) => (
+              <Tooltip key={side}>
+                <TooltipTrigger render={<Button variant="outline" size="sm" />}>
+                  {side.charAt(0).toUpperCase() + side.slice(1)}
+                </TooltipTrigger>
+                <TooltipContent side={side}>Tooltip on {side}</TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
+        ),
+      },
+    ],
   },
 ]

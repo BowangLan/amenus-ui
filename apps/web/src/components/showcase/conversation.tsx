@@ -14,6 +14,7 @@ import {
   CodeBlockContent,
   CodeBlockCopyButton,
   CodeBlockHeader,
+  CodeBlockLine,
   CodeBlockTitle,
 } from "@amenus/ui/components/code-block"
 import { Marker, MarkerContent } from "@amenus/ui/components/marker"
@@ -55,10 +56,8 @@ import {
 
 import type { ShowcaseItem } from "./showcase-card"
 
-const SAMPLE_SNIPPET = `import { Button } from "@amenus/ui/components/button"
-
-export function Example() {
-  return <Button>Hello Amenus</Button>
+const SAMPLE_SNIPPET = `export function Example() {
+  return <Button>Hello</Button>
 }`
 
 export const conversationItems: ShowcaseItem[] = [
@@ -66,86 +65,202 @@ export const conversationItems: ShowcaseItem[] = [
     id: "attachment",
     title: "Attachment",
     category: "conversation",
-    render: () => (
-      <AttachmentGroup>
-        <Attachment>
-          <AttachmentMedia>PDF</AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>design-tokens.pdf</AttachmentTitle>
-            <AttachmentDescription>240 KB</AttachmentDescription>
-          </AttachmentContent>
-        </Attachment>
-      </AttachmentGroup>
-    ),
+    variants: [
+      {
+        label: "States",
+        render: () => (
+          <AttachmentGroup>
+            {(["done", "idle", "uploading", "error"] as const).map((state) => (
+              <Attachment key={state} state={state}>
+                <AttachmentMedia>PDF</AttachmentMedia>
+                <AttachmentContent>
+                  <AttachmentTitle>tokens-{state}.pdf</AttachmentTitle>
+                  <AttachmentDescription>{state}</AttachmentDescription>
+                </AttachmentContent>
+              </Attachment>
+            ))}
+          </AttachmentGroup>
+        ),
+      },
+      {
+        label: "Sizes",
+        render: () => (
+          <AttachmentGroup>
+            {(["default", "sm", "xs"] as const).map((size) => (
+              <Attachment key={size} size={size}>
+                <AttachmentMedia>IMG</AttachmentMedia>
+                <AttachmentContent>
+                  <AttachmentTitle>preview-{size}.png</AttachmentTitle>
+                  <AttachmentDescription>{size}</AttachmentDescription>
+                </AttachmentContent>
+              </Attachment>
+            ))}
+          </AttachmentGroup>
+        ),
+      },
+      {
+        label: "Vertical",
+        render: () => (
+          <AttachmentGroup>
+            <Attachment orientation="vertical">
+              <AttachmentMedia>FIG</AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>system.fig</AttachmentTitle>
+                <AttachmentDescription>1.4 MB</AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          </AttachmentGroup>
+        ),
+      },
+    ],
   },
   {
     id: "bubble",
     title: "Bubble",
     category: "conversation",
-    render: () => (
-      <BubbleGroup>
-        <Bubble variant="muted">
-          <BubbleContent>Can you clone all shadcn components?</BubbleContent>
-        </Bubble>
-        <Bubble variant="default" align="end">
-          <BubbleContent>Done — 63 components added to packages/ui.</BubbleContent>
-        </Bubble>
-      </BubbleGroup>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <BubbleGroup>
+            {(
+              [
+                "default",
+                "secondary",
+                "muted",
+                "tinted",
+                "outline",
+                "ghost",
+                "destructive",
+              ] as const
+            ).map((variant) => (
+              <Bubble key={variant} variant={variant}>
+                <BubbleContent>Variant: {variant}</BubbleContent>
+              </Bubble>
+            ))}
+          </BubbleGroup>
+        ),
+      },
+      {
+        label: "Alignment",
+        render: () => (
+          <BubbleGroup>
+            <Bubble variant="muted" align="start">
+              <BubbleContent>Aligned start (incoming)</BubbleContent>
+            </Bubble>
+            <Bubble variant="default" align="end">
+              <BubbleContent>Aligned end (outgoing)</BubbleContent>
+            </Bubble>
+          </BubbleGroup>
+        ),
+      },
+    ],
   },
   {
     id: "code-block",
     title: "Code Block",
     category: "conversation",
-    wide: true,
-    render: () => (
-      <CodeBlock>
-        <CodeBlockHeader>
-          <CodeBlockTitle>example.tsx</CodeBlockTitle>
-          <CodeBlockActions>
-            <CodeBlockCopyButton value={SAMPLE_SNIPPET} />
-          </CodeBlockActions>
-        </CodeBlockHeader>
-        <CodeBlockContent lineNumbers>{SAMPLE_SNIPPET}</CodeBlockContent>
-      </CodeBlock>
-    ),
+    variants: [
+      {
+        label: "Default & Diff lines",
+        render: () => (
+          <CodeBlock>
+            <CodeBlockHeader>
+              <CodeBlockTitle>example.tsx</CodeBlockTitle>
+              <CodeBlockActions>
+                <CodeBlockCopyButton value={SAMPLE_SNIPPET} />
+              </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent lineNumbers>
+              <CodeBlockLine>export function Example() &#123;</CodeBlockLine>
+              <CodeBlockLine variant="removed">
+                {" "}
+                return &lt;button&gt;Old&lt;/button&gt;
+              </CodeBlockLine>
+              <CodeBlockLine variant="added">
+                {" "}
+                return &lt;Button&gt;New&lt;/Button&gt;
+              </CodeBlockLine>
+              <CodeBlockLine variant="highlighted">&#125;</CodeBlockLine>
+            </CodeBlockContent>
+          </CodeBlock>
+        ),
+      },
+      {
+        label: "Destructive & Small",
+        render: () => (
+          <CodeBlock variant="destructive" size="sm">
+            <CodeBlockHeader>
+              <CodeBlockTitle>error.log</CodeBlockTitle>
+            </CodeBlockHeader>
+            <CodeBlockContent>TypeError: Cannot read properties of undefined</CodeBlockContent>
+          </CodeBlock>
+        ),
+      },
+    ],
   },
   {
     id: "marker",
     title: "Marker",
     category: "conversation",
-    render: () => (
-      <div className="space-y-3">
-        <Marker variant="separator">
-          <MarkerContent>Today</MarkerContent>
-        </Marker>
-        <Marker variant="border">
-          <MarkerContent>Registry synced</MarkerContent>
-        </Marker>
-      </div>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <div className="space-y-4">
+            <Marker variant="default">
+              <MarkerContent>Default marker</MarkerContent>
+            </Marker>
+            <Marker variant="separator">
+              <MarkerContent>Separator marker</MarkerContent>
+            </Marker>
+            <Marker variant="border">
+              <MarkerContent>Border marker</MarkerContent>
+            </Marker>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "message",
     title: "Message",
     category: "conversation",
-    render: () => (
-      <MessageGroup>
-        <Message>
-          <MessageAvatar>
-            <Avatar className="size-8">
-              <AvatarFallback>AI</AvatarFallback>
-            </Avatar>
-          </MessageAvatar>
-          <MessageContent>
-            <MessageHeader>Assistant</MessageHeader>
-            <Bubble variant="muted">
-              <BubbleContent>All base-nova components are live in the preview.</BubbleContent>
-            </Bubble>
-          </MessageContent>
-        </Message>
-      </MessageGroup>
-    ),
+    variants: [
+      {
+        label: "Start & End",
+        render: () => (
+          <MessageGroup className="gap-4">
+            <Message align="start">
+              <MessageAvatar>
+                <Avatar className="size-8">
+                  <AvatarFallback>AI</AvatarFallback>
+                </Avatar>
+              </MessageAvatar>
+              <MessageContent>
+                <MessageHeader>Assistant</MessageHeader>
+                <Bubble variant="muted">
+                  <BubbleContent>How can I help with this component?</BubbleContent>
+                </Bubble>
+              </MessageContent>
+            </Message>
+            <Message align="end">
+              <MessageAvatar>
+                <Avatar className="size-8">
+                  <AvatarFallback>YO</AvatarFallback>
+                </Avatar>
+              </MessageAvatar>
+              <MessageContent>
+                <MessageHeader>You</MessageHeader>
+                <Bubble variant="default">
+                  <BubbleContent>Show every variant side by side.</BubbleContent>
+                </Bubble>
+              </MessageContent>
+            </Message>
+          </MessageGroup>
+        ),
+      },
+    ],
   },
   {
     id: "message-scroller",
@@ -153,10 +268,10 @@ export const conversationItems: ShowcaseItem[] = [
     category: "conversation",
     render: () => (
       <MessageScrollerProvider>
-        <MessageScroller className="h-36 rounded-lg border">
+        <MessageScroller className="h-40 rounded-lg border">
           <MessageScrollerViewport className="p-3">
             <MessageScrollerContent className="gap-2">
-              {["Bootstrapping workspace", "Importing base-nova", "Building docs preview"].map(
+              {["First message", "Second message", "Third message", "Fourth message"].map(
                 (text) => (
                   <MessageScrollerItem key={text}>
                     <Bubble variant="secondary">
@@ -181,7 +296,7 @@ export const conversationItems: ShowcaseItem[] = [
         <QuestionnaireProgress />
         <QuestionnaireItem name="preset">
           <QuestionnaireTitle>Which preset do you prefer?</QuestionnaireTitle>
-          <QuestionnaireDescription>Used by packages/ui/components.json.</QuestionnaireDescription>
+          <QuestionnaireDescription>Select one option to continue.</QuestionnaireDescription>
           <QuestionnaireChoices>
             <QuestionnaireChoice value="base-nova">Base Nova</QuestionnaireChoice>
             <QuestionnaireChoice value="base-vega">Base Vega</QuestionnaireChoice>
@@ -197,22 +312,34 @@ export const conversationItems: ShowcaseItem[] = [
     id: "trace",
     title: "Trace",
     category: "conversation",
-    render: () => (
-      <Trace>
-        <TraceCollapsible defaultOpen>
-          <TraceCollapsibleTrigger>
-            <TraceLine>
-              <TraceTitle>Installed 63 shadcn components</TraceTitle>
-              <TraceDescription>1.2s</TraceDescription>
+    variants: [
+      {
+        label: "Statuses",
+        render: () => (
+          <Trace>
+            <TraceCollapsible defaultOpen>
+              <TraceCollapsibleTrigger>
+                <TraceLine>
+                  <TraceTitle>Completed step</TraceTitle>
+                  <TraceDescription>0.8s</TraceDescription>
+                </TraceLine>
+              </TraceCollapsibleTrigger>
+              <TraceCollapsibleContent>
+                <div className="text-muted-foreground text-xs">Step output details.</div>
+              </TraceCollapsibleContent>
+            </TraceCollapsible>
+            <TraceLine status="running">
+              <TraceTitle>Running step...</TraceTitle>
             </TraceLine>
-          </TraceCollapsibleTrigger>
-          <TraceCollapsibleContent>
-            <div className="text-muted-foreground text-xs">
-              Verified formatting, typecheck, and Vite production build.
-            </div>
-          </TraceCollapsibleContent>
-        </TraceCollapsible>
-      </Trace>
-    ),
+            <TraceLine status="pending">
+              <TraceTitle>Pending step</TraceTitle>
+            </TraceLine>
+            <TraceLine status="error">
+              <TraceTitle>Failed step</TraceTitle>
+            </TraceLine>
+          </Trace>
+        ),
+      },
+    ],
   },
 ]

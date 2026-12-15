@@ -36,6 +36,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemMedia,
   ItemSeparator,
   ItemTitle,
 } from "@amenus/ui/components/item"
@@ -80,19 +81,18 @@ function CalendarDemo() {
 }
 
 function CollapsibleDemo() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="space-y-2">
       <div className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm">
-        <span className="font-medium">@amenus/ui exports</span>
+        <span className="font-medium">Toggleable section</span>
         <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
           {open ? "Hide" : "Show"}
         </CollapsibleTrigger>
       </div>
       <CollapsibleContent className="space-y-1.5 text-xs">
-        <div className="rounded-md border px-3 py-2 font-mono">./components/*</div>
-        <div className="rounded-md border px-3 py-2 font-mono">./hooks/*</div>
-        <div className="rounded-md border px-3 py-2 font-mono">./lib/*</div>
+        <div className="rounded-md border px-3 py-2">First collapsible row</div>
+        <div className="rounded-md border px-3 py-2">Second collapsible row</div>
       </CollapsibleContent>
     </Collapsible>
   )
@@ -106,15 +106,15 @@ export const layoutItems: ShowcaseItem[] = [
     render: () => (
       <Accordion defaultValue={["item-1"]}>
         <AccordionItem value="item-1">
-          <AccordionTrigger>What is Amenus UI?</AccordionTrigger>
+          <AccordionTrigger>First item</AccordionTrigger>
           <AccordionContent>
-            A shared Base UI + Tailwind v4 component library distributed via a shadcn registry.
+            Accessible disclosure panel built on Base UI primitives.
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="item-2">
-          <AccordionTrigger>How do I install an item?</AccordionTrigger>
+          <AccordionTrigger>Second item</AccordionTrigger>
           <AccordionContent>
-            Run shadcn add against the registry JSON endpoint from any consumer project.
+            Supports single or multiple expanded sections at once.
           </AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -124,14 +124,33 @@ export const layoutItems: ShowcaseItem[] = [
     id: "aspect-ratio",
     title: "Aspect Ratio",
     category: "layout",
-    render: () => (
-      <AspectRatio
-        ratio={16 / 9}
-        className="bg-muted text-muted-foreground flex items-center justify-center rounded-lg border text-xs font-medium"
-      >
-        16 : 9 container
-      </AspectRatio>
-    ),
+    variants: [
+      {
+        label: "Ratios",
+        render: () => (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <AspectRatio
+              ratio={16 / 9}
+              className="bg-muted text-muted-foreground flex items-center justify-center rounded-lg border text-xs font-medium"
+            >
+              16 : 9
+            </AspectRatio>
+            <AspectRatio
+              ratio={4 / 3}
+              className="bg-muted text-muted-foreground flex items-center justify-center rounded-lg border text-xs font-medium"
+            >
+              4 : 3
+            </AspectRatio>
+            <AspectRatio
+              ratio={1}
+              className="bg-muted text-muted-foreground flex items-center justify-center rounded-lg border text-xs font-medium"
+            >
+              1 : 1
+            </AspectRatio>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "calendar",
@@ -143,28 +162,47 @@ export const layoutItems: ShowcaseItem[] = [
     id: "card",
     title: "Card",
     category: "layout",
-    render: () => (
-      <Card>
-        <CardHeader>
-          <CardTitle>Registry Release</CardTitle>
-          <CardDescription>Publish verified primitives to /r.</CardDescription>
-          <CardAction>
-            <Button variant="outline" size="sm">
-              Edit
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="text-muted-foreground text-sm">
-          Each component stays in packages/ui until ready for distribution.
-        </CardContent>
-        <CardFooter className="justify-end gap-2">
-          <Button variant="ghost" size="sm">
-            Cancel
-          </Button>
-          <Button size="sm">Build</Button>
-        </CardFooter>
-      </Card>
-    ),
+    variants: [
+      {
+        label: "Default & Small",
+        render: () => (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Default Card</CardTitle>
+                <CardDescription>Standard padding and spacing.</CardDescription>
+                <CardAction>
+                  <Button variant="outline" size="xs">
+                    Action
+                  </Button>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="text-muted-foreground text-sm">
+                Card body content area.
+              </CardContent>
+              <CardFooter className="justify-end gap-2">
+                <Button variant="ghost" size="sm">
+                  Cancel
+                </Button>
+                <Button size="sm">Save</Button>
+              </CardFooter>
+            </Card>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>Small Card</CardTitle>
+                <CardDescription>Compact density for tight layouts.</CardDescription>
+              </CardHeader>
+              <CardContent className="text-muted-foreground text-sm">
+                Compact body content area.
+              </CardContent>
+              <CardFooter className="justify-end gap-2">
+                <Button size="xs">Save</Button>
+              </CardFooter>
+            </Card>
+          </div>
+        ),
+      },
+    ],
   },
   {
     id: "carousel",
@@ -193,7 +231,7 @@ export const layoutItems: ShowcaseItem[] = [
     title: "Chart",
     category: "layout",
     render: () => (
-      <ChartContainer config={CHART_CONFIG} className="h-36 w-full">
+      <ChartContainer config={CHART_CONFIG} className="h-40 w-full">
         <div className="flex h-full w-full items-end gap-2 rounded-lg border p-3">
           {CHART_BARS.map((bar) => (
             <div key={bar.month} className="flex flex-1 flex-col items-center gap-1.5">
@@ -218,60 +256,128 @@ export const layoutItems: ShowcaseItem[] = [
     id: "item",
     title: "Item",
     category: "layout",
-    render: () => (
-      <ItemGroup className="rounded-lg border">
-        <Item size="sm">
-          <ItemContent>
-            <ItemTitle>Status Badge</ItemTitle>
-            <ItemDescription>Published starter primitive</ItemDescription>
-          </ItemContent>
-          <ItemActions>
-            <Button variant="outline" size="xs">
-              View
-            </Button>
-          </ItemActions>
-        </Item>
-        <ItemSeparator />
-        <Item size="sm">
-          <ItemContent>
-            <ItemTitle>Base Nova</ItemTitle>
-            <ItemDescription>63 imported upstream components</ItemDescription>
-          </ItemContent>
-          <ItemActions>
-            <Button variant="ghost" size="xs">
-              Inspect
-            </Button>
-          </ItemActions>
-        </Item>
-      </ItemGroup>
-    ),
+    variants: [
+      {
+        label: "Variants",
+        render: () => (
+          <div className="space-y-3">
+            <Item variant="default">
+              <ItemMedia variant="icon">A</ItemMedia>
+              <ItemContent>
+                <ItemTitle>Default variant</ItemTitle>
+                <ItemDescription>Transparent background with subtle hover.</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button variant="outline" size="xs">
+                  Action
+                </Button>
+              </ItemActions>
+            </Item>
+            <Item variant="outline">
+              <ItemMedia variant="icon">B</ItemMedia>
+              <ItemContent>
+                <ItemTitle>Outline variant</ItemTitle>
+                <ItemDescription>Bordered container for standalone rows.</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button variant="outline" size="xs">
+                  Action
+                </Button>
+              </ItemActions>
+            </Item>
+            <Item variant="muted">
+              <ItemMedia variant="icon">C</ItemMedia>
+              <ItemContent>
+                <ItemTitle>Muted variant</ItemTitle>
+                <ItemDescription>Soft tinted surface.</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button variant="outline" size="xs">
+                  Action
+                </Button>
+              </ItemActions>
+            </Item>
+          </div>
+        ),
+      },
+      {
+        label: "Sizes",
+        render: () => (
+          <ItemGroup className="rounded-lg border">
+            <Item size="default">
+              <ItemContent>
+                <ItemTitle>Default size</ItemTitle>
+                <ItemDescription>Standard padding</ItemDescription>
+              </ItemContent>
+            </Item>
+            <ItemSeparator />
+            <Item size="sm">
+              <ItemContent>
+                <ItemTitle>Small size</ItemTitle>
+                <ItemDescription>Compact padding</ItemDescription>
+              </ItemContent>
+            </Item>
+            <ItemSeparator />
+            <Item size="xs">
+              <ItemContent>
+                <ItemTitle>Extra small size</ItemTitle>
+                <ItemDescription>Dense padding</ItemDescription>
+              </ItemContent>
+            </Item>
+          </ItemGroup>
+        ),
+      },
+    ],
   },
   {
     id: "resizable",
     title: "Resizable",
     category: "layout",
-    render: () => (
-      <ResizablePanelGroup orientation="horizontal" className="min-h-28 rounded-lg border">
-        <ResizablePanel defaultSize={40}>
-          <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
-            Sidebar
-          </div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize={60}>
-          <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
-            Canvas
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
-    ),
+    variants: [
+      {
+        label: "Horizontal",
+        render: () => (
+          <ResizablePanelGroup orientation="horizontal" className="min-h-28 rounded-lg border">
+            <ResizablePanel defaultSize={35}>
+              <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
+                Left
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={65}>
+              <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
+                Right
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ),
+      },
+      {
+        label: "Vertical",
+        render: () => (
+          <ResizablePanelGroup orientation="vertical" className="min-h-40 rounded-lg border">
+            <ResizablePanel defaultSize={45}>
+              <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
+                Top
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={55}>
+              <div className="flex h-full items-center justify-center p-3 text-xs font-medium">
+                Bottom
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ),
+      },
+    ],
   },
   {
     id: "scroll-area",
     title: "Scroll Area",
     category: "layout",
     render: () => (
-      <ScrollArea className="h-32 rounded-lg border p-3">
+      <ScrollArea className="h-36 rounded-lg border p-3">
         <div className="space-y-2 text-xs">
           {[
             "accordion",
@@ -286,7 +392,7 @@ export const layoutItems: ShowcaseItem[] = [
             "tooltip",
           ].map((name) => (
             <div key={name} className="border-b pb-1.5 last:border-b-0">
-              {name}.tsx
+              {name}
             </div>
           ))}
         </div>
@@ -297,30 +403,29 @@ export const layoutItems: ShowcaseItem[] = [
     id: "table",
     title: "Table",
     category: "layout",
-    wide: true,
     render: () => (
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Component</TableHead>
-            <TableHead>Source</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Category</TableHead>
             <TableHead className="text-right">Status</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell className="font-medium">status-badge</TableCell>
-            <TableCell>Amenus UI</TableCell>
+            <TableCell className="font-medium">Status Badge</TableCell>
+            <TableCell>Foundations</TableCell>
             <TableCell className="text-right">Published</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="font-medium">button</TableCell>
-            <TableCell>shadcn base-nova</TableCell>
+            <TableCell className="font-medium">Button</TableCell>
+            <TableCell>Foundations</TableCell>
             <TableCell className="text-right">In progress</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="font-medium">dialog</TableCell>
-            <TableCell>shadcn base-nova</TableCell>
+            <TableCell className="font-medium">Dialog</TableCell>
+            <TableCell>Overlays</TableCell>
             <TableCell className="text-right">In progress</TableCell>
           </TableRow>
         </TableBody>
