@@ -21,6 +21,8 @@ The [design system profiles](design-systems.md) share component roles, variants,
 
 - [ ] [Notion profile](design-systems.md#notion-database-controls) — **In progress**. Adapted from the supplied `Links 2 _ Default view _ Notion.mhtml` archive. Shared light and dark tokens and component roles are available in the catalog and system map. The profile is a draft with no registry item. The archive supplies sidebar, toolbar, database and tag measurements. Verified neutral control hover, press and release against the saved filter and tab styles in both color schemes. The [border mappings](design-systems.md#notion-border-colors) distinguish opaque field and divider colors from translucent database and checkbox outlines. Unseen controls and states are approximations.
 
+- [ ] [Luma profile](design-systems.md#luma-event-surfaces) — **In progress**. Adapted from the published `luma.com/discover` and `luma.com/fireworks-imk2` pages. Shared light and dark tokens and component roles are available in the catalog and system map. The profile is a draft with no registry item. The pages supply the inverted action palette, the 30px/38px/44px control scale, and the pill actions against 8px fields. Controls, menus, and dialogs absent from the capture are approximations.
+
 ### Foundations
 
 - [ ] `avatar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). Sizes and fallback initials follow the profile scale.

@@ -1,13 +1,13 @@
 # Design system profiles
 
-The same component tree can run with Linear, ChatGPT, or Notion. Import `@amenus/ui/globals.css` once in the application's Tailwind entry point. Set the profile on the document so popups portaled to `body` inherit the same system.
+The same component tree can run with Linear, ChatGPT, Notion, or Luma. Import `@amenus/ui/globals.css` once in the application's Tailwind entry point. Set the profile on the document so popups portaled to `body` inherit the same system.
 
 ```ts
 document.documentElement.dataset.designSystem = "notion"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Set `document.documentElement.dataset.designSystem` to `"chatgpt"` for ChatGPT or `"notion"` for Notion. Set it to `"linear"` or omit the attribute for Linear. The `html.dark` class controls the color scheme independently. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
+Set `document.documentElement.dataset.designSystem` to `"chatgpt"` for ChatGPT, `"notion"` for Notion, or `"luma"` for Luma. Set it to `"linear"` or omit the attribute for Linear. The `html.dark` class controls the color scheme independently. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
 ## Author a component
 
@@ -154,10 +154,19 @@ The Notion profile uses the archive’s opaque palette for field edges and divid
 
 The radio and questionnaire indicators follow the checkbox. For colored outlines, `--intent-border` selects the matching hue’s primary border. For example, `intent="warning"` uses `--border-yellow` from `--c-yelBorPri`. The popup shadow follows `--c-shaOutLg`, including its translucent light edge and opaque dark edge.
 
+## Luma event surfaces
+
+The reference is the published [discover page](https://luma.com/discover) and the [Dune: Part Three event page](https://luma.com/fireworks-imk2), read from their live computed styles and the shipped `theme-root` stylesheet. Luma inverts ink and surface between schemes: `--background` is `#fff` in light and `#151515` in dark, and the primary action follows the same inversion (`--gray-90` on white in light, white on black in dark).
+
+- The control scale stacks the published `--input-height` steps with their 1px edge: 30px, 38px, and 44px for `sm`, `default`, and `lg`, with 10px, 14px, and 18px horizontal insets and 14px, 16px, and 18px labels. The 24px `xs` step is an extrapolation.
+- Actions pill to half the row, matching the observed `Sign In`, `View All`, and `Subscribe` buttons, while fields, popups, and panels keep `--border-radius` (8px), `--card-border-radius` (12px), and `--modal-border-radius` (16px).
+- Soft actions keep the 64% ink text of `--light-button-*`, and the shared hover uses `--hover-bg-color`. The menu surface stays translucent (`#fffd` in light, 80% `--gray-100` in dark) above a blur.
+- Cranberry (`--brand-color`) tints the accent tag and the first chart series; event themes may tint it further, which the profile does not reproduce. Controls, menus, and dialogs absent from the capture are approximations.
+
 ## Where decisions live
 
 1. **Palette.** [Token files](../packages/ui/src/styles/tokens) define values such as `--primary`, `--popover`, and `--foreground` for both color schemes.
-2. **Profile.** [Linear](../packages/ui/src/styles/systems/linear.css), [ChatGPT](../packages/ui/src/styles/systems/chatgpt.css), and [Notion](../packages/ui/src/styles/systems/notion.css) assign roles and supply component rules. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
+2. **Profile.** [Linear](../packages/ui/src/styles/systems/linear.css), [ChatGPT](../packages/ui/src/styles/systems/chatgpt.css), [Notion](../packages/ui/src/styles/systems/notion.css), and [Luma](../packages/ui/src/styles/systems/luma.css) assign roles and supply component rules. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
 3. **Shared recipes.** [Foundation variants](../packages/ui/src/lib/foundation.ts) translate props into classes with Class Variance Authority. [Component CSS](../packages/ui/src/styles/recipes.css) resolves them against the profile. For example, `overlayVariants({ surface: "list" })` shares menu elevation and motion while leaving padding to the scrolling list. A profile can style a part such as `[data-slot="switch-thumb"]` and states such as `[data-checked]`, `:focus-visible`, or `[aria-expanded="true"]` directly.
 4. **Components.** React and Base UI own structure, behavior, and accessibility. Use a shared role for a decision that travels across components. Keep a local detail such as the switch thumb's travel calculation in its recipe. Put profile rules in `@layer components` so caller utilities can override them.
 
