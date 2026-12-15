@@ -42,6 +42,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@amenus/ui/components/empty"
+import { toolbarVariants } from "@amenus/ui/lib/foundation"
 
 import { SystemPicker } from "./system-picker"
 import { ALL_ITEMS, CATEGORIES, type CategoryId } from "./index"
@@ -171,13 +172,18 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
       <CatalogSidebar category={category} onSelect={setCategory} />
       <SidebarInset className="min-w-0 overflow-hidden">
         <header className="shrink-0">
-          <div className="flex min-h-(--ui-toolbar-height) flex-wrap items-center gap-2 border-b px-2 py-2">
+          <div
+            className={toolbarVariants({
+              className:
+                "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5",
+            })}
+          >
             <SidebarTrigger />
             <h1 className="mr-auto truncate font-medium text-sm">Components</h1>
             <InputGroup className="order-last w-full sm:order-none sm:w-44 lg:w-56">
               <InputGroupInput
                 type="search"
-                className="pb-px leading-normal"
+                className="leading-normal"
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value)
@@ -193,7 +199,7 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
             <SystemPicker />
             <Button
               variant="ghost"
-              size="icon"
+              iconOnly
               onClick={onToggleTheme}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             >
@@ -201,7 +207,9 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
             </Button>
           </div>
           <fieldset
-            className="flex min-w-0 h-(--ui-toolbar-height) items-center gap-2 overflow-x-auto px-2"
+            className={toolbarVariants({
+              className: "min-w-0 h-(--ui-toolbar-height) gap-2 overflow-x-auto px-2",
+            })}
             aria-label="Component status"
           >
             {filters.map(({ id, label, count }) => (
@@ -280,7 +288,7 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
                             e.preventDefault()
                             onSelectComponent(item.id)
                           }}
-                          className="flex-nowrap hover:bg-accent"
+                          className="flex-nowrap"
                         >
                           {published ? (
                             <CheckCircle2 className="size-3.5 shrink-0 text-chart-3" />

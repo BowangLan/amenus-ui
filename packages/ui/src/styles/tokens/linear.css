@@ -1,7 +1,8 @@
-/* Issues › Assigned. The light palette and raised controls come from the
-   archived startup stylesheet. Dark surfaces use the live html overrides. */
+/* Issues › Assigned. The saved row highlight is the theme's bgBaseHover.
+   The panel and its dividers use bgBorderFaintThin paired with thinPixel. */
 :root {
   --background: #f9f9fa;
+  --background-hover: lch(94.44% 0.5 282);
   --foreground: #23252a;
   --card: #fff;
   --card-foreground: var(--foreground);
@@ -27,6 +28,9 @@
   --selected: #e4e5fa;
   --destructive: #c73737;
   --border: #e2e2e2;
+  --thin-pixel: 1px;
+  --border-faint-thin: lch(95.24% 0 282);
+  --shadow-low: 0 3px 6px -2px rgb(0 0 0 / 2%), 0 1px 1px rgb(0 0 0 / 4%);
   --input: #00000016;
   --ring: #626ad9;
   --control-shadow: 0 3px 6px -2px #00000005, 0 1px 1px #0000000a;
@@ -38,16 +42,19 @@
   --chart-5: lch(58% 73 29);
   --sidebar: #efeff0;
   --sidebar-foreground: #35363a;
+  --sidebar-muted-foreground: lch(37.776% 1.25 282);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #00000010;
-  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-hover: lch(91.64% 0.5 282);
+  --sidebar-accent: lch(89.54% 0.5 282);
+  --sidebar-accent-foreground: lch(9.444% 0 282);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
 
 .dark {
   --background: lch(5.52% 0.4 272);
+  --background-hover: lch(9.345% 0.85 272);
   --foreground: #e2e3e5;
   --card: lch(9.345% 0.85 272);
   --card-foreground: var(--foreground);
@@ -66,15 +73,30 @@
   --selected: lch(19.701% 19.952 286.445);
   --destructive: #eb5757;
   --border: lch(13.08% 1.48 272);
+  --border-faint-thin: lch(9.84% 1.48 272);
+  --shadow-low: 0 0.5px 1px 1px rgb(0 0 0 / 30%);
   --input: #fff2;
   --ring: #828fff;
   --control-shadow: 0 4px 4px -1px #0000000a, 0 1px 1px #00000014;
   --popup-shadow: 0 4px 12px -4px #0006, 0 12px 32px -8px #0008;
   --sidebar: lch(2.595% 0.4 272);
   --sidebar-foreground: #d0d1d4;
+  --sidebar-muted-foreground: lch(60.621% 1.2 272);
   --sidebar-primary: var(--primary);
-  --sidebar-accent: lch(13.395% 1.48 272);
+  --sidebar-hover: lch(8.445% 1.3 272);
+  --sidebar-accent: lch(13.845% 1.3 272);
   --sidebar-accent-foreground: #fff;
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+}
+
+/* Linear increases contrast when the edge shrinks to half a CSS pixel. */
+@media (min-resolution: 2dppx) {
+  :root {
+    --thin-pixel: 0.5px;
+    --border-faint-thin: lch(89.84% 0 282);
+  }
+  .dark {
+    --border-faint-thin: lch(13.08% 1.48 272);
+  }
 }

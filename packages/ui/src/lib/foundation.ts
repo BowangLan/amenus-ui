@@ -9,6 +9,11 @@ export const controlSizes = {
   lg: "ui-control-lg",
 }
 
+// A toolbar chooses one height for its controls, including those inside layout wrappers.
+export const toolbarVariants = cva("ui-toolbar flex items-center", {
+  variants: { size: controlSizes },
+})
+
 export const controlLayout = {
   size: controlSizes,
   iconOnly: { true: "ui-control-icon" },
@@ -20,7 +25,7 @@ export const fieldVariants = cva("", {
     surface: {
       entry: "ui-field ui-entry",
       picker: "ui-field ui-picker",
-      group: "ui-field",
+      group: "ui-field ui-field-group",
       composer: "ui-composer",
     },
   },

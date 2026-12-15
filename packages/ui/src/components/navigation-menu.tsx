@@ -44,14 +44,14 @@ function NavigationMenuItem({
   return (
     <NavigationMenuPrimitive.Item
       data-slot="navigation-menu-item"
-      className={cn("relative", className)}
+      className={cn("relative flex items-center", className)}
       {...props}
     />
   )
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group/navigation-menu-trigger inline-flex h-(--ui-control) w-max items-center justify-center rounded-full px-2.5 text-control font-medium transition-colors outline-none hover:bg-accent focus:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-accent data-open:bg-muted/50 data-open:hover:bg-accent data-open:focus:bg-accent",
+  "group/navigation-menu-trigger ui-toolbar-item inline-flex w-max items-center justify-center rounded-full px-2.5 text-control font-medium transition-colors outline-none hover:bg-accent focus:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-accent data-open:bg-muted/50 data-open:hover:bg-accent data-open:focus:bg-accent",
 )
 
 function NavigationMenuTrigger({

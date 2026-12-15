@@ -5,7 +5,7 @@ import { cn } from "cn"
 import { surfaceVariants } from "@amenus/ui/lib/foundation"
 
 const badgeVariants = cva(
-  "group/badge inline-flex ui-badge h-(--ui-badge) w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden leading-[normal] whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-(--ui-badge-icon)!",
+  "group/badge inline-flex ui-badge h-(--ui-badge) w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none [&>svg]:size-(--ui-badge-icon)!",
   {
     variants: surfaceVariants,
     defaultVariants: {

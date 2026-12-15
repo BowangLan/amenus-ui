@@ -1,31 +1,75 @@
 import assert from "node:assert/strict"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { chromium } from "playwright-core"
+import { checkCatalog } from "./catalog-geometry.mjs"
 
 // Run against the production CSS, including Tailwind's class detection and layer order.
 // No server, network access, or private reference archives are needed.
-const browser = await chromium.launch(
-  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" },
-)
+const origin = "http://localhost"
+const errors = []
 
-try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  const errors = []
+// Emulating deviceScaleFactor alone changes media queries, but Chrome still
+// rounds fractional border widths to the host's physical pixel grid.
+const launch = (scale) =>
+  chromium.launch({
+    ...(process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: "chrome" }),
+    args: [`--force-device-scale-factor=${scale}`],
+  })
+
+async function docsPage(browser, deviceScaleFactor) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor })
   page.on("pageerror", (error) => errors.push(error.message))
   page.setDefaultTimeout(5000)
-  const origin = "http://localhost"
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== origin) return route.abort()
     const path = url.pathname.startsWith("/assets/") ? url.pathname : "/index.html"
     return route.fulfill({ path: fileURLToPath(new URL("../dist" + path, import.meta.url)) })
   })
+  return page
+}
 
+// Compare the same layout roles in the built catalog and the original captures.
+// No account identifiers, row labels, or archive paths are stored in fixtures.
+async function rowGeometry(rows, count) {
+  await rows.nth(count - 1).waitFor({ state: "visible" })
+  return rows.evaluateAll((elements, count) => {
+    const boxes = elements.slice(0, count).map((element) => element.getBoundingClientRect())
+    return boxes.map(({ top, height }) => ({ top: top - boxes[0].top, height }))
+  }, count)
+}
+
+async function compareArchive(target, file, selector, catalogSelector, count) {
+  if (!file) return
+  const source = await target
+    .context()
+    .browser()
+    .newPage({
+      javaScriptEnabled: false,
+      deviceScaleFactor: 2,
+      viewport: { width: 1440, height: 1100 },
+    })
+  try {
+    source.setDefaultTimeout(5000)
+    await source.route(/^https?:/, (route) => route.abort())
+    await source.goto(pathToFileURL(file).href)
+    const reference = await rowGeometry(source.locator(selector), count)
+    const catalog = await rowGeometry(target.locator(catalogSelector), count)
+    assert.deepEqual(catalog, reference, catalogSelector + " vs archived " + selector)
+    console.log("Matched archive geometry for " + catalogSelector)
+  } finally {
+    await source.close()
+  }
+}
+
+const browser = await launch(1)
+try {
+  const page = await docsPage(browser, 1)
   const picker = page.getByLabel("Design system", { exact: true })
-  const choose = async (system) => {
-    await picker.selectOption(system)
-    // Let any outstanding transitions from the previous profile finish.
-    await page.evaluate(async () => {
+  const settle = async (target = page) => {
+    await target.evaluate(async () => {
       document.body.getBoundingClientRect()
       await Promise.allSettled(
         document
@@ -35,8 +79,12 @@ try {
       )
     })
   }
-  const expectStyle = async (selector, expected) => {
-    const actual = await page
+  const choose = async (system, target = page) => {
+    await target.getByLabel("Design system", { exact: true }).selectOption(system)
+    await settle(target)
+  }
+  const expectStyle = async (selector, expected, target = page) => {
+    const actual = await target
       .locator(selector)
       .first()
       .evaluate((element, properties) => {
@@ -45,23 +93,181 @@ try {
       }, Object.keys(expected))
     assert.deepEqual(actual, expected, selector + " " + JSON.stringify(actual))
   }
+  const expectControlRow = async (selector, height, wraps = false) => {
+    const boxes = await page.locator(selector).evaluateAll((controls) =>
+      controls.map((control) => {
+        const { top, height, width } = control.getBoundingClientRect()
+        return { top, height, width, iconOnly: control.classList.contains("ui-control-icon") }
+      }),
+    )
+    assert.ok(boxes.length >= 2, selector)
+    for (const box of boxes) {
+      assert.equal(box.height, height, selector)
+      if (!wraps) assert.equal(box.top, boxes[0].top, selector)
+      if (box.iconOnly) assert.equal(box.width, height, selector)
+    }
+  }
+  const catalogControls =
+    "header .ui-toolbar:first-child > :is(.ui-field, .ui-button), header select"
+  const inactiveItem = '[data-slot="sidebar-menu-button"][aria-pressed="false"]'
+
+  // Measured from consecutive rows, independent of the implementation tokens.
+  // ChatGPT project/chat tops were 300, 337, 374. Its top shortcuts use a
+  // different height. Linear link tops were 58, 87, 116.
+  const sidebarRows = {
+    chatgpt: { height: 36, step: 37 },
+    linear: { height: 28, step: 29 },
+  }
+  const expectSidebarRows = async (target, { height, step }) => {
+    const menu = target.locator('[data-slot="sidebar-menu"]').first()
+    await menu.waitFor()
+    const rows = await menu.locator('[data-slot="sidebar-menu-button"]').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const row = button.getBoundingClientRect()
+        const centers = Array.from(
+          button.querySelectorAll(":scope > svg, :scope > span"),
+          (part) => {
+            const box = part.getBoundingClientRect()
+            return box.top + box.height / 2 - row.top
+          },
+        )
+        return { top: row.top, height: row.height, centers }
+      }),
+    )
+    assert.ok(rows.length >= 3)
+    for (const [index, row] of rows.entries()) {
+      assert.equal(row.height, height, `Sidebar row ${index} height`)
+      assert.equal(row.top - rows[0].top, index * step, `Sidebar row ${index} offset`)
+      for (const center of row.centers)
+        assert.equal(center, height / 2, `Sidebar row ${index} center`)
+    }
+  }
+
+  const expectLinearCatalog = async (target, width, darkBorder, lightBorder) => {
+    const row = 'main a[data-slot="item"]'
+    await expectSidebarRows(target, sidebarRows.linear)
+    for (const [mode, border, hover] of [
+      ["dark", darkBorder, "lch(9.345 0.85 272)"],
+      ["light", lightBorder, "lch(94.44 0.5 282)"],
+    ]) {
+      const color = mode === "dark" ? "lch(60.621 1.2 272)" : "lch(37.776 1.25 282)"
+      await expectStyle(inactiveItem + " > span", { color }, target)
+      await expectStyle(
+        '[data-slot="sidebar-menu-button"][aria-pressed="true"]',
+        {
+          backgroundColor: mode === "dark" ? "lch(13.845 1.3 272)" : "lch(89.54 0.5 282)",
+        },
+        target,
+      )
+      await target.locator(inactiveItem).first().hover()
+      await expectStyle(
+        inactiveItem,
+        {
+          backgroundColor: mode === "dark" ? "lch(8.445 1.3 272)" : "lch(91.64 0.5 282)",
+        },
+        target,
+      )
+      await target.mouse.move(0, 0)
+      await expectStyle(inactiveItem + " > svg", { color }, target)
+      await expectStyle("main", { borderTopWidth: width, borderTopColor: border }, target)
+      await expectStyle(
+        "main header > div",
+        { borderBottomWidth: width, borderBottomColor: border },
+        target,
+      )
+      await target.locator(row).first().hover()
+      await expectStyle(row, { backgroundColor: hover, transitionDuration: "0s" }, target)
+      const toggle = target.getByLabel(`Switch to ${mode === "dark" ? "light" : "dark"} mode`)
+      await toggle.click()
+      await expectStyle(row, { backgroundColor: "rgba(0, 0, 0, 0)" }, target)
+    }
+  }
 
   await page.goto(origin)
   assert.equal(await picker.inputValue(), "linear")
+  await expectLinearCatalog(page, "1px", "lch(9.84 1.48 272)", "lch(95.24 0 282)")
+  const retina = await launch(2)
+  try {
+    const dense = await docsPage(retina, 2)
+    await dense.goto(origin)
+    await expectLinearCatalog(dense, "0.5px", "lch(13.08 1.48 272)", "lch(89.84 0 282)")
+    // Linear's first list row is a section heading. The next three are issues.
+    await compareArchive(
+      dense,
+      process.env.LINEAR_MHTML,
+      "main [data-list-row]",
+      "main section:first-of-type :is(h2 button, a[data-slot=item])",
+      4,
+    )
+    await choose("chatgpt", dense)
+    await expectSidebarRows(dense, sidebarRows.chatgpt)
+    // The archive also has 35px shortcut buttons. Use the project/chat list.
+    await compareArchive(
+      dense,
+      process.env.CHATGPT_MHTML,
+      'nav [data-sidebar-archive-list] .sidebar-item:is([role="button"], [role="group"])',
+      '[data-slot="sidebar-menu-button"]',
+      5,
+    )
+  } finally {
+    await retina.close()
+  }
   await expectStyle('[data-slot="sidebar-container"]', { width: "244px" })
   await expectStyle('[data-slot="sidebar-menu-button"]', {
-    height: "28px",
     fontSize: "13px",
     fontWeight: "500",
   })
   const sidebarIcons = '[data-slot="sidebar-menu-button"] > svg:first-child'
   await expectStyle(sidebarIcons, { width: "14px", strokeWidth: "2px" })
+  await expectStyle('[data-slot="sidebar-menu-button"][aria-pressed="true"] > span', {
+    color: "rgb(255, 255, 255)",
+  })
+  await page.locator(inactiveItem).first().hover()
+  await expectStyle(inactiveItem + " > span", { color: "rgb(255, 255, 255)" })
+  await expectStyle(inactiveItem + " > svg", { color: "rgb(255, 255, 255)" })
   await expectStyle("main h2 button", { height: "36px" })
   await expectStyle("main a", { height: "44px" })
+  assert.deepEqual(
+    await rowGeometry(
+      page.locator("main section:first-of-type :is(h2 button, a[data-slot=item])"),
+      4,
+    ),
+    [
+      { top: 0, height: 36 },
+      { top: 38, height: 44 },
+      { top: 82, height: 44 },
+      { top: 126, height: 44 },
+    ],
+  )
+  await expectControlRow(catalogControls, 28)
+  await expectStyle("main header > div", { height: "44px" })
+  await expectStyle("header [type=search]", { lineHeight: "19.5px" })
+  const search = page.getByRole("searchbox", { name: "Search components" })
+  await search.focus()
+  assert.match(await search.evaluate((el) => getComputedStyle(el.parentElement).boxShadow), /inset/)
+  await page.keyboard.press("Tab")
+  assert.match(await picker.evaluate((el) => getComputedStyle(el).boxShadow), /inset/)
   await choose("chatgpt")
+  await expectSidebarRows(page, sidebarRows.chatgpt)
+  await expectControlRow(catalogControls, 36)
+  await expectStyle("main header > div", { height: "52px" })
+  await expectStyle("header [type=search]", { lineHeight: "21px" })
+  await expectStyle("header .ui-control-icon", { borderRadius: "9999px" })
+  await expectStyle("header .ui-control-icon svg", { width: "20px" })
+  await expectStyle("main", { borderTopWidth: "0px", boxShadow: "none" })
+  await expectStyle("main header > div", {
+    borderBottomWidth: "1px",
+    borderBottomColor: "rgba(255, 255, 255, 0.15)",
+  })
+  await page.locator("main a").first().hover()
+  await settle()
+  await expectStyle("main a", { backgroundColor: "rgba(255, 255, 255, 0.1)" })
   await expectStyle('[data-slot="sidebar-container"]', { width: "340px" })
+  const sidebarColor = await page
+    .locator('[data-slot="sidebar-container"]')
+    .evaluate((element) => getComputedStyle(element).color)
+  await expectStyle(inactiveItem + " > span", { color: sidebarColor })
   await expectStyle('[data-slot="sidebar-menu-button"]', {
-    height: "35px",
     fontSize: "14px",
     fontWeight: "400",
     padding: "6px 8px 6px 10px",
@@ -87,6 +293,47 @@ try {
     assert.ok(Math.abs(icon.stroke - 1.25) < 0.05, JSON.stringify(icon))
     assert.equal(icon.center, 20)
     assert.equal(icon.labelStart, 36)
+  }
+  await page.setViewportSize({ width: 375, height: 800 })
+  await expectControlRow(catalogControls, 36, true)
+  await choose("linear")
+  await expectControlRow(catalogControls, 28, true)
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  const stage = '[aria-label="Live component stage"] '
+  for (const [route, selector] of [
+    ["item", '[data-slot="item"]'],
+    ["table", "tbody tr"],
+    ["tabs", '[role="tabpanel"] [data-slot="item"]'],
+  ]) {
+    await page.goto(origin + "/components/" + route)
+    await page
+      .locator(stage + selector)
+      .first()
+      .hover()
+    await expectStyle(stage + selector, { backgroundColor: "lch(9.345 0.85 272)" })
+    if (route === "item") {
+      const staticRow = stage + '[data-slot="item"][data-variant="outline"]'
+      await page.locator(staticRow).first().hover()
+      await expectStyle(staticRow, { backgroundColor: "rgba(0, 0, 0, 0)" })
+    }
+  }
+
+  await page.goto(origin + "/components/sidebar")
+  for (const [system, geometry] of Object.entries(sidebarRows)) {
+    await choose(system)
+    await expectSidebarRows(page, geometry)
+  }
+
+  await page.goto(origin + "/components/navigation-menu")
+  for (const [system, regular, compact] of [
+    ["linear", 28, 24],
+    ["chatgpt", 36, 32],
+  ]) {
+    await choose(system)
+    await expectControlRow("header :is(.ui-button, select)", compact)
+    await expectControlRow('[aria-label="Iteration toolbar"] .ui-button', compact)
+    await expectControlRow('[data-slot="navigation-menu-item"] > :is(button, a)', regular)
   }
   await page.goto(origin + "/components/message")
   assert.equal(await picker.inputValue(), "chatgpt")
@@ -146,7 +393,6 @@ try {
   await expectStyle("[role=switch]", { height: "18px" })
   assert.equal(await page.locator("[role=switch]").first().getAttribute("aria-checked"), "true")
 
-  const stage = '[aria-label="Live component stage"] '
   await page.goto(origin + "/components/button")
   const action = stage + ".ui-button.ui-solid"
   await expectStyle(action, { height: "28px", fontSize: "12px", paddingInline: "10px" })
@@ -198,18 +444,7 @@ try {
   await page.getByRole("button", { name: "LTR", exact: true }).click()
   await expectStyle(horizontal + " > button", { borderRadius: "0px 8px 8px 0px" })
 
-  await page.goto(origin + "/components/input")
-  for (const [system, heights] of [
-    ["linear", [20, 24, 28, 32]],
-    ["chatgpt", [24, 32, 36, 40]],
-  ]) {
-    await choose(system)
-    for (const [i, size] of ["xs", "sm", "default", "lg"].entries()) {
-      const row = stage + 'div:has(> input[aria-label="Invite email (' + size + ')"]) > '
-      for (const element of ["input", "button"])
-        await expectStyle(row + element, { height: heights[i] + "px" })
-    }
-  }
+  await checkCatalog(page, origin, expectStyle)
 
   // An application can introduce a third profile without a React branch.
   await page.goto(origin + "/components/button")

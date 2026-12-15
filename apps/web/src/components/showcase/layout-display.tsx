@@ -261,7 +261,7 @@ export const layoutItems: ShowcaseItem[] = [
         label: "Variants",
         render: () => (
           <div className="space-y-3">
-            <Item variant="default">
+            <Item variant="default" interactive>
               <ItemMedia variant="icon">A</ItemMedia>
               <ItemContent>
                 <ItemTitle>Default variant</ItemTitle>

@@ -17,7 +17,7 @@ pnpm dev
 
 The docs run at http://localhost:3000. To enable the React Scan overlay, use `pnpm dev:scan` in place of `pnpm dev`.
 
-Run lint, format verification, type checking, and React Doctor with `pnpm check`. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
+Run the design system tests, lint, format verification, type checking, and React Doctor with `pnpm check`. The browser tests use Chrome or the executable at `CHROME_PATH`. Run them separately with `pnpm test:systems`. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
 
 ## Components and registry
 

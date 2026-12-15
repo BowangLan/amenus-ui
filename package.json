@@ -12,7 +12,8 @@
     "format:check": "oxfmt --check",
     "typecheck": "turbo typecheck",
     "doctor": "react-doctor . --project '*' --verbose --no-score --no-supply-chain",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
+    "test:systems": "pnpm --filter @amenus/docs test:systems",
+    "check": "pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
   },
   "devDependencies": {
     "oxfmt": "0.80.0",

@@ -29,14 +29,15 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring [a]:transition-colors [a]:hover:bg-accent",
+  "ui-item group/item flex w-full flex-wrap items-center rounded-lg border text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring",
   {
     variants: {
       variant: {
         default: "border-transparent",
         outline: "border-border",
-        muted: "border-transparent bg-muted/50",
+        muted: "border-transparent ui-item-muted",
       },
+      interactive: { true: "ui-interactive-row" },
       size: {
         default: "min-h-(--ui-row-height) gap-2 px-4 py-1.5",
         sm: "min-h-(--ui-section-height) gap-2 px-3 py-1",
@@ -53,6 +54,7 @@ const itemVariants = cva(
 function Item({
   className,
   variant = "default",
+  interactive,
   size = "default",
   render,
   ...props
@@ -61,7 +63,7 @@ function Item({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn(itemVariants({ variant, size, className })),
+        className: cn(itemVariants({ variant, interactive, size, className })),
       },
       props,
     ),

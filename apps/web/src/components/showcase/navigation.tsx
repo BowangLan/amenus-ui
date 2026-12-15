@@ -108,12 +108,12 @@ function IssueTabs() {
       </div>
       {issueViews.map(({ label, status, icon: Icon, color, id, title, tag }) => (
         <TabsContent key={label} value={label}>
-          <div className="flex h-9 items-center gap-2 rounded-lg bg-muted px-4 font-medium">
+          <div className="flex h-(--ui-section-height) items-center gap-2 rounded-lg bg-muted px-4 font-medium">
             <Icon size={14} className={color} />
             {status}
             <span className="font-normal text-muted-foreground">1</span>
           </div>
-          <Item className="mt-0.5 flex-nowrap hover:bg-accent">
+          <Item interactive className="mt-0.5 flex-nowrap">
             <Checkbox aria-label={`Select ${id}`} />
             <span className="shrink-0 tracking-[-0.02em] text-muted-foreground">{id}</span>
             <Icon size={14} className={`shrink-0 ${color}`} />
@@ -343,7 +343,7 @@ export const navigationItems: ShowcaseItem[] = [
             </SidebarContent>
           </Sidebar>
           <SidebarInset className="p-4">
-            <div className="flex items-center gap-2 border-b pb-2 text-xs font-medium">
+            <div className="ui-content-divider flex items-center gap-2 pb-2 text-xs font-medium">
               <SidebarTrigger />
               <span>Main Canvas</span>
             </div>

@@ -1,0 +1,247 @@
+import assert from "node:assert/strict"
+
+// Independent of the custom properties under test. These sizes are the
+// component contract, including steps interpolated for uncaptured controls.
+const sizes = {
+  linear: { xs: 20, sm: 24, default: 28, lg: 32 },
+  chatgpt: { xs: 24, sm: 32, default: 36, lg: 40 },
+}
+
+function measureControls(stage, heights) {
+  const failures = []
+  const controls = stage.querySelectorAll(
+    ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=pagination-ellipsis]",
+  )
+  const sizeOf = (element) =>
+    Object.keys(heights).find((size) => element.classList.contains("ui-control-" + size)) ??
+    "default"
+  for (const control of controls) {
+    if (!control.getClientRects().length) continue
+    // Block groups grow with their content. Inline groups own their border
+    // and the nested input must fill the remaining space.
+    if (control.querySelector(':scope > :is(textarea, [data-align^="block"])')) continue
+    const toolbar = control.closest(".ui-toolbar, .ui-composer, [data-slot=input-group-addon]")
+    const size = sizeOf(toolbar?.matches(".ui-toolbar") ? toolbar : control)
+    // Questionnaire controls preserve a larger mobile touch target.
+    const touchTarget = innerWidth < 640 && control.closest("[data-slot=questionnaire]")
+    const expected = touchTarget
+      ? 44
+      : control.parentElement.matches(".ui-field-group")
+        ? control.parentElement.clientHeight
+        : heights[size]
+    // Read the fractional layout size before any transient scaling transforms.
+    const style = getComputedStyle(control)
+    const height = parseFloat(style.height)
+    const width = parseFloat(style.width)
+    if (height !== expected || (control.matches(".ui-control-icon") && width !== expected)) {
+      failures.push({ slot: control.dataset.slot, size, expected, height, width })
+    }
+    if (control.matches(".ui-picker") && control.scrollHeight > control.clientHeight) {
+      failures.push({
+        slot: control.dataset.slot,
+        size,
+        overflow: control.scrollHeight - control.clientHeight,
+      })
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth)
+    failures.push("page overflow to " + document.documentElement.scrollWidth)
+  return failures
+}
+
+async function checkFields(system, expectStyle) {
+  for (const [size, height] of Object.entries(sizes[system])) {
+    const compact = size === "xs"
+    const large = size === "lg"
+    const chat = system === "chatgpt"
+    const radius = chat ? (compact ? "4px" : "8px") : "5px"
+    const gutter = chat && compact ? "8px" : chat && large ? "14px" : "12px"
+    const font = chat ? (compact ? "12px" : large ? "16px" : "14px") : "13px"
+    const invite = `input[aria-label="Invite email (${size})"]`
+    const group = `.ui-field-group:has([aria-label="Username (${size})"])`
+    const box = { height: height + "px" }
+    await expectStyle(invite, {
+      ...box,
+      fontSize: font,
+      borderRadius: radius,
+      paddingInline: gutter,
+    })
+    await expectStyle(invite + " + button", {
+      ...box,
+      borderRadius: chat ? radius : "9999px",
+      ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
+    })
+    await expectStyle(group, { ...box, borderRadius: radius })
+    await expectStyle(group + " [data-align=inline-start]", {
+      paddingInlineStart: gutter,
+      fontSize: font,
+    })
+    await expectStyle(group + " input", {
+      paddingInlineStart: chat ? (compact ? "4px" : large ? "10px" : "8px") : "6px",
+      fontSize: font,
+    })
+    const chevron = chat ? (compact ? "16px" : "18px") : "14px"
+    await expectStyle(`[aria-label="Team (${size})"] + svg`, { width: chevron })
+    await expectStyle(`[aria-label="Access (${size})"] svg`, { width: chevron })
+    for (const picker of ["Team", "Access"]) {
+      await expectStyle(`[aria-label="${picker} (${size})"]`, {
+        ...box,
+        paddingInlineStart: chat ? gutter : "10px",
+        borderRadius: chat ? radius : size === "sm" ? "6px" : "8px",
+        fontSize: chat ? (compact ? "12px" : "14px") : "13px",
+      })
+    }
+  }
+}
+
+async function checkMenu(page, id, system, expectStyle) {
+  const trigger = {
+    "context-menu": "[data-slot=context-menu-trigger]",
+    "dropdown-menu": "button",
+    menubar: "[data-slot=menubar-trigger]",
+    combobox: "input",
+    select: "[data-slot=select-trigger]",
+  }[id]
+  if (trigger) {
+    await page
+      .locator('[aria-label="Live component stage"]')
+      .locator(trigger)
+      .first()
+      .click({
+        button: id === "context-menu" ? "right" : "left",
+      })
+  }
+  const chat = system === "chatgpt"
+  await expectStyle(".ui-menu-item:visible", {
+    height: chat ? "36px" : "28px",
+    borderRadius: chat ? "12px" : "6px",
+    paddingInlineStart: chat ? "10px" : "8px",
+    gap: chat ? "6px" : "8px",
+  })
+  if (id === "dropdown-menu") {
+    await expectStyle(".ui-menu-item > svg", { width: chat ? "20px" : "14px" })
+    await expectStyle("[role=menuitemcheckbox] svg", { width: chat ? "18px" : "14px" })
+    await expectStyle(".ui-menu-divider", { margin: chat ? "8px" : "4px -4px" })
+  }
+  if (trigger) {
+    await page.keyboard.press("Escape")
+    await page.locator(".ui-menu-item").first().waitFor({ state: "hidden" })
+  }
+}
+
+export async function checkCatalog(page, origin, expectStyle) {
+  await page.goto(origin)
+  const links = page.locator('main a[href^="/components/"]')
+  await links.first().waitFor()
+  const routes = await links.evaluateAll((rows) => rows.map((row) => row.pathname))
+  const stage = page.locator('[aria-label="Live component stage"]')
+  for (const path of routes) {
+    const id = path.split("/").at(-1)
+    await page.goto(origin + path)
+    await stage.waitFor()
+    await page.addStyleTag({
+      content: "* { transition: none !important; animation: none !important }",
+    })
+    await page.evaluate(() => document.fonts.ready)
+    for (const [system, heights] of Object.entries(sizes)) {
+      await page.getByLabel("Design system", { exact: true }).selectOption(system)
+      const check = (selector, expected) => expectStyle(selector, expected, page)
+      try {
+        const chat = system === "chatgpt"
+        assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
+        if (id === "input") await checkFields(system, check)
+        if (id === "dialog" || id === "alert-dialog") {
+          await stage.locator("button").first().click()
+          await check(".ui-dialog:visible", {
+            width: chat ? "450px" : "384px",
+            padding: chat ? "20px" : "16px",
+            borderRadius: chat ? "16px" : "12px",
+          })
+          await page.keyboard.press("Escape")
+          await page.locator(".ui-dialog").first().waitFor({ state: "hidden" })
+        }
+        if (id === "tooltip") {
+          await stage.locator("button").first().hover()
+          await check(".ui-tooltip:visible", {
+            lineHeight: chat ? "18px" : "16px",
+            fontSize: chat ? "14px" : "12px",
+            borderRadius: chat ? "16px" : "8px",
+          })
+          await page.mouse.move(0, 0)
+        }
+        if (id === "badge") {
+          await check(
+            "[data-slot=badge]",
+            chat
+              ? { height: "22px", gap: "4px", borderRadius: "2px", paddingInline: "6px" }
+              : { height: "24px", gap: "6px", paddingInline: "8px" },
+          )
+        }
+        if (id === "avatar") {
+          const avatars = chat
+            ? [
+                [24, 12],
+                [28, 14],
+                [40, 20],
+              ]
+            : [
+                [18, 9],
+                [24, 11],
+                [32, 13],
+              ]
+          for (const [i, size] of ["sm", "default", "lg"].entries()) {
+            const [diameter, font] = avatars[i]
+            await check(`[data-slot=avatar][data-size="${size}"] [data-slot=avatar-fallback]`, {
+              height: diameter + "px",
+              width: diameter + "px",
+              fontSize: font + "px",
+            })
+          }
+        }
+        if (id === "checkbox") {
+          await check("[role=checkbox]", {
+            height: chat ? "18px" : "14px",
+            borderRadius: chat ? "2px" : "3px",
+          })
+        }
+        if (id === "questionnaire") {
+          const choice = "[data-slot=questionnaire-choice]"
+          const firstChoice = page.locator(choice).first()
+          await firstChoice.click()
+          const offset = await firstChoice.evaluate((row) => {
+            const mark = row
+              .querySelector("[data-slot=questionnaire-choice-indicator]")
+              .getBoundingClientRect()
+            const label = row
+              .querySelector("[data-slot=questionnaire-choice-label]")
+              .getBoundingClientRect()
+            return mark.top + mark.height / 2 - label.top - label.height / 2
+          })
+          assert.ok(Math.abs(offset) < 0.02, "Choice alignment: " + offset)
+          await check(choice + " [data-slot=questionnaire-choice-indicator]", {
+            height: chat ? "16px" : "14px",
+          })
+          await check(choice + " [data-slot=questionnaire-choice-indicator-dot]", {
+            height: chat ? "6px" : "8px",
+          })
+        }
+        if (id === "radio-group") {
+          await check("[role=radiogroup]", { gap: chat ? "10px" : "8px" })
+          await check("[role=radio]", { height: chat ? "16px" : "14px" })
+          await check("[data-slot=radio-group-indicator] > span", { height: chat ? "6px" : "8px" })
+        }
+        if (
+          ["command", "context-menu", "dropdown-menu", "menubar", "select", "combobox"].includes(id)
+        )
+          await checkMenu(page, id, system, check)
+        assert.deepEqual(await stage.evaluate(measureControls, heights), [])
+        await page.setViewportSize({ width: 375, height: 800 })
+        assert.deepEqual(await stage.evaluate(measureControls, heights), [])
+        await page.setViewportSize({ width: 1280, height: 800 })
+      } catch (error) {
+        throw new Error(`${system} ${path} at ${page.viewportSize().width}px`, { cause: error })
+      }
+    }
+  }
+  console.log(`Checked ${routes.length} previews in both profiles at desktop and mobile widths`)
+}

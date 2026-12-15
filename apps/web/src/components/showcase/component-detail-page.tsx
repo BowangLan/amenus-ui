@@ -4,6 +4,7 @@ import { Button } from "@amenus/ui/components/button"
 import { DirectionProvider } from "@amenus/ui/components/direction"
 import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
+import { toolbarVariants } from "@amenus/ui/lib/foundation"
 
 import { SystemPicker } from "./system-picker"
 import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
@@ -64,8 +65,13 @@ export function ComponentDetailPage({
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-2 sm:px-4">
+      <header className="ui-content-divider sticky top-0 z-30 bg-background/85 backdrop-blur">
+        <div
+          className={toolbarVariants({
+            size: "sm",
+            className: "mx-auto w-full max-w-6xl flex-wrap justify-between gap-3 px-3 py-2 sm:px-4",
+          })}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="ghost"
@@ -131,7 +137,10 @@ export function ComponentDetailPage({
       <main className="mx-auto w-full max-w-6xl space-y-2 px-2 py-2 sm:px-4">
         <section
           aria-label="Iteration toolbar"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-2 py-1.5"
+          className={toolbarVariants({
+            size: "sm",
+            className: "flex-wrap justify-between gap-2 rounded-lg bg-muted px-2 py-1.5",
+          })}
         >
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap items-center gap-1">
@@ -207,19 +216,20 @@ export function ComponentDetailPage({
               <div
                 key={`${item.id}-${mountKey}`}
                 dir={dir}
-                className="overflow-x-auto rounded-xl border bg-background"
+                className="ui-content-frame overflow-x-auto rounded-xl bg-background"
               >
                 {item.variants && item.variants.length > 0 ? (
-                  <div className="divide-y">
-                    {item.variants.map((variant) => (
-                      <div key={variant.label} className={PADDING_CLASSES[padding].className}>
-                        <div className="text-muted-foreground mb-4 text-xs font-medium">
-                          {variant.label}
-                        </div>
-                        {variant.render()}
+                  item.variants.map((variant) => (
+                    <div
+                      key={variant.label}
+                      className={`ui-content-divider last:border-b-0 ${PADDING_CLASSES[padding].className}`}
+                    >
+                      <div className="text-muted-foreground mb-4 text-xs font-medium">
+                        {variant.label}
                       </div>
-                    ))}
-                  </div>
+                      {variant.render()}
+                    </div>
+                  ))
                 ) : (
                   <div className={PADDING_CLASSES[padding].className}>{item.render?.()}</div>
                 )}

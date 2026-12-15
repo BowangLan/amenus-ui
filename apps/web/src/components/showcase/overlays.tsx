@@ -1,3 +1,4 @@
+import { Copy, Share, Archive } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,6 +49,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuGroup,
   DropdownMenuLabel,
@@ -189,9 +191,20 @@ export const overlaysItems: ShowcaseItem[] = [
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Duplicate</DropdownMenuItem>
-            <DropdownMenuItem>Share</DropdownMenuItem>
-            <DropdownMenuItem variant="destructive">Archive</DropdownMenuItem>
+            <DropdownMenuItem>
+              <Copy />
+              Duplicate
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Share />
+              Share
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">
+              <Archive />
+              Archive
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem defaultChecked>Notifications</DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

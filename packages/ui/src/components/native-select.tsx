@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
-import { fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { controlSizes, fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 import { ChevronDownIcon } from "lucide-react"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
@@ -12,6 +12,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
     <div
       className={cn(
         "group/native-select relative w-fit has-[select:disabled]:opacity-50",
+        controlSizes[size],
         className,
       )}
       data-slot="native-select-wrapper"
@@ -22,12 +23,12 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
         data-size={size}
         className={cn(
           fieldVariants({ size, surface: "picker" }),
-          "w-full min-w-0 appearance-none py-0.5 pr-8 pl-2.5 text-sm select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-[size=sm]:py-0.5",
+          "block w-full min-w-0 appearance-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20",
         )}
         {...props}
       />
       <ChevronDownIcon
-        className="pointer-events-none absolute top-1/2 right-2.5 size-(--ui-icon) -translate-y-1/2 text-muted-foreground select-none"
+        className="pointer-events-none absolute top-1/2 end-(--ui-picker-gutter) size-(--ui-field-icon) -translate-y-1/2 text-muted-foreground select-none"
         aria-hidden="true"
         data-slot="native-select-icon"
       />

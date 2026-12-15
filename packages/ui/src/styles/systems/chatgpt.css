@@ -21,6 +21,7 @@
   --ui-control-text: 14px;
   --ui-control-leading: 1;
   --ui-control-gutter: 12px;
+  --ui-control-radius: 8px;
   --ui-control-border: transparent;
   --ui-icon: 18px;
   --ui-icon-sm: 16px;
@@ -38,7 +39,12 @@
   --ui-cursor: pointer;
 
   /* Field boundaries and selection controls */
-  --ui-field-radius: 12px;
+  --ui-field-radius: 8px;
+  --ui-field-gap: 8px;
+  --ui-field-leading: 1.5;
+  --ui-picker-radius: var(--ui-field-radius);
+  --ui-picker-gutter: var(--ui-field-gutter);
+  --ui-picker-gap: 8px;
   --ui-field-ring: 0px;
   --ui-field-hover: light-dark(
     color-mix(in oklab, #0d0d0d 25%, transparent),
@@ -50,17 +56,20 @@
   --ui-radio-mark: var(--inverse);
   --ui-radio: 16px;
   --ui-radio-indicator: 6px;
+  --ui-radio-gap: 10px;
   --ui-slider-track: light-dark(#dfdfdf, #414141);
   --ui-slider-range: light-dark(#767676, #8f8f8f);
   --ui-check: 18px;
-  --ui-check-radius: 4px;
+  --ui-check-radius: 2px;
 
   /* Status, identity and supporting details */
   --ui-badge-icon: 16px;
   --ui-alert-gap: 12px;
   --ui-avatar-overlap: 8px;
   --ui-avatar-ring: 3px;
-  --ui-avatar-text: 14px;
+  --ui-avatar-text-sm: calc(var(--ui-avatar-sm) / 2);
+  --ui-avatar-text: calc(var(--ui-avatar) / 2);
+  --ui-avatar-text-lg: calc(var(--ui-avatar-lg) / 2);
   --ui-scrollbar: color-mix(in oklab, var(--foreground) 25%, transparent);
   --ui-scrollbar-hover: color-mix(in oklab, var(--foreground) 40%, transparent);
   --ui-scrollbar-active: var(--ui-scrollbar-hover);
@@ -85,6 +94,14 @@
   --ui-menu-shadow: 0 0 0 0.5px var(--border), var(--popup-shadow);
   --ui-menu-filter: blur(8px);
   --ui-menu-width: 240px;
+  --ui-menu-row: 36px;
+  --ui-menu-icon: 20px;
+  --ui-menu-indicator: 18px;
+  --ui-menu-item-gutter: 10px;
+  --ui-menu-item-gap: 6px;
+  --ui-menu-choice-gap: 8px;
+  --ui-menu-choice-end-gap: 12px;
+  --ui-menu-divider-margin: 8px;
   --ui-menu-padding: 10px;
   --ui-menu-radius: 12px;
   --ui-tooltip: var(--tooltip);
@@ -92,18 +109,27 @@
   --ui-tooltip-shadow: 0 8px 18px #0f172a33;
 
   /* List rhythm and navigation */
+  --ui-content-border: var(--border);
+  --ui-content-border-width: 1px;
+  --ui-row-hover: var(--accent);
+  --ui-row-hover-duration: 100ms;
   --ui-row-height: 52px;
   --ui-section-height: 40px;
   --ui-toolbar-height: 52px;
   --ui-sidebar-width: 340px;
   --ui-sidebar-inset: 0px;
   --ui-sidebar-border: 0px;
+  --ui-sidebar-shadow: none;
   --ui-sidebar-radius: 0px;
   --ui-sidebar-gutter: 6px;
-  --ui-sidebar-row: 35px;
+  /* Project and chat entries use --height-token-row directly. Only the
+     browser's shortcut group subtracts a pixel via --nav-item-height. */
+  --ui-sidebar-row: 36px;
   --ui-sidebar-gap: 1px;
   --ui-sidebar-start: 10px;
   --ui-sidebar-end: 8px;
+  --ui-sidebar-item-fg: var(--sidebar-foreground);
+  --ui-sidebar-hover: var(--sidebar-accent);
   --ui-sidebar-icon: currentColor;
   --ui-sidebar-icon-slot: var(--ui-icon-lg);
   --ui-sidebar-icon-size: var(--ui-sidebar-icon-slot);
@@ -126,16 +152,63 @@
 
 @layer components {
   :root[data-design-system="chatgpt"] {
-    /* Toolbar pills have different optical spacing from compact actions. */
+    /* Only the toolbar and composer use pill actions by default. */
+    & .ui-toolbar > .ui-button {
+      border-radius: 9999px;
+    }
+    & :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-xs {
+      --ui-field-radius: 4px;
+      --ui-field-gutter: 8px;
+      --ui-field-gap: 4px;
+      --ui-field-text: 12px;
+      --ui-field-icon: var(--ui-icon-sm);
+      --ui-picker-radius: 4px;
+      --ui-picker-gutter: 8px;
+      --ui-picker-gap: 6px;
+      --ui-picker-text: 12px;
+    }
+    & :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-lg {
+      --ui-field-gutter: 14px;
+      --ui-field-gap: 10px;
+      --ui-field-text: 16px;
+      --ui-picker-gutter: 14px;
+    }
+    /* The outline paints inside the field without consuming its content box. */
+    & :is(.ui-entry, .ui-picker, .ui-field-group) {
+      border-width: 0;
+      box-shadow: inset 0 0 0 1px var(--input);
+      &:hover:not(:disabled, :has(:disabled)) {
+        box-shadow: inset 0 0 0 1px var(--ui-field-hover);
+      }
+      &:focus-visible,
+      &:has(> :focus-visible) {
+        box-shadow: inset 0 0 0 1px var(--ui-field-focus);
+      }
+      &[aria-invalid="true"],
+      &:has(> [aria-invalid="true"]) {
+        box-shadow: inset 0 0 0 1px var(--destructive);
+      }
+    }
+    & .ui-picker {
+      line-height: 24px;
+      font-weight: 500;
+    }
     & .ui-button {
       border-width: 0;
+      &.ui-control-xs {
+        font-size: 12px;
+        border-radius: 4px;
+      }
+      &.ui-control-sm {
+        gap: 6px;
+      }
       &:not(.ui-control-icon) {
         padding-inline: var(--ui-control-gutter);
         &.ui-control-xs {
           padding-inline: 8px;
-          border-radius: 4px;
         }
         &.ui-control-lg {
+          --control-icon: var(--ui-icon);
           padding-inline: 14px;
         }
         & > svg:first-child:not(:only-child) {
@@ -159,26 +232,24 @@
           background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
         }
       }
-      &:is(.ui-outline, .ui-ghost):focus-visible {
+      &:is(.ui-outline, .ui-ghost):focus-visible:not(.ui-toolbar *) {
         outline-offset: -1px;
       }
       &.ui-ghost:active {
         background-color: color-mix(in oklab, var(--foreground) 16%, transparent);
       }
       &.ui-control-icon {
-        --control-icon: var(--ui-icon-lg);
+        --control-icon: var(--ui-icon);
         &.ui-control-xs {
           --control-icon: var(--ui-icon-sm);
-          border-radius: 4px;
-        }
-        &.ui-control-sm {
-          --control-icon: var(--ui-icon);
-          border-radius: 8px;
         }
         &.ui-ghost {
           color: var(--intent-ink, var(--icon));
         }
       }
+    }
+    & .ui-toolbar:not(.ui-control-xs, .ui-control-sm) > .ui-button.ui-control-icon {
+      --control-icon: var(--ui-icon-lg);
     }
     /* Joined controls need individual border edges so adjacent buttons share one line. */
     & .ui-button-group > .ui-button.ui-outline {
@@ -198,8 +269,8 @@
       color: var(--intent-ink, var(--link));
     }
     & [data-slot="message-footer"] .ui-button {
-      --control-height: var(--ui-control-sm);
-      --control-icon: var(--ui-icon-lg);
+      --control-size: var(--ui-control-sm);
+      --control-icon: var(--ui-icon-sm);
       border-radius: 8px;
       color: var(--icon);
       &:hover {
@@ -247,7 +318,13 @@
       }
     }
     & .ui-badge {
+      border-width: 0;
+      &.ui-outline {
+        box-shadow: inset 0 0 0 1px var(--intent-border, var(--input));
+      }
       border-radius: 2px;
+      gap: 4px;
+      line-height: 1.5;
       padding-inline: 6px;
       font-size: 14px;
       font-weight: 600;
@@ -264,9 +341,7 @@
       border: 1px solid color-mix(in oklab, var(--ui-tooltip-fg) 5%, transparent);
     }
     & .ui-menu-item {
-      --ui-icon: var(--ui-icon-lg);
-      padding: 6px 10px;
-      gap: 6px;
+      padding-block: 6px;
       &[role="option"][aria-selected="true"] {
         font-weight: 500;
       }

@@ -42,7 +42,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "transition-colors hover:bg-accent has-aria-expanded:bg-accent data-[state=selected]:bg-selected",
+        "ui-interactive-row has-aria-expanded:bg-(--ui-row-hover) data-[state=selected]:bg-selected",
         className,
       )}
       {...props}

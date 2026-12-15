@@ -43,7 +43,13 @@
 
   /* Field boundaries and selection controls */
   --ui-field: var(--background);
-  --ui-field-radius: var(--radius);
+  --ui-field-radius: 5px;
+  --ui-field-gutter: 12px;
+  --ui-field-gap: 6px;
+  --ui-field-icon: var(--ui-icon);
+  --ui-picker-radius: var(--radius);
+  --ui-picker-gutter: var(--ui-control-gutter);
+  --ui-picker-gap: 6px;
   --ui-field-ring: 1px;
   --ui-field-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
   --ui-field-focus: var(--ring);
@@ -52,6 +58,7 @@
   --ui-radio-mark: var(--primary-foreground);
   --ui-radio: 14px;
   --ui-radio-indicator: 8px;
+  --ui-radio-gap: 8px;
   --ui-slider-track: var(--input);
   --ui-slider-range: var(--primary);
   --ui-check: 14px;
@@ -63,6 +70,8 @@
   --ui-avatar-overlap: 6px;
   --ui-avatar-ring: 2px;
   --ui-avatar-text: 11px;
+  --ui-avatar-text-sm: 9px;
+  --ui-avatar-text-lg: var(--ui-text);
   --ui-scrollbar: light-dark(#0004, lch(37.275% 1.2 272));
   --ui-scrollbar-hover: light-dark(#0006, lch(37.375% 1.2 272));
   --ui-scrollbar-active: light-dark(#0006, lch(36.975% 1.2 272));
@@ -87,6 +96,11 @@
   --ui-menu-filter: none;
   --ui-menu-width: 176px;
   --ui-menu-row: var(--ui-control);
+  --ui-menu-icon: var(--ui-icon);
+  --ui-menu-indicator: var(--ui-icon);
+  --ui-menu-item-gutter: 8px;
+  --ui-menu-item-gap: 8px;
+  --ui-menu-divider-margin: 4px -4px;
   --ui-menu-padding: 4px;
   --ui-menu-radius: 6px;
   --ui-tooltip: var(--popover);
@@ -94,19 +108,26 @@
   --ui-tooltip-shadow: var(--popup-shadow);
 
   /* List rhythm and navigation */
+  --ui-content-border: var(--border-faint-thin);
+  --ui-content-border-width: var(--thin-pixel);
+  --ui-row-hover: var(--background-hover);
+  --ui-row-hover-duration: 0ms;
   --ui-row-height: 44px;
   --ui-section-height: 36px;
   --ui-toolbar-height: 44px;
   --ui-sidebar-width: 244px;
   --ui-sidebar-inset: 8px;
-  --ui-sidebar-border: 1px;
+  --ui-sidebar-border: var(--ui-content-border-width);
+  --ui-sidebar-shadow: var(--shadow-low);
   --ui-sidebar-radius: 12px;
   --ui-sidebar-gutter: 12px;
   --ui-sidebar-row: 28px;
-  --ui-sidebar-gap: 0px;
+  --ui-sidebar-gap: 1px;
   --ui-sidebar-start: 8px;
   --ui-sidebar-end: 9px;
-  --ui-sidebar-icon: var(--icon);
+  --ui-sidebar-item-fg: var(--sidebar-muted-foreground);
+  --ui-sidebar-hover: var(--sidebar-hover);
+  --ui-sidebar-icon: currentColor;
   --ui-sidebar-icon-size: var(--ui-icon);
   --ui-sidebar-weight: 500;
   --ui-sidebar-label: 12px;
@@ -140,6 +161,9 @@
       &.ui-control-sm:has([data-icon="inline-end"]) {
         padding-inline-end: 6px;
       }
+    }
+    .ui-badge {
+      border-width: var(--thin-pixel);
     }
     .ui-picker.ui-control-sm,
     .ui-toggle.ui-control-sm {

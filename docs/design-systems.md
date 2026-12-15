@@ -29,6 +29,60 @@ Choose the meaning, emphasis, and size independently. Omit `intent` when the sur
 | Icon action  | `Button.iconOnly`, `Toggle.iconOnly`, `ToggleGroup.iconOnly`                                                                 | The hit area is square. Provide an accessible label. The older `Button.size="icon-sm"` and related spellings still work.                                                                             |
 | Conversation | `Bubble.variant`, `InputGroup.variant`                                                                                       | `incoming` allows a full-width reply or a contained bubble. `outgoing` defaults to end alignment. `composer` coordinates field text, padding, submit action, and focus.                              |
 
+## Align controls in a toolbar or navbar
+
+Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon actions, fields, pickers, toggles, and tabs, including controls inside layout wrappers. Use `ui-toolbar-item` for a custom link. Labels, badges, and separators keep their natural size.
+
+```tsx
+import { Settings } from "lucide-react"
+import { Button } from "@amenus/ui/components/button"
+import { InputGroup, InputGroupInput } from "@amenus/ui/components/input-group"
+import { toolbarVariants } from "@amenus/ui/lib/foundation"
+
+export function AppNav() {
+  return (
+    <nav className={toolbarVariants({ size: "sm", className: "flex-wrap gap-2" })}>
+      <a className="ui-toolbar-item inline-flex items-center" href="/">
+        Home
+      </a>
+      <InputGroup className="w-44">
+        <InputGroupInput type="search" aria-label="Search" />
+      </InputGroup>
+      <Button iconOnly aria-label="Settings">
+        <Settings />
+      </Button>
+    </nav>
+  )
+}
+```
+
+The row resolves `--toolbar-control-height` from the profile's existing control scale. Omitting `size` uses `--ui-control` (28px in Linear and 36px in ChatGPT). The compact example uses `--ui-control-sm` (24px and 32px). The separate `--ui-toolbar-height` describes the whole bar including space around the controls. The recipe leaves the element and its accessibility semantics to the caller.
+
+## Match the control to its context
+
+The height scale aligns controls on the same row. Other properties follow the control's purpose. The `input` preview pairs fields with actions, grouped inputs, native selects and custom pickers at all four sizes.
+
+| Size prop | Height role       | Linear | ChatGPT |
+| --------- | ----------------- | ------ | ------- |
+| `xs`      | `--ui-control-xs` | 20px   | 24px    |
+| `sm`      | `--ui-control-sm` | 24px   | 32px    |
+| `default` | `--ui-control`    | 28px   | 36px    |
+| `lg`      | `--ui-control-lg` | 32px   | 40px    |
+
+- `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. `--ui-field-gutter` measures the outside inset and `--ui-field-gap` measures the space after an inline add-on. A nested input fills the group's content box. In the ChatGPT profile an inset stroke preserves the full height for text.
+- `--ui-picker-radius` and `--ui-picker-gutter` apply to both `SelectTrigger` and `NativeSelect`. Linear's default picker uses an 8px radius and a 10px inset. Its text entry uses `--ui-field-radius` of 5px and `--ui-field-gutter` of 12px.
+- The ChatGPT archive includes multiple button families. The standard sizes follow the family paired with the field scale. The regular `--ui-control-radius` is 8px. Direct toolbar actions and composer buttons use the pill treatment. Message actions have their own smaller icon size.
+- `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. ChatGPT uses 20px and 18px respectively. `--ui-menu-row` is a minimum so longer menu text can wrap.
+- `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries. Linear maps these to `sidebarLinkBg` and `sidebarLinkBgActive` from its sidebar theme.
+
+## List rows and content edges
+
+`SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Both profiles therefore use a 1px gap.
+
+`Item` uses `--ui-row-hover` when rendered as a link or button. Use `<Item interactive>` for a row with its own controls, such as a checkbox. This prop adds visual feedback only. The controls retain their keyboard behavior. `TableRow` shares the highlight and keeps `--selected` for selection. Linear maps the highlight to `--background-hover` with `--ui-row-hover-duration: 0ms`. ChatGPT uses `--accent` and a 100ms transition.
+
+Use `ui-content-frame` for a panel and `ui-content-divider` for a header's bottom edge. Both use `--ui-content-border` and `--ui-content-border-width`. Linear's inset `SidebarInset` uses the same edge, plus `--ui-sidebar-shadow`. The profile pairs a higher contrast color with a half-pixel stroke at 2× resolution and above. ChatGPT keeps the header divider and sets `--ui-sidebar-border` to `0px` on the inset.
+
 ## Where decisions live
 
 1. **Palette.** [Token files](../packages/ui/src/styles/tokens) define values such as `--primary`, `--popover`, and `--foreground` for both color schemes.
@@ -57,6 +111,18 @@ Set `document.documentElement.dataset.designSystem = "studio"`. For a full profi
 
 ## Verify a match
 
-Run `pnpm --filter @amenus/docs test:systems` with Chrome installed or `CHROME_PATH` set to a Chromium executable. The test uses the built docs locally. It checks computed styles, a portaled menu, size alignment, persistence, interaction state, and a third CSS-only profile. Try the same draft in both profiles at `/components/message` and compare `/components/button` and `/components/tabs`.
+Start with the reference element that serves the same purpose. Trace its size to the winning CSS declaration, including overrides on its ancestors. For a list, measure `getBoundingClientRect().height` and consecutive `getBoundingClientRect().top` values within one group before adjusting icons or text. Record those measurements independently of the profile in [the design system tests](../apps/web/tests/design-systems.mjs). Check the last row against the first to catch accumulated spacing errors.
+
+When introducing a role, compare both the standalone component and a nested use. Include the smallest size, the regular size, and the state that changes the layout. Capture the source property, the surrounding role and the measured result. Keep reference measurements separate from decisions made for missing sizes.
+
+Run `pnpm test:systems` with Chrome installed or `CHROME_PATH` set to a Chromium executable. It also runs during `pnpm check`. The [catalog checks](../apps/web/tests/catalog-geometry.mjs) discover previews from the built home page and check shared control geometry and page overflow at 375px and 1280px in both profiles. Add a specific assertion for each new role, especially portaled content and deliberate exceptions such as the questionnaire's 44px mobile touch targets. The interaction tests also exercise both color modes, 1× and 2× content edges, focus, persistence and a third CSS-only profile.
+
+For a direct comparison, supply one or both original archives. The test opens the files locally with page scripts disabled and HTTP requests blocked. It compares `getBoundingClientRect().height` and relative `getBoundingClientRect().top` across five ChatGPT project and chat entries and a Linear section heading followed by three issues.
+
+```sh
+CHATGPT_MHTML="/path/to/Evaluate Personal Website.mhtml" \
+LINEAR_MHTML="/path/to/Issues › Assigned.mhtml" \
+pnpm test:systems
+```
 
 The references are _Issues › Assigned.mhtml_ and _Evaluate Personal Website.mhtml_. The latter used `html[data-appearance-preset="codex"][data-theme="dark"]`. Its CSS sets `--thread-content-max-width` to `48rem`. The narrower rendered width in the saved layout depends on available space. The profiles use archived styles and computed measurements where available. Missing runtime values, unseen states, and components absent from a capture require extrapolation. The tests check selected properties, not whole-page screenshot equality.

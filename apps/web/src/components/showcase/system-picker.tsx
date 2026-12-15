@@ -6,7 +6,6 @@ export function SystemPicker() {
   return (
     <NativeSelect
       aria-label="Design system"
-      size="sm"
       className="shrink-0"
       defaultValue={document.documentElement.dataset.designSystem ?? "linear"}
       onChange={(event) => applyDesignSystem(event.currentTarget.value)}

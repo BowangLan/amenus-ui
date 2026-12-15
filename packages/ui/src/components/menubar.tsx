@@ -26,7 +26,7 @@ function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (
     <MenubarPrimitive
       data-slot="menubar"
-      className={cn("flex h-(--ui-control) items-center gap-0.5", className)}
+      className={cn("flex items-center gap-0.5", className)}
       {...props}
     />
   )
@@ -49,7 +49,7 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Dro
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex items-center h-(--ui-control) rounded-lg px-2 text-control font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-accent",
+        "ui-toolbar-item flex items-center rounded-lg px-2 text-control font-medium outline-hidden select-none hover:bg-accent aria-expanded:bg-accent",
         className,
       )}
       {...props}
@@ -88,7 +88,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/menubar-item ui-menu-item text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-(--ui-icon) data-[variant=destructive]:*:[svg]:text-destructive!",
+        "group/menubar-item ui-menu-item text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 data-[variant=destructive]:*:[svg]:text-destructive!",
         className,
       )}
       {...props}
@@ -110,15 +110,15 @@ function MenubarCheckboxItem({
       data-slot="menubar-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item pr-1.5 pl-7 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-start text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute left-1.5 flex size-(--ui-icon) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-icon)">
+      <span className="pointer-events-none absolute start-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-menu-indicator)">
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon />
+          <CheckIcon className="size-(--ui-menu-indicator)" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -143,14 +143,14 @@ function MenubarRadioItem({
       data-slot="menubar-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-(--ui-cursor) items-center ui-menu-item pr-1.5 pl-7 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--ui-icon)",
+        "relative flex cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-start text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute left-1.5 flex size-(--ui-icon) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-icon)">
+      <span className="pointer-events-none absolute start-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-menu-indicator)">
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon />
+          <CheckIcon className="size-(--ui-menu-indicator)" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -169,7 +169,7 @@ function MenubarLabel({
     <DropdownMenuLabel
       data-slot="menubar-label"
       data-inset={inset}
-      className={cn("px-1.5 py-1 text-sm font-medium data-inset:pl-7", className)}
+      className={cn("ui-menu-label py-1 text-sm font-medium", className)}
       {...props}
     />
   )
@@ -182,7 +182,7 @@ function MenubarSeparator({
   return (
     <DropdownMenuSeparator
       data-slot="menubar-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn("ui-menu-divider h-px bg-border", className)}
       {...props}
     />
   )
@@ -220,7 +220,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "ui-menu-item text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-(--ui-icon)",
+        "ui-menu-item text-sm focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground",
         className,
       )}
       {...props}

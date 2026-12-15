@@ -207,6 +207,34 @@ export const formsItems: ShowcaseItem[] = [
           </div>
         ),
       },
+      {
+        label: "Grouped fields and pickers",
+        render: () => (
+          <div className="grid gap-3">
+            {(["xs", "sm", "default", "lg"] as const).map((size) => (
+              <div key={size} className="flex flex-wrap items-center gap-2">
+                <InputGroup size={size} className="min-w-32 flex-1">
+                  <InputGroupAddon>@</InputGroupAddon>
+                  <InputGroupInput aria-label={`Username (${size})`} placeholder="Username" />
+                </InputGroup>
+                <NativeSelect size={size} aria-label={`Team (${size})`}>
+                  <NativeSelectOption>Design</NativeSelectOption>
+                  <NativeSelectOption>Support</NativeSelectOption>
+                </NativeSelect>
+                <Select defaultValue="editor">
+                  <SelectTrigger size={size} aria-label={`Access (${size})`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="editor">Editor</SelectItem>
+                    <SelectItem value="viewer">Viewer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+          </div>
+        ),
+      },
     ],
   },
   {
