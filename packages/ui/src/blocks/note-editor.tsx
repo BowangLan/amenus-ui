@@ -58,8 +58,8 @@ export default function NoteEditor() {
 
   return (
     <Card size="sm">
-      <CardContent className="grid grid-cols-1 gap-2">
-        <div className="flex items-center justify-between gap-2">
+      <CardContent className="grid grid-cols-1 gap-(--ui-space-inline)">
+        <div className="flex items-center justify-between gap-(--ui-space-inline)">
           <Label htmlFor={noteId} variant="heading">
             <NotebookPen aria-hidden="true" />
             Field notes
@@ -68,8 +68,8 @@ export default function NoteEditor() {
             {words} {words === 1 ? "word" : "words"}
           </Badge>
         </div>
-        <div className="grid grid-cols-1 gap-1.5">
-          <div className="flex items-center gap-1">
+        <div className="grid grid-cols-1 gap-(--ui-space-tight)">
+          <div className="flex flex-wrap items-center gap-(--ui-space-detail)">
             <ToggleGroup
               multiple
               value={format}
@@ -102,75 +102,77 @@ export default function NoteEditor() {
             >
               {rtl ? <AlignRight aria-hidden="true" /> : <AlignLeft aria-hidden="true" />}
             </Toggle>
-            <Popover>
-              <PopoverTrigger
-                aria-label={`Font size, ${size} pixels`}
-                render={<Button variant="ghost" size="sm" className="ms-auto" />}
-              >
-                {size}px <ChevronDown data-icon="inline-end" />
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-60">
-                <div className="flex items-center justify-between">
-                  <PopoverTitle id={sizeLabelId}>Font size</PopoverTitle>
-                  <CardStatus aria-labelledby={sizeLabelId}>{size}px</CardStatus>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Slider
-                    aria-labelledby={sizeLabelId}
-                    className="min-w-0 flex-1"
-                    min={12}
-                    max={28}
-                    value={[size]}
-                    onValueChange={(value) => setSize(Array.isArray(value) ? value[0] : value)}
-                  />
+            <div className="ms-auto flex items-center gap-(--ui-space-detail)">
+              <Popover>
+                <PopoverTrigger
+                  aria-label={`Font size, ${size} pixels`}
+                  render={<Button variant="ghost" size="sm" />}
+                >
+                  {size}px <ChevronDown data-icon="inline-end" />
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-60">
+                  <div className="flex items-center justify-between">
+                    <PopoverTitle id={sizeLabelId}>Font size</PopoverTitle>
+                    <CardStatus aria-labelledby={sizeLabelId}>{size}px</CardStatus>
+                  </div>
+                  <div className="flex items-center gap-(--ui-space-group)">
+                    <Slider
+                      aria-labelledby={sizeLabelId}
+                      className="min-w-0 flex-1"
+                      min={12}
+                      max={28}
+                      value={[size]}
+                      onValueChange={(value) => setSize(Array.isArray(value) ? value[0] : value)}
+                    />
 
-                  <ButtonGroup aria-label="Adjust font size">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      iconOnly
-                      disabled={size <= 12}
-                      onClick={() => setSize(size - 1)}
-                      aria-label="Smaller text"
+                    <ButtonGroup aria-label="Adjust font size">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        iconOnly
+                        disabled={size <= 12}
+                        onClick={() => setSize(size - 1)}
+                        aria-label="Smaller text"
+                      >
+                        <Minus aria-hidden="true" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        iconOnly
+                        disabled={size >= 28}
+                        onClick={() => setSize(size + 1)}
+                        aria-label="Larger text"
+                      >
+                        <Plus aria-hidden="true" />
+                      </Button>
+                    </ButtonGroup>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <Menubar aria-label="Note actions">
+                <MenubarMenu>
+                  <MenubarTrigger size="sm" iconOnly aria-label="Edit" title="Edit">
+                    <Ellipsis aria-hidden="true" />
+                  </MenubarTrigger>
+                  <MenubarContent align="end">
+                    <MenubarItem
+                      onClick={() => {
+                        setSize(defaultFontSize)
+                        setFormat([])
+                        setRtl(false)
+                      }}
                     >
-                      <Minus aria-hidden="true" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      iconOnly
-                      disabled={size >= 28}
-                      onClick={() => setSize(size + 1)}
-                      aria-label="Larger text"
-                    >
-                      <Plus aria-hidden="true" />
-                    </Button>
-                  </ButtonGroup>
-                </div>
-              </PopoverContent>
-            </Popover>
-            <Menubar aria-label="Note actions">
-              <MenubarMenu>
-                <MenubarTrigger size="sm" iconOnly aria-label="Edit" title="Edit">
-                  <Ellipsis aria-hidden="true" />
-                </MenubarTrigger>
-                <MenubarContent align="end">
-                  <MenubarItem
-                    onClick={() => {
-                      setSize(defaultFontSize)
-                      setFormat([])
-                      setRtl(false)
-                    }}
-                  >
-                    Reset formatting
-                  </MenubarItem>
-                  <MenubarItem onClick={() => setNote(sample)}>Restore original</MenubarItem>
-                  <MenubarItem disabled={!note} onClick={() => setNote("")}>
-                    Clear text
-                  </MenubarItem>
-                </MenubarContent>
-              </MenubarMenu>
-            </Menubar>
+                      Reset formatting
+                    </MenubarItem>
+                    <MenubarItem onClick={() => setNote(sample)}>Restore original</MenubarItem>
+                    <MenubarItem disabled={!note} onClick={() => setNote("")}>
+                      Clear text
+                    </MenubarItem>
+                  </MenubarContent>
+                </MenubarMenu>
+              </Menubar>
+            </div>
           </div>
           <DirectionProvider direction={direction}>
             <Textarea

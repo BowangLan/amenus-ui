@@ -33,7 +33,7 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex flex-1 group-data-compact/accordion:-mx-2 group-data-compact/accordion:gap-2 group-data-compact/accordion:rounded-(--ui-navigation-radius) group-data-compact/accordion:py-0.5 group-data-compact/accordion:text-start items-center justify-between rounded-lg border border-transparent px-2 py-1.5 text-left text-sm font-medium transition-colors outline-none hover:bg-accent focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-3.5 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          "group/accordion-trigger relative flex flex-1 group-data-compact/accordion:-mx-(--ui-space-inline) group-data-compact/accordion:gap-(--ui-space-inline) group-data-compact/accordion:rounded-(--ui-navigation-radius) group-data-compact/accordion:py-0.5 group-data-compact/accordion:text-start items-center justify-between rounded-lg border border-transparent px-(--ui-space-inline) py-(--ui-space-tight) text-left text-sm font-medium transition-colors outline-none hover:bg-accent focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-3.5 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
           className,
         )}
         {...props}
@@ -61,7 +61,7 @@ function AccordionContent({ className, children, ...props }: AccordionPrimitive.
     >
       <div
         className={cn(
-          "h-(--accordion-panel-height) px-2 pt-1 pb-2.5 group-data-compact/accordion:px-0 group-data-compact/accordion:pt-0 group-data-compact/accordion:pb-3 group-data-compact/accordion:leading-relaxed group-data-compact/accordion:text-pretty group-data-compact/accordion:text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          "h-(--accordion-panel-height) px-(--ui-space-inline) pt-(--ui-space-detail) pb-(--ui-space-row) group-data-compact/accordion:px-0 group-data-compact/accordion:pt-0 group-data-compact/accordion:pb-(--ui-space-group) group-data-compact/accordion:leading-relaxed group-data-compact/accordion:text-pretty group-data-compact/accordion:text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-(--ui-space-section)",
           className,
         )}
       >

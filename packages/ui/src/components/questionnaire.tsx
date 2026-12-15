@@ -15,7 +15,7 @@ function Questionnaire({
   return (
     <QuestionnairePrimitive.Root
       data-slot="questionnaire"
-      className={cn("flex w-full min-w-0 flex-col gap-4", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-(--ui-space-section)", className)}
       {...props}
     />
   )
@@ -44,7 +44,10 @@ function QuestionnaireItem({
   return (
     <QuestionnairePrimitive.Item
       data-slot="questionnaire-item"
-      className={cn("flex min-w-0 flex-col gap-4 border-0 p-0 outline-none", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-(--ui-space-section) border-0 p-0 outline-none",
+        className,
+      )}
       {...props}
     />
   )
@@ -86,7 +89,7 @@ function QuestionnaireChoices({
   return (
     <QuestionnairePrimitive.Choices
       data-slot="questionnaire-choices"
-      className={cn("group/questionnaire-choices grid min-w-0 gap-2", className)}
+      className={cn("group/questionnaire-choices grid min-w-0 gap-(--ui-space-inline)", className)}
       {...props}
     />
   )
@@ -102,10 +105,10 @@ function QuestionnaireChoice({
     <QuestionnairePrimitive.Choice
       data-slot="questionnaire-choice"
       className={cn(
-        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted",
+        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-(--ui-space-row) rounded-lg border border-input bg-transparent px-(--ui-space-group) py-(--ui-space-row) text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         icon &&
-          "flex-row-reverse items-center py-2 data-checked:border-ring/70 data-checked:bg-ring/5 dark:data-checked:bg-ring/10 [&>.ui-choice-indicator]:mt-0",
+          "flex-row-reverse items-center py-(--ui-space-inline) data-checked:border-ring/70 data-checked:bg-ring/5 dark:data-checked:bg-ring/10 [&>.ui-choice-indicator]:mt-0",
         className,
       )}
       {...props}
@@ -133,7 +136,7 @@ function QuestionnaireChoice({
         className="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug"
       >
         {icon ? (
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-(--ui-space-group)">
             <span
               aria-hidden="true"
               className="shrink-0 text-muted-foreground group-data-checked/questionnaire-choice:text-ring [&>svg]:size-5 [&>svg]:stroke-[1.75]"
@@ -207,7 +210,7 @@ function QuestionnaireActions({ className, ...props }: React.ComponentProps<"div
     <div
       data-slot="questionnaire-actions"
       className={cn(
-        "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-0",
+        "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-(--ui-space-inline) sm:min-h-0",
         className,
       )}
       {...props}

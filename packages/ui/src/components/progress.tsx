@@ -15,7 +15,7 @@ function Progress({
       value={value}
       data-slot="progress"
       className={cn(
-        "flex flex-wrap gap-2",
+        "flex flex-wrap gap-(--ui-space-inline)",
         highlightComplete &&
           "data-complete:[&_[data-slot=progress-indicator]]:bg-(color:--success)",
         className,

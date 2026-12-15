@@ -93,6 +93,15 @@
     --ui-weight: 400;
     --ui-semibold: 600;
 
+    /* Layout spacing: large */
+    --ui-space-detail: 6px;
+    --ui-space-tight: 8px;
+    --ui-space-inline: 10px;
+    --ui-space-row: 12px;
+    --ui-space-group: 16px;
+    --ui-space-section: 20px;
+    --ui-space-display: 28px;
+
     /* Control density, label rhythm and icon scale */
     --ui-control-xs: 24px;
     --ui-control-sm: 32px;
@@ -159,7 +168,7 @@
     /* Surface elevation, overlays and menus */
     --ui-panel-radius: 16px;
     --ui-dialog-width: 450px;
-    --ui-dialog-gutter: 20px;
+    --ui-dialog-gutter: var(--ui-space-section);
     --ui-backdrop: var(--backdrop);
     --ui-dialog-shadow: var(--dialog-shadow);
     --ui-dialog-radius: var(--ui-panel-radius);
@@ -384,7 +393,6 @@
     /* Replies flow as prose. Only outgoing messages need a bounded surface. */
     & .ui-bubble-content {
       border-width: 0;
-      padding: 10px 16px;
       border-radius: 22px;
     }
     & .ui-incoming {
@@ -424,7 +432,7 @@
       font-weight: 600;
     }
     & .ui-alert {
-      padding: 12px;
+      padding: var(--ui-space-row);
       border-radius: 16px;
     }
     & .ui-tooltip {

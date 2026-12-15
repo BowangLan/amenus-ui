@@ -34,7 +34,7 @@ function HoverCardContent({
           data-slot="hover-card-content"
           className={cn(
             overlayVariants({ surface: "popover" }),
-            "z-50 w-64 origin-(--transform-origin) p-2.5 text-sm outline-hidden",
+            "z-50 w-64 origin-(--transform-origin) p-(--ui-space-row) text-sm outline-hidden",
             className,
           )}
           {...props}

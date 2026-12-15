@@ -50,6 +50,26 @@ Both [base.css](../packages/ui/src/styles/base.css) and every profile file defin
 }
 ```
 
+## Layout spacing
+
+[shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) varies spacing by style and component size. For example, the [Nova card](https://ui.shadcn.com/r/styles/base-nova/card.json) uses Tailwind steps 4 and 3 for default and small cards. The [Maia card](https://ui.shadcn.com/r/styles/base-maia/card.json) uses 6 and 4. Both reuse the chosen step for padding and gaps.
+
+Amenus applies the same idea at runtime. Each profile declares the full scale so a nested profile can reset its parent's spacing. The values below are design choices anchored to Linear's 16px and ChatGPT's 20px dialog gutters. Notion follows the compact scale and Luma follows the large scale based on their existing row and control heights.
+
+| Role                 | Use                                                     | Compact (neutral, Linear, Notion) | Large (ChatGPT, Luma) |
+| -------------------- | ------------------------------------------------------- | --------------------------------- | --------------------- |
+| `--ui-space-detail`  | Title to description                                    | 4px                               | 6px                   |
+| `--ui-space-tight`   | Status icon to text, small attachments                  | 6px                               | 8px                   |
+| `--ui-space-inline`  | Label to field, adjacent actions, compact row inset     | 8px                               | 10px                  |
+| `--ui-space-row`     | Compact row icon to label, popover padding              | 10px                              | 12px                  |
+| `--ui-space-group`   | Small card inset and gap, related content               | 12px                              | 16px                  |
+| `--ui-space-section` | Default card inset and gap, field groups, dialog gutter | 16px                              | 20px                  |
+| `--ui-space-display` | Centered card vertical padding, empty states            | 24px                              | 28px                  |
+
+Use these roles for composition. A form can use `className="grid gap-(--ui-space-section)"` and an action row can use `className="flex gap-(--ui-space-inline)"`. A card supplies its own inset to its header, content, footer and flush table through `--card-spacing`. A flush card keeps zero outer padding. Override `--ui-dialog-gutter` separately when a dialog needs a different inset and section gap.
+
+Keep measured control, picker, sidebar and menu metrics on their dedicated roles. Changing layout spacing leaves Tailwind's global `--spacing`, icon sizes, control heights and touch minimums intact. To check a profile, switch between Linear and ChatGPT in the Card and Field previews and inspect the Savings goal block. Search for `--ui-space-section` on the system map to find consumers.
+
 ## Author a component
 
 Choose the meaning, emphasis, and size independently. Omit `intent` when the surrounding surface should decide the default action. For example, ChatGPT uses a neutral solid button in a toolbar and an accent solid button for submission in a composer.

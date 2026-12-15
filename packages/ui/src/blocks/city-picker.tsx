@@ -128,7 +128,7 @@ export default function CityPicker() {
         <CardTitle>Where to next?</CardTitle>
         <CardDescription>Pick a city for a one-day itinerary.</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid gap-(--ui-space-group)">
         <Command label="City search" loop inline>
           <CommandInput
             placeholder="Search city or country…"

@@ -42,7 +42,7 @@ export default function TeamChat() {
 
   return (
     <Card>
-      <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-0.5">
+      <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-(--ui-space-row)">
         <Avatar size="lg" className="row-span-2" aria-hidden="true">
           <AvatarFallback colorIndex={0}>MC</AvatarFallback>
           <AvatarBadge online />
@@ -52,11 +52,11 @@ export default function TeamChat() {
         </CardTitle>
         <CardDescription size="sm">Design feedback</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
+      <CardContent className="grid gap-(--ui-space-group)">
         <MessageScrollerProvider autoScroll>
           <MessageScroller className="h-auto">
             <MessageScrollerViewport className="h-auto max-h-64" aria-label="Messages with Maya">
-              <MessageScrollerContent className="gap-3">
+              <MessageScrollerContent className="gap-(--ui-space-group)">
                 <MessageScrollerItem>
                   <Marker variant="separator">
                     <MarkerContent>Today, 10:42 AM</MarkerContent>

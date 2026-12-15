@@ -181,7 +181,7 @@ export const layoutItems: ShowcaseItem[] = [
               <CardContent className="text-muted-foreground text-sm">
                 Card body content area.
               </CardContent>
-              <CardFooter className="justify-end gap-2">
+              <CardFooter className="justify-end">
                 <Button variant="ghost" size="sm">
                   Cancel
                 </Button>
@@ -196,7 +196,7 @@ export const layoutItems: ShowcaseItem[] = [
               <CardContent className="text-muted-foreground text-sm">
                 Compact body content area.
               </CardContent>
-              <CardFooter className="justify-end gap-2">
+              <CardFooter className="justify-end">
                 <Button size="xs">Save</Button>
               </CardFooter>
             </Card>

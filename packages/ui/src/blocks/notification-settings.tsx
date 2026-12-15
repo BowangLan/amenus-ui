@@ -31,8 +31,8 @@ export default function NotificationSettings() {
   const hour = time === "Morning" ? "8 AM" : "6 PM"
 
   return (
-    <Card className="gap-2">
-      <CardHeader className="gap-y-0.5">
+    <Card className="gap-(--ui-space-inline)">
+      <CardHeader>
         <CardTitle>Email notifications</CardTitle>
         <CardDescription size="sm">
           <output>
@@ -40,8 +40,8 @@ export default function NotificationSettings() {
           </output>
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
-        <div className="-mx-2 grid">
+      <CardContent className="grid gap-(--ui-space-group)">
+        <div className="-mx-(--ui-space-inline) grid">
           {alerts.map(({ label, icon: Icon }) => (
             <Label key={label} variant="row">
               <Icon aria-hidden="true" />
@@ -58,8 +58,8 @@ export default function NotificationSettings() {
           ))}
         </div>
         <Separator />
-        <div className="flex items-center justify-between gap-2">
-          <div className="grid gap-1">
+        <div className="flex items-center justify-between gap-(--ui-space-inline)">
+          <div className="grid gap-(--ui-space-detail)">
             <Label htmlFor={digestId}>Email digest</Label>
             <CardStatus>
               {digest === "Off" ? "No summary emails" : `${schedule} at ${hour}`}

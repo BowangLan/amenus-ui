@@ -31,7 +31,7 @@ function CollapsibleHeading({ children, className, ...props }: React.ComponentPr
   return (
     <CollapsibleTrigger
       className={cn(
-        "ui-interactive-row mb-0.5 flex min-h-(--ui-section-height) w-full cursor-(--ui-cursor) items-center justify-between rounded-lg px-2 outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "ui-interactive-row mb-0.5 flex min-h-(--ui-section-height) w-full cursor-(--ui-cursor) items-center justify-between rounded-lg px-(--ui-space-inline) outline-none focus-visible:ring-1 focus-visible:ring-ring",
         className,
       )}
       {...props}

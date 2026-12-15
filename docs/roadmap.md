@@ -11,7 +11,7 @@ A draft pushed to the public GitHub repository is visible as source code. The en
 
 ## Existing starter
 
-- [ ] Amenus Core (`amenus-core`) — **In progress**. Listed in `registry.json` → `items[].name` as `amenus-core`. Distributes `packages/ui/src/lib/utils.ts`, `packages/ui/src/lib/foundation.ts`, the neutral `base.css` contract, `core.css`, `recipes.css`, `globals.css`, and the unified `profiles/{linear,chatgpt,notion,luma}.css` stylesheets. The shared compact row recipe uses `--ui-menu-row` and a coarse-pointer minimum for items, labels, trace steps and accordion triggers. Clean consumer install verification pending.
+- [ ] Amenus Core (`amenus-core`) — **In progress**. Listed in `registry.json` → `items[].name` as `amenus-core`. Distributes `packages/ui/src/lib/utils.ts`, `packages/ui/src/lib/foundation.ts`, the neutral `base.css` contract, `core.css`, `recipes.css`, `globals.css`, and the unified `profiles/{linear,chatgpt,notion,luma}.css` stylesheets. The shared compact row recipe uses `--ui-menu-row` and a coarse-pointer minimum for items, labels, trace steps and accordion triggers. The [layout spacing scale](design-systems.md#layout-spacing) adapts the [shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) Nova and Maia approach to profile roles. Linear and Notion use compact spacing. ChatGPT and Luma use large spacing. Shared layouts, forms, overlays, rows, conversation components and blocks consume the scale. Clean consumer install verification pending.
 - [x] Status Badge (`status-badge`) is previewed in the docs and listed in `registry.json` → `items[].name` as `status-badge` (with `registryDependencies: ["amenus-core"]`). Uses `cn` and semantic `--muted`, `--success`, and `--warning` tokens across all profiles. It uses compact padding inside table cells. Its install was verified in a clean consumer prior to the `amenus-core` dependency update.
 
 ## shadcn baseline
@@ -40,7 +40,7 @@ The [design system profiles](design-systems.md) build on a neutral `@layer base`
 
 - [ ] `checkbox` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). ChatGPT derives `--ui-check` from `--ui-item-icon` to match the 16px row icons and radio controls. Unchecked Notion controls use the saved checkbox’s `--ca-borStrTra` stroke.
 - [ ] `combobox` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). The preview includes inline search and search in a popup. Notion popup search uses `--ui-combobox-search-border` at full opacity. Verified the picker radius on the value trigger and the field radius on both inline and focused popup search.
-- [ ] `field` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). Fields can shrink in narrow form grids.
+- [ ] `field` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). Fields can shrink in narrow form grids. Field groups use section spacing and labels use the inline gap.
 - [ ] `form` (not emitted as a file by shadcn `base-nova --all`)
 - [ ] `input` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles with paired field and action sizes). The preview compares all four sizes with grouped fields and both pickers. Linear’s `--ui-field-radius` follows `--ui-picker-radius` at every size. Verified standalone and grouped inputs against both pickers at 1× and 2×. The Notion profile maps `--input` to the archive’s opaque `--c-borPri` values of `#e6e5e3` in light mode and `#383836` in dark mode.
 - [ ] `input-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles with composer variant). Inline add-ons share the field inset and leave the text gap to the group. The outer frame matches the adjacent picker corners at each size, including when the input has focus. Numeric inputs use tabular figures and the composer handles leading input spacing.
@@ -68,7 +68,7 @@ The [design system profiles](design-systems.md) build on a neutral `@layer base`
 - [ ] `accordion` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). Compact questions follow shared row sizing and allow wrapping.
 - [ ] `aspect-ratio` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `calendar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). Month navigation uses square icon buttons with `--ui-navigation-radius`. Day cells keep their range styling.
-- [ ] `card` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). The settings section in _GeoSpatios › Documents.mhtml_ supplies the raised surface and inset outline. Card and Select share `--shadow-low`. Default card headings scale with `--ui-text`, and the header reserves a separate column for actions when space is tight. Added list, centered and flush layouts, toolbar, metadata, status, metrics and result slots.
+- [ ] `card` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). The settings section in _GeoSpatios › Documents.mhtml_ supplies the raised surface and inset outline. Card and Select share `--shadow-low`. Default card headings scale with `--ui-text`, and the header reserves a separate column for actions when space is tight. Added list, centered and flush layouts, toolbar, metadata, status, metrics and result slots. Default and small cards share their profile inset across sections and nested slots.
 - [ ] `carousel` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `chart` — **In progress** (imported from shadcn `base-nova`, adapted to Linear). The container owns its keyboard focus ring.
 - [ ] `collapsible` — **In progress** (imported from shadcn `base-nova`). Added a section heading and a shared disclosure chevron.
@@ -114,7 +114,7 @@ The [design system profiles](design-systems.md) build on a neutral `@layer base`
 
 Each draft in `packages/ui/src/blocks/<id>.tsx` composes shared components for a specific task. The homepage previews them in a responsive grid based on the supplied gallery screenshot. Each `/blocks/<id>` page shows the live block, the full TSX source and links to the components it imports directly. The examples use local state and sample data. Gallery tests exercise all four profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
 
-All 16 blocks use shared variants for control sizing, interaction states and typography. The blocks own composition, responsive layout, and content-specific rendering such as the pairing illustration and chart shape. The architecture check flags common styling overrides in literal block classes.
+All 16 blocks use shared variants for control sizing, interaction states and typography. The blocks own composition, responsive layout, and content-specific rendering such as the pairing illustration and chart shape. The architecture check flags common styling overrides and fixed numeric gaps in literal block classes. Composition gaps use the shared spacing roles.
 
 - [ ] `workspace-sidebar` — **In progress**. Adapted from the supplied ChatGPT sidebar screenshot with search across chats and projects, pin controls and independent project disclosures.
 - [ ] `contribution-history` — **In progress**. Adapted from the supplied gallery chart with keyboard-accessible monthly comparisons and a cumulative savings report.
@@ -126,7 +126,7 @@ All 16 blocks use shared variants for control sizing, interaction states and typ
 - [ ] `team-chat` — **In progress**. Original conversation with a PDF attachment, grouped replies, simulated receipts and a local composer, inspired by the supplied gallery.
 - [ ] `invoice-history` — **In progress**. Original paginated billing table with invoice identifiers, issue dates, statuses and visible range.
 - [ ] `file-browser` — **In progress**. Original resizable file browser with type-specific icons, row actions and a starred view.
-- [ ] `note-editor` — **In progress**. Original bidirectional note editor with keyboard shortcuts, word count and a toolbar popover for adjusting the 14 px starting size. The editing menu uses a square ellipsis trigger.
+- [ ] `note-editor` — **In progress**. Original bidirectional note editor with keyboard shortcuts, word count and a toolbar popover for adjusting the 14 px starting size. The editing menu uses a square ellipsis trigger. Font size and editing actions wrap together on narrow cards.
 - [ ] `device-pairing` — **In progress**. Adapted the supplied gallery’s pairing flow to use a grouped demo code, with paste support and retry feedback.
 - [ ] `build-monitor` — **In progress**. Original build monitor with compact step rows throughout the simulated build, expandable details and a copyable log.
 - [ ] `workspace-setup` — **In progress**. Original onboarding questionnaire with illustrated workspace choices and confirmation.
@@ -135,7 +135,7 @@ All 16 blocks use shared variants for control sizing, interaction states and typ
 
 ### Docs recipes
 
-- [ ] [System map](design-systems.md#explore-the-system-map) — **In progress**. Original docs page at `/system-map` linking the component catalog, shared recipes, profile roles, and tokens. Indexes `base.css`, `core.css`, `recipes.css`, unified `profiles/*.css`, Base UI `state.slot` and `state.sidebar` hooks, compound profile selectors, and transitive variant helpers. Uses the local shared source and has no registry item.
+- [ ] [System map](design-systems.md#explore-the-system-map) — **In progress**. Original docs page at `/system-map` linking the component catalog, shared recipes, profile roles, and tokens. Indexes `base.css`, `core.css`, `recipes.css`, unified `profiles/*.css`, Base UI `state.slot` and `state.sidebar` hooks, compound profile selectors, and transitive variant helpers. Indexes layout spacing roles from the shared source and has no registry item.
 
 - [ ] [Toolbar and navbar sizing](design-systems.md#align-controls-in-a-toolbar-or-navbar) — **In progress**. Shared Amenus UI `toolbarVariants` recipe previewed in the catalog header, component navigation, and iteration toolbar. Custom links using `ui-toolbar-item` share button spacing and use navigation corners.
 

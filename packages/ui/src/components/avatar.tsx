@@ -105,7 +105,7 @@ function AvatarButton({ className, ...props }: React.ComponentProps<"button">) {
       data-slot="avatar-button"
       type="button"
       className={cn(
-        "flex min-w-0 items-center gap-2.5 rounded-md text-start focus-visible:outline-ring",
+        "flex min-w-0 items-center gap-(--ui-space-row) rounded-md text-start focus-visible:outline-ring",
         className,
       )}
       {...props}

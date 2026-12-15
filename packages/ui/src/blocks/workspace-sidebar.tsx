@@ -115,7 +115,7 @@ export default function WorkspaceSidebar() {
 
   return (
     <Card size="sm" variant="list">
-      <div className="flex items-center justify-between gap-1">
+      <div className="flex items-center justify-between gap-(--ui-space-detail)">
         {search === null ? (
           <SidebarTitle>Workspace</SidebarTitle>
         ) : (

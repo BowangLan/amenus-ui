@@ -82,7 +82,7 @@ function TableCell({
       scope={rowHeader ? "row" : undefined}
       data-slot="table-cell"
       className={cn(
-        "h-(--ui-row-height) py-1 [&:is(th)]:text-start [&:is(th)]:font-normal has-[[data-slot=table-cell-description]]:py-2.5 align-middle whitespace-nowrap in-[.ui-flush-table]:first:ps-(--card-spacing) in-[.ui-flush-table]:last:pe-(--card-spacing) [&:has([role=checkbox])]:pr-0",
+        "h-(--ui-row-height) py-(--ui-space-detail) [&:is(th)]:text-start [&:is(th)]:font-normal has-[[data-slot=table-cell-description]]:py-(--ui-space-row) align-middle whitespace-nowrap in-[.ui-flush-table]:first:ps-(--card-spacing) in-[.ui-flush-table]:last:pe-(--card-spacing) [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

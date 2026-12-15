@@ -99,6 +99,16 @@
     --ui-weight: 400;
     --ui-semibold: 600;
 
+    /* Layout spacing: compact */
+    --ui-space-detail: 4px;
+    --ui-space-tight: 6px;
+    --ui-space-inline: 8px;
+    --ui-space-row: 10px;
+    --ui-space-group: 12px;
+    --ui-space-section: 16px;
+    --ui-space-display: 24px;
+    --ui-dialog-gutter: var(--ui-space-section);
+
     /* Sidebar mini actions, page actions, database toolbar and search. */
     --ui-control-xs: 20px;
     --ui-control-sm: 24px;

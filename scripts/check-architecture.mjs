@@ -266,6 +266,11 @@ function checkBlockStyles() {
   for (const filename of readdirSync(blocksDir).filter((name) => name.endsWith(".tsx"))) {
     const source = readFileSync(join(blocksDir, filename), "utf8")
     for (const [, value] of source.matchAll(/\b(?:className|\w+ClassName)=["']([^"']+)["']/g)) {
+      for (const token of value.split(/\s+/)) {
+        if (/(?:^|:)gap(?:-[xy])?-(?:[1-9]|0\.)/.test(token)) {
+          fail("block-spacing", filename + " should use a --ui-space-* role for " + token)
+        }
+      }
       const styles = value.split(/\s+/).filter((token) => componentStyle.test(token))
       if (styles.length) {
         fail(

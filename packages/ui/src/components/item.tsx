@@ -18,7 +18,11 @@ function ItemGroup({
     state: { slot: "item-group" },
     props: {
       role: "list",
-      className: cn("group/item-group flex w-full flex-col gap-0.5", inset && "p-1.5", className),
+      className: cn(
+        "group/item-group flex w-full flex-col gap-0.5",
+        inset && "p-(--ui-space-tight)",
+        className,
+      ),
       ...props,
     },
   })
@@ -49,10 +53,11 @@ const itemVariants = cva(
       size: {
         flush: "min-w-0 flex-nowrap gap-0 rounded-md border-0 p-0 data-[selected=true]:bg-selected",
         compact:
-          "ui-compact-row flex-nowrap gap-2.5 py-0.5 [&:is(label)]:cursor-(--ui-cursor) [&:is(label)]:select-none",
-        default: "min-h-(--ui-row-height) gap-2 px-4 py-1.5",
-        sm: "min-h-(--ui-section-height) gap-2 px-3 py-1",
-        xs: "min-h-(--ui-control) gap-1.5 px-2.5 py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
+          "ui-compact-row flex-nowrap gap-(--ui-space-row) py-0.5 [&:is(label)]:cursor-(--ui-cursor) [&:is(label)]:select-none",
+        default:
+          "min-h-(--ui-row-height) gap-(--ui-space-inline) px-(--ui-space-section) py-(--ui-space-tight)",
+        sm: "min-h-(--ui-section-height) gap-(--ui-space-inline) px-(--ui-space-group) py-(--ui-space-detail)",
+        xs: "min-h-(--ui-control) gap-(--ui-space-tight) px-(--ui-space-row) py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
       },
     },
     defaultVariants: {
@@ -88,7 +93,7 @@ function Item({
 }
 
 const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
+  "flex shrink-0 items-center justify-center gap-(--ui-space-inline) group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -124,7 +129,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex flex-1 flex-col gap-(--ui-space-detail) group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
         className,
       )}
       {...props}
@@ -137,7 +142,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "line-clamp-1 flex w-fit items-center gap-(--ui-space-inline) text-sm leading-snug font-medium underline-offset-4",
         className,
       )}
       {...props}
@@ -167,7 +172,7 @@ function ItemActions({
     <div
       data-slot="item-actions"
       className={cn(
-        "flex items-center gap-2",
+        "flex items-center gap-(--ui-space-inline)",
         reveal &&
           "me-0.5 [@media(hover:hover)]:opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 has-aria-pressed:opacity-100",
         className,
@@ -181,7 +186,10 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-header"
-      className={cn("flex basis-full items-center justify-between gap-2", className)}
+      className={cn(
+        "flex basis-full items-center justify-between gap-(--ui-space-inline)",
+        className,
+      )}
       {...props}
     />
   )
@@ -191,7 +199,10 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-footer"
-      className={cn("flex basis-full items-center justify-between gap-2", className)}
+      className={cn(
+        "flex basis-full items-center justify-between gap-(--ui-space-inline)",
+        className,
+      )}
       {...props}
     />
   )
@@ -215,7 +226,7 @@ function TimelineItem({ className, ...props }: React.ComponentProps<"li">) {
     <li
       data-slot="timeline-item"
       className={cn(
-        "relative flex gap-3 pb-5 last:pb-0 not-last:before:absolute not-last:before:start-2 not-last:before:top-6 not-last:before:bottom-1 not-last:before:border-s not-last:before:border-dashed [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        "relative flex gap-(--ui-space-group) pb-(--ui-space-section) last:pb-0 not-last:before:absolute not-last:before:start-2 not-last:before:top-6 not-last:before:bottom-1 not-last:before:border-s not-last:before:border-dashed [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -242,7 +253,7 @@ function ItemButton({
       type="button"
       data-slot="item-button"
       className={cn(
-        "ui-compact-row flex min-w-0 flex-1 cursor-(--ui-cursor) items-center gap-2 rounded-md text-start text-sm outline-none aria-pressed:font-medium focus-visible:ring-1 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0 [&>span]:truncate",
+        "ui-compact-row flex min-w-0 flex-1 cursor-(--ui-cursor) items-center gap-(--ui-space-inline) rounded-md text-start text-sm outline-none aria-pressed:font-medium focus-visible:ring-1 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0 [&>span]:truncate",
         "in-data-[slot=item]:pe-0 not-in-data-[slot=item]:hover:bg-(--ui-row-hover) aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground",
         tone && iconTones[tone],
         tone && "[&>span]:text-foreground",
@@ -257,7 +268,7 @@ function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
       data-slot="timeline"
-      className={cn("overflow-y-auto overscroll-contain p-4", className)}
+      className={cn("overflow-y-auto overscroll-contain p-(--ui-space-section)", className)}
       {...props}
     />
   )

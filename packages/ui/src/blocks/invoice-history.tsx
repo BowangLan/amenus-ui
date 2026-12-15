@@ -46,7 +46,7 @@ export default function InvoiceHistory() {
 
   return (
     <Card variant="flush">
-      <CardHeader className="gap-y-0.5">
+      <CardHeader>
         <CardTitle>Invoice history</CardTitle>
         <CardDescription size="sm">Studio plan · Monthly billing</CardDescription>
       </CardHeader>

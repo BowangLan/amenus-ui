@@ -10,8 +10,8 @@ function Empty({
     <div
       data-slot="empty"
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border-solid p-6 text-center text-balance",
-        compact && "gap-2 p-2 [&>svg]:size-5 [&>svg]:text-icon",
+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-(--ui-space-group) rounded-xl border-solid p-(--ui-space-display) text-center text-balance",
+        compact && "gap-(--ui-space-inline) p-(--ui-space-inline) [&>svg]:size-5 [&>svg]:text-icon",
         className,
       )}
       {...props}
@@ -23,7 +23,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-header"
-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
+      className={cn("flex max-w-sm flex-col items-center gap-(--ui-space-inline)", className)}
       {...props}
     />
   )
@@ -87,7 +87,7 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-content"
       className={cn(
-        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
+        "flex w-full max-w-sm min-w-0 flex-col items-center gap-(--ui-space-row) text-sm text-balance",
         className,
       )}
       {...props}

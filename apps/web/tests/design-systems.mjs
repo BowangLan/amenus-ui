@@ -1095,6 +1095,8 @@ try {
           --ui-tab-radius: 11px;
           --ui-control-gutter: 17px;
           --ui-control-gap: 9px;
+          --ui-space-section: 23px;
+          --ui-space-group: 13px;
         }
         @layer components {
           :root[data-design-system="test"] .ui-button.ui-outline:hover { text-decoration: underline; }
@@ -1137,9 +1139,12 @@ try {
   await expectStyle('[aria-label="Team (default)"]', { ...control, paddingInline: "17px 40px" })
   await openTestProfile("checkbox")
   await expectStyle(`${stage}[role="checkbox"]`, { transitionDuration: "0.777s" })
+  await openTestProfile("card")
+  await expectStyle("[data-slot=card][data-size=default]", { gap: "23px", paddingTop: "23px" })
+  await expectStyle("[data-slot=card][data-size=sm]", { gap: "13px", paddingTop: "13px" })
   await openTestProfile("dialog")
   await page.locator(`${stage}button`).first().click()
-  await expectStyle(".ui-dialog:visible", { borderRadius: "0px" })
+  await expectStyle(".ui-dialog:visible", { borderRadius: "0px", padding: "23px", gap: "23px" })
   await page.keyboard.press("Escape")
   await openTestProfile("alert")
   await expectStyle(`${stage}.ui-alert`, { borderRadius: "0px" })

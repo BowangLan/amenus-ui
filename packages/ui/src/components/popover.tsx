@@ -36,7 +36,7 @@ function PopoverContent({
           data-slot="popover-content"
           className={cn(
             overlayVariants({ surface: "popover" }),
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 p-2.5 text-sm outline-hidden",
+            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-(--ui-space-row) p-(--ui-space-row) text-sm outline-hidden",
             flush && "w-auto p-0",
             className,
           )}

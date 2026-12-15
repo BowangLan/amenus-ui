@@ -66,13 +66,13 @@ export default function LaunchChecklist() {
           ))}
         </CollapsibleContent>
       </Collapsible>
-      <CardContent className="grid gap-2">
+      <CardContent className="grid gap-(--ui-space-inline)">
         <Progress
           aria-label="Launch progress"
           value={(100 * done.length) / tasks.length}
           highlightComplete
         />
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-(--ui-space-inline)">
           <CardStatus success={complete}>
             {complete ? (
               <>

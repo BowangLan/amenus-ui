@@ -115,7 +115,10 @@ async function checkNavigation(page, id, system, check) {
     await check("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", toolbarItem)
     await page.locator(trigger).press("Enter")
     const link = "[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]"
-    await check(link, { padding: "8px", borderRadius: "6px" })
+    await check(link, {
+      padding: system === "chatgpt" || system === "luma" ? "10px" : "8px",
+      borderRadius: "6px",
+    })
     assert.ok(
       await page
         .locator(link)
@@ -411,11 +414,40 @@ export async function checkCatalog(page, origin, expectStyle) {
             )
           }
         }
+        const large = chat || luma
+        const section = large ? "20px" : "16px"
+        const group = large ? "16px" : "12px"
+        const inline = large ? "10px" : "8px"
+        if (id === "card") {
+          for (const [size, inset] of [
+            ["default", section],
+            ["sm", group],
+          ]) {
+            const card = `[data-slot=card][data-size=${size}]`
+            await check(card, { gap: inset, paddingTop: inset, paddingBottom: "0px" })
+            await check(card + " [data-slot=card-header]", {
+              paddingInline: inset,
+              rowGap: large ? "6px" : "4px",
+              columnGap: group,
+            })
+            await check(card + " [data-slot=card-content]", { paddingInline: inset })
+            await check(card + " [data-slot=card-footer]", {
+              paddingInline: inset,
+              paddingBlock: group,
+              gap: inline,
+            })
+          }
+        }
+        if (id === "field") {
+          await check("[data-slot=field][data-orientation=vertical]", { gap: inline })
+          await check("[data-slot=field][data-orientation=horizontal]", { gap: inline })
+        }
         if (id === "dialog" || id === "alert-dialog") {
           await stage.locator("button").first().click()
           await check(".ui-dialog:visible", {
             width: chat ? "450px" : "384px",
-            padding: chat ? "20px" : "16px",
+            padding: section,
+            gap: section,
             borderRadius: chat || luma ? "16px" : "12px",
           })
           await page.keyboard.press("Escape")

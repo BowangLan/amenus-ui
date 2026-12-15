@@ -63,7 +63,7 @@ export default function PaletteBrowser() {
             loop: true,
             breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
           }}
-          className="grid min-w-0 gap-3"
+          className="grid min-w-0 gap-(--ui-space-group)"
         >
           <div className="flex items-center justify-between">
             <CardTitle aria-live="polite">{palette.name}</CardTitle>
@@ -104,7 +104,7 @@ export default function PaletteBrowser() {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-(--ui-space-inline)">
             <Button
               variant="outline"
               size="sm"

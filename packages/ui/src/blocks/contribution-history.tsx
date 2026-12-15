@@ -71,7 +71,7 @@ export default function ContributionHistory() {
         <CardTitle>Contribution history</CardTitle>
         <CardDescription>{period}</CardDescription>
       </CardHeader>
-      <CardContent className="grid min-w-0 grid-cols-1 gap-5">
+      <CardContent className="grid min-w-0 grid-cols-1 gap-(--ui-space-section)">
         <ChartContainer
           config={{ amount: { label: "Deposit", color: "var(--card-foreground)" } }}
           className="aspect-auto h-44 w-full min-w-0"
@@ -96,13 +96,13 @@ export default function ContributionHistory() {
               isAnimationActive={false}
               content={
                 <ChartTooltipContent
-                  className="min-w-0 gap-0.5"
+                  className="min-w-0 gap-(--ui-space-detail)"
 
                   formatter={(value) => {
                     const amount = Number(value)
                     const difference = amount - average
                     return (
-                      <div className="grid gap-0.5">
+                      <div className="grid gap-(--ui-space-detail)">
                         <strong>{dollars.format(amount)}</strong>
                         <CardMeta>
                           {difference === 0

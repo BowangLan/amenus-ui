@@ -52,7 +52,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           overlayVariants({ surface: "dialog" }),
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 text-sm outline-none sm:max-w-(--ui-dialog-width)",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) text-sm outline-none sm:max-w-(--ui-dialog-width)",
           className,
         )}
         {...props}
@@ -74,7 +74,11 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+    <div
+      data-slot="dialog-header"
+      className={cn("flex flex-col gap-(--ui-space-inline)", className)}
+      {...props}
+    />
   )
 }
 
@@ -90,7 +94,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-2 rounded-b-(--ui-dialog-radius) border-t bg-muted/50 px-(--ui-dialog-gutter) py-3 sm:flex-row sm:justify-end",
+        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

@@ -104,6 +104,16 @@
     --ui-weight: 400;
     --ui-semibold: 600;
 
+    /* Layout spacing: large */
+    --ui-space-detail: 6px;
+    --ui-space-tight: 8px;
+    --ui-space-inline: 10px;
+    --ui-space-row: 12px;
+    --ui-space-group: 16px;
+    --ui-space-section: 20px;
+    --ui-space-display: 28px;
+    --ui-dialog-gutter: var(--ui-space-section);
+
     /* --input-height stacks 30px, 38px, and 44px steps with a 1px edge.
        The extra-small step is extrapolated for this scale. */
     --ui-control-xs: 24px;

@@ -51,7 +51,7 @@
   }
   [data-slot="table-head"],
   [data-slot="table-cell"] {
-    @apply px-2 first:ps-4 last:pe-4;
+    @apply px-(--ui-space-inline) first:ps-(--ui-space-section) last:pe-(--ui-space-section);
   }
 
   /* A single-line control may grow for wrapped labels. The whole label is
@@ -63,7 +63,7 @@
   [data-slot="accordion"][data-compact] [data-slot="accordion-trigger"],
   .ui-compact-row {
     min-height: var(--ui-menu-row);
-    padding-inline: --spacing(2);
+    padding-inline: var(--ui-space-inline);
     @media (pointer: coarse) {
       min-height: max(var(--ui-menu-row), --spacing(9));
     }
@@ -196,7 +196,7 @@
     @apply font-medium;
   }
   [data-slot="navigation-menu-content"] [data-slot="navigation-menu-link"] {
-    @apply gap-2 rounded-md p-2 text-sm transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring;
+    @apply gap-(--ui-space-inline) rounded-md p-(--ui-space-inline) text-sm transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring;
     & svg:where(:not([class*="size-"])) {
       @apply size-4;
     }
@@ -516,7 +516,7 @@
   .ui-bubble-content {
     --ui-bubble-radius: 12px;
     width: fit-content;
-    padding: 8px 12px;
+    padding: var(--ui-space-inline) var(--ui-space-group);
     border: 1px solid transparent;
     border-radius: var(--ui-bubble-radius);
   }
@@ -543,7 +543,7 @@
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 8px;
+    gap: var(--ui-space-inline);
     background: var(--ui-composer-surface);
     border-radius: var(--ui-composer-radius);
     padding: var(--ui-composer-gutter);
@@ -571,7 +571,7 @@
     font-weight: var(--ui-weight);
   }
   .ui-alert {
-    padding: 10px 12px;
+    padding: var(--ui-space-row) var(--ui-space-group);
     border-radius: var(--radius);
     background-color: var(--intent-tint, var(--card));
     border-color: var(--intent-border, var(--border));

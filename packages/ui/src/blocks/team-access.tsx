@@ -66,7 +66,7 @@ export default function TeamAccess() {
 
   return (
     <Card>
-      <CardHeader className="gap-y-0.5">
+      <CardHeader>
         <CardTitle>Team access</CardTitle>
         <CardDescription size="sm">{team.length} project members</CardDescription>
         <CardAction className="self-center">
@@ -129,9 +129,9 @@ export default function TeamAccess() {
       </CardHeader>
       <Separator />
       <CardContent>
-        <ul className="grid gap-4">
+        <ul className="grid gap-(--ui-space-section)">
           {team.map(({ name, title, initialRole }, i) => (
-            <li key={name} className="flex min-w-0 items-center gap-2.5">
+            <li key={name} className="flex min-w-0 items-center gap-(--ui-space-row)">
               <HoverCard>
                 <HoverCardTrigger render={<AvatarButton aria-label={name} />}>
                   <Avatar size="lg" aria-hidden="true">

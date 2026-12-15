@@ -53,7 +53,7 @@ export default function SavingsGoal() {
   if (status === "created" && target && date) {
     return (
       <Card>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid gap-(--ui-space-section)">
           <Alert intent="success">
             <Check />
             <AlertTitle>Goal created</AlertTitle>
@@ -77,7 +77,7 @@ export default function SavingsGoal() {
       </CardHeader>
       <CardContent className="@container">
         <form
-          className="grid gap-4"
+          className="grid gap-(--ui-space-section)"
           noValidate
           onReset={reset}
           onSubmit={(event) => {
@@ -105,7 +105,7 @@ export default function SavingsGoal() {
             />
             <FieldError id={id + "-name-error"}>{invalidName && "Name your goal."}</FieldError>
           </Field>
-          <div className="grid gap-4 @min-[18rem]:grid-cols-[1fr_minmax(10rem,1fr)] @min-[18rem]:gap-3">
+          <div className="grid gap-(--ui-space-section) @min-[18rem]:grid-cols-[1fr_minmax(10rem,1fr)] @min-[18rem]:gap-(--ui-space-group)">
             <Field>
               <FieldLabel htmlFor={id + "-amount"}>Target amount</FieldLabel>
               <InputGroup>
@@ -166,7 +166,7 @@ export default function SavingsGoal() {
               </FieldError>
             </Field>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-(--ui-space-inline)">
             <Button variant="outline" type="reset">
               Reset
             </Button>

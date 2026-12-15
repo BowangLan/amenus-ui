@@ -25,6 +25,29 @@ export async function checkBlocks(page, origin) {
   const picker = page.getByLabel("Design system", { exact: true })
   for (const system of ["linear", "notion", "luma", "chatgpt"]) {
     await picker.selectOption(system)
+    const large = system === "chatgpt" || system === "luma"
+    assert.deepEqual(
+      await savings
+        .locator("form")
+        .evaluate((form) => [
+          getComputedStyle(form).gap,
+          getComputedStyle(form.querySelector("[data-slot=field]")).gap,
+          getComputedStyle(form.closest("[data-slot=card-content]")).paddingInline,
+        ]),
+      large ? ["20px", "10px", "20px"] : ["16px", "8px", "16px"],
+      system + " form, label and card spacing",
+    )
+    assert.deepEqual(
+      await page
+        .locator('article[aria-label="Launch checklist"] [data-slot=item]')
+        .first()
+        .evaluate((row) => {
+          const { gap, paddingInline } = getComputedStyle(row)
+          return [gap, paddingInline]
+        }),
+      large ? ["12px", "10px"] : ["10px", "8px"],
+      system + " compact row spacing",
+    )
     if (system === "chatgpt") {
       const workspace = page.getByRole("article", { name: "Workspace sidebar" })
       const notifications = page.getByRole("article", { name: "Notification settings" })

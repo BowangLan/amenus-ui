@@ -69,6 +69,15 @@
     --ui-medium: 500;
     --ui-semibold: 600;
 
+    /* Layout spacing: compact */
+    --ui-space-detail: 4px;
+    --ui-space-tight: 6px;
+    --ui-space-inline: 8px;
+    --ui-space-row: 10px;
+    --ui-space-group: 12px;
+    --ui-space-section: 16px;
+    --ui-space-display: 24px;
+
     /* Control density, label rhythm and icon scale */
     --ui-control-xs: 20px;
     --ui-control-sm: 24px;
@@ -157,7 +166,7 @@
     --ui-overlay-duration: 100ms;
     --ui-panel-radius: 12px;
     --ui-dialog-width: 384px;
-    --ui-dialog-gutter: 16px;
+    --ui-dialog-gutter: var(--ui-space-section);
     --ui-backdrop: #0006;
     --ui-dialog-shadow: var(--popup-shadow);
     --ui-dialog-radius: var(--ui-panel-radius);

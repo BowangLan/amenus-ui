@@ -70,7 +70,7 @@ export default function DevicePairing() {
         </CardDescription>
       </CardHeader>
       <form
-        className="flex w-full max-w-72 flex-col gap-4"
+        className="flex w-full max-w-72 flex-col gap-(--ui-space-section)"
         onSubmit={(event) => {
           event.preventDefault()
           if (paired) {

@@ -59,10 +59,10 @@ export default function BuildMonitor() {
   }, [current])
 
   return (
-    <Card className="gap-3">
+    <Card className="gap-(--ui-space-group)">
       <CardHeader>
         <CardTitle>Production build</CardTitle>
-        <CardDescription size="sm" className="flex items-center gap-1.5">
+        <CardDescription size="sm" className="flex items-center gap-(--ui-space-tight)">
           studio-web
           <GitBranch aria-hidden="true" className="ms-1" />
           <code>main</code>
@@ -127,7 +127,7 @@ export default function BuildMonitor() {
           </TabsContent>
         </Tabs>
       </CardContent>
-      <CardFooter className="justify-between gap-2">
+      <CardFooter className="justify-between">
         <CardStatus>
           <Timer aria-hidden="true" />
           {current ? `Step ${completed + 1} of ${steps.length}` : `Built in ${duration}s`}

@@ -16,10 +16,11 @@ function Card({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "group/card ui-card flex min-w-0 flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing) text-sm [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit]",
+        "group/card ui-card flex min-w-0 flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing) text-sm [--card-spacing:var(--ui-space-section)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:var(--ui-space-group)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit]",
         variant === "flush" && "gap-0 py-0",
-        variant === "list" && "gap-2 p-2",
-        variant === "centered" && "items-center gap-5 px-5 py-6 text-center",
+        variant === "list" && "gap-(--ui-space-inline) p-(--ui-space-inline)",
+        variant === "centered" &&
+          "items-center px-(--card-spacing) py-(--ui-space-display) text-center",
         className,
       )}
       {...props}
@@ -32,7 +33,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header group-data-[variant=flush]/card:p-(--card-spacing) group-data-[variant=centered]/card:w-full group-data-[variant=centered]/card:gap-1.5 group-data-[variant=centered]/card:px-0 @container/card-header grid min-w-0 auto-rows-min items-start gap-x-3 gap-y-1 rounded-t-[inherit] px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+        "group/card-header group-data-[variant=flush]/card:p-(--card-spacing) group-data-[variant=centered]/card:w-full group-data-[variant=centered]/card:gap-(--ui-space-tight) group-data-[variant=centered]/card:px-0 @container/card-header grid min-w-0 auto-rows-min items-start gap-x-(--ui-space-group) gap-y-(--ui-space-detail) rounded-t-[inherit] px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
         className,
       )}
       {...props}
@@ -90,7 +91,7 @@ function CardContent({
     <div
       data-slot="card-content"
       className={cn(
-        "min-w-0 px-(--card-spacing) group-data-[variant=list]/card:px-2 group-data-[variant=list]/card:pb-1",
+        "min-w-0 px-(--card-spacing) group-data-[variant=list]/card:px-(--ui-space-inline) group-data-[variant=list]/card:pb-(--ui-space-detail)",
         flush && "px-0",
         className,
       )}
@@ -108,8 +109,8 @@ function CardFooter({
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-[inherit] border-t bg-muted/50 px-(--card-spacing) py-3",
-        plain && "bg-transparent py-2.5",
+        "flex items-center gap-(--ui-space-inline) rounded-b-[inherit] border-t bg-muted/50 px-(--card-spacing) py-(--ui-space-group)",
+        plain && "bg-transparent py-(--ui-space-row)",
         className,
       )}
       {...props}
@@ -139,7 +140,7 @@ function CardStatus({
     <output
       data-slot="card-status"
       className={cn(
-        "flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums [&>svg]:size-3.5",
+        "flex items-center gap-(--ui-space-tight) text-xs text-muted-foreground tabular-nums [&>svg]:size-3.5",
         success && "[&>svg]:size-4 [&>svg]:text-(color:--success)",
         className,
       )}
@@ -152,7 +153,10 @@ function CardToolbar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-toolbar"
-      className={cn("flex items-center gap-2 border-b py-2 ps-(--card-spacing) pe-2", className)}
+      className={cn(
+        "flex items-center gap-(--ui-space-inline) border-b py-(--ui-space-inline) ps-(--card-spacing) pe-(--ui-space-inline)",
+        className,
+      )}
       {...props}
     />
   )
@@ -176,7 +180,7 @@ function CardMetric({
   return (
     <div
       data-slot="card-metric"
-      className="grid gap-1 not-first:ps-[var(--card-spacing,1rem)]"
+      className="grid gap-(--ui-space-detail) not-first:ps-[var(--card-spacing,var(--ui-space-section))]"
       {...props}
     >
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -190,7 +194,7 @@ function CardResult({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-result"
       className={cn(
-        "grid justify-items-center gap-4 py-3 text-center [&>svg]:size-9 [&>svg]:stroke-[1.5] [&>svg]:text-(color:--success)",
+        "grid justify-items-center gap-(--ui-space-section) py-(--ui-space-group) text-center [&>svg]:size-9 [&>svg]:stroke-[1.5] [&>svg]:text-(color:--success)",
         className,
       )}
       {...props}

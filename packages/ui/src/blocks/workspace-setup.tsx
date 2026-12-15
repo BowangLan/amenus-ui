@@ -41,7 +41,7 @@ export default function WorkspaceSetup() {
         {confirmed ? (
           <CardResult>
             <CircleCheck aria-hidden="true" />
-            <div id={summaryId} className="grid gap-1">
+            <div id={summaryId} className="grid gap-(--ui-space-detail)">
               <CardTitle>{selected.name} workspace selected</CardTitle>
               <CardDescription>{selected.description}</CardDescription>
             </div>
