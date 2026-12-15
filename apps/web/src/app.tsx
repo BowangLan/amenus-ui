@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Toaster } from "@amenus/ui/components/toast"
 import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
 import { ComponentDetailPage } from "./components/showcase/component-detail-page"
 import { HomePage } from "./components/showcase/home-page"
 import { getItemById } from "./components/showcase/index"
+
+const SystemMapPage = lazy(() => import("./components/showcase/system-map-page"))
 
 function getComponentIdFromPath(pathname: string): string | null {
   const match = /^\/components\/([^/]+)\/?$/.exec(pathname)
@@ -40,10 +42,20 @@ export function App() {
   const selectedId = getComponentIdFromPath(pathname)
   const selectedItem = selectedId ? getItemById(selectedId) : undefined
 
+  const mapRoute = /^\/system-map(?:\/([^/]+))?\/?$/.exec(pathname)
   return (
     <TooltipProvider>
       <Toaster>
-        {selectedItem ? (
+        {mapRoute ? (
+          <Suspense fallback={<p className="p-4">Loading system map…</p>}>
+            <SystemMapPage
+              item={getItemById(mapRoute[1] ?? "") ?? getItemById("button")!}
+              dark={dark}
+              onToggleTheme={toggleTheme}
+              navigate={navigate}
+            />
+          </Suspense>
+        ) : selectedItem ? (
           <ComponentDetailPage
             key={selectedItem.id}
             item={selectedItem}
@@ -54,6 +66,7 @@ export function App() {
           />
         ) : (
           <HomePage
+            onMap={() => navigate("/system-map")}
             dark={dark}
             onToggleTheme={toggleTheme}
             onSelectComponent={(id) => navigate(`/components/${id}`)}

@@ -11,6 +11,7 @@ import {
   Layers,
   LayoutList,
   MessagesSquare,
+  Network,
   Moon,
   PanelsTopLeft,
   Search,
@@ -115,12 +116,13 @@ function CatalogSidebar({
 }
 
 interface HomePageProps {
+  onMap: () => void
   dark: boolean
   onToggleTheme: () => void
   onSelectComponent: (id: string) => void
 }
 
-export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePageProps) {
+export function HomePage({ onMap, dark, onToggleTheme, onSelectComponent }: HomePageProps) {
   const [collapsed, setCollapsed] = useState<Set<CategoryId>>(new Set())
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<CategoryId>("all")
@@ -196,6 +198,10 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
                 <Search />
               </InputGroupAddon>
             </InputGroup>
+            <Button variant="ghost" onClick={onMap} aria-label="System map" title="System map">
+              <Network />
+              <span className="hidden sm:inline">System map</span>
+            </Button>
             <SystemPicker />
             <Button
               variant="ghost"

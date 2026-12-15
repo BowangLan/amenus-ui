@@ -138,6 +138,12 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 3. **Shared recipes.** [Foundation variants](../packages/ui/src/lib/foundation.ts) translate props into classes with Class Variance Authority. [Component CSS](../packages/ui/src/styles/recipes.css) resolves them against the profile. For example, `overlayVariants({ surface: "list" })` shares menu elevation and motion while leaving padding to the scrolling list. A profile can style a part such as `[data-slot="switch-thumb"]` and states such as `[data-checked]`, `:focus-visible`, or `[aria-expanded="true"]` directly.
 4. **Components.** React and Base UI own structure, behavior, and accessibility. Use a shared role for a decision that travels across components. Keep a local detail such as the switch thumb's travel calculation in its recipe. Put profile rules in `@layer components` so caller utilities can override them.
 
+## Explore the system map
+
+Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which points to `--primary` in Linear and `--solid` in ChatGPT. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
+
+The docs build indexes component imports, common foundation helpers, recipe selectors, profile styles and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows root declarations and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
+
 ## Add a profile
 
 Load a stylesheet after the package stylesheet. The base roles on `:root` provide defaults. Rules scoped to a named profile only run when selected. This example changes control geometry and gives outlined actions a hover cue.

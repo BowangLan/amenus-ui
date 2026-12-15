@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { chromium } from "playwright-core"
+import { checkSystemMap } from "./system-map.mjs"
 import { checkCatalog } from "./catalog-geometry.mjs"
 
 // Run against the production CSS, including Tailwind's class detection and layer order.
@@ -704,6 +705,7 @@ try {
   await expectStyle(horizontal + " > button", { borderRadius: "0px 8px 8px 0px" })
 
   await checkCatalog(page, origin, expectStyle)
+  await checkSystemMap(page, origin)
 
   // An application can introduce a third profile without a React branch.
   const openTestProfile = async (id) => {
