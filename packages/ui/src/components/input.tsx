@@ -1,14 +1,19 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
+import { fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+type InputProps = Omit<React.ComponentProps<"input">, "size"> & { size?: FieldSize | number }
+
+function Input({ className, type, size, ...props }: InputProps) {
   return (
     <InputPrimitive
       type={type}
+      size={typeof size === "number" ? size : undefined}
       data-slot="input"
       className={cn(
-        "h-7 w-full min-w-0 rounded-lg border border-input bg-background hover:border-foreground/25 px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 md:text-sm",
+        fieldVariants({ size: typeof size === "string" ? size : undefined }),
+        "w-full min-w-0 ui-field-text file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20",
         className,
       )}
       {...props}

@@ -38,9 +38,9 @@ const itemVariants = cva(
         muted: "border-transparent bg-muted/50",
       },
       size: {
-        default: "min-h-11 gap-2 px-4 py-1.5",
-        sm: "min-h-9 gap-2 px-3 py-1",
-        xs: "min-h-7 gap-1.5 px-2.5 py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
+        default: "min-h-(--ui-row-height) gap-2 px-4 py-1.5",
+        sm: "min-h-(--ui-section-height) gap-2 px-3 py-1",
+        xs: "min-h-(--ui-control) gap-1.5 px-2.5 py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
       },
     },
     defaultVariants: {

@@ -6,14 +6,21 @@ import { cn } from "cn"
 import { Separator } from "@amenus/ui/components/separator"
 
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "ui-button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
-        horizontal:
-          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-lg! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
-        vertical:
-          "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+        // The preceding control owns the join unless an explicit separator takes its place.
+        horizontal: [
+          "[&>[data-slot]:has(~[data-slot])]:rounded-e-none",
+          "[&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
+          "[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-e-0",
+        ],
+        vertical: [
+          "flex-col [&>[data-slot]:has(~[data-slot])]:rounded-b-none",
+          "[&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+          "[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-b-0",
+        ],
       },
     },
     defaultVariants: {
@@ -24,7 +31,7 @@ const buttonGroupVariants = cva(
 
 function ButtonGroup({
   className,
-  orientation,
+  orientation = "horizontal",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
   return (
@@ -44,7 +51,7 @@ function ButtonGroupText({ className, render, ...props }: useRender.ComponentPro
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex items-center gap-1.5 rounded-lg border border-input bg-muted px-2.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5",
+          "flex items-center gap-1.5 rounded-lg border border-input bg-muted px-2.5 text-control font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--ui-icon)",
           className,
         ),
       },
@@ -66,10 +73,7 @@ function ButtonGroupSeparator({
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
-      className={cn(
-        "relative self-stretch bg-input data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
-        className,
-      )}
+      className={cn("self-stretch bg-input data-horizontal:w-auto data-vertical:h-auto", className)}
       {...props}
     />
   )

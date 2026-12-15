@@ -1,3 +1,13 @@
+import { useRef, useState } from "react"
+import { ArrowUp, Plus } from "lucide-react"
+import { Button } from "@amenus/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@amenus/ui/components/dropdown-menu"
+import { InputGroup, InputGroupButton, InputGroupInput } from "@amenus/ui/components/input-group"
 import {
   Attachment,
   AttachmentContent,
@@ -59,6 +69,97 @@ import type { ShowcaseItem } from "./showcase-card"
 const SAMPLE_SNIPPET = `export function Example() {
   return <Button>Hello</Button>
 }`
+
+function ConversationPreview() {
+  const [draft, setDraft] = useState("")
+  const [messages, setMessages] = useState<{ id: string; text: string }[]>([])
+  const input = useRef<HTMLInputElement>(null)
+
+  return (
+    <div className="mx-auto max-w-(--ui-reading-width)">
+      <MessageGroup className="gap-6">
+        <Message align="end">
+          <MessageContent>
+            <Bubble variant="outgoing">
+              <BubbleContent>How can I make this page easier to scan?</BubbleContent>
+            </Bubble>
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <Bubble variant="incoming">
+              <BubbleContent>
+                Start with the first screen. Give the main action a clear label, group related links
+                together, and move secondary details below the introduction.
+              </BubbleContent>
+            </Bubble>
+          </MessageContent>
+        </Message>
+        {messages.map(({ id, text }) => (
+          <Message key={id} align="end">
+            <MessageContent>
+              <Bubble variant="outgoing">
+                <BubbleContent>{text}</BubbleContent>
+              </Bubble>
+            </MessageContent>
+          </Message>
+        ))}
+      </MessageGroup>
+      <form
+        className="mt-8"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const text = draft.trim()
+          if (!text) return
+          setMessages([...messages, { id: crypto.randomUUID(), text }])
+          setDraft("")
+          input.current?.focus()
+        }}
+      >
+        <InputGroup variant="composer">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  iconOnly
+                  type="button"
+                  aria-label="Insert a sample prompt"
+                />
+              }
+            >
+              <Plus />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {["Suggest a shorter headline.", "Show me a mobile layout."].map((prompt) => (
+                <DropdownMenuItem key={prompt} onClick={() => setDraft(prompt)}>
+                  {prompt}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <InputGroupInput
+            ref={input}
+            aria-label="Preview message"
+            placeholder="Ask anything"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <InputGroupButton
+            type="submit"
+            size="default"
+            variant="solid"
+            iconOnly
+            aria-label="Add preview message"
+            disabled={!draft.trim()}
+          >
+            <ArrowUp />
+          </InputGroupButton>
+        </InputGroup>
+      </form>
+    </div>
+  )
+}
 
 export const conversationItems: ShowcaseItem[] = [
   {
@@ -145,10 +246,10 @@ export const conversationItems: ShowcaseItem[] = [
         label: "Alignment",
         render: () => (
           <BubbleGroup>
-            <Bubble variant="muted" align="start">
+            <Bubble variant="incoming" align="start">
               <BubbleContent>Aligned start (incoming)</BubbleContent>
             </Bubble>
-            <Bubble variant="default" align="end">
+            <Bubble variant="outgoing" align="end">
               <BubbleContent>Aligned end (outgoing)</BubbleContent>
             </Bubble>
           </BubbleGroup>
@@ -227,6 +328,10 @@ export const conversationItems: ShowcaseItem[] = [
     title: "Message",
     category: "conversation",
     variants: [
+      {
+        label: "Conversation · local preview",
+        render: () => <ConversationPreview />,
+      },
       {
         label: "Start & End",
         render: () => (

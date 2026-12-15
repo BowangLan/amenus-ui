@@ -4,6 +4,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@import "./tokens/linear.css";
+@import "./tokens/chatgpt.css";
+@import "./recipes.css";
+@import "./systems/linear.css";
+@import "./systems/chatgpt.css";
+
 @source "../";
 
 @custom-variant dark (&:is(.dark *));
@@ -40,20 +46,32 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --font-sans:
-    "Inter Variable", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  --font-mono: "Berkeley Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-sans: var(--ui-sans);
+  --font-mono: var(--ui-mono);
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.125rem;
-  --font-weight-normal: 450;
-  --font-weight-semibold: 550;
+  --text-sm: var(--ui-text);
+  --text-sm--line-height: var(--ui-leading);
+  --text-control: var(--ui-control-text);
+  --text-control--line-height: var(--ui-control-leading);
+  --text-chat: var(--ui-chat-text);
+  --text-chat--line-height: var(--ui-chat-leading);
+  --font-weight-normal: var(--ui-weight);
+  --font-weight-semibold: var(--ui-semibold);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: var(--radius);
-  --radius-xl: 12px;
+  --radius-xl: var(--ui-panel-radius);
+  --color-radio-selected: var(--ui-radio-selected);
+  --color-radio-mark: var(--ui-radio-mark);
+  --color-tooltip: var(--ui-tooltip);
+  --color-tooltip-foreground: var(--ui-tooltip-fg);
+  --color-field-focus: var(--ui-field-focus);
+  --color-field-hover: var(--ui-field-hover);
+  --shadow-menu: var(--ui-menu-shadow);
+  --shadow-dialog: var(--ui-dialog-shadow);
+  --color-field: var(--ui-field);
+  --shadow-tooltip: var(--ui-tooltip-shadow);
   --color-control-hover: var(--control-hover);
   --color-primary-hover: var(--primary-hover);
   --color-selected: var(--selected);
@@ -62,89 +80,32 @@
   --shadow-popup: var(--popup-shadow);
 }
 
-/* Issues › Assigned. The light palette and raised controls come from the
-   archived startup stylesheet. Dark surfaces use the live html overrides. */
-:root {
-  color-scheme: light;
-  --radius: 8px;
-  --background: #f9f9fa;
-  --foreground: #23252a;
-  --card: #fff;
-  --card-foreground: var(--foreground);
-  --popover: #fff;
-  --popover-foreground: var(--foreground);
-  --primary: #565bc4;
-  --primary-hover: #494fb6;
-  --primary-foreground: #fff;
-  --secondary: #fefeff;
-  --secondary-foreground: #2f2f31;
-  --control-hover: #f7f7f7;
-  --muted: #efeff0;
-  --muted-foreground: #5b5b5d;
-  --icon: #71747b;
-  --accent: #0000000d;
-  --accent-foreground: var(--foreground);
-  --selected: #e4e5fa;
-  --destructive: #c73737;
-  --border: #e2e2e2;
-  --input: #00000016;
-  --ring: #626ad9;
-  --control-shadow: 0 3px 6px -2px #00000005, 0 1px 1px #0000000a;
-  --popup-shadow: 0 4px 12px -4px #0002, 0 12px 32px -8px #0001;
-  --chart-1: lch(48% 59.31 288.43);
-  --chart-2: #26b5ce;
-  --chart-3: lch(60% 64.37 141.95);
-  --chart-4: lch(80% 90 85);
-  --chart-5: lch(58% 73 29);
-  --sidebar: #efeff0;
-  --sidebar-foreground: #35363a;
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #00000010;
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: lch(5.52% 0.4 272);
-  --foreground: #e2e3e5;
-  --card: lch(9.345% 0.85 272);
-  --card-foreground: var(--foreground);
-  --popover: #1c1c1d;
-  --popover-foreground: var(--foreground);
-  --primary: lch(48% 59.31 288.43);
-  --primary-hover: #656bce;
-  --secondary: #1c1c1d;
-  --secondary-foreground: #e2e3e5;
-  --control-hover: #252627;
-  --muted: lch(9.232% 0.85 272);
-  --muted-foreground: #97979a;
-  --icon: lch(60.621% 1.2 272);
-  --accent: #ffffff0d;
-  --accent-foreground: #fff;
-  --selected: lch(19.701% 19.952 286.445);
-  --destructive: #eb5757;
-  --border: lch(13.08% 1.48 272);
-  --input: #fff2;
-  --ring: #828fff;
-  --control-shadow: 0 4px 4px -1px #0000000a, 0 1px 1px #00000014;
-  --popup-shadow: 0 4px 12px -4px #0006, 0 12px 32px -8px #0008;
-  --sidebar: lch(2.595% 0.4 272);
-  --sidebar-foreground: #d0d1d4;
-  --sidebar-primary: var(--primary);
-  --sidebar-accent: lch(13.395% 1.48 272);
-  --sidebar-accent-foreground: #fff;
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-}
-
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background font-sans text-sm font-normal text-foreground antialiased;
+    @apply bg-background font-sans font-normal text-foreground antialiased;
+    font-size: var(--ui-body-text);
+    line-height: var(--ui-body-leading);
+  }
+  :where(button, [role="button"], [role="checkbox"], [role="radio"], [role="switch"], select):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+    cursor: var(--ui-cursor);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch,
+  .ui-switch [data-slot="switch-thumb"] {
+    transition: none;
   }
 }

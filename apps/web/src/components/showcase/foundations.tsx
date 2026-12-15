@@ -124,6 +124,12 @@ export const foundationsItems: ShowcaseItem[] = [
             <Badge variant="destructive">Destructive</Badge>
             <Badge variant="ghost">Ghost</Badge>
             <Badge variant="link">Link</Badge>
+            <Badge variant="soft" intent="success">
+              Completed
+            </Badge>
+            <Badge variant="outline" intent="warning">
+              Needs review
+            </Badge>
           </div>
         ),
       },
@@ -166,17 +172,35 @@ export const foundationsItems: ShowcaseItem[] = [
         label: "Icon sizes",
         render: () => (
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="icon-xs" variant="outline" aria-label="Add extra small">
-              +
+            {(["xs", "sm", "default", "lg"] as const).map((size) => (
+              <Button
+                key={size}
+                iconOnly
+                size={size}
+                variant="outline"
+                aria-label={`Add (${size})`}
+              >
+                <Plus />
+              </Button>
+            ))}
+          </div>
+        ),
+      },
+      {
+        label: "Intent and emphasis",
+        render: () => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button intent="accent" variant="solid">
+              Create
             </Button>
-            <Button size="icon-sm" variant="outline" aria-label="Add small">
-              +
+            <Button intent="danger" variant="outline">
+              Remove
             </Button>
-            <Button size="icon" variant="outline" aria-label="Add default">
-              +
+            <Button intent="danger" variant="soft">
+              Discard
             </Button>
-            <Button size="icon-lg" variant="outline" aria-label="Add large">
-              +
+            <Button intent="danger" variant="solid">
+              Delete
             </Button>
           </div>
         ),

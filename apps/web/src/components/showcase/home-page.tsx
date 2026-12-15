@@ -43,6 +43,7 @@ import {
   EmptyTitle,
 } from "@amenus/ui/components/empty"
 
+import { SystemPicker } from "./system-picker"
 import { ALL_ITEMS, CATEGORIES, type CategoryId } from "./index"
 
 type StatusFilter = "all" | "published" | "in-progress"
@@ -69,7 +70,7 @@ function CatalogSidebar({
   return (
     <Sidebar variant="inset">
       <SidebarHeader>
-        <div className="flex h-7 items-center gap-1.5 px-[5px] font-semibold tracking-[-0.1px]">
+        <div className="flex h-(--ui-control) items-center gap-1.5 px-[5px] font-semibold tracking-[-0.1px]">
           <span className="grid size-5 place-items-center rounded-md bg-primary text-primary-foreground">
             <Layers size={14} />
           </span>
@@ -170,12 +171,13 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
       <CatalogSidebar category={category} onSelect={setCategory} />
       <SidebarInset className="min-w-0 overflow-hidden">
         <header className="shrink-0">
-          <div className="flex h-11 items-center gap-2 border-b px-2">
+          <div className="flex min-h-(--ui-toolbar-height) flex-wrap items-center gap-2 border-b px-2 py-2">
             <SidebarTrigger />
-            <h1 className="mr-auto truncate font-medium">Components</h1>
-            <InputGroup className="w-36 sm:w-56">
+            <h1 className="mr-auto truncate font-medium text-sm">Components</h1>
+            <InputGroup className="order-last w-full sm:order-none sm:w-44 lg:w-56">
               <InputGroupInput
                 type="search"
+                className="pb-px leading-normal"
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value)
@@ -188,6 +190,7 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
                 <Search />
               </InputGroupAddon>
             </InputGroup>
+            <SystemPicker />
             <Button
               variant="ghost"
               size="icon"
@@ -198,7 +201,7 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
             </Button>
           </div>
           <fieldset
-            className="flex min-w-0 h-11 items-center gap-2 overflow-x-auto px-2"
+            className="flex min-w-0 h-(--ui-toolbar-height) items-center gap-2 overflow-x-auto px-2"
             aria-label="Component status"
           >
             {filters.map(({ id, label, count }) => (
@@ -242,7 +245,7 @@ export function HomePage({ dark, onToggleTheme, onSelectComponent }: HomePagePro
               <section key={section.id} aria-labelledby={`cat-${section.id}`}>
                 <h2 id={`cat-${section.id}`}>
                   <button
-                    className="flex h-9 w-full items-center gap-2 rounded-lg bg-muted px-2 text-left font-medium hover:bg-control-hover focus-visible:outline-1 focus-visible:outline-ring"
+                    className="flex h-(--ui-section-height) w-full items-center gap-2 rounded-lg bg-muted px-2 text-left font-medium hover:bg-control-hover focus-visible:outline-1 focus-visible:outline-ring"
                     aria-expanded={!collapsed.has(section.id)}
                     onClick={() =>
                       setCollapsed((previous) => {

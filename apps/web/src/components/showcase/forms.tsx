@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Button } from "@amenus/ui/components/button"
 import { Checkbox } from "@amenus/ui/components/checkbox"
 import {
   Combobox,
@@ -188,6 +189,23 @@ export const formsItems: ShowcaseItem[] = [
       {
         label: "File",
         render: () => <Input type="file" />,
+      },
+      {
+        label: "Matching action sizes",
+        render: () => (
+          <div className="grid gap-3">
+            {(["xs", "sm", "default", "lg"] as const).map((size) => (
+              <div key={size} className="flex items-center gap-2">
+                <Input
+                  size={size}
+                  aria-label={`Invite email (${size})`}
+                  placeholder="Email address"
+                />
+                <Button size={size}>Invite</Button>
+              </div>
+            ))}
+          </div>
+        ),
       },
     ],
   },

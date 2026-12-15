@@ -5,6 +5,7 @@ import { DirectionProvider } from "@amenus/ui/components/direction"
 import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
 
+import { SystemPicker } from "./system-picker"
 import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
@@ -99,7 +100,8 @@ export function ComponentDetailPage({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <SystemPicker />
             <Button
               variant="outline"
               size="sm"
@@ -132,7 +134,7 @@ export function ComponentDetailPage({
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-2 py-1.5"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <span className="text-muted-foreground mr-1 text-xs">Width</span>
               {(Object.keys(VIEWPORT_WIDTHS) as ViewportPreset[]).map((preset) => (
                 <Button
@@ -148,7 +150,7 @@ export function ComponentDetailPage({
 
             <Separator orientation="vertical" className="hidden h-4 sm:block" />
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <span className="text-muted-foreground mr-1 text-xs">Surface</span>
               {(["dots", "plain", "muted"] as SurfacePreset[]).map((preset) => (
                 <Button
@@ -164,7 +166,7 @@ export function ComponentDetailPage({
 
             <Separator orientation="vertical" className="hidden h-4 sm:block" />
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <span className="text-muted-foreground mr-1 text-xs">Padding</span>
               {(Object.keys(PADDING_CLASSES) as PaddingPreset[]).map((preset) => (
                 <Button

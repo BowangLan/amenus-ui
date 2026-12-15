@@ -1,9 +1,10 @@
 import * as React from "react"
 import { cn } from "cn"
+import { fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 import { ChevronDownIcon } from "lucide-react"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
-  size?: "sm" | "default"
+  size?: FieldSize
 }
 
 function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
@@ -19,11 +20,14 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-7 w-full min-w-0 appearance-none rounded-lg border border-input bg-secondary shadow-control hover:bg-control-hover py-0.5 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-[size=sm]:h-6 data-[size=sm]:rounded-md data-[size=sm]:py-0.5"
+        className={cn(
+          fieldVariants({ size, surface: "picker" }),
+          "w-full min-w-0 appearance-none py-0.5 pr-8 pl-2.5 text-sm select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-[size=sm]:py-0.5",
+        )}
         {...props}
       />
       <ChevronDownIcon
-        className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted-foreground select-none"
+        className="pointer-events-none absolute top-1/2 right-2.5 size-(--ui-icon) -translate-y-1/2 text-muted-foreground select-none"
         aria-hidden="true"
         data-slot="native-select-icon"
       />

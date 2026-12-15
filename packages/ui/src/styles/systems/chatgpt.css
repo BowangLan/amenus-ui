@@ -1,0 +1,303 @@
+/* ChatGPT's neutral toolbar actions and blue composer use different roles. */
+:root[data-design-system="chatgpt"] {
+  /* Interface and reading typography */
+  --ui-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica,
+    "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+  --ui-mono:
+    ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ui-text: 0.875rem;
+  --ui-leading: 1.25rem;
+  --ui-body-text: 1rem;
+  --ui-body-leading: 1.5rem;
+  --ui-weight: 400;
+  --ui-semibold: 600;
+
+  /* Control density, label rhythm and icon scale */
+  --ui-control-xs: 24px;
+  --ui-control-sm: 32px;
+  --ui-control: 36px;
+  --ui-control-lg: 40px;
+  --ui-control-text: 14px;
+  --ui-control-leading: 1;
+  --ui-control-gutter: 12px;
+  --ui-control-border: transparent;
+  --ui-icon: 18px;
+  --ui-icon-sm: 16px;
+  --ui-icon-lg: 20px;
+
+  /* Default action hierarchy and interaction feedback */
+  --ui-action: var(--solid);
+  --ui-action-hover: var(--solid-hover);
+  --ui-action-active: var(--solid-active);
+  --ui-action-fg: var(--inverse);
+  --ui-link: var(--link);
+  --ui-feedback-duration: 0s;
+  --ui-focus-width: 2px;
+  --ui-focus-offset: 2px;
+  --ui-cursor: pointer;
+
+  /* Field boundaries and selection controls */
+  --ui-field-radius: 12px;
+  --ui-field-ring: 0px;
+  --ui-field-hover: light-dark(
+    color-mix(in oklab, #0d0d0d 25%, transparent),
+    color-mix(in oklab, #ededed 30%, transparent)
+  );
+  --ui-field-focus: color-mix(in oklab, var(--foreground) 50%, transparent);
+  --ui-placeholder: var(--icon);
+  --ui-radio-selected: var(--solid);
+  --ui-radio-mark: var(--inverse);
+  --ui-radio: 16px;
+  --ui-radio-indicator: 6px;
+  --ui-slider-track: light-dark(#dfdfdf, #414141);
+  --ui-slider-range: light-dark(#767676, #8f8f8f);
+  --ui-check: 18px;
+  --ui-check-radius: 4px;
+
+  /* Status, identity and supporting details */
+  --ui-badge-icon: 16px;
+  --ui-alert-gap: 12px;
+  --ui-avatar-overlap: 8px;
+  --ui-avatar-ring: 3px;
+  --ui-avatar-text: 14px;
+  --ui-scrollbar: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --ui-scrollbar-hover: color-mix(in oklab, var(--foreground) 40%, transparent);
+  --ui-scrollbar-active: var(--ui-scrollbar-hover);
+  --ui-avatar-sm: 24px;
+  --ui-avatar: 28px;
+  --ui-avatar-lg: 40px;
+  --ui-badge: 22px;
+  --ui-key: 20px;
+
+  /* Surface elevation, overlays and menus */
+  --ui-panel-radius: 16px;
+  --ui-dialog-width: 450px;
+  --ui-dialog-gutter: 20px;
+  --ui-backdrop: light-dark(#0000004d, #00000080);
+  --ui-dialog-shadow:
+    0 8px 16px light-dark(#00000012, #00000059), 0 2px 8px light-dark(#0000000d, #0003),
+    inset 0 0 0 1px light-dark(#0000001a, #ffffff0d);
+  --ui-dialog-radius: var(--ui-panel-radius);
+  --ui-popup-radius: var(--ui-panel-radius);
+  --ui-popup-ring: 0px;
+  --ui-menu-surface: color-mix(in oklab, light-dark(#fff, #303030) 90%, transparent);
+  --ui-menu-shadow: 0 0 0 0.5px var(--border), var(--popup-shadow);
+  --ui-menu-filter: blur(8px);
+  --ui-menu-width: 240px;
+  --ui-menu-padding: 10px;
+  --ui-menu-radius: 12px;
+  --ui-tooltip: var(--tooltip);
+  --ui-tooltip-fg: var(--tooltip-text);
+  --ui-tooltip-shadow: 0 8px 18px #0f172a33;
+
+  /* List rhythm and navigation */
+  --ui-row-height: 52px;
+  --ui-section-height: 40px;
+  --ui-toolbar-height: 52px;
+  --ui-sidebar-width: 340px;
+  --ui-sidebar-inset: 0px;
+  --ui-sidebar-border: 0px;
+  --ui-sidebar-radius: 0px;
+  --ui-sidebar-gutter: 6px;
+  --ui-sidebar-row: 35px;
+  --ui-sidebar-gap: 1px;
+  --ui-sidebar-start: 10px;
+  --ui-sidebar-end: 8px;
+  --ui-sidebar-icon: currentColor;
+  --ui-sidebar-icon-slot: var(--ui-icon-lg);
+  --ui-sidebar-icon-size: var(--ui-sidebar-icon-slot);
+  --ui-sidebar-weight: var(--ui-weight);
+  --ui-sidebar-label: var(--ui-text);
+  --ui-sidebar-label-fg: var(--icon);
+
+  /* Conversation and composition */
+  --ui-reading-width: 48rem;
+  --ui-chat-text: var(--ui-body-text);
+  --ui-chat-leading: 26px;
+  --ui-message: var(--user-message);
+  --ui-message-fg: var(--user-message-text);
+  --ui-message-hover: var(--user-message);
+  --ui-message-width: 70%;
+  --ui-composer-surface: color-mix(in srgb, var(--popover) 95%, transparent);
+  --ui-composer-radius: calc(var(--ui-control) / 2 + var(--ui-composer-gutter));
+  --ui-composer-gutter: 8px;
+}
+
+@layer components {
+  :root[data-design-system="chatgpt"] {
+    /* Toolbar pills have different optical spacing from compact actions. */
+    & .ui-button {
+      border-width: 0;
+      &:not(.ui-control-icon) {
+        padding-inline: var(--ui-control-gutter);
+        &.ui-control-xs {
+          padding-inline: 8px;
+          border-radius: 4px;
+        }
+        &.ui-control-lg {
+          padding-inline: 14px;
+        }
+        & > svg:first-child:not(:only-child) {
+          margin-inline-start: -1px;
+        }
+        & > svg:last-child:not(:only-child) {
+          margin-inline-end: -1px;
+        }
+      }
+      &.ui-outline {
+        --outline-color: var(--intent-border, var(--input));
+        box-shadow: inset 0 0 0 1px var(--outline-color);
+        &:is(:hover, [aria-expanded="true"]) {
+          --outline-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+          background-color: var(
+            --intent-tint,
+            color-mix(in oklab, var(--foreground) 4%, transparent)
+          );
+        }
+        &:active {
+          background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+        }
+      }
+      &:is(.ui-outline, .ui-ghost):focus-visible {
+        outline-offset: -1px;
+      }
+      &.ui-ghost:active {
+        background-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+      }
+      &.ui-control-icon {
+        --control-icon: var(--ui-icon-lg);
+        &.ui-control-xs {
+          --control-icon: var(--ui-icon-sm);
+          border-radius: 4px;
+        }
+        &.ui-control-sm {
+          --control-icon: var(--ui-icon);
+          border-radius: 8px;
+        }
+        &.ui-ghost {
+          color: var(--intent-ink, var(--icon));
+        }
+      }
+    }
+    /* Joined controls need individual border edges so adjacent buttons share one line. */
+    & .ui-button-group > .ui-button.ui-outline {
+      border: 1px solid var(--outline-color);
+      box-shadow: none;
+    }
+    & .ui-tab {
+      border: 0;
+      font-weight: 400;
+      &[data-active] {
+        background-color: var(--accent);
+        font-weight: 500;
+      }
+    }
+    & .ui-toggle[aria-pressed="true"] {
+      background-color: var(--intent-tint, var(--selected));
+      color: var(--intent-ink, var(--link));
+    }
+    & [data-slot="message-footer"] .ui-button {
+      --control-height: var(--ui-control-sm);
+      --control-icon: var(--ui-icon-lg);
+      border-radius: 8px;
+      color: var(--icon);
+      &:hover {
+        color: var(--foreground);
+      }
+    }
+    & .ui-composer .ui-button {
+      --control-icon: var(--ui-icon-lg);
+      border-radius: 9999px;
+      &.ui-ghost {
+        color: var(--icon);
+      }
+      &.ui-ghost svg {
+        color: var(--foreground);
+      }
+    }
+    /* Replies flow as prose. Only outgoing messages need a bounded surface. */
+    & .ui-bubble-content {
+      border-width: 0;
+      padding: 10px 16px;
+      border-radius: 22px;
+    }
+    & .ui-incoming {
+      width: 100%;
+      max-width: 100%;
+      & > .ui-bubble-content {
+        width: 100%;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+    }
+    & [data-slot="sidebar-menu-button"] {
+      padding-block: 6px;
+      /* Lucide fills more of its viewBox than the reference icons. Keep the label column fixed. */
+      & > svg.lucide:first-child {
+        --ui-sidebar-icon-size: 17.5px;
+        margin-inline: calc((var(--ui-sidebar-icon-slot) - var(--ui-sidebar-icon-size)) / 2);
+        stroke-width: 1.7;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+    }
+    & .ui-badge {
+      border-radius: 2px;
+      padding-inline: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    & .ui-alert {
+      padding: 12px;
+      border-radius: 16px;
+    }
+    & .ui-tooltip {
+      padding: 5px 12px;
+      font: 600 14px/18px var(--ui-sans);
+      letter-spacing: -0.15px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in oklab, var(--ui-tooltip-fg) 5%, transparent);
+    }
+    & .ui-menu-item {
+      --ui-icon: var(--ui-icon-lg);
+      padding: 6px 10px;
+      gap: 6px;
+      &[role="option"][aria-selected="true"] {
+        font-weight: 500;
+      }
+    }
+    & .ui-switch {
+      --inset: 3px;
+      transition: background-color 175ms linear 50ms;
+      &[data-size="default"] {
+        --track: 19px;
+      }
+      &[data-size="sm"] {
+        --inset: 2px;
+      }
+      &[data-unchecked] {
+        background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+      }
+      & [data-slot="switch-thumb"] {
+        box-shadow: 0 1px 2px #0003;
+        transition: inset-inline-start 250ms cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      &[data-disabled] {
+        opacity: 1;
+        background-color: light-dark(#ededed, #303030);
+        &[data-checked] {
+          background-color: color-mix(in srgb, var(--primary) 50%, transparent);
+        }
+        & [data-slot="switch-thumb"] {
+          box-shadow: none;
+          background-color: light-dark(#fff, #cdcdcd);
+        }
+      }
+    }
+  }
+}

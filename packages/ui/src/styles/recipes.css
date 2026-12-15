@@ -1,0 +1,346 @@
+/* These classes belong to the component layer so callers' utilities win.
+   CVA emits the same roles for buttons, links and composed triggers. */
+@layer components {
+  .ui-button,
+  .ui-toggle,
+  .ui-tab,
+  .ui-field,
+  .ui-composer {
+    --control-height: var(--ui-control);
+    --control-icon: var(--ui-icon);
+    height: var(--control-height);
+  }
+  .ui-button,
+  .ui-toggle,
+  .ui-tab {
+    padding-inline: var(--ui-control-gutter);
+    gap: var(--ui-control-gap);
+    border-radius: var(--ui-control-radius);
+    font-size: var(--ui-control-text);
+    line-height: var(--ui-control-leading);
+    transition:
+      color var(--ui-feedback-duration),
+      background-color var(--ui-feedback-duration),
+      border-color var(--ui-feedback-duration);
+
+    &:focus-visible {
+      outline: var(--ui-focus-width) solid var(--ring);
+      outline-offset: var(--ui-focus-offset);
+    }
+
+    & svg:where(:not([class*="size-"])) {
+      width: var(--control-icon);
+      height: var(--control-icon);
+    }
+  }
+
+  .ui-control-xs {
+    --control-height: var(--ui-control-xs);
+    --control-icon: var(--ui-icon-sm);
+  }
+  .ui-control-sm {
+    --control-height: var(--ui-control-sm);
+  }
+  .ui-control-lg {
+    --control-height: var(--ui-control-lg);
+    --control-icon: var(--ui-icon-lg);
+  }
+  :where(.ui-button, .ui-toggle).ui-control-xs {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  :where(.ui-button, .ui-toggle).ui-control-sm {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  :where(.ui-button, .ui-toggle).ui-control-lg {
+    padding-inline: 12px;
+    font-size: var(--ui-text);
+  }
+  .ui-control-icon {
+    width: var(--control-height);
+    padding-inline: 0;
+  }
+
+  /* Resolve intent locally so a button inside a warning alert stays independent. */
+  :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab) {
+    --intent: initial;
+    --intent-ink: initial;
+    --on-intent: initial;
+    --intent-hover: color-mix(in oklab, var(--intent) 85%, #000);
+    --intent-pressed: color-mix(in oklab, var(--intent) 72%, #000);
+    --intent-tint: color-mix(in oklab, var(--intent-ink) 12%, transparent);
+    --intent-highlight: color-mix(in oklab, var(--intent-ink) 20%, transparent);
+    --intent-border: color-mix(in oklab, var(--intent-ink) 38%, transparent);
+  }
+  .ui-neutral {
+    --intent: var(--foreground);
+    --intent-ink: var(--foreground);
+    --on-intent: var(--background);
+  }
+  .ui-accent {
+    --intent: var(--primary);
+    --intent-ink: var(--ui-link);
+    --on-intent: var(--primary-foreground);
+    --intent-hover: var(--primary-hover);
+    --intent-pressed: var(--primary-active);
+  }
+  .ui-success {
+    --intent: var(--success-solid);
+    --intent-ink: var(--success);
+    --on-intent: white;
+  }
+  .ui-warning {
+    --intent: var(--warning-solid);
+    --intent-ink: var(--warning);
+    --on-intent: #171000;
+  }
+  .ui-danger {
+    --intent: var(--danger-solid);
+    --intent-ink: var(--destructive);
+    --on-intent: white;
+  }
+
+  .ui-button,
+  .ui-badge {
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  .ui-solid {
+    color: var(--on-intent, var(--ui-action-fg));
+    background-color: var(--intent, var(--ui-action));
+    &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
+      background-color: var(--intent-hover, var(--ui-action-hover));
+    }
+    &:is(.ui-button, a):active {
+      background-color: var(--intent-pressed, var(--ui-action-active));
+    }
+  }
+  .ui-button:is(.ui-solid, .ui-soft) {
+    box-shadow: var(--control-shadow);
+  }
+  .ui-outline {
+    border-color: var(--intent-border, var(--input));
+    color: var(--intent-ink, var(--foreground));
+    &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
+      background-color: var(--intent-tint, var(--accent));
+    }
+  }
+  .ui-soft {
+    border-color: var(--ui-control-border);
+    background-color: var(--intent-tint, var(--secondary));
+    color: var(--intent-ink, var(--secondary-foreground));
+    &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
+      background-color: var(--intent-highlight, var(--control-hover));
+    }
+  }
+  .ui-ghost {
+    color: var(--intent-ink, var(--ui-ghost-fg));
+    &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
+      background-color: var(--intent-tint, var(--accent));
+      color: var(--intent-ink, var(--accent-foreground));
+    }
+  }
+  .ui-link {
+    color: var(--intent-ink, var(--ui-link));
+    text-underline-offset: 4px;
+    &:is(.ui-button, a):hover {
+      text-decoration: underline;
+    }
+  }
+
+  .ui-toggle {
+    min-width: var(--control-height);
+    border-radius: var(--radius);
+  }
+  .ui-tab,
+  .ui-toggle {
+    &:hover {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+    &:is([aria-pressed="true"], [data-active]) {
+      color: var(--intent-ink, var(--foreground));
+      background-color: var(--intent-tint, var(--secondary));
+      box-shadow: inset 0 0 0 1px var(--ui-control-border);
+    }
+  }
+
+  .ui-entry,
+  .ui-picker {
+    border: 1px solid var(--input);
+    border-radius: var(--ui-field-radius);
+    outline: none;
+    transition:
+      border-color var(--ui-feedback-duration),
+      background-color var(--ui-feedback-duration);
+    &:focus-visible {
+      border-color: var(--ui-field-focus);
+      box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-field-focus);
+    }
+  }
+  .ui-picker {
+    background-color: var(--secondary);
+    &:not(:focus-visible) {
+      box-shadow: var(--control-shadow);
+    }
+    &:hover {
+      background-color: var(--control-hover);
+    }
+  }
+  .ui-entry {
+    padding-inline: var(--ui-control-gutter);
+    background-color: var(--ui-field);
+    &:hover:not(:focus-visible) {
+      border-color: var(--ui-field-hover);
+    }
+    &::placeholder {
+      color: var(--ui-placeholder);
+    }
+  }
+  .ui-field > .ui-field {
+    height: 100%;
+  }
+  .ui-field-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    @media (width >= 48rem) {
+      font-size: var(--ui-text);
+      line-height: var(--ui-leading);
+    }
+  }
+  .ui-bubble {
+    width: fit-content;
+    max-width: var(--ui-message-width);
+  }
+  .ui-bubble-content {
+    width: fit-content;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+  .ui-outgoing > .ui-bubble-content {
+    color: var(--ui-message-fg);
+    background-color: var(--ui-message);
+    &:is(button, a):hover {
+      background-color: var(--ui-message-hover);
+    }
+  }
+  .ui-incoming > .ui-bubble-content {
+    background-color: var(--muted);
+  }
+  .ui-composer {
+    height: auto;
+    & > :where(.ui-button, .ui-field):not(.ui-control-xs, .ui-control-sm, .ui-control-lg) {
+      --control-height: inherit;
+    }
+    & .ui-field-text {
+      padding: 0;
+      font-size: var(--ui-chat-text);
+      line-height: var(--ui-chat-leading);
+    }
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    background: var(--ui-composer-surface);
+    border-radius: var(--ui-composer-radius);
+    padding: var(--ui-composer-gutter);
+    box-shadow: inset 0 0 0 1px var(--input);
+    &:focus-within {
+      box-shadow: inset 0 0 0 var(--ui-focus-width) var(--ring);
+    }
+    & .ui-button[type="submit"] {
+      --ui-action: var(--primary);
+      --ui-action-fg: var(--primary-foreground);
+      --ui-action-hover: var(--primary-hover);
+      --ui-action-active: var(--primary-active);
+    }
+  }
+
+  .ui-badge.ui-outline {
+    color: var(--intent-ink, var(--muted-foreground));
+  }
+  .ui-badge {
+    border-radius: 9999px;
+    padding-inline: 8px;
+    font-size: 12px;
+    font-weight: var(--ui-weight);
+  }
+  .ui-alert {
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background-color: var(--intent-tint, var(--card));
+    border-color: var(--intent-border, var(--border));
+    color: var(--intent-ink, var(--card-foreground));
+  }
+  .ui-alert [data-slot="alert-description"] {
+    color: var(--intent-ink, var(--muted-foreground));
+  }
+  .ui-tooltip {
+    padding: 6px 10px;
+    font: 500 12px/16px var(--ui-sans);
+    border-radius: var(--radius);
+  }
+  .ui-menu,
+  .ui-popover {
+    border-radius: var(--ui-popup-radius);
+  }
+  .ui-popover,
+  .ui-dialog {
+    background-color: var(--popover);
+  }
+  .ui-popover {
+    @apply shadow-popup;
+  }
+  .ui-dialog {
+    border-radius: var(--ui-dialog-radius);
+    padding: var(--ui-dialog-gutter);
+    @apply shadow-dialog;
+  }
+  .ui-menu {
+    background-color: var(--ui-menu-surface);
+    backdrop-filter: var(--ui-menu-filter);
+    @apply shadow-menu;
+  }
+  .ui-menu-item {
+    min-height: var(--ui-menu-row);
+    border-radius: var(--ui-menu-radius);
+    padding: 4px 8px;
+    gap: 8px;
+  }
+
+  .ui-switch {
+    --track: 18px;
+    --inset: 1px;
+    width: 32px;
+    height: var(--track);
+    background-color: light-dark(
+      var(--input),
+      color-mix(in oklab, var(--foreground) 25%, transparent)
+    );
+    transition: background-color 150ms;
+    &[data-size="sm"] {
+      --track: 14px;
+      width: 24px;
+    }
+    &[data-checked] {
+      background-color: var(--primary);
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+    & [data-slot="switch-thumb"] {
+      position: absolute;
+      inset-inline-start: var(--inset);
+      height: calc(var(--track) - 2 * var(--inset));
+      aspect-ratio: 1;
+      background-color: #fff;
+      box-shadow: var(--control-shadow);
+      transition: inset-inline-start 150ms;
+    }
+    &[data-checked] [data-slot="switch-thumb"] {
+      inset-inline-start: calc(100% - var(--track) + var(--inset));
+    }
+  }
+}
