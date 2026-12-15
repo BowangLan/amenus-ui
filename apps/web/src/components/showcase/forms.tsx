@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Button } from "@amenus/ui/components/button"
+import { Card, CardContent } from "@amenus/ui/components/card"
 import { Checkbox } from "@amenus/ui/components/checkbox"
 import {
   Combobox,
@@ -38,10 +39,46 @@ import {
 import { Slider } from "@amenus/ui/components/slider"
 import { Switch } from "@amenus/ui/components/switch"
 import { Textarea } from "@amenus/ui/components/textarea"
+import { controlSizes, type FieldSize } from "@amenus/ui/lib/foundation"
 
-import type { ShowcaseItem } from "./showcase-card"
+import { PREVIEW_SURFACES, type ShowcaseItem } from "./showcase-card"
 
 const FRAMEWORKS = ["Vite", "Next.js", "Astro", "Remix", "TanStack Start"]
+const FIELD_SIZES = Object.keys(controlSizes) as FieldSize[]
+const SELECT_STATES = ["Placeholder", "Selected", "Invalid", "Disabled"] as const
+
+function FruitSelect({
+  label,
+  size,
+  state = "Selected",
+}: {
+  label: string
+  size?: FieldSize
+  state?: (typeof SELECT_STATES)[number]
+}) {
+  return (
+    <Select
+      defaultValue={state === "Placeholder" || state === "Invalid" ? null : "Apple"}
+      disabled={state === "Disabled"}
+    >
+      <SelectTrigger
+        size={size}
+        aria-label={label}
+        aria-invalid={state === "Invalid" || undefined}
+        className="w-full"
+      >
+        <SelectValue placeholder="Pick a fruit" />
+      </SelectTrigger>
+      <SelectContent>
+        {["Apple", "Banana", "Blueberry"].map((fruit) => (
+          <SelectItem key={fruit} value={fruit}>
+            {fruit}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 function ComboboxDemo() {
   const [value, setValue] = useState<string | null>("Vite")
@@ -194,7 +231,7 @@ export const formsItems: ShowcaseItem[] = [
         label: "Matching action sizes",
         render: () => (
           <div className="grid gap-3">
-            {(["xs", "sm", "default", "lg"] as const).map((size) => (
+            {FIELD_SIZES.map((size) => (
               <div key={size} className="flex items-center gap-2">
                 <Input
                   size={size}
@@ -211,7 +248,7 @@ export const formsItems: ShowcaseItem[] = [
         label: "Grouped fields and pickers",
         render: () => (
           <div className="grid gap-3">
-            {(["xs", "sm", "default", "lg"] as const).map((size) => (
+            {FIELD_SIZES.map((size) => (
               <div key={size} className="flex flex-wrap items-center gap-2">
                 <InputGroup size={size} className="min-w-32 flex-1">
                   <InputGroupAddon>@</InputGroupAddon>
@@ -371,27 +408,62 @@ export const formsItems: ShowcaseItem[] = [
     category: "forms",
     variants: [
       {
+        label: "Settings card · lg",
+        render: () => (
+          <Card className="max-w-[640px]">
+            <CardContent className="flex items-center justify-between gap-3">
+              <div className="grid gap-0.5">
+                <Label htmlFor="display-names">Display names</Label>
+                <p className="text-xs text-muted-foreground">
+                  Choose how names appear in the workspace.
+                </p>
+              </div>
+              <Select defaultValue="Full name">
+                <SelectTrigger id="display-names" size="lg" className="shrink-0">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Full name">Full name</SelectItem>
+                  <SelectItem value="Username">Username</SelectItem>
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        label: "Sizes and surfaces",
+        render: () => (
+          <div className="@container">
+            <div className="grid gap-4 @2xl:grid-cols-3">
+              {Object.values(PREVIEW_SURFACES).map(({ label, className }) => (
+                <fieldset
+                  key={label}
+                  className={`ui-content-frame grid min-w-0 grid-cols-[auto_1fr] gap-x-2 gap-y-3 rounded-lg p-4 ${className}`}
+                >
+                  <legend className="col-span-full float-start text-sm font-medium">{label}</legend>
+                  {FIELD_SIZES.map((size) => (
+                    <div key={size} className="col-span-full grid grid-cols-subgrid items-center">
+                      <code className="text-xs text-muted-foreground">{size}</code>
+                      <FruitSelect label={`Fruit (${label}, ${size})`} size={size} />
+                    </div>
+                  ))}
+                </fieldset>
+              ))}
+            </div>
+          </div>
+        ),
+      },
+      {
         label: "States",
         render: () => (
-          <div className="flex flex-wrap gap-3">
-            <Select defaultValue="apple">
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Pick a fruit" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="apple">Apple</SelectItem>
-                <SelectItem value="banana">Banana</SelectItem>
-                <SelectItem value="blueberry">Blueberry</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select disabled defaultValue="apple">
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Disabled" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="apple">Disabled</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4">
+            {SELECT_STATES.map((state) => (
+              <div key={state} className="grid gap-2">
+                <span className="text-xs text-muted-foreground">{state}</span>
+                <FruitSelect label={`Fruit (${state})`} state={state} />
+              </div>
+            ))}
           </div>
         ),
       },

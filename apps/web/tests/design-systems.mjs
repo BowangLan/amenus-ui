@@ -83,32 +83,48 @@ try {
     await target.getByLabel("Design system", { exact: true }).selectOption(system)
     await settle(target)
   }
-  const expectStyle = async (selector, expected, target = page) => {
+  const expectStyle = async (selector, expected, target = page, pseudo = null) => {
     const actual = await target
       .locator(selector)
       .first()
-      .evaluate((element, properties) => {
-        const style = getComputedStyle(element)
-        return Object.fromEntries(properties.map((property) => [property, style[property]]))
-      }, Object.keys(expected))
-    assert.deepEqual(actual, expected, selector + " " + JSON.stringify(actual))
+      .evaluate(
+        (element, { properties, pseudo }) => {
+          const style = getComputedStyle(element, pseudo)
+          return Object.fromEntries(properties.map((property) => [property, style[property]]))
+        },
+        { properties: Object.keys(expected), pseudo },
+      )
+    assert.deepEqual(actual, expected, selector + (pseudo ?? "") + " " + JSON.stringify(actual))
   }
-  const expectControlRow = async (selector, height, wraps = false) => {
+  const expectControlRow = async (selector, height, { wraps = false, radius } = {}) => {
     const boxes = await page.locator(selector).evaluateAll((controls) =>
       controls.map((control) => {
         const { top, height, width } = control.getBoundingClientRect()
-        return { top, height, width, iconOnly: control.classList.contains("ui-control-icon") }
+        const { borderRadius, paddingInline } = getComputedStyle(control)
+        return {
+          top,
+          height,
+          width,
+          borderRadius,
+          paddingInline,
+          iconOnly: control.classList.contains("ui-control-icon"),
+        }
       }),
     )
     assert.ok(boxes.length >= 2, selector)
     for (const box of boxes) {
       assert.equal(box.height, height, selector)
       if (!wraps) assert.equal(box.top, boxes[0].top, selector)
-      if (box.iconOnly) assert.equal(box.width, height, selector)
+      if (radius) assert.equal(box.borderRadius, radius, selector)
+      if (box.iconOnly) {
+        assert.equal(box.width, height, selector)
+        assert.equal(box.paddingInline, "0px", selector)
+      }
     }
   }
   const catalogControls =
     "header .ui-toolbar:first-child > :is(.ui-field, .ui-button), header select"
+  const searchGroup = 'header [data-slot="input-group"]:has(> input[type="search"])'
   const inactiveItem = '[data-slot="sidebar-menu-button"][aria-pressed="false"]'
 
   // Measured from consecutive rows, independent of the implementation tokens.
@@ -170,6 +186,21 @@ try {
       await target.mouse.move(0, 0)
       await expectStyle(inactiveItem + " > svg", { color }, target)
       await expectStyle("main", { borderTopWidth: width, borderTopColor: border }, target)
+      const geometry = { height: "28px", borderRadius: "9999px", borderWidth: width }
+      await expectStyle(searchGroup, geometry, target)
+      await expectStyle(
+        "header fieldset .ui-button",
+        { ...geometry, paddingInline: "10px" },
+        target,
+      )
+      await expectStyle("header select", { ...geometry, paddingInline: "10px 26px" }, target)
+      await expectStyle(
+        "header [data-slot=native-select-icon]",
+        {
+          insetInlineEnd: width === "1px" ? "11px" : "10.5px",
+        },
+        target,
+      )
       await expectStyle(
         "main header > div",
         { borderBottomWidth: width, borderBottomColor: border },
@@ -183,15 +214,96 @@ try {
     }
   }
 
-  // The archive has no open menu. These are the ActionMenu layout constants
-  // and the menuTheme() palette from its matching Linear build.
-  const expectLinearMenu = async (target, retina, dark) => {
-    await target.goto(origin + "/components/dropdown-menu")
+  const openLinearPreview = async (target, id, dark) => {
+    await target.goto(origin + "/components/" + id)
     await choose("linear", target)
     const mode = dark ? "Dark" : "Light"
     if ((await target.locator("html").evaluate((el) => el.classList.contains("dark"))) !== dark) {
       await target.getByRole("button", { name: mode, exact: true }).click()
+      await settle(target)
     }
+  }
+
+  // GeoSpatios › Documents, general.displayNames-control. The visible edge
+  // and the card's low shadow are separate layers on the same pseudo-element.
+  const expectLinearPicker = async (target, retina, dark) => {
+    const thin = retina ? "0.5px" : "1px"
+    const low = dark
+      ? "lch(0 0 0 / 0.3) 0px 0.5px 1px 1px"
+      : "lch(0 0 0 / 0.02) 0px 3px 6px -2px, lch(0 0 0 / 0.04) 0px 1px 1px 0px"
+    const stroke = (alpha) => `lch(${dark ? 100 : 0} 0 0 / ${alpha}) 0px 0px 0px ${thin}, ${low}`
+    const [rest, hover] = dark
+      ? retina
+        ? [0.149, 0.248]
+        : [0.099, 0.124]
+      : [retina ? 0.088 : 0.103, 0.147]
+
+    await openLinearPreview(target, "select", dark)
+    await expectStyle(
+      "[data-slot=card]",
+      {
+        backgroundColor: dark ? "lch(12.945 1.3 272)" : "lch(100 0 282)",
+        boxShadow: low,
+        outlineWidth: thin,
+        borderRadius: "10px",
+      },
+      target,
+    )
+    const trigger = "#display-names"
+    await expectStyle(
+      trigger,
+      {
+        height: "30px",
+        marginBlock: "1px",
+        padding: "1px 28px 1px 10px",
+        border: thin + " solid rgba(0, 0, 0, 0)",
+        borderRadius: "8px",
+        backgroundClip: "padding-box",
+        backgroundColor: dark ? "lch(17.574 1.589 272)" : "lch(100 0 282)",
+        color: dark ? "lch(91.201 1.65 272)" : "lch(20 1 282)",
+        fontSize: "13px",
+        fontWeight: "450",
+        lineHeight: "normal",
+      },
+      target,
+    )
+    await expectStyle(
+      trigger + " > svg",
+      {
+        width: "10px",
+        right: "10px",
+        fill: dark ? "lch(64.805 1.65 272)" : "lch(40 1 282)",
+      },
+      target,
+    )
+    await expectStyle(trigger, { boxShadow: stroke(rest), inset: "0px" }, target, "::after")
+    await expectStyle(
+      "header [data-slot=native-select-wrapper]",
+      {
+        boxShadow: stroke(rest),
+        inset: thin,
+        borderRadius: "9999px",
+      },
+      target,
+      "::after",
+    )
+    await target.locator(trigger).hover()
+    await expectStyle(
+      trigger,
+      {
+        backgroundColor: dark ? "lch(22.202 1.975 272)" : "lch(95.886 0 282)",
+        transitionDuration: "0s",
+      },
+      target,
+    )
+    await expectStyle(trigger, { boxShadow: stroke(hover) }, target, "::after")
+    await target.mouse.move(0, 0)
+  }
+
+  // The archive has no open menu. These are the ActionMenu layout constants
+  // and the menuTheme() palette from its matching Linear build.
+  const expectLinearMenu = async (target, retina, dark) => {
+    await openLinearPreview(target, "dropdown-menu", dark)
     const surface = '[data-slot="dropdown-menu-content"]'
     const menu = target.locator(surface)
     await target.getByRole("button", { name: "Open menu" }).click()
@@ -340,7 +452,10 @@ try {
       '[data-slot="sidebar-menu-button"]',
       5,
     )
-    for (const dark of [true, false]) await expectLinearMenu(dense, true, dark)
+    for (const dark of [true, false]) {
+      await expectLinearPicker(dense, true, dark)
+      await expectLinearMenu(dense, true, dark)
+    }
   } finally {
     await retina.close()
   }
@@ -371,7 +486,7 @@ try {
       { top: 126, height: 44 },
     ],
   )
-  await expectControlRow(catalogControls, 28)
+  await expectControlRow(catalogControls, 28, { radius: "9999px" })
   await expectStyle("main header > div", { height: "44px" })
   await expectStyle("header [type=search]", { lineHeight: "19.5px" })
   const search = page.getByRole("searchbox", { name: "Search components" })
@@ -381,10 +496,12 @@ try {
   assert.match(await picker.evaluate((el) => getComputedStyle(el).boxShadow), /inset/)
   await choose("chatgpt")
   await expectSidebarRows(page, sidebarRows.chatgpt)
-  await expectControlRow(catalogControls, 36)
+  await expectControlRow(catalogControls, 36, { radius: "8px" })
   await expectStyle("main header > div", { height: "52px" })
   await expectStyle("header [type=search]", { lineHeight: "21px" })
-  await expectStyle("header .ui-control-icon", { borderRadius: "9999px" })
+  await expectStyle(searchGroup, { borderRadius: "8px" })
+  await expectStyle("header fieldset .ui-button", { borderRadius: "8px", paddingInline: "12px" })
+  await expectStyle("header select", { borderRadius: "8px", paddingInline: "12px 36px" })
   await expectStyle("header .ui-control-icon svg", { width: "20px" })
   await expectStyle("main", { borderTopWidth: "0px", boxShadow: "none" })
   await expectStyle("main header > div", {
@@ -427,9 +544,9 @@ try {
     assert.equal(icon.labelStart, 36)
   }
   await page.setViewportSize({ width: 375, height: 800 })
-  await expectControlRow(catalogControls, 36, true)
+  await expectControlRow(catalogControls, 36, { wraps: true, radius: "8px" })
   await choose("linear")
-  await expectControlRow(catalogControls, 28, true)
+  await expectControlRow(catalogControls, 28, { wraps: true, radius: "9999px" })
   await page.setViewportSize({ width: 1280, height: 800 })
 
   const stage = '[aria-label="Live component stage"] '
@@ -501,7 +618,10 @@ try {
   await page.getByText("Unsubmitted", { exact: true }).waitFor()
 
   // Menu portals live under body, outside the component stage.
-  for (const dark of [true, false]) await expectLinearMenu(page, false, dark)
+  for (const dark of [true, false]) {
+    await expectLinearPicker(page, false, dark)
+    await expectLinearMenu(page, false, dark)
+  }
   await choose("chatgpt")
   await page.goto(origin + "/components/dropdown-menu")
   await page.getByRole("button", { name: "Open menu" }).click()
@@ -581,19 +701,39 @@ try {
   await checkCatalog(page, origin, expectStyle)
 
   // An application can introduce a third profile without a React branch.
-  await page.goto(origin + "/components/button")
-  await page.addStyleTag({
-    content: `
-    :root[data-design-system="test"] { --ui-control: 42px; --ui-control-radius: 4px; }
-    @layer components {
-      :root[data-design-system="test"] .ui-button.ui-outline:hover { text-decoration: underline; }
-    }
-  `,
-  })
-  await page.evaluate(() => {
-    document.documentElement.dataset.designSystem = "test"
-  })
-  await expectStyle(action, { height: "42px", borderRadius: "4px" })
+  const openTestProfile = async (id) => {
+    await page.goto(origin + "/components/" + id)
+    await page.addStyleTag({
+      content: `
+        :root[data-design-system="test"] {
+          --ui-control: 42px;
+          --ui-control-radius: 4px;
+          --ui-control-gutter: 17px;
+          --ui-control-gap: 9px;
+        }
+        @layer components {
+          :root[data-design-system="test"] .ui-button.ui-outline:hover { text-decoration: underline; }
+        }
+      `,
+    })
+    await page.evaluate(() => {
+      document.documentElement.dataset.designSystem = "test"
+    })
+  }
+  const frame = { height: "42px", borderRadius: "4px" }
+  const control = { ...frame, paddingInline: "17px", gap: "9px" }
+  await openTestProfile("input")
+  const invite = '[aria-label="Invite email (default)"]'
+  const group = '.ui-field-group:has([aria-label="Username (default)"])'
+  await expectStyle(invite, { ...frame, paddingInline: "17px" })
+  await expectStyle(invite + " + button", control)
+  await expectStyle(group, frame)
+  await expectStyle(group + " [data-align=inline-start]", { paddingInlineStart: "17px" })
+  await expectStyle(group + " input", { paddingInline: "9px 17px" })
+  await expectStyle('[aria-label="Access (default)"]', control)
+  await expectStyle('[aria-label="Team (default)"]', { ...control, paddingInline: "17px 40px" })
+  await openTestProfile("button")
+  await expectStyle(action, control)
   const outline = stage + ".ui-button.ui-outline"
   await page.locator(outline).first().hover()
   await expectStyle(outline, { textDecorationLine: "underline" })

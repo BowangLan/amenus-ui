@@ -152,10 +152,6 @@
 
 @layer components {
   :root[data-design-system="chatgpt"] {
-    /* Only the toolbar and composer use pill actions by default. */
-    & .ui-toolbar > .ui-button {
-      border-radius: 9999px;
-    }
     & :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-xs {
       --ui-field-radius: 4px;
       --ui-field-gutter: 8px;
@@ -189,7 +185,7 @@
         box-shadow: inset 0 0 0 1px var(--destructive);
       }
     }
-    & .ui-picker {
+    & .ui-picker:not(.ui-control-default) {
       line-height: 24px;
       font-weight: 500;
     }
@@ -211,10 +207,10 @@
           --control-icon: var(--ui-icon);
           padding-inline: 14px;
         }
-        & > svg:first-child:not(:only-child) {
+        &:not(.ui-control-default) > svg:first-child:not(:only-child) {
           margin-inline-start: -1px;
         }
-        & > svg:last-child:not(:only-child) {
+        &:not(.ui-control-default) > svg:last-child:not(:only-child) {
           margin-inline-end: -1px;
         }
       }
@@ -263,6 +259,10 @@
         background-color: var(--accent);
         font-weight: 500;
       }
+    }
+    & .ui-toggle-outline.ui-control-default:not([data-spacing="0"]) {
+      border-width: 0;
+      box-shadow: inset 0 0 0 1px var(--input);
     }
     & .ui-toggle[aria-pressed="true"] {
       background-color: var(--intent-tint, var(--selected));

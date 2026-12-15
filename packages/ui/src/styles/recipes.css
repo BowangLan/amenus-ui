@@ -16,6 +16,9 @@
   .ui-content-divider {
     border-bottom: var(--ui-content-border-width) solid var(--ui-content-border);
   }
+  .ui-card {
+    @apply rounded-xl bg-card text-card-foreground ring-1 ring-border;
+  }
 
   .ui-item-muted {
     @apply bg-muted/50;
@@ -95,6 +98,22 @@
   .ui-control-lg {
     --control-size: var(--ui-control-lg);
     --control-icon: var(--ui-icon-lg);
+  }
+  /* Default single-line fields use the same outer geometry as actions.
+     A grouped input inherits its size and insets from the enclosing field. */
+  .ui-control-default:where(
+    .ui-entry:not(.ui-field > *),
+    .ui-field-group:not(:has(> textarea, > [data-align^="block"]))
+  ) {
+    --ui-field-radius: var(--ui-control-radius);
+    --ui-field-gutter: var(--ui-control-gutter);
+    --ui-field-gap: var(--ui-control-gap);
+  }
+  .ui-control-default:where(.ui-picker, [data-slot="native-select-wrapper"]) {
+    --ui-picker-radius: var(--ui-control-radius);
+    --ui-picker-gutter: var(--ui-control-gutter);
+    --ui-picker-gap: var(--ui-control-gap);
+    --ui-picker-text: var(--ui-control-text);
   }
   :where(.ui-button, .ui-toggle).ui-control-xs {
     padding-inline: 6px;
@@ -202,7 +221,12 @@
 
   .ui-toggle {
     min-width: var(--control-height);
-    border-radius: var(--radius);
+    &.ui-toggle-outline {
+      border: 1px solid var(--input);
+    }
+    &:not(.ui-control-default) {
+      border-radius: var(--radius);
+    }
   }
   .ui-tab,
   .ui-toggle {
@@ -238,6 +262,10 @@
     font-size: var(--ui-picker-text, var(--ui-text));
     line-height: var(--ui-leading);
     background-color: var(--secondary);
+    &.ui-control-default {
+      line-height: var(--ui-control-leading);
+      @apply font-medium;
+    }
     &:not(:focus-visible) {
       box-shadow: var(--control-shadow);
     }
@@ -247,6 +275,10 @@
   }
   select.ui-picker {
     padding-inline-end: calc(var(--ui-picker-gutter) + var(--ui-field-icon) + var(--ui-picker-gap));
+  }
+  .ui-picker-caret {
+    @apply pointer-events-none size-(--ui-field-icon) text-muted-foreground;
+    inset-inline-end: var(--ui-picker-gutter);
   }
   .ui-entry {
     padding-inline: var(--ui-field-gutter);

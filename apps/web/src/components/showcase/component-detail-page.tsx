@@ -7,10 +7,11 @@ import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 
 import { SystemPicker } from "./system-picker"
+import { PREVIEW_SURFACES } from "./showcase-card"
 import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
-type SurfacePreset = "plain" | "muted" | "dots"
+type SurfacePreset = keyof typeof PREVIEW_SURFACES
 type PaddingPreset = "comfortable" | "compact" | "flush"
 
 const VIEWPORT_WIDTHS: Record<ViewportPreset, { label: string; maxWidth: string }> = {
@@ -55,13 +56,6 @@ export function ComponentDetailPage({
       : undefined
 
   const isPublished = item.status === "published"
-
-  const surfaceClass =
-    surface === "muted"
-      ? "bg-muted/40"
-      : surface === "dots"
-        ? "bg-background [background-image:radial-gradient(color-mix(in_oklch,var(--border)_85%,transparent)_1px,transparent_1px)] [background-size:16px_16px]"
-        : "bg-background"
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -161,14 +155,14 @@ export function ComponentDetailPage({
 
             <div className="flex flex-wrap items-center gap-1">
               <span className="text-muted-foreground mr-1 text-xs">Surface</span>
-              {(["dots", "plain", "muted"] as SurfacePreset[]).map((preset) => (
+              {(Object.keys(PREVIEW_SURFACES) as SurfacePreset[]).map((preset) => (
                 <Button
                   key={preset}
                   size="sm"
                   variant={surface === preset ? "secondary" : "ghost"}
                   onClick={() => setSurface(preset)}
                 >
-                  {preset.charAt(0).toUpperCase() + preset.slice(1)}
+                  {PREVIEW_SURFACES[preset].label}
                 </Button>
               ))}
             </div>
@@ -206,7 +200,7 @@ export function ComponentDetailPage({
 
         <section
           aria-label="Live component stage"
-          className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl p-1 transition-colors sm:p-3 ${surfaceClass}`}
+          className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl p-1 transition-colors sm:p-3 ${PREVIEW_SURFACES[surface].className}`}
         >
           <div
             style={{ maxWidth: VIEWPORT_WIDTHS[viewport].maxWidth }}

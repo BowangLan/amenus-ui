@@ -28,7 +28,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
         {...props}
       />
       <ChevronDownIcon
-        className="pointer-events-none absolute top-1/2 end-(--ui-picker-gutter) size-(--ui-field-icon) -translate-y-1/2 text-muted-foreground select-none"
+        className="ui-picker-caret absolute top-1/2 -translate-y-1/2 select-none"
         aria-hidden="true"
         data-slot="native-select-icon"
       />

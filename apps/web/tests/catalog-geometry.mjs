@@ -9,6 +9,7 @@ const sizes = {
 
 function measureControls(stage, heights) {
   const failures = []
+  const linear = document.documentElement.dataset.designSystem === "linear"
   const controls = stage.querySelectorAll(
     ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=pagination-ellipsis]",
   )
@@ -31,7 +32,13 @@ function measureControls(stage, heights) {
         : heights[size]
     // Read the fractional layout size before any transient scaling transforms.
     const style = getComputedStyle(control)
-    const height = parseFloat(style.height)
+    let height = parseFloat(style.height)
+    // The large Linear picker reserves space for its shadow inside the row.
+    if (linear && size === "lg" && control.matches(".ui-picker") && !toolbar) {
+      const frame = control.closest("[data-slot=native-select-wrapper]") ?? control
+      const margins = getComputedStyle(frame)
+      height += parseFloat(margins.marginBlockStart) + parseFloat(margins.marginBlockEnd)
+    }
     const width = parseFloat(style.width)
     if (height !== expected || (control.matches(".ui-control-icon") && width !== expected)) {
       failures.push({ slot: control.dataset.slot, size, expected, height, width })
@@ -49,13 +56,35 @@ function measureControls(stage, heights) {
   return failures
 }
 
+function defaultControl(system) {
+  const chat = system === "chatgpt"
+  return {
+    height: sizes[system].default + "px",
+    borderRadius: chat ? "8px" : "9999px",
+    paddingInline: chat ? "12px" : "10px",
+    paddingBlock: "0px",
+    borderWidth: chat ? "0px" : "1px",
+    gap: "6px",
+    fontSize: chat ? "14px" : "12px",
+    lineHeight: chat ? "14px" : "normal",
+  }
+}
+
 async function checkFields(system, expectStyle) {
+  const standard = defaultControl(system)
   for (const [size, height] of Object.entries(sizes[system])) {
     const compact = size === "xs"
     const large = size === "lg"
+    const regular = size === "default"
     const chat = system === "chatgpt"
-    const radius = chat ? (compact ? "4px" : "8px") : "5px"
-    const gutter = chat && compact ? "8px" : chat && large ? "14px" : "12px"
+    const radius = regular ? standard.borderRadius : chat ? (compact ? "4px" : "8px") : "5px"
+    const gutter = regular
+      ? standard.paddingInline
+      : chat && compact
+        ? "8px"
+        : chat && large
+          ? "14px"
+          : "12px"
     const font = chat ? (compact ? "12px" : large ? "16px" : "14px") : "13px"
     const invite = `input[aria-label="Invite email (${size})"]`
     const group = `.ui-field-group:has([aria-label="Username (${size})"])`
@@ -66,26 +95,41 @@ async function checkFields(system, expectStyle) {
       borderRadius: radius,
       paddingInline: gutter,
     })
-    await expectStyle(invite + " + button", {
-      ...box,
-      borderRadius: chat ? radius : "9999px",
-      ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
-    })
+    await expectStyle(
+      invite + " + button",
+      regular
+        ? standard
+        : {
+            ...box,
+            borderRadius: chat ? radius : "9999px",
+            ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
+          },
+    )
     await expectStyle(group, { ...box, borderRadius: radius })
     await expectStyle(group + " [data-align=inline-start]", {
       paddingInlineStart: gutter,
       fontSize: font,
     })
     await expectStyle(group + " input", {
-      paddingInlineStart: chat ? (compact ? "4px" : large ? "10px" : "8px") : "6px",
+      paddingInlineStart:
+        chat && !regular ? (compact ? "4px" : large ? "10px" : "8px") : standard.gap,
       fontSize: font,
     })
-    const chevron = chat ? (compact ? "16px" : "18px") : "14px"
+    const chevron = chat ? (compact ? "16px" : "18px") : "10px"
     await expectStyle(`[aria-label="Team (${size})"] + svg`, { width: chevron })
     await expectStyle(`[aria-label="Access (${size})"] svg`, { width: chevron })
+    if (regular) {
+      await expectStyle('[aria-label="Access (default)"]', standard)
+      await expectStyle('[aria-label="Team (default)"]', {
+        ...standard,
+        // A native select reserves the trailing icon and gap inside its padding.
+        paddingInline: standard.paddingInline + (chat ? " 36px" : " 26px"),
+      })
+      continue
+    }
     for (const picker of ["Team", "Access"]) {
       await expectStyle(`[aria-label="${picker} (${size})"]`, {
-        ...box,
+        height: !chat && large ? "30px" : box.height,
         paddingInlineStart: chat ? gutter : "10px",
         borderRadius: chat ? radius : size === "sm" ? "6px" : "8px",
         fontSize: chat ? (compact ? "12px" : "14px") : "13px",
@@ -156,6 +200,24 @@ export async function checkCatalog(page, origin, expectStyle) {
         const chat = system === "chatgpt"
         assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
         if (id === "input") await checkFields(system, check)
+        if (id === "toggle") {
+          await check('[aria-label="Default toggle"]', defaultControl(system))
+          await check('[aria-label="Outline toggle"]', defaultControl(system))
+        }
+        if (id === "tabs") {
+          await check("[data-slot=tabs-list][data-variant=default] .ui-tab", defaultControl(system))
+        }
+        if (id === "select") {
+          for (const name of ["Dots", "Plain", "Muted"]) {
+            const group = stage.getByRole("group", { name, exact: true })
+            const triggers = group.getByRole("combobox")
+            assert.deepEqual(
+              await triggers.evaluateAll((items) => items.map((item) => item.dataset.size)),
+              Object.keys(heights),
+              `Select sizes on ${name}`,
+            )
+          }
+        }
         if (id === "dialog" || id === "alert-dialog") {
           await stage.locator("button").first().click()
           await check(".ui-dialog:visible", {

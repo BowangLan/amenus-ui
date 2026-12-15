@@ -42,17 +42,13 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         fieldVariants({ size, surface: "picker" }),
-        "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--ui-field-icon)",
+        "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-(--ui-control-gap) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
         className,
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={
-          <ChevronDownIcon className="pointer-events-none size-(--ui-field-icon) text-muted-foreground" />
-        }
-      />
+      <SelectPrimitive.Icon render={<ChevronDownIcon className="ui-picker-caret" />} />
     </SelectPrimitive.Trigger>
   )
 }

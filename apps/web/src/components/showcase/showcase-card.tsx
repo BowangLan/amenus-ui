@@ -1,5 +1,15 @@
 import type { ReactNode } from "react"
 
+export const PREVIEW_SURFACES = {
+  dots: {
+    label: "Dots",
+    className:
+      "bg-background [background-image:radial-gradient(color-mix(in_oklch,var(--border)_85%,transparent)_1px,transparent_1px)] [background-size:16px_16px]",
+  },
+  plain: { label: "Plain", className: "bg-background" },
+  muted: { label: "Muted", className: "bg-muted/40" },
+}
+
 export type CategoryId =
   | "all"
   | "foundations"

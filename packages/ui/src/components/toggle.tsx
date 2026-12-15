@@ -9,7 +9,7 @@ const toggleVariants = cva(
     variants: {
       ...controlLayout,
       intent: intents,
-      variant: { default: "", outline: "border border-input" },
+      variant: { default: "", outline: "ui-toggle-outline" },
     },
     defaultVariants: {
       variant: "default",

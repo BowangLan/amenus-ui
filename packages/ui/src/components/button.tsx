@@ -11,7 +11,7 @@ const buttonVariants = cva(
       ...controlLayout,
       size: {
         ...controlLayout.size,
-        icon: "ui-control-icon",
+        icon: `ui-control-icon ${controlLayout.size.default}`,
         "icon-xs": "ui-control-icon ui-control-xs",
         "icon-sm": "ui-control-icon ui-control-sm",
         "icon-lg": "ui-control-icon ui-control-lg",

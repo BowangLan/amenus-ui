@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 export const controlSizes = {
   xs: "ui-control-xs",
   sm: "ui-control-sm",
-  default: "",
+  default: "ui-control-default",
   lg: "ui-control-lg",
 }
 
@@ -29,7 +29,7 @@ export const fieldVariants = cva("", {
       composer: "ui-composer",
     },
   },
-  defaultVariants: { surface: "entry" },
+  defaultVariants: { size: "default", surface: "entry" },
 })
 export type FieldSize = NonNullable<VariantProps<typeof fieldVariants>["size"]>
 

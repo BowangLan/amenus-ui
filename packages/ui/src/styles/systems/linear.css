@@ -49,7 +49,8 @@
   --ui-field-icon: var(--ui-icon);
   --ui-picker-radius: var(--radius);
   --ui-picker-gutter: var(--ui-control-gutter);
-  --ui-picker-gap: 6px;
+  --ui-picker-gap: 8px;
+  --ui-picker-caret-width: 10px;
   --ui-field-ring: 1px;
   --ui-field-hover: color-mix(in oklab, var(--foreground) 25%, transparent);
   --ui-field-focus: var(--ring);
@@ -148,7 +149,7 @@
 
 @layer components {
   :root:where(:not([data-design-system]), [data-design-system="linear"]) {
-    :where(.ui-button, .ui-toggle):not(.ui-control-icon, .ui-control-xs) {
+    :where(.ui-button, .ui-toggle):is(.ui-control-sm, .ui-control-lg):not(.ui-control-icon) {
       &:has([data-icon="inline-start"]) {
         padding-inline-start: 8px;
       }
@@ -162,6 +163,114 @@
         padding-inline-end: 6px;
       }
     }
+    :is(.ui-button, .ui-field, .ui-toggle).ui-control-default {
+      border-width: var(--thin-pixel);
+    }
+    .ui-toggle.ui-control-default:not(.ui-toggle-outline) {
+      border-color: transparent;
+    }
+
+    .ui-card {
+      background-color: var(--raised-background);
+      color: var(--raised-foreground);
+      border-radius: 10px;
+      outline: var(--thin-pixel) solid var(--raised-border);
+      outline-offset: calc(-1 * var(--thin-pixel));
+      box-shadow: var(--shadow-low);
+    }
+
+    :is(.ui-picker, [data-slot="native-select-wrapper"]) {
+      &.ui-control-sm {
+        --ui-picker-radius: 6px;
+      }
+      /* The settings trigger takes 30px of a 32px row. A toolbar sets
+         the height of the visible controls directly, without margins. */
+      &.ui-control-lg:not(.ui-toolbar *) {
+        --picker-margin: 1px;
+        --control-size: calc(var(--ui-control-lg) - 2 * var(--picker-margin));
+        &:not(select) {
+          margin-block: var(--picker-margin);
+        }
+      }
+    }
+
+    /* Native selects cannot paint pseudo-elements. Their wrapper owns
+       the same stroke as the custom trigger, inside its transparent border. */
+    :is(.ui-picker, [data-slot="native-select-wrapper"]):not(select) {
+      position: relative;
+      --picker-fill: var(--raised-control);
+      --picker-edge: var(--raised-control-border);
+      --picker-duration: var(--ui-feedback-duration);
+      &:is(:hover, :active):not(:disabled, :has(> :disabled)) {
+        --picker-fill: var(--raised-control-hover);
+        --picker-edge: var(--raised-control-border-hover);
+        --picker-duration: 0s;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow:
+          0 0 0 var(--thin-pixel) var(--picker-edge),
+          var(--shadow-low);
+        transition: box-shadow var(--picker-duration);
+      }
+      &[data-slot="native-select-wrapper"]::after {
+        inset: var(--thin-pixel);
+        border-radius: var(--ui-picker-radius);
+      }
+    }
+    .ui-picker {
+      border: var(--thin-pixel) solid transparent;
+      background: var(--picker-fill) padding-box;
+      color: var(--raised-foreground);
+      text-rendering: optimizeLegibility;
+      transition-property: background-color, border, color;
+      transition-duration: var(--picker-duration);
+      /* Default triggers lay out the caret like a trailing button icon. */
+      &:not(.ui-control-default) {
+        padding-block: 1px;
+        font-weight: var(--ui-weight);
+        line-height: normal;
+        & > .ui-picker-caret {
+          position: absolute;
+        }
+      }
+      &:is(select, :not(.ui-control-default)) {
+        padding-inline-end: calc(
+          var(--ui-picker-gutter) + var(--ui-picker-caret-width) + var(--ui-picker-gap)
+        );
+      }
+      &:not(:focus-visible) {
+        box-shadow: none;
+      }
+      &[data-placeholder] {
+        --muted-foreground: var(--raised-muted);
+      }
+    }
+    .ui-picker-caret {
+      /* The native caret is positioned from the wrapper's outer edge. */
+      &[data-slot="native-select-icon"] {
+        inset-inline-end: calc(var(--ui-picker-gutter) + var(--thin-pixel));
+      }
+      width: var(--ui-picker-caret-width);
+      height: 100%;
+      color: var(--raised-muted);
+      /* Fit the 9 × 5 settings caret in Lucide's 24-unit viewBox. */
+      @supports (d: path("M0 0")) {
+        fill: currentColor;
+        stroke: none;
+        & path {
+          transform: translateY(5.333333px) scale(2.666667);
+          d: path(
+            "M1.915.557a.667.667 0 0 0-.943.943l2.862 2.862a.942.942 0 0 0 1.333 0L8.028 1.5a.667.667 0 0 0-.943-.943L4.5 3.14 1.915.557Z"
+          );
+        }
+      }
+    }
+
     /* Linear ActionMenu. The list fills the panel horizontally. Its focus
        rectangle has its own inset, independent of text and pointer geometry. */
     .ui-action-menu {
@@ -287,7 +396,6 @@
     .ui-badge {
       border-width: var(--thin-pixel);
     }
-    .ui-picker.ui-control-sm,
     .ui-toggle.ui-control-sm {
       border-radius: 6px;
     }
@@ -295,7 +403,7 @@
       background-color: var(--intent-tint, var(--control-hover));
     }
     .ui-tab {
-      border: 1px solid transparent;
+      border: var(--thin-pixel) solid transparent;
       &[data-active] {
         box-shadow: none;
         border-color: var(--input);

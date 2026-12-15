@@ -6,6 +6,16 @@
   --foreground: #23252a;
   --card: #fff;
   --card-foreground: var(--foreground);
+  /* GeoSpatios › Documents. The settings card and its controls use
+     the same elevated theme, including the translucent control stroke. */
+  --raised-background: lch(100% 0 282);
+  --raised-border: lch(97.3% 0 282);
+  --raised-foreground: lch(20% 1 282);
+  --raised-muted: lch(40% 1 282);
+  --raised-control: lch(100% 0 282);
+  --raised-control-hover: lch(95.886% 0 282);
+  --raised-control-border: lch(0% 0 0 / 10.3%);
+  --raised-control-border-hover: lch(0% 0 0 / 14.7%);
   /* The action menu uses Linear's menuTheme() palette and elevation. */
   --menu-background: lch(100% 0 282);
   --menu-focus: lch(95% 0 282);
@@ -42,7 +52,7 @@
   --border: #e2e2e2;
   --thin-pixel: 1px;
   --border-faint-thin: lch(95.24% 0 282);
-  --shadow-low: 0 3px 6px -2px rgb(0 0 0 / 2%), 0 1px 1px rgb(0 0 0 / 4%);
+  --shadow-low: 0 3px 6px -2px lch(0% 0 0 / 2%), 0 1px 1px lch(0% 0 0 / 4%);
   --input: #00000016;
   --ring: #626ad9;
   --control-shadow: 0 3px 6px -2px #00000005, 0 1px 1px #0000000a;
@@ -70,6 +80,14 @@
   --foreground: #e2e3e5;
   --card: lch(9.345% 0.85 272);
   --card-foreground: var(--foreground);
+  --raised-background: lch(12.945% 1.3 272);
+  --raised-border: lch(17.265% 2.38 272);
+  --raised-foreground: lch(91.201% 1.65 272);
+  --raised-muted: lch(64.805% 1.65 272);
+  --raised-control: lch(17.574% 1.589 272);
+  --raised-control-hover: lch(22.202% 1.975 272);
+  --raised-control-border: lch(100% 0 0 / 9.9%);
+  --raised-control-border-hover: lch(100% 0 0 / 12.4%);
   --menu-background: lch(12.72% 0.85 272);
   --menu-focus: lch(20.82% 1.3 272);
   --menu-shade: lch(14.52% 1.3 272);
@@ -100,7 +118,7 @@
   --destructive: #eb5757;
   --border: lch(13.08% 1.48 272);
   --border-faint-thin: lch(9.84% 1.48 272);
-  --shadow-low: 0 0.5px 1px 1px rgb(0 0 0 / 30%);
+  --shadow-low: 0 0.5px 1px 1px lch(0% 0 0 / 30%);
   --input: #fff2;
   --ring: #828fff;
   --control-shadow: 0 4px 4px -1px #0000000a, 0 1px 1px #00000014;
@@ -120,11 +138,16 @@
 @media (min-resolution: 2dppx) {
   :root {
     --thin-pixel: 0.5px;
+    --raised-border: lch(91.9% 0 282);
+    --raised-control-border: lch(0% 0 0 / 8.8%);
     --menu-border: lch(91.9% 0 282);
     --menu-divider: lch(91.9% 0 282);
     --border-faint-thin: lch(89.84% 0 282);
   }
   .dark {
+    --raised-border: lch(20.505% 2.38 272);
+    --raised-control-border: lch(100% 0 0 / 14.9%);
+    --raised-control-border-hover: lch(100% 0 0 / 24.8%);
     --menu-border: lch(25.68% 1.93 272);
     --menu-divider: lch(20.28% 1.93 272);
     --border-faint-thin: lch(13.08% 1.48 272);

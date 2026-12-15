@@ -69,11 +69,28 @@ The height scale aligns controls on the same row. Other properties follow the co
 | `default` | `--ui-control`    | 28px   | 36px    |
 | `lg`      | `--ui-control-lg` | 32px   | 40px    |
 
-- `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. `--ui-field-gutter` measures the outside inset and `--ui-field-gap` measures the space after an inline add-on. A nested input fills the group's content box. In the ChatGPT profile an inset stroke preserves the full height for text.
-- `--ui-picker-radius` and `--ui-picker-gutter` apply to both `SelectTrigger` and `NativeSelect`. Linear's default picker uses an 8px radius and a 10px inset. Its text entry uses `--ui-field-radius` of 5px and `--ui-field-gutter` of 12px.
-- The ChatGPT archive includes multiple button families. The standard sizes follow the family paired with the field scale. The regular `--ui-control-radius` is 8px. Direct toolbar actions and composer buttons use the pill treatment. Message actions have their own smaller icon size.
+Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. For standalone single-line controls, change the following roles once per profile. Buttons, toggles, default tabs, inputs, inline field groups, and both select triggers use them together.
+
+| Role                  | CSS property                             | Linear | ChatGPT |
+| --------------------- | ---------------------------------------- | ------ | ------- |
+| `--ui-control-radius` | `border-radius`                          | 9999px | 8px     |
+| `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    |
+| `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     |
+| `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    |
+
+- `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
+- `SelectTrigger` places its default caret in the row like a trailing icon. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
+- Icon-only actions center their icon in a square with the same corner radius. ChatGPT composer buttons keep their pill treatment. Joined controls share internal edges. Multiline fields and other sizes retain their own insets and corners.
 - `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. ChatGPT uses 20px and 18px respectively. `--ui-menu-row` is a minimum so longer menu text can wrap.
 - `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries. Linear maps these to `sidebarLinkBg` and `sidebarLinkBgActive` from its sidebar theme.
+
+## Settings cards and pickers
+
+The Linear profile maps `SelectTrigger.size="lg"` to the settings picker with `id="general.displayNames-control"` in _GeoSpatios › Documents.mhtml_. Its `border-radius` is 8px, `height` is 30px and `margin-block` is 1px on each side, consuming the full 32px of `--ui-control-lg`. The native picker places those margins on its wrapper. Within a toolbar, `--toolbar-control-height` sets the visible height directly.
+
+The card and picker both use Linear’s `shadowLow` through `--shadow-low`. The card draws an inset outline. The picker clips its fill to the padding box and draws a translucent stroke on `::after` above the shared shadow. The outer stroke uses `--raised-control-border` at rest and `--raised-control-border-hover` on hover or press. Its width follows `--thin-pixel` at each display density.
+
+The archive preserves the layout and caret fill. Its matching theme generator supplies the missing runtime values for the settings card’s elevated palette, including `color.controlSecondary` and `color.controlSecondaryHover`. The saved page uses dark mode. Light mode uses the same theme calculations with Linear’s light palette.
 
 ## Action menus
 
