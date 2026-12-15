@@ -140,7 +140,7 @@
     --ui-radio-gap: 10px;
     --ui-slider-track: var(--slider-track);
     --ui-slider-range: var(--slider-range);
-    --ui-check: 18px;
+    --ui-check: var(--ui-item-icon);
     --ui-check-radius: 2px;
 
     /* Status, identity and supporting details */
@@ -291,9 +291,7 @@
         --ui-control-gutter: 14px;
       }
       &:not(.ui-control-icon) {
-        &.ui-control-lg {
-          --control-icon: var(--ui-icon);
-        }
+        --control-icon: var(--ui-item-icon);
         &:not(.ui-control-default) > svg:first-child:not(:only-child) {
           margin-inline-start: -1px;
         }

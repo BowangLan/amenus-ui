@@ -475,7 +475,7 @@ export async function checkCatalog(page, origin, expectStyle) {
         }
         if (id === "checkbox") {
           await check("[role=checkbox]", {
-            height: { linear: "14px", chatgpt: "18px", notion: "16px", luma: "16px" }[system],
+            height: system === "linear" ? "14px" : "16px",
             borderRadius: chat ? "2px" : "3px",
           })
         }

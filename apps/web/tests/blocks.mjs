@@ -28,7 +28,12 @@ export async function checkBlocks(page, origin) {
     if (system === "chatgpt") {
       const workspace = page.getByRole("article", { name: "Workspace sidebar" })
       const notifications = page.getByRole("article", { name: "Notification settings" })
+      const checklist = page.getByRole("article", { name: "Launch checklist" })
       for (const icons of [
+        checklist.getByRole("checkbox"),
+        page.getByRole("button", { name: "Rebuild", exact: true }).locator("svg"),
+        page.getByRole("button", { name: "View full report", exact: true }).locator("svg"),
+        page.getByRole("button", { name: "Continue", exact: true }).locator("svg"),
         notifications.locator("label:has([data-slot=switch]) > svg"),
         workspace.locator('[data-sidebar="menu-button"] > svg:first-child'),
         workspace.locator('[data-slot="collapsible-trigger"] > svg'),
