@@ -19,6 +19,7 @@ export async function checkBlocks(page, origin) {
   assert.deepEqual(await linkIds(links), blocks)
   const nav = page.getByRole("navigation", { name: "Components", exact: true })
   assert.deepEqual(await linkIds(nav.getByRole("link")), components)
+  const savings = page.getByRole("article", { name: "Savings goal" })
   const editor = page.getByRole("article", { name: "Note editor" })
   const note = editor.getByRole("textbox")
   const picker = page.getByLabel("Design system", { exact: true })
@@ -66,6 +67,25 @@ export async function checkBlocks(page, origin) {
       }
       for (const width of [1280, 768, 320, 375]) {
         await page.setViewportSize({ width, height: 800 })
+        const fields = await savings
+          .locator("input[name=name], [data-slot=input-group], button[name=date]")
+          .evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const { backgroundColor, borderRadius, height } = getComputedStyle(node)
+              return { backgroundColor, borderRadius, height }
+            }),
+          )
+        assert.equal(fields.length, 3)
+        assert.deepEqual(
+          fields[2],
+          fields[0],
+          `${system} date and name fields, ${mode} at ${width}px`,
+        )
+        assert.deepEqual(
+          fields[2],
+          fields[1],
+          `${system} date and amount fields, ${mode} at ${width}px`,
+        )
         const compactHeight = { linear: 28, notion: 30, luma: 32, chatgpt: 36 }[system]
         const rows = page.locator(
           [
@@ -164,7 +184,6 @@ export async function checkBlocks(page, origin) {
   await find.press("Escape")
   await workspace.getByRole("button", { name: "New chat" }).click()
   await workspace.getByText("Untitled chat 1").waitFor()
-  const savings = page.getByRole("article", { name: "Savings goal" })
   await savings.getByRole("button", { name: "Create goal" }).click()
   assert.equal(await savings.getByLabel("Goal name").getAttribute("aria-invalid"), "true")
   await savings.getByRole("button", { name: "Reset" }).click()

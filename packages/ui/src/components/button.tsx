@@ -1,7 +1,12 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amenus/ui/lib/utils"
-import { controlLayout, surfaceVariants } from "@amenus/ui/lib/foundation"
+import {
+  controlLayout,
+  fieldVariants,
+  type FieldSize,
+  surfaceVariants,
+} from "@amenus/ui/lib/foundation"
 
 const buttonVariants = cva(
   "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -57,23 +62,28 @@ function InlineButton({ className, ...props }: React.ComponentProps<"button">) {
   )
 }
 
+// A value chosen from a popover occupies the same field as a typed value.
 function PickerButton({
   placeholder,
   children,
   className,
+  size,
   ...props
-}: React.ComponentProps<typeof Button> & { placeholder?: string }) {
+}: ButtonPrimitive.Props & { size?: FieldSize; placeholder?: string }) {
   return (
-    <Button
+    <ButtonPrimitive
       type="button"
-      variant="outline"
-      radiusRole="picker"
-      className={cn("w-full justify-start font-normal [&>svg]:text-muted-foreground", className)}
+      data-slot="picker-button"
+      className={cn(
+        fieldVariants({ size, surface: "entry" }),
+        "ui-field-text flex w-full min-w-0 items-center gap-(--ui-field-gap) text-start whitespace-nowrap select-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 [&>svg]:size-(--ui-field-icon) [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        className,
+      )}
       {...props}
     >
       {children}
-      {placeholder && <span className="text-muted-foreground">{placeholder}</span>}
-    </Button>
+      {placeholder && <span className="text-(color:--ui-placeholder)">{placeholder}</span>}
+    </ButtonPrimitive>
   )
 }
 

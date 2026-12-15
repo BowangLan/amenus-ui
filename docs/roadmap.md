@@ -28,7 +28,7 @@ The [design system profiles](design-systems.md) build on a neutral `@layer base`
 
 - [ ] `avatar` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). Sizes and fallback initials follow the profile scale. Added indexed fallback colors, presence, and profile controls. ChatGPT uses a 32px large avatar with 14px initials in Team access and Team chat. Large online indicators scale with the avatar.
 - [ ] `badge` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). Verified height, spacing, and corners in all three profiles. The Table preview uses Notion’s translucent blue and green tags. Counts use tabular figures.
-- [ ] `button` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. The preview compares both `Button.radiusRole` choices with identical height, inset, and emphasis. Added inline actions, picker triggers and swatches with contrast derived from the hex color.
+- [ ] `button` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. The preview compares both `Button.radiusRole` choices with identical height, inset, and emphasis. PickerButton uses the entry field surface for popover-backed values. Added inline actions and swatches with contrast derived from the hex color.
 - [ ] `button-group` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles with single dividers for horizontal and vertical groups and mirrored corners in RTL). The export preview checks `--ui-button-group-radius`, padding, and shared edges in both writing directions.
 - [ ] `direction` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `kbd` — **In progress** (imported from shadcn `base-nova`, adapted to the Linear, ChatGPT, and Notion profiles). Keyboard hints hide on coarse pointers.
@@ -118,7 +118,7 @@ All 16 blocks use shared variants for control sizing, interaction states and typ
 
 - [ ] `workspace-sidebar` — **In progress**. Adapted from the supplied ChatGPT sidebar screenshot with search across chats and projects, pin controls and independent project disclosures.
 - [ ] `contribution-history` — **In progress**. Adapted from the supplied gallery chart with keyboard-accessible monthly comparisons and a cumulative savings report.
-- [ ] `savings-goal` — **In progress**. Adapted from the supplied milestone form with a responsive calendar picker, grouped currency input and inline validation.
+- [ ] `savings-goal` — **In progress**. Adapted from the supplied milestone form with a responsive calendar picker, grouped currency input and inline validation. The date, amount and name share the field fill, corner radius and height.
 - [ ] `team-access` — **In progress**. Original member directory and project role editor with compact profiles and a searchable invite dialog.
 - [ ] `palette-browser` — **In progress**. Original five-palette carousel with favorites, swatch labels and individual or full palette copying.
 - [ ] `launch-checklist` — **In progress**. Original collapsible task list with compact rows, a persistent progress summary and reset confirmation.
