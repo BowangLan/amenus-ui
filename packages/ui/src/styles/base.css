@@ -83,6 +83,7 @@
     --ui-icon: 14px;
     --ui-icon-sm: 12px;
     --ui-icon-lg: 16px;
+    --ui-item-icon: var(--ui-icon-lg);
 
     /* Corner roles */
     --ui-action-radius: var(--ui-control-radius);

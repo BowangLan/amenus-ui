@@ -267,7 +267,6 @@ async function checkMenu(page, id, system, expectStyle) {
         button: id === "context-menu" ? "right" : "left",
       })
   }
-  const chat = system === "chatgpt"
   // Action popups and picker options have distinct geometry in Linear.
   const isAction = ["dropdown-menu", "context-menu", "menubar"].includes(id)
   const action = { height: "32px", borderRadius: "8px", paddingInlineStart: "14px", gap: "8px" }
@@ -301,8 +300,8 @@ async function checkMenu(page, id, system, expectStyle) {
       // The 4px popup inset precedes the label. The 1px group gap follows it.
       assert.deepEqual(offsets, [10, 9])
     }
-    await expectStyle(".ui-menu-item > svg", { width: chat ? "20px" : "16px" })
-    await expectStyle("[role=menuitemcheckbox] svg", { width: chat ? "18px" : "16px" })
+    await expectStyle(".ui-menu-item > svg", { width: "16px" })
+    await expectStyle("[role=menuitemcheckbox] svg", { width: "16px" })
     await expectStyle(".ui-menu-divider", {
       margin: { linear: "0px", chatgpt: "8px", notion: "4px 0px", luma: "4px 0px" }[system],
     })
@@ -450,9 +449,9 @@ export async function checkCatalog(page, origin, expectStyle) {
               [32, 14],
             ],
             chatgpt: [
-              [24, 12],
-              [28, 14],
-              [40, 20],
+              [20, 10],
+              [24, 11],
+              [32, 14],
             ],
             linear: [
               [18, 9],

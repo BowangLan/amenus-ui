@@ -64,7 +64,8 @@ function AvatarBadge({
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
         "group-data-[size=default]/avatar:size-2 group-data-[size=default]/avatar:[&>svg]:size-2",
         "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
-        online && "bg-(--success-solid) in-data-[slot=card]:ring-card",
+        online &&
+          "bg-(--success-solid) in-data-[slot=card]:ring-card group-data-[size=lg]/avatar:size-[30%]",
         className,
       )}
       {...props}

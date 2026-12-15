@@ -24,6 +24,39 @@ export async function checkBlocks(page, origin) {
   const picker = page.getByLabel("Design system", { exact: true })
   for (const system of ["linear", "notion", "luma", "chatgpt"]) {
     await picker.selectOption(system)
+    if (system === "chatgpt") {
+      const workspace = page.getByRole("article", { name: "Workspace sidebar" })
+      const notifications = page.getByRole("article", { name: "Notification settings" })
+      for (const icons of [
+        notifications.locator("label:has([data-slot=switch]) > svg"),
+        workspace.locator('[data-sidebar="menu-button"] > svg:first-child'),
+        workspace.locator('[data-slot="collapsible-trigger"] > svg'),
+      ]) {
+        const boxes = await icons.evaluateAll((nodes) =>
+          nodes.map((icon) => {
+            const { width, height } = icon.getBoundingClientRect()
+            return [width, height]
+          }),
+        )
+        assert.ok(boxes.length > 0)
+        for (const box of boxes) assert.deepEqual(box, [16, 16])
+      }
+      for (const name of ["Team access", "Team chat"]) {
+        const avatar = page
+          .getByRole("article", { name })
+          .locator("[data-slot=avatar-fallback]")
+          .first()
+        assert.deepEqual(
+          await avatar.evaluate((el) => [
+            el.offsetWidth,
+            el.offsetHeight,
+            getComputedStyle(el).fontSize,
+          ]),
+          [32, 32, "14px"],
+          name,
+        )
+      }
+    }
     for (const mode of ["dark", "light"]) {
       if (
         (await page.locator("html").evaluate((root) => root.classList.contains("dark"))) !==

@@ -108,6 +108,7 @@
     --ui-icon: 18px;
     --ui-icon-sm: 16px;
     --ui-icon-lg: 20px;
+    --ui-item-icon: var(--ui-icon-sm);
 
     /* Default action hierarchy and interaction feedback */
     --ui-action: var(--solid);
@@ -145,17 +146,13 @@
     /* Status, identity and supporting details */
     --ui-badge-icon: 16px;
     --ui-alert-gap: 12px;
-    --ui-avatar-overlap: 8px;
-    --ui-avatar-ring: 3px;
-    --ui-avatar-text-sm: calc(var(--ui-avatar-sm) / 2);
-    --ui-avatar-text: calc(var(--ui-avatar) / 2);
-    --ui-avatar-text-lg: calc(var(--ui-avatar-lg) / 2);
+    /* Two initials need space on both sides, even in the smallest circle. */
+    --ui-avatar-sm: 20px;
+    --ui-avatar-text-sm: 10px;
+    --ui-avatar-text-lg: var(--ui-text);
     --ui-scrollbar: color-mix(in oklab, var(--foreground) 25%, transparent);
     --ui-scrollbar-hover: color-mix(in oklab, var(--foreground) 40%, transparent);
     --ui-scrollbar-active: var(--ui-scrollbar-hover);
-    --ui-avatar-sm: 24px;
-    --ui-avatar: 28px;
-    --ui-avatar-lg: 40px;
     --ui-badge: 22px;
     --ui-key: 20px;
 
@@ -173,8 +170,8 @@
     --ui-menu-filter: blur(8px);
     --ui-menu-width: 240px;
     --ui-menu-row: 36px;
-    --ui-menu-icon: 20px;
-    --ui-menu-indicator: 18px;
+    --ui-menu-icon: var(--ui-item-icon);
+    --ui-menu-indicator: var(--ui-item-icon);
     --ui-menu-item-gutter: 10px;
     --ui-menu-item-gap: 6px;
     --ui-menu-choice-gap: 8px;
@@ -210,7 +207,7 @@
     --ui-sidebar-hover: var(--sidebar-accent);
     --ui-sidebar-icon: currentColor;
     --ui-sidebar-icon-slot: var(--ui-icon-lg);
-    --ui-sidebar-icon-size: var(--ui-sidebar-icon-slot);
+    --ui-sidebar-icon-size: var(--ui-item-icon);
     --ui-sidebar-weight: var(--ui-weight);
     --ui-sidebar-label: var(--ui-text);
     --ui-sidebar-label-fg: var(--icon);
@@ -402,13 +399,13 @@
         background: transparent;
       }
     }
-    & [data-slot="sidebar-menu-button"] {
+    /* The sidebar role survives composition with a collapsible trigger. */
+    & [data-sidebar="menu-button"] {
       padding-block: 6px;
-      /* Keep the label column fixed while scaling the leading icon stroke. */
+      /* Preserve the label column independently of glyph size. */
       & > svg:first-child {
-        --ui-sidebar-icon-size: 17.5px;
         margin-inline: calc((var(--ui-sidebar-icon-slot) - var(--ui-sidebar-icon-size)) / 2);
-        stroke-width: 1.7;
+        stroke-width: 1.875;
       }
       &:focus-visible {
         outline: 2px solid var(--ring);
