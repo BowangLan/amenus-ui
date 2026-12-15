@@ -11,7 +11,6 @@ export const PREVIEW_SURFACES = {
 }
 
 export type CategoryId =
-  | "all"
   | "foundations"
   | "forms"
   | "feedback"
@@ -28,14 +27,13 @@ export interface ShowcaseVariant {
 export interface ShowcaseItem {
   id: string
   title: string
-  category: Exclude<CategoryId, "all">
+  category: CategoryId
   status?: "published" | "in-progress"
   variants?: ShowcaseVariant[]
   render?: () => ReactNode
 }
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: "all", label: "All" },
   { id: "foundations", label: "Foundations" },
   { id: "forms", label: "Forms & inputs" },
   { id: "feedback", label: "Feedback & status" },

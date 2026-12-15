@@ -3,12 +3,23 @@
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cn } from "@amenus/ui/lib/utils"
 
-function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
+function Progress({
+  className,
+  children,
+  value,
+  highlightComplete,
+  ...props
+}: ProgressPrimitive.Root.Props & { highlightComplete?: boolean }) {
   return (
     <ProgressPrimitive.Root
       value={value}
       data-slot="progress"
-      className={cn("flex flex-wrap gap-2", className)}
+      className={cn(
+        "flex flex-wrap gap-2",
+        highlightComplete &&
+          "data-complete:[&_[data-slot=progress-indicator]]:bg-(color:--success)",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -36,7 +47,7 @@ function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn("h-full bg-primary motion-safe:transition-all", className)}
       {...props}
     />
   )

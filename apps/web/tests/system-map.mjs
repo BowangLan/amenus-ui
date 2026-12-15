@@ -91,7 +91,7 @@ export async function checkSystemMap(page, origin) {
   await page.waitForURL(origin + "/components/status-badge")
   await page.goBack()
   await active("status-badge")
-  await button("Back to components").click()
+  await button("Back to blocks").click()
   await page.waitForURL(origin + "/")
   await page.setViewportSize({ width: 1280, height: 800 })
 }

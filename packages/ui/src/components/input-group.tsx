@@ -23,6 +23,7 @@ function InputGroup({
       className={cn(
         "group/input-group relative w-full",
         fieldVariants({ size, surface: variant === "composer" ? "composer" : "group" }),
+        variant === "composer" && "has-[>input:first-child]:ps-3",
         variant !== "composer" &&
           "flex min-w-0 items-center has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50 has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3",
         className,
@@ -112,7 +113,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<typeof In
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 [&:is([inputmode=decimal],[inputmode=numeric])]:tabular-nums rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}

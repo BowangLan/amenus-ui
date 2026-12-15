@@ -6,15 +6,22 @@ import { cn } from "@amenus/ui/lib/utils"
 
 import { Separator } from "@amenus/ui/components/separator"
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      role="list"
-      data-slot="item-group"
-      className={cn("group/item-group flex w-full flex-col gap-0.5", className)}
-      {...props}
-    />
-  )
+function ItemGroup({
+  className,
+  render,
+  inset,
+  ...props
+}: useRender.ComponentProps<"div"> & { inset?: boolean }) {
+  return useRender({
+    defaultTagName: "div",
+    render,
+    state: { slot: "item-group" },
+    props: {
+      role: "list",
+      className: cn("group/item-group flex w-full flex-col gap-0.5", inset && "p-1.5", className),
+      ...props,
+    },
+  })
 }
 
 function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
@@ -34,11 +41,15 @@ const itemVariants = cva(
     variants: {
       variant: {
         default: "border-transparent",
+
         outline: "border-border",
         muted: "border-transparent ui-item-muted",
       },
       interactive: { true: "ui-interactive-row" },
       size: {
+        flush: "min-w-0 flex-nowrap gap-0 rounded-md border-0 p-0 data-[selected=true]:bg-selected",
+        compact:
+          "ui-compact-row flex-nowrap gap-2.5 py-0.5 [&:is(label)]:cursor-(--ui-cursor) [&:is(label)]:select-none",
         default: "min-h-(--ui-row-height) gap-2 px-4 py-1.5",
         sm: "min-h-(--ui-section-height) gap-2 px-3 py-1",
         xs: "min-h-(--ui-control) gap-1.5 px-2.5 py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
@@ -147,9 +158,22 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
+function ItemActions({
+  className,
+  reveal,
+  ...props
+}: React.ComponentProps<"div"> & { reveal?: boolean }) {
   return (
-    <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />
+    <div
+      data-slot="item-actions"
+      className={cn(
+        "flex items-center gap-2",
+        reveal &&
+          "me-0.5 [@media(hover:hover)]:opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 has-aria-pressed:opacity-100",
+        className,
+      )}
+      {...props}
+    />
   )
 }
 
@@ -173,7 +197,77 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+function ItemTaskLabel({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="item-task-label"
+      className={cn(
+        "decoration-muted-foreground/60 peer-data-checked:text-muted-foreground peer-data-checked:line-through",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function TimelineItem({ className, ...props }: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="timeline-item"
+      className={cn(
+        "relative flex gap-3 pb-5 last:pb-0 not-last:before:absolute not-last:before:start-2 not-last:before:top-6 not-last:before:bottom-1 not-last:before:border-s not-last:before:border-dashed [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+const iconTones = {
+  neutral: "text-icon",
+  success: "text-(--success)",
+  warning: "text-(--warning)",
+  danger: "text-destructive",
+  primary: "text-chart-1",
+  secondary: "text-chart-2",
+}
+
+function ItemButton({
+  className,
+  tone,
+  ...props
+}: React.ComponentProps<"button"> & { tone?: keyof typeof iconTones }) {
+  return (
+    <button
+      type="button"
+      data-slot="item-button"
+      className={cn(
+        "ui-compact-row flex min-w-0 flex-1 cursor-(--ui-cursor) items-center gap-2 rounded-md text-start text-sm outline-none aria-pressed:font-medium focus-visible:ring-1 focus-visible:ring-ring [&>svg]:size-4 [&>svg]:shrink-0 [&>span]:truncate",
+        "in-data-[slot=item]:pe-0 not-in-data-[slot=item]:hover:bg-(--ui-row-hover) aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground",
+        tone && iconTones[tone],
+        tone && "[&>span]:text-foreground",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
+  return (
+    <ol
+      data-slot="timeline"
+      className={cn("overflow-y-auto overscroll-contain p-4", className)}
+      {...props}
+    />
+  )
+}
+
 export {
+  Timeline,
+  ItemButton,
+  TimelineItem,
+  ItemTaskLabel,
   Item,
   ItemMedia,
   ItemContent,

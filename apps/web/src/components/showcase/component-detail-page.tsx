@@ -74,7 +74,7 @@ export function ComponentDetailPage({
               render={
                 <a
                   href="/"
-                  aria-label="Back to components"
+                  aria-label="Back to blocks"
                   onClick={(e) => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
                     e.preventDefault()
@@ -83,7 +83,7 @@ export function ComponentDetailPage({
                 />
               }
             >
-              ← Components
+              ← Blocks
             </Button>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex min-w-0 items-baseline gap-2">

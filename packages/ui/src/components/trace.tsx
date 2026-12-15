@@ -8,12 +8,17 @@ import {
 } from "@amenus/ui/components/collapsible"
 import { ChevronRightIcon } from "lucide-react"
 
-function Trace({ className, ...props }: React.ComponentProps<"div">) {
+function Trace({
+  className,
+  variant,
+  ...props
+}: React.ComponentProps<"div"> & { variant?: "default" | "steps" }) {
   return (
     <div
       data-slot="trace"
       className={cn(
         "flex w-full min-w-0 flex-col gap-2 *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-1 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring",
+        variant === "steps" && "ui-steps gap-0 -mx-2 w-auto",
         className,
       )}
       {...props}
@@ -26,14 +31,14 @@ function TraceLine({
   status,
   ...props
 }: React.ComponentProps<"span"> & {
-  status?: "running" | "error" | "pending"
+  status?: "success" | "running" | "error" | "pending"
 }) {
   return (
     <span
       data-slot="trace-line"
       data-status={status}
       className={cn(
-        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=success]:[&>[data-slot=trace-icon]]:text-(color:--success) data-[status=success]:text-foreground data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
         className,
       )}
       {...props}
@@ -69,7 +74,10 @@ function TraceDescription({ className, ...props }: React.ComponentProps<"span">)
   return (
     <span
       data-slot="trace-description"
-      className={cn("shrink-0 text-muted-foreground/70 tabular-nums", className)}
+      className={cn(
+        "shrink-0 text-muted-foreground/70 tabular-nums in-[.ui-steps]:ms-auto in-[.ui-steps]:font-mono in-[.ui-steps]:text-xs in-[.ui-steps]:text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   )
@@ -105,6 +113,7 @@ function TraceCollapsibleTrigger({
       data-slot="trace-collapsible-trigger"
       className={cn(
         "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-md text-left text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring has-[[data-status=error]]:text-destructive",
+        "in-[.ui-steps]:w-full in-[.ui-steps]:gap-2",
         className,
       )}
       {...props}
@@ -131,7 +140,7 @@ function TraceCollapsibleContent({
       <div
         data-slot="trace-collapsible-content-inner"
         className={cn(
-          "mt-2 mb-1 ml-[calc(--spacing(2)-1px)] min-w-0 border-l pr-1 pl-4 leading-relaxed wrap-break-word text-muted-foreground",
+          "mt-2 mb-1 ms-[calc(--spacing(2)-1px)] in-[.ui-steps]:mt-0 in-[.ui-steps]:mb-2 in-[.ui-steps]:ms-4 in-[.ui-steps]:text-xs min-w-0 border-s pe-1 ps-4 leading-relaxed wrap-break-word text-muted-foreground",
           className,
         )}
       >
@@ -141,7 +150,18 @@ function TraceCollapsibleContent({
   )
 }
 
+function TraceRow({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="trace-row"
+      className={cn("ui-compact-row flex items-center gap-2 pe-8", className)}
+      {...props}
+    />
+  )
+}
+
 export {
+  TraceRow,
   Trace,
   TraceLine,
   TraceIcon,

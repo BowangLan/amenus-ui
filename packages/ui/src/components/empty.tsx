@@ -1,12 +1,17 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amenus/ui/lib/utils"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+function Empty({
+  className,
+  compact,
+  ...props
+}: React.ComponentProps<"div"> & { compact?: boolean }) {
   return (
     <div
       data-slot="empty"
       className={cn(
         "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border-solid p-6 text-center text-balance",
+        compact && "gap-2 p-2 [&>svg]:size-5 [&>svg]:text-icon",
         className,
       )}
       {...props}

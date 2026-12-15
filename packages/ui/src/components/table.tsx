@@ -1,12 +1,20 @@
 import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  flush,
+  ...props
+}: React.ComponentProps<"table"> & { flush?: boolean }) {
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full border-separate border-spacing-0 caption-bottom text-sm", className)}
+        className={cn(
+          "w-full border-separate border-spacing-0 caption-bottom text-sm",
+          flush && "ui-flush-table [&_th]:rounded-none [&_thead]:text-xs",
+          className,
+        )}
         {...props}
       />
     </div>
@@ -21,7 +29,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:not(:last-child)>td]:border-b", className)}
+      className={cn("[&_tr:not(:last-child)>:is(td,th)]:border-b", className)}
       {...props}
     />
   )
@@ -55,7 +63,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-(--ui-section-height) text-left align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-(--ui-section-height) text-start align-middle whitespace-nowrap in-[.ui-flush-table]:first:ps-(--card-spacing) in-[.ui-flush-table]:last:pe-(--card-spacing) [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
@@ -63,12 +71,18 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  rowHeader,
+  ...props
+}: React.ComponentProps<"td"> & { rowHeader?: boolean }) {
+  const Cell = rowHeader ? "th" : "td"
   return (
-    <td
+    <Cell
+      scope={rowHeader ? "row" : undefined}
       data-slot="table-cell"
       className={cn(
-        "h-(--ui-row-height) py-1 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-(--ui-row-height) py-1 [&:is(th)]:text-start [&:is(th)]:font-normal has-[[data-slot=table-cell-description]]:py-2.5 align-middle whitespace-nowrap in-[.ui-flush-table]:first:ps-(--card-spacing) in-[.ui-flush-table]:last:pe-(--card-spacing) [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
@@ -86,4 +100,35 @@ function TableCaption({ className, ...props }: React.ComponentProps<"caption">) 
   )
 }
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption }
+function TableCellDescription({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="table-cell-description"
+      className={cn("text-xs text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+function TableValue({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="table-value"
+      className={cn("font-medium tabular-nums", className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  TableCellDescription,
+  TableValue,
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+}

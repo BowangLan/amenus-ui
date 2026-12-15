@@ -32,12 +32,18 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   )
 }
 
-function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
+function AvatarFallback({
+  className,
+  colorIndex,
+  ...props
+}: AvatarPrimitive.Fallback.Props & { colorIndex?: number }) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center rounded-full bg-muted text-(length:--ui-avatar-text) font-medium text-foreground leading-none group-data-[size=sm]/avatar:text-(length:--ui-avatar-text-sm) group-data-[size=lg]/avatar:text-(length:--ui-avatar-text-lg)",
+        colorIndex !== undefined &&
+          ["bg-chart-1/20", "bg-chart-4/20", "bg-chart-2/20"][colorIndex % 3],
         className,
       )}
       {...props}
@@ -45,7 +51,11 @@ function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props)
   )
 }
 
-function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
+function AvatarBadge({
+  className,
+  online,
+  ...props
+}: React.ComponentProps<"span"> & { online?: boolean }) {
   return (
     <span
       data-slot="avatar-badge"
@@ -54,6 +64,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
         "group-data-[size=default]/avatar:size-2 group-data-[size=default]/avatar:[&>svg]:size-2",
         "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
+        online && "bg-(--success-solid) in-data-[slot=card]:ring-card",
         className,
       )}
       {...props}
@@ -87,4 +98,36 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
   )
 }
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarBadge }
+function AvatarButton({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      data-slot="avatar-button"
+      type="button"
+      className={cn(
+        "flex min-w-0 items-center gap-2.5 rounded-md text-start focus-visible:outline-ring",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function AvatarDetails({ name, description }: { name: string; description: string }) {
+  return (
+    <span data-slot="avatar-details" className="block min-w-0">
+      <span className="block truncate font-medium">{name}</span>
+      <span className="block truncate text-xs text-muted-foreground">{description}</span>
+    </span>
+  )
+}
+
+export {
+  AvatarButton,
+  AvatarDetails,
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarBadge,
+}

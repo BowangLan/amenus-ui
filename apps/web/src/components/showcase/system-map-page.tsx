@@ -240,12 +240,7 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
   return (
     <main className="system-map">
       <header className="ui-content-divider flex flex-wrap items-center gap-2 px-3 py-2">
-        <Button
-          iconOnly
-          variant="ghost"
-          aria-label="Back to components"
-          onClick={() => navigate("/")}
-        >
+        <Button iconOnly variant="ghost" aria-label="Back to blocks" onClick={() => navigate("/")}>
           <ArrowLeft />
         </Button>
         <h1 className="mr-auto text-sm font-semibold">System map</h1>

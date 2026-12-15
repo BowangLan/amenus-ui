@@ -4,7 +4,13 @@ A pnpm and Turborepo workspace for a shadcn component library using Base UI and 
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 
-Use the **Design system** picker to choose Linear, ChatGPT, or Notion in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
+The homepage shows interactive **Blocks**. Search by block or component name, then open **Source** to see the example, copy its TSX and visit its component previews. The sidebar lists individual components by category.
+
+To add a block, default-export a React component from `packages/ui/src/blocks/<id>.tsx` and import its primitives from `@amenus/ui/components/<name>`. The docs discover its preview and source automatically. Set its gallery position in [blocks.ts](apps/web/src/components/showcase/blocks.ts) and add a roadmap entry. The block checks in `pnpm test:systems` verify the gallery, source views and coverage of every shared component.
+
+Keep presentation in the shared components. Blocks use `className` for layout, including grid tracks, gaps, alignment and available space. Use component props for density, emphasis and state. For example, `<Item size="compact">` and `<Label variant="row">` share the same row height and touch behavior. Keep content-specific rendering such as chart shapes or an illustration in its block. Run `pnpm check:architecture` to catch common styling overrides.
+
+Use the **Design system** picker to choose Linear, ChatGPT, Notion, or Luma in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
 
 ## Develop
 

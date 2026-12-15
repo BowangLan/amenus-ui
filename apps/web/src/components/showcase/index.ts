@@ -23,6 +23,6 @@ export function getItemById(id: string): ShowcaseItem | undefined {
   return ALL_ITEMS.find((item) => item.id === id)
 }
 
-export function getCategoryLabel(category: Exclude<CategoryId, "all">): string {
+export function getCategoryLabel(category: CategoryId): string {
   return CATEGORIES.find((c) => c.id === category)?.label ?? category
 }

@@ -4,7 +4,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants } from "@amenus/ui/lib/foundation"
+import { actionMenuItemVariants, controlLayout } from "@amenus/ui/lib/foundation"
 
 import {
   DropdownMenu,
@@ -45,12 +45,25 @@ function MenubarPortal({ ...props }: React.ComponentProps<typeof DropdownMenuPor
   return <DropdownMenuPortal data-slot="menubar-portal" {...props} />
 }
 
-function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof DropdownMenuTrigger>) {
+function MenubarTrigger({
+  className,
+  iconOnly,
+  size,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuTrigger> & {
+  size?: "sm" | "default"
+  iconOnly?: boolean
+}) {
   return (
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
         "ui-toolbar-item flex items-center font-medium select-none hover:bg-accent aria-expanded:bg-accent",
+        iconOnly && [
+          controlLayout.iconOnly.true,
+          "shrink-0 justify-center rounded-(--ui-control-radius)",
+        ],
+        size === "sm" && "ui-control-sm text-muted-foreground [&>svg]:size-(--ui-icon-sm)",
         className,
       )}
       {...props}

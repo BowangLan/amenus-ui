@@ -33,13 +33,18 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  bordered,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.List.Props & { bordered?: boolean } & VariantProps<typeof tabsListVariants>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(
+        tabsListVariants({ variant }),
+        bordered && "w-full justify-start border-b pb-1",
+        className,
+      )}
       {...props}
     />
   )

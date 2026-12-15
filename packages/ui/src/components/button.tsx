@@ -43,4 +43,75 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+function InlineButton({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      data-slot="inline-button"
+      className={cn(
+        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function PickerButton({
+  placeholder,
+  children,
+  className,
+  ...props
+}: React.ComponentProps<typeof Button> & { placeholder?: string }) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      radiusRole="picker"
+      className={cn("w-full justify-start font-normal [&>svg]:text-muted-foreground", className)}
+      {...props}
+    >
+      {children}
+      {placeholder && <span className="text-muted-foreground">{placeholder}</span>}
+    </Button>
+  )
+}
+
+// Choose the higher-contrast foreground from the swatch itself, independent of its order.
+function swatchForeground(hex: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return "currentColor"
+  function channel(start: number) {
+    const c = Number.parseInt(hex.slice(start, start + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+  return luminance > 0.179 ? "#000" : "#fff"
+}
+
+function SwatchButton({
+  color,
+  children,
+  className,
+  style,
+  ...props
+}: React.ComponentProps<"button"> & { color: string }) {
+  return (
+    <button
+      type="button"
+      data-slot="swatch-button"
+      className={cn(
+        "flex flex-1 cursor-(--ui-cursor) flex-col items-center justify-between py-3 select-none focus-visible:outline-2 focus-visible:-outline-offset-4 [&>svg]:size-4 [&>svg]:opacity-0 [&>svg]:motion-safe:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100",
+        className,
+      )}
+      style={{ backgroundColor: color, color: swatchForeground(color), ...style }}
+      {...props}
+    >
+      {children}
+      <span className="rotate-180 font-mono text-xs font-medium [writing-mode:vertical-rl]">
+        {color}
+      </span>
+    </button>
+  )
+}
+
+export { SwatchButton, PickerButton, InlineButton, Button, buttonVariants }

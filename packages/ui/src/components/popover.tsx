@@ -13,13 +13,16 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
 
 function PopoverContent({
   className,
+  flush,
   align = "center",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
   ...props
-}: PopoverPrimitive.Popup.Props &
-  Pick<PopoverPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+}: PopoverPrimitive.Popup.Props & { flush?: boolean } & Pick<
+    PopoverPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -34,6 +37,7 @@ function PopoverContent({
           className={cn(
             overlayVariants({ surface: "popover" }),
             "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 p-2.5 text-sm outline-hidden",
+            flush && "w-auto p-0",
             className,
           )}
           {...props}

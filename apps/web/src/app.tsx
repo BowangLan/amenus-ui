@@ -4,6 +4,7 @@ import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
 import { ComponentDetailPage } from "./components/showcase/component-detail-page"
 import { HomePage } from "./components/showcase/home-page"
+import { blocks } from "./components/showcase/blocks"
 import { getItemById } from "./components/showcase/index"
 
 const SystemMapPage = lazy(() => import("./components/showcase/system-map-page"))
@@ -66,10 +67,11 @@ export function App() {
           />
         ) : (
           <HomePage
+            block={blocks.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
             onMap={() => navigate("/system-map")}
             dark={dark}
             onToggleTheme={toggleTheme}
-            onSelectComponent={(id) => navigate(`/components/${id}`)}
+            navigate={navigate}
           />
         )}
       </Toaster>

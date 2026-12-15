@@ -12,12 +12,17 @@ import {
 import { InputGroup, InputGroupAddon } from "@amenus/ui/components/input-group"
 import { SearchIcon, CheckIcon } from "lucide-react"
 
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+function Command({
+  className,
+  inline,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive> & { inline?: boolean }) {
   return (
     <CommandPrimitive
       data-slot="command"
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-(--ui-popup-radius) bg-popover p-(--ui-menu-padding) text-popover-foreground",
+        inline && "ui-inline-command h-auto border focus-within:ring-2 focus-within:ring-ring/50",
         className,
       )}
       {...props}
@@ -86,7 +91,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        "no-scrollbar in-[.ui-inline-command]:mt-1 in-[.ui-inline-command]:scroll-py-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
         className,
       )}
       {...props}
@@ -101,7 +106,10 @@ function CommandEmpty({
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn("py-6 text-center text-sm", className)}
+      className={cn(
+        "py-6 text-center text-sm in-[.ui-inline-command]:grid in-[.ui-inline-command]:h-full in-[.ui-inline-command]:place-content-center in-[.ui-inline-command]:gap-1",
+        className,
+      )}
       {...props}
     />
   )
@@ -145,7 +153,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[selected=true]:text-foreground data-[checked=true]:font-medium has-[[data-slot=command-label]]:min-h-11 has-[[data-slot=command-label]]:gap-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-selected:*:[svg]:text-foreground",
         className,
       )}
       {...props}
@@ -169,7 +177,36 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   )
 }
 
+function CommandLabel({
+  icon,
+  children,
+  description,
+}: {
+  icon?: React.ReactNode
+  children: React.ReactNode
+  description?: React.ReactNode
+}) {
+  return (
+    <>
+      {icon && (
+        <span aria-hidden="true" className="text-lg">
+          {icon}
+        </span>
+      )}
+      <span data-slot="command-label" className="grid min-w-0 leading-5">
+        <span className="truncate">{children}</span>
+        {description && (
+          <span className="truncate text-xs leading-4 font-normal text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </span>
+    </>
+  )
+}
+
 export {
+  CommandLabel,
   Command,
   CommandDialog,
   CommandInput,

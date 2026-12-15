@@ -315,7 +315,7 @@ async function checkMenu(page, id, system, expectStyle) {
 
 export async function checkCatalog(page, origin, expectStyle) {
   await page.goto(origin)
-  const links = page.locator('main a[href^="/components/"]')
+  const links = page.locator('nav[aria-label="Components"] a[href^="/components/"]')
   await links.first().waitFor()
   const routes = await links.evaluateAll((rows) => rows.map((row) => row.pathname))
   const stage = page.locator('[aria-label="Live component stage"]')

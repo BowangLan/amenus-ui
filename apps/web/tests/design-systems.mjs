@@ -1,3 +1,4 @@
+import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { chromium } from "playwright-core"
@@ -72,12 +73,14 @@ try {
   const settle = async (target = page) => {
     await target.evaluate(async () => {
       document.body.getBoundingClientRect()
-      await Promise.allSettled(
-        document
-          .getAnimations()
-          .filter((animation) => animation instanceof CSSTransition)
-          .map((animation) => animation.finished),
-      )
+      // Chrome can defer the finished promise for offscreen message content
+      // even when its transition has ended. Read the animation state each frame.
+      const transitions = document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+      while (transitions.some((animation) => animation.playState === "running")) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      }
     })
   }
   const choose = async (system, target = page) => {
@@ -197,7 +200,7 @@ try {
   }
 
   const expectLinearCatalog = async (target, width, darkBorder, lightBorder) => {
-    const row = 'main a[data-slot="item"]'
+    const row = 'main label[data-slot="item"]'
     await expectSidebarRows(target, sidebarRows.linear)
     for (const [mode, border, hover] of [
       ["dark", darkBorder, "lch(9.345 0.85 272)"],
@@ -226,7 +229,7 @@ try {
       const geometry = { height: "28px", borderRadius: "8px", borderWidth: width }
       await expectStyle(searchGroup, geometry, target)
       await expectStyle(
-        "header fieldset .ui-button",
+        "[data-slot=sidebar-header] fieldset .ui-button",
         { ...geometry, paddingInline: "10px" },
         target,
       )
@@ -471,14 +474,15 @@ try {
     const dense = await docsPage(retina, 2)
     await dense.goto(origin)
     await expectLinearCatalog(dense, "0.5px", "lch(13.08 1.48 272)", "lch(89.84 0 282)")
-    // Linear's first list row is a section heading. The next three are issues.
-    await compareArchive(
-      dense,
-      process.env.LINEAR_MHTML,
-      "main [data-list-row]",
-      "main section:first-of-type :is(h2 button, a[data-slot=item])",
-      4,
-    )
+    // Compare Linear's issue heading and first issue with their full-size counterparts.
+    await dense.goto(origin + "/components/tabs")
+    const issueRows = '[data-slot="tabs-content"]:visible > *'
+    assert.deepEqual(await rowGeometry(dense.locator(issueRows), 2), [
+      { top: 0, height: 36 },
+      { top: 38, height: 44 },
+    ])
+    await compareArchive(dense, process.env.LINEAR_MHTML, "main [data-list-row]", issueRows, 2)
+    await dense.goto(origin)
     await choose("notion", dense)
     await expectSidebarRows(dense, sidebarRows.notion)
     await expectStyle('[data-slot="sidebar-container"]', { width: "270px" }, dense)
@@ -507,8 +511,8 @@ try {
       )
       await expectNotionFeedback(dense, dark, [
         [inactiveItem, false],
-        ["header fieldset .ui-ghost", false],
-        ["header fieldset .ui-soft", true],
+        ["[data-slot=sidebar-header] fieldset .ui-ghost", false],
+        ["[data-slot=sidebar-header] fieldset .ui-soft", true],
       ])
       await dense.getByLabel(dark ? "Switch to light mode" : "Switch to dark mode").click()
       await settle(dense)
@@ -639,7 +643,8 @@ try {
     fontSize: "13px",
     fontWeight: "500",
   })
-  const sidebarIcons = '[data-slot="sidebar-menu-button"] > svg:first-child'
+  const sidebarIcons =
+    'nav[aria-label=Components] [data-slot="sidebar-menu-button"] > svg:first-child'
   await expectStyle(sidebarIcons, { width: "14px", strokeWidth: "2px" })
   await expectStyle('[data-slot="sidebar-menu-button"][aria-pressed="true"] > span', {
     color: "rgb(255, 255, 255)",
@@ -648,23 +653,22 @@ try {
   await expectStyle(inactiveItem + " > span", { color: "rgb(255, 255, 255)" })
   await expectStyle(inactiveItem + " > svg", { color: "rgb(255, 255, 255)" })
   await expectStyle("main h2 button", { height: "36px" })
-  await expectStyle("main a", { height: "44px" })
   assert.deepEqual(
     await rowGeometry(
-      page.locator("main section:first-of-type :is(h2 button, a[data-slot=item])"),
+      page.locator('article[aria-label="Launch checklist"] :is(h2 button, [data-slot=item])'),
       4,
     ),
     [
       { top: 0, height: 36 },
-      { top: 38, height: 44 },
-      { top: 82, height: 44 },
-      { top: 126, height: 44 },
+      { top: 38, height: 28 },
+      { top: 66, height: 28 },
+      { top: 94, height: 28 },
     ],
   )
   await expectControlRow(catalogControls, 28)
   await expectStyle("main header > div", { height: "44px" })
   await expectStyle("header [type=search]", { lineHeight: "19.5px" })
-  const search = page.getByRole("searchbox", { name: "Search components" })
+  const search = page.getByRole("searchbox", { name: "Search blocks" })
   await search.focus()
   assert.match(await search.evaluate((el) => getComputedStyle(el.parentElement).boxShadow), /inset/)
   // Other toolbar actions may sit between the search field and the picker.
@@ -680,7 +684,10 @@ try {
   await expectStyle("main header > div", { height: "52px" })
   await expectStyle("header [type=search]", { lineHeight: "21px" })
   await expectStyle(searchGroup, { borderRadius: "8px" })
-  await expectStyle("header fieldset .ui-button", { borderRadius: "8px", paddingInline: "12px" })
+  await expectStyle("[data-slot=sidebar-header] fieldset .ui-button", {
+    borderRadius: "8px",
+    paddingInline: "12px",
+  })
   await expectStyle("header select", { borderRadius: "8px", paddingInline: "12px 36px" })
   await expectStyle("header .ui-control-icon svg", { width: "20px" })
   await expectStyle("main", { borderTopWidth: "0px", boxShadow: "none" })
@@ -688,9 +695,9 @@ try {
     borderBottomWidth: "1px",
     borderBottomColor: "rgba(255, 255, 255, 0.15)",
   })
-  await page.locator("main a").first().hover()
+  await page.locator("main label[data-slot=item]").first().hover()
   await settle()
-  await expectStyle("main a", { backgroundColor: "rgba(255, 255, 255, 0.1)" })
+  await expectStyle("main label[data-slot=item]", { backgroundColor: "rgba(255, 255, 255, 0.1)" })
   await expectStyle('[data-slot="sidebar-container"]', { width: "340px" })
   const sidebarColor = await page
     .locator('[data-slot="sidebar-container"]')
@@ -897,7 +904,7 @@ try {
   await page.goto(origin)
   await choose("chatgpt")
   const headerSearchIdle = await boxShadowOf(searchGroup)
-  await page.getByRole("searchbox", { name: "Search components" }).focus()
+  await page.getByRole("searchbox", { name: "Search blocks" }).focus()
   const headerSearchFocus = await boxShadowOf(searchGroup)
   assert.match(headerSearchFocus, /0px 0px 0px 1px inset/)
   assert.notEqual(headerSearchFocus, headerSearchIdle)
@@ -1066,6 +1073,7 @@ try {
 
   await checkCatalog(page, origin, expectStyle)
   await checkSystemMap(page, origin)
+  await checkBlocks(page, origin)
 
   // An application can introduce a third profile without a React branch.
   const openTestProfile = async (id) => {

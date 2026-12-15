@@ -90,6 +90,7 @@ function SidebarProvider({
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
       if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         toggleSidebar()
@@ -621,13 +622,18 @@ function SidebarMenuSkeleton({
   )
 }
 
-function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
+function SidebarMenuSub({
+  className,
+  compact,
+  ...props
+}: React.ComponentProps<"ul"> & { compact?: boolean }) {
   return (
     <ul
       data-slot="sidebar-menu-sub"
       data-sidebar="menu-sub"
       className={cn(
         "mx-3.5 flex min-w-0 translate-x-px flex-col gap-(--ui-sidebar-gap) border-s border-sidebar-border px-2.5 py-0.5 group-data-[collapsible=icon]:hidden",
+        compact && "mx-0 ms-4 mt-(--ui-sidebar-gap) translate-x-0 px-0 ps-1 py-0",
         className,
       )}
       {...props}
@@ -678,7 +684,18 @@ function SidebarMenuSubButton({
   })
 }
 
+function SidebarTitle({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="sidebar-title"
+      className={cn("ps-(--ui-sidebar-start) text-base font-semibold tracking-tight", className)}
+      {...props}
+    />
+  )
+}
+
 export {
+  SidebarTitle,
   Sidebar,
   SidebarContent,
   SidebarFooter,

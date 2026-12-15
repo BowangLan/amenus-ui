@@ -111,7 +111,18 @@ function SheetDescription({ className, ...props }: SheetPrimitive.Description.Pr
   )
 }
 
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      className={cn("grid min-w-0 gap-5 px-4 pb-4", className)}
+      {...props}
+    />
+  )
+}
+
 export {
+  SheetBody,
   Sheet,
   SheetTrigger,
   SheetClose,

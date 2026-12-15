@@ -257,6 +257,29 @@ function checkProfileTestParity() {
   }
 }
 
+// Blocks compose components. Keep control geometry and interaction states in
+// the primitives so a profile or pointer change reaches every use of a role.
+function checkBlockStyles() {
+  const blocksDir = join(rootDir, "packages/ui/src/blocks")
+  const componentStyle =
+    /(?:^|:)(?:ui-|pointer-(?:fine|coarse):|(?:dark|hover|focus-visible|active|disabled):|(?:size|p[xysetblr]?|rounded|bg|font|border|ring|shadow)(?:-|$)|text-(?!start$|end$|center$|left$|right$))/
+  for (const filename of readdirSync(blocksDir).filter((name) => name.endsWith(".tsx"))) {
+    const source = readFileSync(join(blocksDir, filename), "utf8")
+    for (const [, value] of source.matchAll(/\b(?:className|\w+ClassName)=["']([^"']+)["']/g)) {
+      const styles = value.split(/\s+/).filter((token) => componentStyle.test(token))
+      if (styles.length) {
+        fail(
+          "block-style",
+          filename +
+            " should delegate these utilities to a component or recipe: " +
+            styles.join(" "),
+        )
+      }
+    }
+  }
+}
+
+checkBlockStyles()
 checkCnMerge()
 checkLayerIsolation()
 checkComponentBypasses()

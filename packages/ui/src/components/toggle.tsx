@@ -9,7 +9,13 @@ const toggleVariants = cva(
     variants: {
       ...controlLayout,
       intent: intents,
-      variant: { default: "", outline: "ui-toggle-outline" },
+      variant: {
+        default: "",
+        outline: "ui-toggle-outline",
+        favorite:
+          "text-muted-foreground aria-pressed:text-destructive aria-pressed:[&_svg]:fill-current",
+        star: "text-icon aria-pressed:text-(--warning) aria-pressed:[&_svg]:fill-current",
+      },
     },
     defaultVariants: {
       variant: "default",

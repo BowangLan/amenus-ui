@@ -16,6 +16,29 @@
   .ui-content-divider {
     border-bottom: var(--ui-content-border-width) solid var(--ui-content-border);
   }
+  /* Only consecutive bubbles or attachments join, on the sender's side. */
+  .ui-message-group {
+    & > [data-slot="attachment"] {
+      --ui-bubble-radius: var(--radius-xl);
+      @apply rounded-xl;
+    }
+    & > :is(.ui-bubble, [data-slot="attachment"]) {
+      &:has(+ :is(.ui-bubble, [data-slot="attachment"])) {
+        --join-bottom: var(--radius-sm);
+      }
+      & + :is(.ui-bubble, [data-slot="attachment"]) {
+        --join-top: var(--radius-sm);
+      }
+    }
+    [data-align="start"] > & :is(.ui-bubble-content, [data-slot="attachment"]) {
+      border-start-start-radius: var(--join-top, var(--ui-bubble-radius));
+      border-end-start-radius: var(--join-bottom, var(--ui-bubble-radius));
+    }
+    [data-align="end"] > & :is(.ui-bubble-content, [data-slot="attachment"]) {
+      border-start-end-radius: var(--join-top, var(--ui-bubble-radius));
+      border-end-end-radius: var(--join-bottom, var(--ui-bubble-radius));
+    }
+  }
   .ui-card {
     @apply rounded-xl bg-card text-card-foreground ring-1 ring-border;
   }
@@ -31,10 +54,29 @@
     @apply px-2 first:ps-4 last:pe-4;
   }
 
+  /* A single-line control may grow for wrapped labels. The whole label is
+     clickable, so nested controls need no hit slop across adjacent rows. */
+  :where([data-slot="accordion-trigger"]) {
+    min-height: --spacing(9);
+  }
+  .ui-steps [data-slot="trace-collapsible-trigger"],
+  [data-slot="accordion"][data-compact] [data-slot="accordion-trigger"],
+  .ui-compact-row {
+    min-height: var(--ui-menu-row);
+    padding-inline: --spacing(2);
+    @media (pointer: coarse) {
+      min-height: max(var(--ui-menu-row), --spacing(9));
+    }
+    &:is(label) > :is([data-slot="checkbox"], [data-slot="switch"])::after {
+      inset-block: 0;
+    }
+  }
+
   .ui-item-muted {
     @apply bg-muted/50;
   }
   .ui-item:where(a[href], button, [role="button"], [role="link"]),
+  .ui-steps [data-slot="trace-collapsible-trigger"],
   .ui-interactive-row {
     transition: background-color var(--ui-row-hover-duration);
     &:not(:disabled, [aria-disabled="true"]) {
@@ -472,10 +514,11 @@
     max-width: var(--ui-message-width);
   }
   .ui-bubble-content {
+    --ui-bubble-radius: 12px;
     width: fit-content;
     padding: 8px 12px;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: var(--ui-bubble-radius);
   }
   .ui-outgoing > .ui-bubble-content {
     color: var(--ui-message-fg);

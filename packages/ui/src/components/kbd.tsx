@@ -23,4 +23,17 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Kbd, KbdGroup }
+function KbdHint({ className, ...props }: React.ComponentProps<"p">) {
+  return (
+    <p
+      data-slot="kbd-hint"
+      className={cn(
+        "flex items-center justify-center gap-1 text-xs text-muted-foreground pointer-coarse:hidden",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export { KbdHint, Kbd, KbdGroup }
