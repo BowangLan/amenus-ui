@@ -133,6 +133,7 @@ try {
   // ChatGPT project/chat tops were 300, 337, 374. Its top shortcuts use a
   // different height. Linear link tops were 58, 87, 116.
   const sidebarRows = {
+    cult: { height: 28, step: 30 },
     chatgpt: { height: 36, step: 37 },
     linear: { height: 28, step: 29 },
     notion: { height: 30, step: 31 },
@@ -767,6 +768,7 @@ try {
   for (const [system, regular, compact] of [
     ["linear", 28, 24],
     ["notion", 28, 24],
+    ["cult", 36, 32],
     ["chatgpt", 36, 32],
   ]) {
     await choose(system)
@@ -1035,6 +1037,28 @@ try {
     `${stage}[role="switch"][aria-checked="true"] [data-slot="switch-thumb"]`,
   )
   assert.notEqual(lumaThumbBg, "rgb(255, 255, 255)")
+
+  // Cult UI actions invert the page colors in both schemes.
+  for (const dark of [false, true]) {
+    await openPreview(page, "cult", "button", dark)
+    const ink = dark ? "rgb(238, 238, 238)" : "rgb(23, 23, 23)"
+    const surface = dark ? "rgb(10, 10, 10)" : "rgb(255, 255, 255)"
+    await expectStyle("body", { backgroundColor: surface, color: ink })
+    await expectStyle(stage + ".ui-button.ui-solid.ui-control-lg", {
+      backgroundColor: ink,
+      color: surface,
+      fontSize: "16px",
+      height: "48px",
+      paddingInline: "24px",
+      gap: "8px",
+      borderRadius: "9999px",
+    })
+    assert.ok(
+      await page.evaluate(
+        async () => (await document.fonts.load('500 14px "Geist Variable"')).length > 0,
+      ),
+    )
+  }
 
   // 7. Linear dark --primary-active distinct from light
   await openPreview(page, "linear", "button", false)

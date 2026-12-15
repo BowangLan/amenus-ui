@@ -64,6 +64,11 @@
           "path": "packages/ui/src/styles/profiles/luma.css",
           "type": "registry:file",
           "target": "styles/amenus/profiles/luma.css"
+        },
+        {
+          "path": "packages/ui/src/styles/profiles/cult.css",
+          "type": "registry:file",
+          "target": "styles/amenus/profiles/cult.css"
         }
       ]
     },

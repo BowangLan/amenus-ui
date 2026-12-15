@@ -10,7 +10,7 @@ To add a block, default-export a React component from `packages/ui/src/blocks/<i
 
 Keep presentation in the shared components. Blocks use `className` for layout, including grid tracks, gaps, alignment and available space. Use component props for density, emphasis and state. For example, `<Item size="compact">` and `<Label variant="row">` share the same row height and touch behavior. Keep content-specific rendering such as chart shapes or an illustration in its block. Run `pnpm check:architecture` to catch common styling overrides.
 
-Use the **Design system** picker to choose Linear, ChatGPT, Notion, or Luma in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
+Use the **Design system** picker to choose Linear, ChatGPT, Notion, Luma, or Cult UI in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
 
 ## Develop
 

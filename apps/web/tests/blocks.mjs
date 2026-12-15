@@ -23,7 +23,7 @@ export async function checkBlocks(page, origin) {
   const editor = page.getByRole("article", { name: "Note editor" })
   const note = editor.getByRole("textbox")
   const picker = page.getByLabel("Design system", { exact: true })
-  for (const system of ["linear", "notion", "luma", "chatgpt"]) {
+  for (const system of ["linear", "notion", "luma", "cult", "chatgpt"]) {
     await picker.selectOption(system)
     const large = system === "chatgpt" || system === "luma"
     assert.deepEqual(
@@ -114,7 +114,7 @@ export async function checkBlocks(page, origin) {
           fields[1],
           `${system} date and amount fields, ${mode} at ${width}px`,
         )
-        const compactHeight = { linear: 28, notion: 30, luma: 32, chatgpt: 36 }[system]
+        const compactHeight = { linear: 28, notion: 30, luma: 32, cult: 32, chatgpt: 36 }[system]
         const rows = page.locator(
           [
             'article[aria-label="Build monitor"] [data-slot=trace] > *',

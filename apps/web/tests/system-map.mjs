@@ -25,6 +25,10 @@ export async function checkSystemMap(page, origin) {
     (await page.locator(".map-wires path").last().getAttribute("d")).split("M").length,
     4,
   )
+  await page.getByLabel("Design system", { exact: true }).selectOption("cult")
+  await active("--primary")
+  const dark = await page.locator("html").evaluate((root) => root.classList.contains("dark"))
+  assert.match(await node("--primary").innerText(), dark ? /#eee/ : /#171717/)
   await page.getByLabel("Design system", { exact: true }).selectOption("notion")
   await active("--primary")
   assert.match(await node("--primary").innerText(), /#2783de/i)

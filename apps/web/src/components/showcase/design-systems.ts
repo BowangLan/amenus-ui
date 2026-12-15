@@ -1,4 +1,10 @@
-export const systems = { linear: "Linear", chatgpt: "ChatGPT", notion: "Notion", luma: "Luma" }
+export const systems = {
+  linear: "Linear",
+  chatgpt: "ChatGPT",
+  notion: "Notion",
+  luma: "Luma",
+  cult: "Cult UI",
+}
 const storageKey = "amenus.designSystem"
 
 export function restoreDesignSystem() {

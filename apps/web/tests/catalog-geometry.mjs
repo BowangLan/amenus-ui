@@ -6,6 +6,7 @@ const sizes = {
   linear: { xs: 20, sm: 24, default: 28, lg: 32 },
   notion: { xs: 20, sm: 24, default: 28, lg: 32 },
   chatgpt: { xs: 24, sm: 32, default: 36, lg: 40 },
+  cult: { xs: 28, sm: 32, default: 36, lg: 48 },
   luma: { xs: 24, sm: 30, default: 38, lg: 44 },
 }
 
@@ -74,14 +75,18 @@ const corners = {
   linear: { action: "9999px", picker: "8px", field: "8px" },
   notion: { action: "6px", picker: "6px", field: "6px" },
   chatgpt: { action: "8px", picker: "8px", field: "8px" },
+  cult: { action: "9999px", picker: "10px", field: "10px" },
   luma: { action: "9999px", picker: "8px", field: "8px" },
 }
+
+const usesPillNavigation = (system) => system === "luma" || system === "cult"
 
 function defaultControl(system, role = "picker") {
   const metrics = {
     linear: { paddingInline: "10px", borderWidth: "1px", fontSize: "12px", lineHeight: "normal" },
     chatgpt: { paddingInline: "12px", borderWidth: "0px", fontSize: "14px", lineHeight: "14px" },
     notion: { paddingInline: "8px", borderWidth: "1px", fontSize: "14px", lineHeight: "16.8px" },
+    cult: { paddingInline: "16px", borderWidth: "1px", fontSize: "14px", lineHeight: "20px" },
     luma: {
       paddingInline: "14px",
       gap: "8px",
@@ -100,13 +105,15 @@ function defaultControl(system, role = "picker") {
 }
 
 async function checkNavigation(page, id, system, check) {
-  const luma = system === "luma"
-  const standard = defaultControl(system, luma ? "action" : "picker")
-  const toolbarItem = { ...standard, ...((system === "notion" || luma) && { borderWidth: "0px" }) }
+  const pill = usesPillNavigation(system)
+  const standard = defaultControl(system, pill ? "action" : "picker")
+  const toolbarItem = { ...standard, ...((system === "notion" || pill) && { borderWidth: "0px" }) }
   const ghostAction = { ...standard, ...(system === "notion" && { borderWidth: "0px" }) }
   const icon = { ...ghostAction, paddingInline: "0px", width: standard.height }
   const ellipsis = { ...toolbarItem, paddingInline: "0px", width: standard.height }
-  const glyph = { width: { linear: "14px", notion: "16px", chatgpt: "18px", luma: "16px" }[system] }
+  const glyph = {
+    width: { linear: "14px", notion: "16px", chatgpt: "18px", cult: "16px", luma: "16px" }[system],
+  }
   if (id === "menubar") await check("[data-slot=menubar-trigger]", toolbarItem)
   if (id === "navigation-menu") {
     const trigger = "[data-slot=navigation-menu-trigger]"
@@ -146,7 +153,7 @@ async function checkNavigation(page, id, system, check) {
 
 async function checkJoinedControls(page, id, system, check) {
   const group = id === "button-group" ? '[aria-label="Export format"]' : '[aria-label="Time range"]'
-  const standard = defaultControl(system, system === "luma" ? "action" : "picker")
+  const standard = defaultControl(system, usesPillNavigation(system) ? "action" : "picker")
   const radius = standard.borderRadius
   await check(group + " > :first-child", {
     ...standard,
@@ -177,11 +184,12 @@ async function checkFields(system, expectStyle) {
     const chat = system === "chatgpt"
     const linear = system === "linear"
     const notion = system === "notion"
-    const luma = system === "luma"
+    const pill = usesPillNavigation(system)
     const radius = {
       linear: size === "sm" ? "6px" : "8px",
       chatgpt: compact ? "4px" : "8px",
       notion: compact ? "4px" : large ? "8px" : "6px",
+      cult: "10px",
       luma: "8px",
     }[system]
     const gutter = regular
@@ -190,9 +198,17 @@ async function checkFields(system, expectStyle) {
           linear: "12px",
           chatgpt: compact ? "8px" : large ? "14px" : "12px",
           notion: compact ? "6px" : large ? "10px" : "8px",
+          cult: large ? "16px" : "12px",
           luma: compact ? "8px" : large ? "18px" : "10px",
         }[system]
-    const pickerFont = linear ? "13px" : compact ? "12px" : luma && large ? "18px" : "14px"
+    const pickerFont =
+      linear || (compact && system === "cult")
+        ? "13px"
+        : compact
+          ? "12px"
+          : system === "luma" && large
+            ? "18px"
+            : "14px"
     const font = chat && large ? "16px" : pickerFont
     const invite = `input[aria-label="Invite email (${size})"]`
     const group = `.ui-field-group:has([aria-label="Username (${size})"])`
@@ -209,7 +225,7 @@ async function checkFields(system, expectStyle) {
         ? { ...defaultControl(system, "action"), ...(notion && { borderWidth: "0px" }) }
         : {
             ...box,
-            borderRadius: linear || luma ? corners[system].action : radius,
+            borderRadius: linear || pill ? corners[system].action : radius,
             ...(chat && { paddingInline: gutter, fontSize: compact ? "12px" : "14px" }),
           },
     )
@@ -227,6 +243,7 @@ async function checkFields(system, expectStyle) {
       linear: "10px",
       chatgpt: compact ? "16px" : "18px",
       notion: compact ? "14px" : "16px",
+      cult: "16px",
       luma: "16px",
     }[system]
     await expectStyle(`[aria-label="Team (${size})"] + svg`, { width: chevron })
@@ -238,7 +255,9 @@ async function checkFields(system, expectStyle) {
         // A native select reserves the trailing icon and gap inside its padding.
         paddingInline:
           standard.paddingInline +
-          { linear: " 26px", chatgpt: " 36px", notion: " 30px", luma: " 38px" }[system],
+          { linear: " 26px", chatgpt: " 36px", notion: " 30px", cult: " 38px", luma: " 38px" }[
+            system
+          ],
       })
       continue
     }
@@ -280,6 +299,7 @@ async function checkMenu(page, id, system, expectStyle) {
       linear: isAction ? action : option,
       chatgpt: { height: "36px", borderRadius: "12px", paddingInlineStart: "10px", gap: "6px" },
       notion: { ...option, height: "30px" },
+      cult: { ...option, height: "32px" },
       luma: { height: "32px", borderRadius: "4px", paddingInlineStart: "8px", gap: "8px" },
     }[system],
   )
@@ -306,7 +326,13 @@ async function checkMenu(page, id, system, expectStyle) {
     await expectStyle(".ui-menu-item > svg", { width: "16px" })
     await expectStyle("[role=menuitemcheckbox] svg", { width: "16px" })
     await expectStyle(".ui-menu-divider", {
-      margin: { linear: "0px", chatgpt: "8px", notion: "4px 0px", luma: "4px 0px" }[system],
+      margin: {
+        linear: "0px",
+        chatgpt: "8px",
+        notion: "4px 0px",
+        cult: "4px 0px",
+        luma: "4px 0px",
+      }[system],
     })
   }
   if (trigger) {
@@ -335,7 +361,7 @@ export async function checkCatalog(page, origin, expectStyle) {
       try {
         const chat = system === "chatgpt"
         const notion = system === "notion"
-        const luma = system === "luma"
+        const pill = usesPillNavigation(system)
         assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
         if (["menubar", "navigation-menu", "pagination", "calendar"].includes(id))
           await checkNavigation(page, id, system, check)
@@ -364,7 +390,7 @@ export async function checkCatalog(page, origin, expectStyle) {
         }
         if (id === "dropdown-menu" || id === "popover") {
           await check(`[data-slot=${id}-trigger]`, {
-            borderRadius: luma ? corners[system].action : corners[system].picker,
+            borderRadius: pill ? corners[system].action : corners[system].picker,
           })
         }
         if (id === "combobox") {
@@ -373,7 +399,9 @@ export async function checkCatalog(page, origin, expectStyle) {
           const trigger = '[data-slot=combobox-trigger][aria-label="Framework"]'
           await check(trigger, defaultControl(system))
           await check(trigger + " svg", {
-            width: { linear: "10px", chatgpt: "18px", notion: "16px", luma: "16px" }[system],
+            width: { linear: "10px", chatgpt: "18px", notion: "16px", cult: "16px", luma: "16px" }[
+              system
+            ],
           })
           if (system === "linear")
             await expectStyle(trigger, { borderRadius: corners[system].picker }, page, "::after")
@@ -389,18 +417,18 @@ export async function checkCatalog(page, origin, expectStyle) {
         if (id === "input") await checkFields(system, check)
         if (id === "toggle") {
           await check('[aria-label="Default toggle"]', {
-            ...defaultControl(system, luma ? "action" : "picker"),
-            ...((notion || luma) && { borderWidth: "0px" }),
+            ...defaultControl(system, pill ? "action" : "picker"),
+            ...((notion || pill) && { borderWidth: "0px" }),
           })
           await check(
             '[aria-label="Outline toggle"]',
-            defaultControl(system, luma ? "action" : "picker"),
+            defaultControl(system, pill ? "action" : "picker"),
           )
         }
         if (id === "tabs") {
           await check("[data-slot=tabs-list][data-variant=default] .ui-tab", {
             ...defaultControl(system),
-            ...((notion || luma) && { borderRadius: "9999px", borderWidth: "0px" }),
+            ...((notion || pill) && { borderRadius: "9999px", borderWidth: "0px" }),
           })
         }
         if (id === "select") {
@@ -414,7 +442,7 @@ export async function checkCatalog(page, origin, expectStyle) {
             )
           }
         }
-        const large = chat || luma
+        const large = chat || system === "luma"
         const section = large ? "20px" : "16px"
         const group = large ? "16px" : "12px"
         const inline = large ? "10px" : "8px"
@@ -448,7 +476,7 @@ export async function checkCatalog(page, origin, expectStyle) {
             width: chat ? "450px" : "384px",
             padding: section,
             gap: section,
-            borderRadius: chat || luma ? "16px" : "12px",
+            borderRadius: chat || pill ? "16px" : "12px",
           })
           await page.keyboard.press("Escape")
           await page.locator(".ui-dialog").first().waitFor({ state: "hidden" })
@@ -469,6 +497,7 @@ export async function checkCatalog(page, origin, expectStyle) {
               linear: { height: "24px", gap: "6px", paddingInline: "8px" },
               chatgpt: { height: "22px", gap: "4px", borderRadius: "2px", paddingInline: "6px" },
               notion: { height: "20px", gap: "4px", borderRadius: "4px", paddingInline: "6px" },
+              cult: { height: "24px", gap: "6px", borderRadius: "9999px", paddingInline: "8px" },
               luma: { height: "24px", gap: "6px", borderRadius: "9999px", paddingInline: "8px" },
             }[system],
           )
@@ -489,6 +518,11 @@ export async function checkCatalog(page, origin, expectStyle) {
               [18, 9],
               [24, 11],
               [32, 13],
+            ],
+            cult: [
+              [18, 9],
+              [24, 11],
+              [32, 14],
             ],
             luma: [
               [18, 9],

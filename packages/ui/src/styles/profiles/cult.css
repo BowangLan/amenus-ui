@@ -1,0 +1,213 @@
+/* 1. Palette & elevation from www.cult-ui.com and /docs/components/dynamic-island. */
+@layer base {
+  [data-design-system="cult"] {
+    --background: light-dark(#fff, #0a0a0a);
+    --foreground: light-dark(#171717, #eee);
+    --card: light-dark(#fff, #171717);
+    --card-foreground: light-dark(#0a0a0a, #fafafa);
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
+    --primary: var(--foreground);
+    --primary-foreground: light-dark(#fafafa, #171717);
+    --primary-hover: color-mix(in oklab, var(--primary) 90%, transparent);
+    --primary-active: var(--primary-hover);
+    --secondary: light-dark(#f5f5f5, #262626);
+    --secondary-foreground: light-dark(#171717, #fafafa);
+    --muted: light-dark(#f5f5f5, #1e1e1e);
+    --muted-foreground: light-dark(#666, #a3a3a3);
+    --icon: var(--muted-foreground);
+    --accent: var(--secondary);
+    --accent-foreground: var(--secondary-foreground);
+    --destructive: light-dark(#e40014, #ff6568);
+    --danger-solid: #e40014;
+    --border: light-dark(#ebebeb, #ffffff1a);
+    --input: light-dark(#e5e5e5, #ffffff26);
+    --ring: light-dark(#a1a1a1, #737373);
+    --control-hover: color-mix(in oklab, var(--muted) 80%, transparent);
+    --selected: var(--muted);
+    --chart-1: light-dark(#f05100, #1447e6);
+    --chart-2: light-dark(#009588, #00bb7f);
+    --chart-3: light-dark(#104e64, #f99c00);
+    --chart-4: light-dark(#fcbb00, #ac4bff);
+    --chart-5: light-dark(#f99c00, #ff2357);
+    --sidebar: light-dark(#fafafa, #171717);
+    --sidebar-foreground: var(--card-foreground);
+    --sidebar-primary: light-dark(#171717, #1447e6);
+    --sidebar-primary-foreground: #fafafa;
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: light-dark(#e5e5e5, #ffffff1a);
+    --sidebar-ring: var(--ring);
+
+    /* The three shadow-soft steps include their own hairline. */
+    --control-shadow:
+      0 0 0 1px light-dark(#0000000d, #ffffff0d), 0 1px 2px light-dark(#0000000a, #00000059);
+    --card-shadow:
+      0 0 0 1px light-dark(#0000000f, #ffffff0f), 0 1px 2px -1px light-dark(#0000000f, #0006),
+      0 2px 4px light-dark(#0000000a, #0000004d);
+    --popup-shadow:
+      0 0 0 1px light-dark(#00000012, #ffffff14), 0 2px 4px -1px light-dark(#0000000f, #00000073),
+      0 8px 16px -4px light-dark(#00000014, #0006);
+  }
+}
+
+/* 2. Component roles */
+@layer base {
+  [data-design-system="cult"] {
+    --radius: 10px;
+    --ui-sans: "Geist Variable", Geist, system-ui, sans-serif;
+    --ui-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+    --ui-text: 0.875rem;
+    --ui-leading: 1.25rem;
+    --ui-body-text: 1rem;
+    --ui-body-leading: 1.5rem;
+    --ui-weight: 400;
+    --ui-semibold: 600;
+
+    /* Compact spacing follows the docs rail card's 16px inset and 12px gap. */
+    --ui-space-detail: 4px;
+    --ui-space-tight: 6px;
+    --ui-space-inline: 8px;
+    --ui-space-row: 10px;
+    --ui-space-group: 12px;
+    --ui-space-section: 16px;
+    --ui-space-display: 24px;
+
+    /* Preview tabs, navigation links, rail action and homepage action. */
+    --ui-control-xs: 28px;
+    --ui-control-sm: 32px;
+    --ui-control: 36px;
+    --ui-control-lg: 48px;
+    --ui-control-text: 14px;
+    --ui-control-leading: 20px;
+    --ui-control-gutter: 16px;
+    --ui-control-gap: 6px;
+    --ui-control-border: transparent;
+    --ui-icon: 16px;
+    --ui-icon-sm: 14px;
+    --ui-icon-lg: 18px;
+    --ui-action-radius: 9999px;
+    --ui-control-radius: var(--radius);
+    --ui-picker-radius: var(--ui-control-radius);
+    --ui-field-radius: var(--ui-control-radius);
+    --ui-popup-trigger-radius: var(--ui-action-radius);
+    --ui-toggle-radius: var(--ui-action-radius);
+    --ui-tab-radius: var(--ui-action-radius);
+    --ui-navigation-radius: var(--ui-action-radius);
+    --ui-button-group-radius: var(--ui-action-radius);
+    --ui-action: var(--primary);
+    --ui-action-hover: var(--primary-hover);
+    --ui-action-active: var(--primary-active);
+    --ui-action-fg: var(--background);
+    --ui-ghost-fg: var(--muted-foreground);
+    --ui-link: var(--foreground);
+    --ui-feedback-duration: 150ms;
+    --ui-focus-width: 2px;
+    --ui-focus-offset: 2px;
+    --ui-field: var(--background);
+    --ui-field-gutter: var(--ui-control-gutter);
+    --ui-field-gap: var(--ui-control-gap);
+    --ui-field-icon: var(--ui-icon);
+    --ui-field-ring: 3px;
+    --ui-field-focus: var(--ring);
+    --ui-placeholder: var(--muted-foreground);
+    --ui-radio: 16px;
+    --ui-radio-indicator: 6px;
+    --ui-check: 16px;
+    --ui-check-radius: 3px;
+    --ui-switch-thumb-checked: var(--primary-foreground);
+
+    --ui-panel-radius: 16px;
+    --ui-dialog-radius: var(--ui-panel-radius);
+    --ui-dialog-gutter: var(--ui-space-section);
+    --ui-dialog-shadow: var(--popup-shadow);
+    --ui-popup-radius: var(--radius);
+    --ui-popup-ring: 0px;
+    --ui-menu-surface: var(--popover);
+    --ui-menu-shadow: var(--popup-shadow);
+    --ui-menu-width: 220px;
+    --ui-menu-row: 32px;
+    --ui-menu-padding: 4px;
+    --ui-menu-radius: 6px;
+    --ui-menu-divider-margin: 4px 0;
+    --ui-tooltip: var(--foreground);
+    --ui-tooltip-fg: var(--background);
+    --ui-tooltip-shadow: var(--control-shadow);
+    --ui-content-border: var(--border);
+    --ui-row-hover: var(--muted);
+    --ui-toolbar-height: 56px;
+    --ui-sidebar-row: 28px;
+    --ui-sidebar-gap: 2px;
+    --ui-sidebar-start: 8px;
+    --ui-sidebar-end: 8px;
+    --ui-sidebar-item-fg: var(--muted-foreground);
+    --ui-sidebar-hover: transparent;
+    --ui-sidebar-weight: 400;
+  }
+}
+
+/* 3. Profile refinements */
+@layer components {
+  [data-design-system="cult"] {
+    & .ui-control-xs {
+      --ui-control-text: 13px;
+      --ui-field-text: 13px;
+      --ui-picker-text: 13px;
+      --ui-control-gutter: 12px;
+      --ui-field-gutter: 12px;
+      --ui-picker-gutter: 12px;
+    }
+    & .ui-control-sm {
+      --ui-control-gutter: 12px;
+      --ui-control-gap: 4px;
+      --ui-field-gutter: 12px;
+      --ui-picker-gutter: 12px;
+    }
+    & .ui-control-lg {
+      --ui-control-text: 16px;
+      --ui-control-leading: 24px;
+      --ui-control-gutter: 24px;
+      --ui-control-gap: 8px;
+      --ui-field-gutter: 16px;
+      --ui-picker-gutter: 16px;
+    }
+
+    & .ui-card {
+      background-color: light-dark(var(--card), var(--muted));
+      box-shadow: var(--card-shadow);
+    }
+    & .ui-button.ui-solid {
+      box-shadow: none;
+    }
+    & .ui-button.ui-soft {
+      background-color: var(--intent-tint, var(--background));
+      box-shadow: var(--card-shadow);
+      &:hover {
+        background-color: var(--intent-highlight, var(--control-hover));
+        box-shadow: var(--popup-shadow);
+      }
+    }
+    & .ui-button.ui-ghost:hover {
+      background-color: var(--intent-tint, color-mix(in oklab, var(--muted) 60%, transparent));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & .ui-button:active:not(:disabled, [aria-disabled="true"]) {
+        scale: 0.99;
+      }
+    }
+    & [data-slot="tabs-list"][data-variant="default"] .ui-tab[data-active] {
+      background-color: light-dark(
+        var(--background),
+        color-mix(in oklab, var(--foreground) 15%, transparent)
+      );
+      box-shadow: var(--control-shadow);
+    }
+    & [data-slot="sidebar-menu-button"] {
+      --ui-text: 13px;
+      &[data-active] {
+        --ui-sidebar-weight: 500;
+        --sidebar-accent: var(--muted);
+      }
+    }
+  }
+}

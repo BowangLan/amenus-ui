@@ -1,10 +1,10 @@
 # Design system profiles
 
-The same component tree can run with the neutral base contract or with the Linear, ChatGPT, Notion, or Luma profiles.
+The same component tree can run with the neutral base contract or with the Linear, ChatGPT, Notion, Luma, or Cult UI profiles.
 
 ## Stylesheet setup
 
-Import all four profiles together with `@amenus/ui/globals.css`, or import `@amenus/ui/core.css` with only the profile(s) you need. Because `core.css` uses `@import "tailwindcss" source(none);` and scans `@amenus/ui` via `@source "../";`, add `@source` for your own application files in your Tailwind entry stylesheet:
+Import all profiles together with `@amenus/ui/globals.css`, or import `@amenus/ui/core.css` with only the profile(s) you need. Because `core.css` uses `@import "tailwindcss" source(none);` and scans `@amenus/ui` via `@source "../";`, add `@source` for your own application files in your Tailwind entry stylesheet:
 
 ```css
 /* All profiles */
@@ -31,7 +31,7 @@ document.documentElement.dataset.designSystem = "notion"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Set `document.documentElement.dataset.designSystem` to `"linear"`, `"chatgpt"`, `"notion"`, or `"luma"`. When `linear.css` (or `globals.css`) is loaded, omitting `data-design-system` falls back to Linear; when only `core.css` is loaded, omitting it uses the neutral base contract. Profiles also match `[data-design-system="..."]` on any descendant container for subtree scoping—remember that portaled popups render under `body` unless mounted inside the scoped container.
+Set `document.documentElement.dataset.designSystem` to `"linear"`, `"chatgpt"`, `"notion"`, `"luma"`, or `"cult"`. When `linear.css` (or `globals.css`) is loaded, omitting `data-design-system` falls back to Linear; when only `core.css` is loaded, omitting it uses the neutral base contract. Profiles also match `[data-design-system="..."]` on any descendant container for subtree scoping—remember that portaled popups render under `body` unless mounted inside the scoped container.
 
 The `html.dark` class controls `color-scheme` at the document root independently of the profile. If you nest a `.light` container inside a dark document under a `light-dark()` profile, also set `data-design-system="<name>"` on that container so its tokens re-evaluate in the light scheme. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
@@ -54,17 +54,17 @@ Both [base.css](../packages/ui/src/styles/base.css) and every profile file defin
 
 [shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) varies spacing by style and component size. For example, the [Nova card](https://ui.shadcn.com/r/styles/base-nova/card.json) uses Tailwind steps 4 and 3 for default and small cards. The [Maia card](https://ui.shadcn.com/r/styles/base-maia/card.json) uses 6 and 4. Both reuse the chosen step for padding and gaps.
 
-Amenus applies the same idea at runtime. Each profile declares the full scale so a nested profile can reset its parent's spacing. The values below are design choices anchored to Linear's 16px and ChatGPT's 20px dialog gutters. Notion follows the compact scale and Luma follows the large scale based on their existing row and control heights.
+Amenus applies the same idea at runtime. Each profile declares the full scale so a nested profile can reset its parent's spacing. The values below are design choices anchored to Linear's 16px and ChatGPT's 20px dialog gutters. Notion and Cult UI follow the compact scale and Luma follows the large scale based on their existing row and control heights.
 
-| Role                 | Use                                                     | Compact (neutral, Linear, Notion) | Large (ChatGPT, Luma) |
-| -------------------- | ------------------------------------------------------- | --------------------------------- | --------------------- |
-| `--ui-space-detail`  | Title to description                                    | 4px                               | 6px                   |
-| `--ui-space-tight`   | Status icon to text, small attachments                  | 6px                               | 8px                   |
-| `--ui-space-inline`  | Label to field, adjacent actions, compact row inset     | 8px                               | 10px                  |
-| `--ui-space-row`     | Compact row icon to label, popover padding              | 10px                              | 12px                  |
-| `--ui-space-group`   | Small card inset and gap, related content               | 12px                              | 16px                  |
-| `--ui-space-section` | Default card inset and gap, field groups, dialog gutter | 16px                              | 20px                  |
-| `--ui-space-display` | Centered card vertical padding, empty states            | 24px                              | 28px                  |
+| Role                 | Use                                                     | Compact (neutral, Linear, Notion, Cult UI) | Large (ChatGPT, Luma) |
+| -------------------- | ------------------------------------------------------- | ------------------------------------------ | --------------------- |
+| `--ui-space-detail`  | Title to description                                    | 4px                                        | 6px                   |
+| `--ui-space-tight`   | Status icon to text, small attachments                  | 6px                                        | 8px                   |
+| `--ui-space-inline`  | Label to field, adjacent actions, compact row inset     | 8px                                        | 10px                  |
+| `--ui-space-row`     | Compact row icon to label, popover padding              | 10px                                       | 12px                  |
+| `--ui-space-group`   | Small card inset and gap, related content               | 12px                                       | 16px                  |
+| `--ui-space-section` | Default card inset and gap, field groups, dialog gutter | 16px                                       | 20px                  |
+| `--ui-space-display` | Centered card vertical padding, empty states            | 24px                                       | 28px                  |
 
 Use these roles for composition. A form can use `className="grid gap-(--ui-space-section)"` and an action row can use `className="flex gap-(--ui-space-inline)"`. A card supplies its own inset to its header, content, footer and flush table through `--card-spacing`. A flush card keeps zero outer padding. Override `--ui-dialog-gutter` separately when a dialog needs a different inset and section gap.
 
@@ -118,26 +118,26 @@ export function AppNav() {
 }
 ```
 
-The row resolves `--toolbar-control-height` from the profile's existing control scale. Omitting `size` uses `--ui-control` (28px in Linear and Notion, 36px in ChatGPT, 38px in Luma). The compact example uses `--ui-control-sm` (24px in Linear and Notion, 32px in ChatGPT, 30px in Luma). The separate `--ui-toolbar-height` describes the whole bar including space around the controls. The recipe leaves the element and its accessibility semantics to the caller.
+The row resolves `--toolbar-control-height` from the profile's existing control scale. Omitting `size` uses `--ui-control` (28px in Linear and Notion, 36px in ChatGPT and Cult UI, 38px in Luma). The compact example uses `--ui-control-sm` (24px in Linear and Notion, 32px in ChatGPT and Cult UI, 30px in Luma). The separate `--ui-toolbar-height` describes the whole bar including space around the controls. The recipe leaves the element and its accessibility semantics to the caller.
 
 ## Match the control to its context
 
 The height scale aligns controls on the same row. Other properties follow the control's purpose. The `input` preview pairs fields with actions, grouped inputs, native selects and custom pickers at all four sizes.
 
-| Size prop | Height role       | Linear | ChatGPT | Notion | Luma |
-| --------- | ----------------- | ------ | ------- | ------ | ---- |
-| `xs`      | `--ui-control-xs` | 20px   | 24px    | 20px   | 24px |
-| `sm`      | `--ui-control-sm` | 24px   | 32px    | 24px   | 30px |
-| `default` | `--ui-control`    | 28px   | 36px    | 28px   | 38px |
-| `lg`      | `--ui-control-lg` | 32px   | 40px    | 32px   | 44px |
+| Size prop | Height role       | Linear | ChatGPT | Notion | Luma | Cult UI |
+| --------- | ----------------- | ------ | ------- | ------ | ---- | ------- |
+| `xs`      | `--ui-control-xs` | 20px   | 24px    | 20px   | 24px | 28px    |
+| `sm`      | `--ui-control-sm` | 24px   | 32px    | 24px   | 30px | 32px    |
+| `default` | `--ui-control`    | 28px   | 36px    | 28px   | 38px | 36px    |
+| `lg`      | `--ui-control-lg` | 32px   | 40px    | 32px   | 44px | 48px    |
 
 Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. Single-line controls share the following spacing roles. Their corner radius follows their purpose.
 
-| Role                  | CSS property                             | Linear | ChatGPT | Notion | Luma |
-| --------------------- | ---------------------------------------- | ------ | ------- | ------ | ---- |
-| `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    | 8px    | 14px |
-| `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     | 6px    | 8px  |
-| `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    | 14px   | 16px |
+| Role                  | CSS property                             | Linear | ChatGPT | Notion | Luma | Cult UI |
+| --------------------- | ---------------------------------------- | ------ | ------- | ------ | ---- | ------- |
+| `--ui-control-gutter` | `padding-inline`                         | 10px   | 12px    | 8px    | 14px | 16px    |
+| `--ui-control-gap`    | `gap` between icon and label             | 6px    | 6px     | 6px    | 8px  | 6px     |
+| `--ui-control-text`   | `font-size` for action and picker labels | 12px   | 14px    | 14px   | 16px | 14px    |
 
 - `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
 - `SelectTrigger` and a standalone `ComboboxTrigger` with a label use `pickerTriggerVariants`. The default caret sits in the row like a trailing icon. A combobox with an inline search field already has an `InputGroup` frame. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
@@ -149,13 +149,13 @@ Omitting `size` and passing `size="default"` use the same `controlSizes.default`
 
 ## Choose corners by purpose
 
-| Profile setting      | Used for                                                       | Linear | ChatGPT | Notion | Luma   |
-| -------------------- | -------------------------------------------------------------- | ------ | ------- | ------ | ------ |
-| `--ui-action-radius` | Buttons that perform a command                                 | 9999px | 8px     | 6px    | 9999px |
-| `--ui-picker-radius` | Default Select, NativeSelect, and standalone Combobox triggers | 8px    | 8px     | 6px    | 8px    |
-| `--ui-field-radius`  | Text inputs, search bars, and input groups                     | 8px    | 8px     | 6px    | 8px    |
+| Profile setting      | Used for                                                       | Linear | ChatGPT | Notion | Luma   | Cult UI |
+| -------------------- | -------------------------------------------------------------- | ------ | ------- | ------ | ------ | ------- |
+| `--ui-action-radius` | Buttons that perform a command                                 | 9999px | 8px     | 6px    | 9999px | 9999px  |
+| `--ui-picker-radius` | Default Select, NativeSelect, and standalone Combobox triggers | 8px    | 8px     | 6px    | 8px    | 10px    |
+| `--ui-field-radius`  | Text inputs, search bars, and input groups                     | 8px    | 8px     | 6px    | 8px    | 10px    |
 
-`--ui-control-radius` supplies the base radius for pickers. ChatGPT also uses it for actions and fields. Linear’s `--ui-field-radius` follows `--ui-picker-radius`. In all four profiles, standalone inputs and input groups match the adjacent selects at each size. Linear uses 6px for `sm` and 8px otherwise. ChatGPT uses 4px for `xs` and 8px otherwise. Notion uses 4px for `xs`, 8px for `lg`, and 6px otherwise. Luma pills actions, toggles, tabs, and triggers to `9999px` while keeping 8px corners on fields and pickers. A combobox with search in its popup uses the picker radius on the trigger and the field radius on the focused input. The popup panel uses `--ui-popup-radius` and option highlights use `--ui-menu-radius`.
+`--ui-control-radius` supplies the base radius for pickers. ChatGPT also uses it for actions and fields. Linear’s `--ui-field-radius` follows `--ui-picker-radius`. In all profiles, standalone inputs and input groups match the adjacent selects at each size. Linear uses 6px for `sm` and 8px otherwise. ChatGPT uses 4px for `xs` and 8px otherwise. Notion uses 4px for `xs`, 8px for `lg`, and 6px otherwise. Luma pills actions, toggles, tabs, and triggers to `9999px` while keeping 8px corners on fields and pickers. A combobox with search in its popup uses the picker radius on the trigger and the field radius on the focused input. The popup panel uses `--ui-popup-radius` and option highlights use `--ui-menu-radius`.
 
 Set these aliases on the profile root to choose a family for each use. The default is `var(--ui-picker-radius)`. Notion sets `--ui-tab-radius` to `9999px` for the database view pill.
 
@@ -187,7 +187,7 @@ The saved Linear page has no open dropdown. Its stylesheet and matching app buil
 
 ## List rows and content edges
 
-`SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Notion page links are 30px tall and sit 31px apart. Luma sidebar rows are 32px tall. All four profiles use a 1px gap.
+`SidebarMenuButton` uses `--ui-sidebar-row` for its default hit area. `SidebarMenu` applies `--ui-sidebar-gap` between items. ChatGPT project and chat rows use `--height-token-row` (36px) and sit 37px apart from top to top. Only its browser shortcuts use the reduced `--nav-item-height` (35px). Linear links use `DI.itemHeight` (28px on desktop) and sit 29px apart. Notion page links are 30px tall and sit 31px apart. Luma sidebar rows are 32px tall. Those four profiles use a 1px gap. Cult UI uses 28px rows with a 2px gap.
 
 `Item` uses `--ui-row-hover` when rendered as a link or button. Use `<Item interactive>` for a row with its own controls, such as a checkbox. This prop adds visual feedback only. The controls retain their keyboard behavior. `TableRow` shares the highlight and keeps `--selected` for selection. Linear maps the highlight to `--background-hover` with `--ui-row-hover-duration: 0ms`. ChatGPT uses `--accent` and a 100ms transition.
 
@@ -225,16 +225,24 @@ The reference is the published [discover page](https://luma.com/discover) and th
 - Soft actions keep the 64% ink text of `--light-button-*`, and the shared hover uses `--hover-bg-color`. The menu surface stays translucent (`#fffd` in light, 80% `--gray-100` in dark) above a blur.
 - Cranberry (`--brand-color`) tints the accent tag and the first chart series; event themes may tint it further, which the profile does not reproduce. Controls, menus, and dialogs absent from the capture are approximations.
 
+## Cult UI controls and surfaces
+
+The [Cult UI homepage](https://www.cult-ui.com/) and [component docs](https://www.cult-ui.com/docs/components/dynamic-island) supply the light and dark palettes, chart colors and three levels of soft shadows. The docs load Geist and Geist Mono. To include both in an application, import `@amenus/ui/fonts/geist.css` alongside `@amenus/ui/profiles/cult.css` and the core stylesheet. The registry ships the profile with `amenus-core`. Registry consumers can supply Geist and Geist Mono themselves.
+
+- The size scale follows the 28px preview tabs, 32px header links, 36px rail action and 48px homepage action. Actions use pill corners and scale to 99% on press when motion is enabled. The large size uses the symmetric 24px inset of the secondary homepage action.
+- Consecutive component links in the docs sidebar measure 28px high and start 30px apart. The introductory links use a taller 32px row. Amenus uses the component links for its catalog.
+- The docs rail card supplies the 16px radius, 16px inset and 12px gap. Fields and pickers use the site's 10px base radius. Their sizes, menu and dialog geometry, and status colors are estimates for shared controls absent from the reference.
+
 ## Where decisions live
 
-1. **Neutral base & core entry.** [base.css](../packages/ui/src/styles/base.css) defines the neutral fallback palette and every shared `--ui-*` role inside `@layer base`. [core.css](../packages/ui/src/styles/core.css) loads Tailwind (`source(none)` + `@source "../"`), `@theme inline` utility aliases, base element rules, `base.css`, and `recipes.css`. [globals.css](../packages/ui/src/styles/globals.css) imports `core.css` plus all four built-in profiles.
-2. **Profiles.** Each profile lives in a single self-contained file—[Linear](../packages/ui/src/styles/profiles/linear.css), [ChatGPT](../packages/ui/src/styles/profiles/chatgpt.css), [Notion](../packages/ui/src/styles/profiles/notion.css), and [Luma](../packages/ui/src/styles/profiles/luma.css)—with its palette and `--ui-*` roles in `@layer base` and targeted component refinements in `@layer components`. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
+1. **Neutral base & core entry.** [base.css](../packages/ui/src/styles/base.css) defines the neutral fallback palette and every shared `--ui-*` role inside `@layer base`. [core.css](../packages/ui/src/styles/core.css) loads Tailwind (`source(none)` + `@source "../"`), `@theme inline` utility aliases, base element rules, `base.css`, and `recipes.css`. [globals.css](../packages/ui/src/styles/globals.css) imports `core.css` plus all built-in profiles.
+2. **Profiles.** Each profile lives in a single self-contained file—[Linear](../packages/ui/src/styles/profiles/linear.css), [ChatGPT](../packages/ui/src/styles/profiles/chatgpt.css), [Notion](../packages/ui/src/styles/profiles/notion.css), [Luma](../packages/ui/src/styles/profiles/luma.css), and [Cult UI](../packages/ui/src/styles/profiles/cult.css)—with its palette and `--ui-*` roles in `@layer base` and targeted component refinements in `@layer components`. For example, `--ui-control` aligns controls, `--ui-control-gutter` sets label breathing room, and `--ui-action` selects the default solid fill. A menu can share the control rhythm through `--ui-menu-row` while its panel has its own elevation. The ChatGPT composer derives `--ui-composer-radius` from half the control height plus the outer gutter.
 3. **Shared recipes.** [Foundation variants](../packages/ui/src/lib/foundation.ts) translate props into classes with Class Variance Authority. [Component CSS](../packages/ui/src/styles/recipes.css) resolves them against the active profile (or the neutral base). For example, `overlayVariants({ surface: "list" })` shares menu elevation and motion while leaving padding to the scrolling list. A profile can style a part such as `[data-slot="switch-thumb"]` and states such as `[data-checked]`, `:focus-visible`, or `[aria-expanded="true"]` directly.
 4. **Components.** React and Base UI own structure, behavior, and accessibility. Use a shared role for a decision that travels across components. Keep a local detail such as the switch thumb's travel calculation in its recipe. Put profile rules in `@layer components` so caller utilities can override them.
 
 ## Explore the system map
 
-Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which points to `--primary` in Linear, Notion, and Luma and `--solid` in ChatGPT. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
+Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which points to `--primary` in Linear, Notion, Luma, and Cult UI and `--solid` in ChatGPT. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
 The docs build indexes `base.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
 
