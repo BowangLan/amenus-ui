@@ -1,10 +1,10 @@
 # Notion profile
 
-Draft · [Configuration](profile.css) · [Metadata](profile.json)
+Draft · [Configuration](profile.json)
 
 ## Sources and scope
 
-The reference is `Links 2 _ Default view _ Notion.mhtml`, saved with `body.notion-dark-theme`. Its stylesheet defines both `:root` and `.notion-dark-theme`. The [Notion profile](profile.css) maps `--c-bacPri` to `--background`, `--c-bacSec` to `--sidebar`, and `--c-texPri` to `--foreground`.
+The reference is `Links 2 _ Default view _ Notion.mhtml`, saved with `body.notion-dark-theme`. Its stylesheet defines both `:root` and `.notion-dark-theme`. The [Notion profile](profile.json) maps `--c-bacPri` to `--background`, `--c-bacSec` to `--sidebar`, and `--c-texPri` to `--foreground`.
 
 - The New action uses `--c-bluBacAccPri` for `--primary` and `--c-bluTexInvPri` for `--primary-foreground`. Its 28px height, 8px horizontal padding and 6px outer corners define the default action. The other heights come from sidebar mini actions, page actions and search. Applying this scale to fields and pickers is an adaptation.
 - The saved filter button and view tab use `--ca-bacIntTra` for the base tint. The profile maps it to `--accent`. On the unselected tab, `:hover` uses that tint with muted text. The selected tab keeps the same tint at rest with `--foreground` text. Its `:hover` uses `--control-hover` at 1.5 times the base alpha. On either tab, `:active` uses `--control-active` at twice the base alpha until release.

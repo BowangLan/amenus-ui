@@ -13,7 +13,7 @@ import {
   pickerTriggerVariants,
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
-import { discoverProfiles } from "../../scripts/profiles.mts"
+import { generateProfileStyles } from "../../scripts/profiles.mts"
 
 type Properties = Record<string, string>
 type Recipes = Record<string, string[]>
@@ -223,12 +223,18 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   const profiles: Record<string, Properties> = {}
   const profileSheets = new Map<string, ReturnType<typeof parse>>()
 
+  const systems = generateProfileStyles().map(({ id }) => id)
   // 1. Parse neutral base contract.
-  parse(read("styles/base.css")).walkAtRules("layer", (layer) => {
+  const neutralSheet = parse(read("styles/base.generated.css"))
+  neutralSheet.walkAtRules("layer", (layer) => {
     if (layer.params !== "base") return
     layer.walkRules((rule) => {
       for (const [prop, value] of Object.entries(declarations(rule))) {
-        values.neutral![prop] = value
+        const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
+        const dark = rule.selector.includes(".dark")
+        const table = dense ? (dark ? retinaDark : retina) : dark ? darkValues : values
+        ;(table.neutral ??= {})[prop] = value
+        if (dense || dark) continue
         if (isRoleProp(prop)) {
           base[prop] = value
           roles.add(prop)
@@ -240,12 +246,11 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   })
 
   // 2. Parse every installed profile.
-  const systems = discoverProfiles().map(({ id }) => id)
   for (const system of systems) {
     profiles[system] = {}
     values[system] = {}
     darkValues[system] = {}
-    const relPath = `styles/profiles/${system}/profile.css`
+    const relPath = `styles/profiles/${system}/profile.generated.css`
     const profileSheet = parse(read(relPath))
     profileSheets.set(system, profileSheet)
     profileSheet.walkAtRules("layer", (layer) => {
@@ -280,6 +285,9 @@ export function indexSources(watch: (path: string) => void = () => {}) {
 
   // Parse recipes.css early so any scoped --ui-* declarations are registered as roles.
   const recipesSheet = parse(read("styles/recipes.css"))
+  neutralSheet.walkAtRules("layer", (layer) => {
+    if (layer.params === "components") recipesSheet.append(layer.clone())
+  })
   recipesSheet.walkDecls(/^--ui-/, (decl) => {
     roles.add(decl.prop)
     recordScoped("neutral", decl.prop, decl.value)

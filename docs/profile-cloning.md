@@ -11,15 +11,15 @@
 
 ## Create the profile package
 
-Under `packages/ui/src/styles/profiles/<id>/`, write `spec.md`, `profile.json` and `profile.css`. Choose a unique lowercase ID beginning with a letter and containing only letters, digits and hyphens. Reserve `neutral` for the fallback. The directory, metadata ID and CSS selector must agree.
+Under `packages/ui/src/styles/profiles/<id>/`, write `spec.md` and `profile.json`. Choose a unique lowercase ID beginning with a letter and containing only letters, digits and hyphens. Reserve `neutral` for the fallback. The directory and metadata ID must agree. The compiler generates the selector.
 
 ```json
-{ "id": "studio", "name": "Studio" }
+{ "id": "studio", "name": "Studio", "tokens": { "standard": { "--ui-control": "30px" } } }
 ```
 
 If needed, add `fonts` as an array of stylesheet names without the `.css` extension from `packages/ui/src/styles/fonts/`. Consumers can also supply their own fonts.
 
-Start with [the neutral roles](../packages/ui/src/styles/base.css). Scope declarations to `[data-design-system="studio"]` in `@layer base`. Implement both schemes, then density, typography, spacing, states and elevation. Keep any remaining component refinements scoped to the same ID in `@layer components`. See the [CSS example](design-systems.md#add-a-profile). Express recurring needs through shared roles and recipes. Keep component and block code independent of profile IDs.
+Start with [the neutral roles](../packages/ui/src/styles/neutral.json). Implement both schemes, then density, typography, spacing, states and elevation. Use the [JSON configuration fields](design-systems.md#configuration-fields) for component refinements. Extend the shared recipes when a setting is missing. Keep component and block code independent of profile IDs.
 
 Run `pnpm check:profiles --profile studio` and `pnpm registry:build` from the workspace root. Discovery reads profile metadata and the registry build assembles the stylesheet imports and `amenus-core` files. Check the picker, System map, Impact and generated registry payload. Keep generated lists out of hand-written configuration.
 

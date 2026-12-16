@@ -6,7 +6,7 @@ import { generateProfileStyles } from "./profiles.mts"
 const registry = JSON.parse(readFileSync("registry.json", "utf8"))
 const core = registry.items.find((item) => item.name === "amenus-core")
 for (const { id } of generateProfileStyles()) {
-  const path = `profiles/${id}/profile.css`
+  const path = `profiles/${id}/profile.generated.css`
   core.files.push({
     path: `packages/ui/src/styles/${path}`,
     type: "registry:file",

@@ -1,4 +1,4 @@
-import { discoverProfiles, profilesDir } from "./profiles.mts"
+import { generateProfileStyles, profilesDir } from "./profiles.mts"
 import { readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
@@ -120,8 +120,8 @@ function checkLayerIsolation() {
   }
 
   // 2b. Profiles AST rules
-  for (const { id } of discoverProfiles()) {
-    const filename = `${id}/profile.css`
+  for (const { id } of generateProfileStyles()) {
+    const filename = `${id}/profile.generated.css`
     const filePath = join(profilesDir, filename)
     const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
 

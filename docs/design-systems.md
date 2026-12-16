@@ -21,7 +21,7 @@ Import all profiles together with `@amenus/ui/globals.css`, or import `@amenus/u
 @source "./";
 ```
 
-Importing `@amenus/ui/core.css` alone loads the neutral fallback contract in [base.css](../packages/ui/src/styles/base.css), the Tailwind `@theme inline` aliases, and shared component recipes without shipping any built-in profile. Load optional fonts from `@amenus/ui/fonts/` when the application does not already provide the families named in the profile.
+Importing `@amenus/ui/core.css` alone loads the neutral fallback contract in [neutral.json](../packages/ui/src/styles/neutral.json), the Tailwind `@theme inline` aliases, and shared component recipes without shipping any built-in profile. Load optional fonts from `@amenus/ui/fonts/` when the application does not already provide the families named in the profile.
 
 ## Select a profile and color scheme
 
@@ -40,7 +40,7 @@ The `html.dark` class controls `color-scheme` at the document root independently
 
 ## Override tokens for your brand
 
-Both [base.css](../packages/ui/src/styles/base.css) and every profile file define their palette tokens and `--ui-*` roles inside `@layer base`. Unlayered `:root` declarations in your application stylesheet therefore win over any active profile without `!important` or matching `[data-design-system]` specificity:
+Both [neutral.json](../packages/ui/src/styles/neutral.json) and every profile file define their palette tokens and `--ui-*` roles inside `@layer base`. Unlayered `:root` declarations in your application stylesheet therefore win over any active profile without `!important` or matching `[data-design-system]` specificity:
 
 ```css
 :root {
@@ -181,8 +181,8 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 
 ## Where decisions live
 
-1. **Neutral base & core entry.** [base.css](../packages/ui/src/styles/base.css) defines the neutral fallback palette and every shared `--ui-*` role inside `@layer base`. [core.css](../packages/ui/src/styles/core.css) loads Tailwind (`source(none)` + `@source "../"`), `@theme inline` utility aliases, base element rules, `base.css`, and `recipes.css`. [globals.css](../packages/ui/src/styles/globals.css) imports `core.css` plus all built-in profiles.
-2. **Profiles.** Each [profile directory](../packages/ui/src/styles/profiles) contains the design intent in `spec.md`, identity and optional fonts in `profile.json`, and styles in `profile.css`. Keep palette and roles in `@layer base` and scoped refinements in `@layer components`. A role such as `--ui-action` selects a default solid fill. Optional `reference.json` maps source elements to previews for comparison.
+1. **Neutral base & core entry.** [neutral.json](../packages/ui/src/styles/neutral.json) defines the neutral fallback palette and every shared `--ui-*` role inside `@layer base`. [core.css](../packages/ui/src/styles/core.css) loads Tailwind (`source(none)` + `@source "../"`), `@theme inline` utility aliases, base element rules, `base.generated.css`, and `recipes.css`. [globals.css](../packages/ui/src/styles/globals.css) imports `core.css` plus all built-in profiles.
+2. **Profiles.** Each [profile directory](../packages/ui/src/styles/profiles) contains the design intent in `spec.md`, and identity, optional fonts, token maps and component settings in `profile.json`. The compiler places tokens in `@layer base` and scoped refinements in `@layer components`. A role such as `--ui-action` selects a default solid fill. Optional `reference.json` maps source elements to previews for comparison.
 3. **Shared recipes.** [Foundation variants](../packages/ui/src/lib/foundation.ts) translate props into classes with Class Variance Authority. [Component CSS](../packages/ui/src/styles/recipes.css) resolves them against the active profile (or the neutral base). For example, `overlayVariants({ surface: "list" })` shares menu elevation and motion while leaving padding to the scrolling list. A profile can style a part such as `[data-slot="switch-thumb"]` and states such as `[data-checked]`, `:focus-visible`, or `[aria-expanded="true"]` directly.
 4. **Components.** React and Base UI own structure, behavior, and accessibility. Use a shared role for a decision that travels across components. Keep a local detail such as the switch thumb's travel calculation in its recipe. Put profile rules in `@layer components` so caller utilities can override them.
 
@@ -190,7 +190,7 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 
 Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which resolves to the active profile’s default action token. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
-The docs build indexes `base.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
+The docs build indexes `base.generated.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/web/index-system-map.ts` and the map tests.
 
 ## Review downstream impact
 
@@ -198,27 +198,36 @@ Follow the [Impact workflow](impact.md) before changing layers 1–3. Trace the 
 
 ## Add a profile
 
-Import `@amenus/ui/core.css` (or `@amenus/ui/globals.css`), then load your profile stylesheet after it. [base.css](../packages/ui/src/styles/base.css) provides neutral defaults on `:root` for every token and `--ui-*` role, so a custom profile only needs to declare the values it changes. Keep tokens and roles in `@layer base` (so unlayered `:root` consumer overrides still win) and component refinements in `@layer components` so utility classes still win.
+Write `profile.json` and `spec.md` in a new directory under [profiles](../packages/ui/src/styles/profiles). The [neutral configuration](../packages/ui/src/styles/neutral.json) supplies fallback tokens. Specify only the values you want to change.
 
-```css
-@layer base {
-  [data-design-system="studio"] {
-    --ui-control: 30px;
-    --ui-control-radius: 4px;
-    --ui-action-radius: 15px;
-    --ui-field-radius: 3px;
-    --ui-picker-radius: 7px;
-    --ui-toggle-radius: var(--ui-action-radius);
-    --ui-popup-trigger-radius: var(--ui-action-radius);
-  }
-}
-
-@layer components {
-  [data-design-system="studio"] .ui-button.ui-outline:hover {
-    text-decoration: underline;
+```json
+{
+  "id": "studio",
+  "name": "Studio",
+  "tokens": {
+    "standard": {
+      "--ui-control": "30px",
+      "--ui-action-radius": "15px",
+      "--ui-toggle-radius": "var(--ui-action-radius)",
+      "--ui-field-radius": "3px"
+    },
+    "dark": { "--ui-action-radius": "12px" }
+  },
+  "components": {
+    "button": { "labeled": { "sizes": { "sm": { "iconSize": "14px", "gap": "6px" } } } },
+    "sidebar": { "item": { "selectedFeedback": "layered" } }
   }
 }
 ```
+
+Run `pnpm prepare` to regenerate CSS. Installation, Vite, the registry build and local verification also generate it. Public imports remain `@amenus/ui/core.css`, `@amenus/ui/globals.css` and `@amenus/ui/profiles/studio.css`. Generated styles are ignored by Git. The registry distributes compiled CSS, so consuming applications need no compiler.
+
+### Configuration fields
+
+- [ProfileConfig](../scripts/profile-compiler.mts) defines the JSON shape. Values are CSS strings including units. Keep expressions such as `var()`, `light-dark()`, shadows and `color-mix()` intact so the browser resolves them in context.
+- `tokens.standard` applies to the profile scope. `dark` matches that scope with the dark class. `retina` and `retinaDark` apply at 2dppx and above. A named profile inherits the neutral base and must override at least one contract role. Use private tokens for related values within a profile.
+- [ComponentOverrides](../scripts/profile-fields.generated.d.ts) lists the supported settings and preset names. Omission leaves the shared recipe in charge. Neutral component overrides are excluded from named profile subtrees. A preset can enable several coordinated rules. For instance, `picker.frame` set to `painted` uses `background`, `strokeColor`, `strokeWidth`, `shadow` and `duration` for both native wrappers and custom triggers.
+- To support a new behavior, add a reusable [recipe](../scripts/profile-recipes) and a propagation test in [the compiler suite](../scripts/profile-compiler.test.mjs). Selectors and state handling live in recipes. A selector array nests rules in order. Reference settings with `$button.labeled.sizes.sm.iconSize` in a declaration template. Use `when` to gate a preset and `requires` for its essential inputs. Run `pnpm profiles:types` and `pnpm test:verification`. The compiler rejects unknown fields, inactive inputs and raw declaration blocks.
 
 Set `document.documentElement.dataset.designSystem = "studio"` (or apply `data-design-system="studio"` to a subtree). To add a built-in profile, follow the [cloning workflow](profile-cloning.md). Component code never needs a profile-name check.
 

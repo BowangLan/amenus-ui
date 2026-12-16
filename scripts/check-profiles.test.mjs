@@ -1,6 +1,14 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -19,19 +27,26 @@ function fixture(t) {
     join(dir, "apps/web/node_modules"),
     "junction",
   )
-  for (const file of ["check-profiles.mjs", "profile-contract.mjs", "profiles.mts"]) {
+  for (const file of [
+    "check-profiles.mjs",
+    "profile-contract.mjs",
+    "profiles.mts",
+    "profile-compiler.mts",
+  ]) {
     copyFileSync(new URL(file, import.meta.url), join(dir, "scripts", file))
   }
-  for (const file of ["base.css", "recipes.css"]) {
+  cpSync(new URL("profile-recipes", import.meta.url), join(dir, "scripts/profile-recipes"), {
+    recursive: true,
+  })
+  for (const file of ["neutral.json", "recipes.css"]) {
     copyFileSync(new URL(`../packages/ui/src/styles/${file}`, import.meta.url), join(styles, file))
   }
 
-  function add(id, css) {
+  function add(id, tokens) {
     const folder = join(styles, "profiles", id)
     mkdirSync(folder, { recursive: true })
-    writeFileSync(join(folder, "profile.json"), JSON.stringify({ id, name: "Test" }))
+    writeFileSync(join(folder, "profile.json"), JSON.stringify({ id, name: "Test", tokens }))
     writeFileSync(join(folder, "spec.md"), "Test design")
-    writeFileSync(join(folder, "profile.css"), css)
   }
   function run(status, ...args) {
     const result = spawnSync(process.execPath, ["scripts/check-profiles.mjs", ...args], {
@@ -52,65 +67,51 @@ test("neutral works without a profiles directory", (t) => {
 
 test("a selected profile can use neutral defaults, aliases and mixed units in isolation", (t) => {
   const { add, run } = fixture(t)
-  add(
-    "sample",
-    `
-    @layer base {
-      [data-design-system="sample"] {
-        --step: 1rem;
-        --ui-control-sm: calc(var(--step) + 8px);
-        --ui-control: var(--ui-control-sm);
-        --ui-control-gap: var(--optional, 0px);
-      }
-    }
-    @layer components { [data-design-system="sample"] .example { color: var(--foreground) } }
-  `,
-  )
-  add("other", ":root { --ui-control: 0px }")
+  add("sample", {
+    standard: {
+      "--step": "1rem",
+      "--ui-control-sm": "calc(var(--step) + 8px)",
+      "--ui-control": "var(--ui-control-sm)",
+      "--ui-control-gap": "var(--optional, 0px)",
+    },
+  })
+  add("other", { standard: { body: "0px" } })
   assert.match(run(0, "--profile", "sample"), /neutral, sample/)
-  assert.match(run(1), /Expected @layer/)
+  assert.match(run(1), /Invalid token name/)
 })
 
-test("reject unscoped branches and misspelled roles before rendering", (t) => {
+test("reject invalid token keys and misspelled roles before rendering", (t) => {
   const { add, run } = fixture(t)
-  for (const [css, expected] of [
-    ['[data-design-system="sample"], body { --ui-control: 1px }', /scope/],
-    ['[data-design-system="other"] { --ui-control: 1px }', /scope/],
-    ['[data-design-system="sample"] { --ui-contorl: 1px }', /Unknown role/],
+  for (const [name, expected] of [
+    ["--a, body", /Invalid token name/],
+    ["--ui-contorl", /Unknown role/],
   ]) {
-    add("sample", `@layer base { ${css} }`)
+    add("sample", { standard: { [name]: "1px" } })
     assert.match(run(1), expected)
   }
 })
 
 test("resolve both schemes and densities, including private dependencies and contrast", (t) => {
   const { add, run } = fixture(t)
-  add(
-    "sample",
-    `
-    @layer base {
-      [data-design-system="sample"] {
-        --ui-control-xs: 2rem;
-        --ui-space-group: 1px;
-        --ui-picker-gap: calc(1px - 2px);
-        --ui-action: 42px;
-        --ui-focus-width: 0;
-        --ui-overlay-duration: -1s;
-        --ui-field: var(--missing);
-        --private: var(--typo);
-        &.dark {
-          --foreground: rgb(255 255 255 / 5%);
-          --ui-switch-thumb: transparent;
-          --ui-avatar: var(--loop);
-          --loop: var(--ui-avatar);
-        }
-      }
-      @media (min-resolution: 2dppx) {
-        [data-design-system="sample"] { --ui-icon: red }
-      }
-    }
-  `,
-  )
+  add("sample", {
+    standard: {
+      "--ui-control-xs": "2rem",
+      "--ui-space-group": "1px",
+      "--ui-picker-gap": "calc(1px - 2px)",
+      "--ui-action": "42px",
+      "--ui-focus-width": "0",
+      "--ui-overlay-duration": "-1s",
+      "--ui-field": "var(--missing)",
+      "--private": "var(--typo)",
+    },
+    dark: {
+      "--foreground": "rgb(255 255 255 / 5%)",
+      "--ui-switch-thumb": "transparent",
+      "--ui-avatar": "var(--loop)",
+      "--loop": "var(--ui-avatar)",
+    },
+    retina: { "--ui-icon": "red" },
+  })
   const output = run(1)
   for (const name of [
     "control-xs",

@@ -1,6 +1,6 @@
 # Cursor profile
 
-Draft · [Configuration](profile.css) · [Metadata](profile.json)
+Draft · [Configuration](profile.json)
 
 ## Sources and scope
 

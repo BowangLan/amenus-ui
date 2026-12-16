@@ -2,10 +2,13 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@import "./base.css";
+@import "./base.generated.css";
 @import "./recipes.css";
 
 @source "../";
+/* Token strings such as ease-out are values, never utility candidates. */
+@source not "./profiles/*/profile.json";
+@source not "./neutral.json";
 
 @custom-variant dark (&:is(.dark *));
 

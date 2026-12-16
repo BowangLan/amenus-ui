@@ -6,7 +6,7 @@
   "exports": {
     "./core.css": "./src/styles/core.css",
     "./globals.css": "./src/styles/globals.css",
-    "./profiles/*.css": "./src/styles/profiles/*/profile.css",
+    "./profiles/*.css": "./src/styles/profiles/*/profile.generated.css",
     "./fonts/*": "./src/styles/fonts/*",
     "./lib/highlighter": "./src/lib/highlighter.tsx",
     "./lib/*": "./src/lib/*.ts",

@@ -26,9 +26,9 @@
           "target": "@lib/foundation.ts"
         },
         {
-          "path": "packages/ui/src/styles/base.css",
+          "path": "packages/ui/src/styles/base.generated.css",
           "type": "registry:file",
-          "target": "styles/amenus/base.css"
+          "target": "styles/amenus/base.generated.css"
         },
         {
           "path": "packages/ui/src/styles/recipes.css",

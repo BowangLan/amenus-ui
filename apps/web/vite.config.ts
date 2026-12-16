@@ -2,7 +2,7 @@ import { systemMap } from "./index-system-map.ts"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
-import { generateProfileStyles, profilesDir } from "../../scripts/profiles.mts"
+import { generateProfileStyles, profilesDir, neutralFile } from "../../scripts/profiles.mts"
 
 function profilesPlugin(): Plugin {
   const profiles = generateProfileStyles()
@@ -22,9 +22,10 @@ function profilesPlugin(): Plugin {
       ].join("\n")
     },
     configureServer(server) {
-      server.watcher.add(profilesDir)
+      server.watcher.add([profilesDir, neutralFile])
       server.watcher.on("all", (_, path) => {
-        if (path.startsWith(profilesDir) && path.endsWith("profile.json")) void server.restart()
+        if (path === neutralFile || (path.startsWith(profilesDir) && path.endsWith("profile.json")))
+          void server.restart()
       })
     },
   }

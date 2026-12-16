@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { discoverProfiles, profilesDir } from "./profiles.mts"
+import { discoverProfiles, profilesDir, generateBase, generateProfile } from "./profiles.mts"
 import { checkScheme, contract, scales } from "./profile-contract.mjs"
 
 const webRequire = createRequire(new URL("../apps/web/package.json", import.meta.url))
@@ -18,7 +18,7 @@ const recipeRoles = new Set(
 )
 
 function checkScope(id, css) {
-  const root = postcss.parse(css, { from: join(profilesDir, id, "profile.css") })
+  const root = postcss.parse(css, { from: join(profilesDir, id, "profile.generated.css") })
   const scope = new RegExp(
     `^\\[data-design-system=(?:"${id}"|'${id}'|${id})\\](?:\\.(?:dark|light))?`,
   )
@@ -73,10 +73,11 @@ function checkScope(id, css) {
     }
   }
   visit(root, null, false)
-  if (!overrides) throw new Error(`${id}/profile.css has no base contract overrides`)
+  if (!overrides) throw new Error(`${id}/profile.generated.css has no base contract overrides`)
 }
 
-function loadProfile({ id, name, fonts = [] }) {
+function loadProfile(profile) {
+  const { id, name, fonts = [] } = profile
   const dir = join(profilesDir, id)
   if (
     typeof name !== "string" ||
@@ -87,7 +88,7 @@ function loadProfile({ id, name, fonts = [] }) {
     throw new Error(`${id}/profile.json requires a display name and optional array of font IDs`)
   }
   if (!read(join(dir, "spec.md")).trim()) throw new Error(`${id}/spec.md is empty`)
-  const css = read(join(dir, "profile.css"))
+  const css = generateProfile(profile)
   checkScope(id, css)
   return { id, css }
 }
@@ -102,9 +103,13 @@ async function checkProfiles() {
       : discoverProfiles().filter(({ id }) => profile === undefined || profile === id)
   if (profile !== undefined && profile !== "neutral" && !selected.length)
     throw new Error(`Unknown profile "${profile}"`)
-  const base = read(join(profilesDir, "..", "base.css"))
-  postcss.parse(base).walkDecls(/^--/, ({ prop }) => {
-    if (!roles.has(prop)) throw new Error(`Missing contract type for ${prop} in base.css`)
+  const base = generateBase()
+  postcss.parse(base).walkAtRules("layer", (layer) => {
+    if (layer.params !== "base") return
+    layer.walkDecls(/^--/, ({ prop }) => {
+      if (!roles.has(prop))
+        throw new Error(`Missing contract type for ${prop} in base.generated.css`)
+    })
   })
   const sources = [{ id: null, css: "" }, ...selected.map(loadProfile)]
   const { chromium } = webRequire("playwright-core")
