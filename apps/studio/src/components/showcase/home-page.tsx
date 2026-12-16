@@ -3,6 +3,7 @@ import {
   CircleCheck as CheckCircle2,
   ChevronDown,
   CircleDashed,
+  FileText,
   Layers,
   Moon,
   Network,
@@ -35,6 +36,13 @@ import {
 } from "@amenus/ui/components/sidebar"
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import {
+  FoundationArticle,
+  foundationGroups,
+  foundationPages,
+  type FoundationGroupId,
+  type FoundationPage,
+} from "@amenus/foundation-docs"
 import { SystemPicker } from "./system-picker"
 import { ALL_ITEMS, CATEGORIES, type CategoryId, type ShowcaseItem } from "./index"
 import { ComponentDetailPage } from "./component-detail-page"
@@ -51,11 +59,77 @@ function revealCurrentLink(link: HTMLAnchorElement | null) {
   link?.scrollIntoView({ block: "nearest" })
 }
 
+function guidePath(page: FoundationPage) {
+  return "/foundation/" + page.id
+}
+
+const guideResources: Record<
+  FoundationPage["id"],
+  { href: string; label: string; external?: boolean }
+> = {
+  "getting-started": { href: "/r/registry.json", label: "View registry", external: true },
+  architecture: { href: "/system-map/button", label: "Inspect Button in System map" },
+  styling: { href: "/impact/--ui-action-radius", label: "Trace action corners in Impact" },
+  "color-and-intent": { href: "/components/badge", label: "Explore Badge" },
+  "typography-and-spacing": {
+    href: "/impact/--ui-space-section",
+    label: "Trace section spacing in Impact",
+  },
+  "controls-and-geometry": { href: "/components/input", label: "Explore Input" },
+  "surfaces-and-overlays": { href: "/components/dropdown-menu", label: "Explore Dropdown Menu" },
+  authoring: { href: "/blocks/savings-goal", label: "Inspect Savings goal block" },
+}
+
+function GuideDetail({
+  guide,
+  onLink,
+}: {
+  guide: FoundationPage
+  onLink: MouseEventHandler<HTMLAnchorElement>
+}) {
+  const resource = guideResources[guide.id]
+  const index = foundationPages.indexOf(guide)
+  const prev = index > 0 ? foundationPages[index - 1] : undefined
+  const next = foundationPages[index + 1]
+  return (
+    <>
+      <FoundationArticle page={guide} />
+      <nav aria-label="Continue reading" className="mx-auto max-w-3xl px-5 pb-12 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
+          <div className="flex flex-wrap items-center gap-4">
+            {prev && (
+              <a className="font-medium hover:underline" href={guidePath(prev)} onClick={onLink}>
+                ← {prev.title}
+              </a>
+            )}
+            <a
+              className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              href={resource.href}
+              onClick={resource.external ? undefined : onLink}
+            >
+              {resource.label}
+            </a>
+          </div>
+          <a
+            className="font-medium hover:underline"
+            href={next ? guidePath(next) : "/"}
+            onClick={onLink}
+          >
+            {next ? "Next · " + next.title : "Explore blocks"} →
+          </a>
+        </div>
+      </nav>
+    </>
+  )
+}
+
 function CatalogSidebar({
   currentId,
+  guide,
   onLink,
 }: {
   currentId?: string
+  guide?: FoundationPage
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const { setOpenMobile } = useSidebar()
@@ -65,8 +139,28 @@ function CatalogSidebar({
   }
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<(typeof filters)[number]["id"]>("all")
-  const [collapsed, setCollapsed] = useState<Set<CategoryId>>(new Set())
+  const [collapsed, setCollapsed] = useState<Set<CategoryId | FoundationGroupId>>(new Set())
+  function toggleGroup(id: CategoryId | FoundationGroupId) {
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
   const term = query.trim().toLowerCase()
+  const guideSections = foundationGroups
+    .map((group) => ({
+      ...group,
+      pages: foundationPages.filter(
+        (page) =>
+          page.group === group.id &&
+          ["foundation guides", group.label, page.title, page.id, page.summary, page.keywords].some(
+            (value) => value.toLowerCase().includes(term),
+          ),
+      ),
+    }))
+    .filter((section) => section.pages.length > 0)
   const sections = CATEGORIES.map((category) => ({
     ...category,
     items: ALL_ITEMS.filter(
@@ -95,7 +189,8 @@ function CatalogSidebar({
           <InputGroupInput
             type="search"
             aria-label="Search components"
-            placeholder="Search components"
+            aria-description="Also searches foundation guides."
+            placeholder="Search guides & UI"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -130,6 +225,48 @@ function CatalogSidebar({
         </fieldset>
       </SidebarHeader>
       <SidebarContent>
+        {guideSections.length > 0 && (
+          <nav aria-label="Foundation guides">
+            {guideSections.map((group) => {
+              const closed = collapsed.has(group.id)
+              return (
+                <SidebarGroup key={group.id}>
+                  <SidebarGroupLabel
+                    render={<button />}
+                    className="justify-between hover:text-foreground"
+                    aria-expanded={!closed}
+                    onClick={() => toggleGroup(group.id)}
+                  >
+                    {group.label}
+                    <ChevronDown className={closed ? "-rotate-90" : ""} />
+                  </SidebarGroupLabel>
+                  {!closed && (
+                    <SidebarMenu>
+                      {group.pages.map((page) => (
+                        <SidebarMenuItem key={page.id}>
+                          <SidebarMenuButton
+                            isActive={guide === page}
+                            render={
+                              <a
+                                ref={guide === page ? revealCurrentLink : undefined}
+                                aria-current={guide === page ? "page" : undefined}
+                                href={guidePath(page)}
+                                onClick={followLink}
+                              />
+                            }
+                          >
+                            <FileText />
+                            <span>{page.title}</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  )}
+                </SidebarGroup>
+              )
+            })}
+          </nav>
+        )}
         <nav aria-label="Components">
           {sections.map(({ id, label, items }) => {
             const closed = collapsed.has(id)
@@ -139,14 +276,7 @@ function CatalogSidebar({
                   render={<button aria-label={label} />}
                   className="justify-between hover:text-foreground"
                   aria-expanded={!closed}
-                  onClick={() =>
-                    setCollapsed((prev) => {
-                      const next = new Set(prev)
-                      if (closed) next.delete(id)
-                      else next.add(id)
-                      return next
-                    })
-                  }
+                  onClick={() => toggleGroup(id)}
                 >
                   {label}
                   <ChevronDown className={closed ? "-rotate-90" : ""} />
@@ -185,9 +315,9 @@ function CatalogSidebar({
               </SidebarGroup>
             )
           })}
-          {!sections.length && (
+          {!sections.length && !guideSections.length && (
             <div className="grid justify-items-center gap-2 p-4 text-muted-foreground">
-              No matching components
+              No matching components or guides
               <Button
                 variant="outline"
                 onClick={() => {
@@ -208,13 +338,16 @@ function CatalogSidebar({
 function CatalogBreadcrumb({
   item,
   block,
+  guide,
   onLink,
 }: {
   item?: ShowcaseItem
   block?: Block
+  guide?: FoundationPage
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
-  const detail = item ?? block
+  const detail = item ?? block ?? guide
+  const Title = guide ? "div" : "h1"
   return (
     <Breadcrumb className="me-auto min-w-0 flex-1 @max-3xl:order-1 @max-3xl:basis-full @max-3xl:px-2">
       <BreadcrumbList className="min-h-(--ui-control) flex-nowrap">
@@ -233,7 +366,10 @@ function CatalogBreadcrumb({
         {detail && (
           <>
             <BreadcrumbItem className="shrink-0">
-              {item ? (
+              {guide ? (
+                (foundationGroups.find((group) => group.id === guide.group)?.label ??
+                "Foundation guides")
+              ) : item ? (
                 "Components"
               ) : (
                 <BreadcrumbLink href="/" onClick={onLink}>
@@ -245,9 +381,9 @@ function CatalogBreadcrumb({
           </>
         )}
         <BreadcrumbItem className="min-w-0">
-          <h1 className="min-w-0 truncate">
+          <Title className="min-w-0 truncate">
             <BreadcrumbPage className="font-semibold">{detail?.title ?? "Blocks"}</BreadcrumbPage>
-          </h1>
+          </Title>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -257,6 +393,7 @@ function CatalogBreadcrumb({
 interface CatalogPageProps {
   item?: ShowcaseItem
   block?: Block
+  guide?: FoundationPage
   onMap: () => void
   dark: boolean
   onToggleTheme: () => void
@@ -266,12 +403,13 @@ interface CatalogPageProps {
 export function CatalogPage({
   item,
   block,
+  guide,
   onMap,
   dark,
   onToggleTheme,
   navigate,
 }: CatalogPageProps) {
-  const detail = item ?? block
+  const detail = item ?? block ?? guide
   const [query, setQuery] = useState("")
   const returnLink = useRef<string | null>(null)
   const onLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
@@ -284,7 +422,7 @@ export function CatalogPage({
   }
   return (
     <SidebarProvider className="h-svh">
-      <CatalogSidebar currentId={item?.id} onLink={onLink} />
+      <CatalogSidebar guide={guide} currentId={item?.id} onLink={onLink} />
       <SidebarInset className="min-w-0 overflow-hidden">
         <header className="@container shrink-0">
           <div
@@ -294,7 +432,7 @@ export function CatalogPage({
             })}
           >
             <SidebarTrigger className="@max-3xl:me-auto" />
-            <CatalogBreadcrumb item={item} block={block} onLink={onLink} />
+            <CatalogBreadcrumb guide={guide} item={item} block={block} onLink={onLink} />
             {!detail && (
               <InputGroup className="order-last w-full @3xl:order-none @3xl:w-44 @5xl:w-56">
                 <InputGroupInput
@@ -335,10 +473,12 @@ export function CatalogPage({
           </div>
         </header>
         <div
-          key={item ? `component-${item.id}` : (block?.id ?? "gallery")}
+          key={item ? `component-${item.id}` : (block?.id ?? guide?.id ?? "gallery")}
           className="@container min-h-0 flex-1 overflow-y-auto"
         >
-          {item ? (
+          {guide ? (
+            <GuideDetail guide={guide} onLink={onLink} />
+          ) : item ? (
             <ComponentDetailPage
               item={item}
               onSelectComponent={(id) => navigate(`/components/${id}`)}

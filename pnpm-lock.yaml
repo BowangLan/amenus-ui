@@ -26,6 +26,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@amenus/foundation-docs':
+        specifier: workspace:*
+        version: link:../../packages/foundation-docs
       '@amenus/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -72,6 +75,25 @@ importers:
       vite:
         specifier: 8.4.0
         version: 8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/foundation-docs:
+    dependencies:
+      '@amenus/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@amenus/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
 
   packages/typescript-config: {}
 

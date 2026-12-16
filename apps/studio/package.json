@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@amenus/foundation-docs": "workspace:*",
     "@amenus/ui": "workspace:*",
     "react": "19.3.1",
     "react-colorful": "^5.9.0",

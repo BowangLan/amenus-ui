@@ -8,6 +8,8 @@ The [design system guide](docs/design-systems.md) explains how components consum
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 
+Start with the [foundation guides](http://localhost:3000/foundation/getting-started) in Studio (organized under **Overview** and **System foundations**) to set up the library, explore all four layers, try interactive playgrounds for color, spacing, geometry, overlays, and conversation surfaces, and author new components. See [mounting the guides](packages/foundation-docs/README.md) to reuse `@amenus/foundation-docs` in another workspace app.
+
 The homepage shows interactive **Blocks**. Search by block or component name, then open **Source** to see the example, copy its TSX and visit its component previews. The sidebar lists individual components by category.
 
 Open **Impact** at [`/impact`](http://localhost:3000/impact) to trace a token, role, recipe or helper to live components and blocks. Run `pnpm impact --ui-check` for the same paths in the terminal. The [visual review workflow](docs/impact.md) covers before-and-after screenshots.

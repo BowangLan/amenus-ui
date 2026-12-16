@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { foundationPages } from "@amenus/foundation-docs"
 import { Toaster } from "@amenus/ui/components/toast"
 import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
@@ -44,6 +45,7 @@ export function App() {
   const selectedId = getComponentIdFromPath(pathname)
   const selectedItem = selectedId ? getItemById(selectedId) : undefined
 
+  const foundationRoute = /^\/foundation(?:\/([^/]+))?\/?$/.exec(pathname)
   const impactRoute = /^\/impact(?:\/([^/]+))?\/?$/.exec(pathname)
   const mapRoute = /^\/system-map(?:\/([^/]+))?\/?$/.exec(pathname)
   return (
@@ -69,6 +71,13 @@ export function App() {
         ) : (
           <CatalogPage
             item={selectedItem}
+            guide={
+              foundationRoute
+                ? foundationPages.find(
+                    ({ id }) => id === (foundationRoute[1] ?? foundationPages[0].id),
+                  )
+                : undefined
+            }
             block={blocks.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
             onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
             dark={dark}

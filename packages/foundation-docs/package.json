@@ -1,0 +1,22 @@
+{
+  "name": "@amenus/foundation-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./source.css": "./source.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amenus/ui": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@amenus/typescript-config": "workspace:*",
+    "@types/react": "^19",
+    "typescript": "^5"
+  }
+}
