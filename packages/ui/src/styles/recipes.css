@@ -335,6 +335,11 @@
       background-color: var(--intent-highlight, var(--control-hover));
     }
   }
+  .ui-button.ui-soft.ui-danger {
+    border-color: transparent;
+    background-clip: border-box;
+    box-shadow: none;
+  }
   .ui-ghost {
     color: var(--intent-ink, var(--ui-ghost-fg));
     &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
