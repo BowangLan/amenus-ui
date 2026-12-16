@@ -1,3 +1,4 @@
+import { componentMeta } from "./index-component-meta.ts"
 import { systemMap } from "./index-system-map.ts"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
@@ -36,6 +37,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     profilesPlugin(),
     systemMap(),
+    componentMeta(),
     tailwindcss(),
     {
       name: "amenus-react-scan",

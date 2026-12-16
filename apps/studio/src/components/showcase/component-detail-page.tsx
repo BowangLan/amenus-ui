@@ -1,14 +1,25 @@
-import { useState } from "react"
+import { useState, type MouseEventHandler } from "react"
+import { ArrowLeft, ArrowRight, Network } from "@amenus/ui/lib/icons"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
+import { CodeBlockCopyButton } from "@amenus/ui/components/code-block"
 import { DirectionProvider } from "@amenus/ui/components/direction"
 import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import componentMetaMap from "virtual:component-meta"
 
-import { ArrowLeft, ArrowRight } from "@amenus/ui/lib/icons"
-import { PREVIEW_SURFACES } from "./showcase-card"
+import { blocks } from "./blocks"
+import {
+  AnatomySection,
+  ApiPropsSection,
+  RelatedSection,
+  TokensSpecSection,
+  UseCasesSection,
+} from "./component-docs-sections"
+import { getComponentGuide } from "./guides"
 import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
+import { PREVIEW_SURFACES } from "./showcase-card"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
 type SurfacePreset = keyof typeof PREVIEW_SURFACES
@@ -30,9 +41,10 @@ const PADDING_CLASSES: Record<PaddingPreset, { label: string; className: string 
 interface ComponentDetailPageProps {
   item: ShowcaseItem
   onSelectComponent: (id: string) => void
+  onLink?: MouseEventHandler<HTMLAnchorElement>
 }
 
-export function ComponentDetailPage({ item, onSelectComponent }: ComponentDetailPageProps) {
+export function ComponentDetailPage({ item, onSelectComponent, onLink }: ComponentDetailPageProps) {
   const [viewport, setViewport] = useState<ViewportPreset>("full")
   const [surface, setSurface] = useState<SurfacePreset>("plain")
   const [padding, setPadding] = useState<PaddingPreset>("comfortable")
@@ -47,156 +59,256 @@ export function ComponentDetailPage({ item, onSelectComponent }: ComponentDetail
       : undefined
 
   const isPublished = item.status === "published"
+  const meta = componentMetaMap[item.id]
+  const guide = getComponentGuide(item.id)
+  const usedInBlockCount = blocks.filter((b) => b.components.some((c) => c.id === item.id)).length
+  const hasRelated = usedInBlockCount > 0 || (meta?.componentDeps.length ?? 0) > 0
+
+  const handleLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    onLink?.(event)
+  }
+
+  const jumpLinks = [
+    { id: "stage", label: "Stage" },
+    ...(guide?.useCases.length ? [{ id: "use-cases", label: "Use cases" }] : []),
+    ...(meta?.parts.some((p) => p.kind === "component")
+      ? [{ id: "anatomy", label: "Anatomy" }]
+      : []),
+    ...(meta ? [{ id: "api", label: "API & Props" }] : []),
+    ...(meta ? [{ id: "tokens", label: "Tokens & Styling" }] : []),
+    ...(hasRelated ? [{ id: "related", label: "Blocks & Deps" }] : []),
+  ]
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-2 p-2 sm:px-4">
-      <div
-        className={toolbarVariants({
-          size: "sm",
-          className: "flex-wrap justify-between gap-2 px-2 py-1",
-        })}
-      >
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <code className="text-muted-foreground text-xs">{item.id}</code>
-          <Badge variant="outline">{getCategoryLabel(item.category)}</Badge>
-          {isPublished ? (
-            <StatusBadge tone="success">Published</StatusBadge>
-          ) : (
-            <StatusBadge>In progress</StatusBadge>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!prevItem}
-            onClick={() => prevItem && onSelectComponent(prevItem.id)}
-            title={prevItem ? `Previous: ${prevItem.title}` : undefined}
-          >
-            <ArrowLeft /> Prev
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!nextItem}
-            onClick={() => nextItem && onSelectComponent(nextItem.id)}
-            title={nextItem ? `Next: ${nextItem.title}` : undefined}
-          >
-            Next <ArrowRight />
-          </Button>
-        </div>
-      </div>
-      <section
-        aria-label="Iteration toolbar"
-        className={toolbarVariants({
-          size: "sm",
-          className: "flex-wrap justify-between gap-2 rounded-lg bg-muted px-2 py-1.5",
-        })}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-muted-foreground mr-1 text-xs">Width</span>
-            {(Object.keys(VIEWPORT_WIDTHS) as ViewportPreset[]).map((preset) => (
-              <Button
-                key={preset}
-                size="sm"
-                aria-pressed={viewport === preset}
-                variant={viewport === preset ? "secondary" : "ghost"}
-                onClick={() => setViewport(preset)}
-              >
-                {VIEWPORT_WIDTHS[preset].label}
-              </Button>
-            ))}
-          </div>
-
-          <Separator orientation="vertical" className="hidden h-4 sm:block" />
-
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-muted-foreground mr-1 text-xs">Surface</span>
-            {(Object.keys(PREVIEW_SURFACES) as SurfacePreset[]).map((preset) => (
-              <Button
-                key={preset}
-                size="sm"
-                aria-pressed={surface === preset}
-                variant={surface === preset ? "secondary" : "ghost"}
-                onClick={() => setSurface(preset)}
-              >
-                {PREVIEW_SURFACES[preset].label}
-              </Button>
-            ))}
-          </div>
-
-          <Separator orientation="vertical" className="hidden h-4 sm:block" />
-
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-muted-foreground mr-1 text-xs">Padding</span>
-            {(Object.keys(PADDING_CLASSES) as PaddingPreset[]).map((preset) => (
-              <Button
-                key={preset}
-                size="sm"
-                aria-pressed={padding === preset}
-                variant={padding === preset ? "secondary" : "ghost"}
-                onClick={() => setPadding(preset)}
-              >
-                {PADDING_CLASSES[preset].label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            size="sm"
-            variant="ghost"
-            nativeButton={false}
-            render={<a href="#combinations" />}
-          >
-            Combinations
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setDir((d) => (d === "ltr" ? "rtl" : "ltr"))}
-          >
-            {dir.toUpperCase()}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setMountKey((k) => k + 1)}>
-            Remount
-          </Button>
-        </div>
-      </section>
-
-      <section
-        aria-label="Live component stage"
-        className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl p-1 transition-colors sm:p-3 ${PREVIEW_SURFACES[surface].className}`}
-      >
-        <div
-          style={{ maxWidth: VIEWPORT_WIDTHS[viewport].maxWidth }}
-          className="w-full transition-[max-width] duration-200"
-        >
-          <DirectionProvider direction={dir}>
-            <div
-              key={`${item.id}-${mountKey}`}
-              dir={dir}
-              className="ui-content-frame overflow-x-auto rounded-xl bg-background"
-            >
-              <ComponentExamples item={item} padding={padding} detail />
-              <section
-                id="combinations"
-                aria-labelledby="combinations-title"
-                tabIndex={-1}
-                className={`scroll-mt-2 ${PADDING_CLASSES[padding].className}`}
-              >
-                <h2 id="combinations-title" className="mb-5 text-sm font-medium">
-                  Combinations
-                </h2>
-                <item.combinations />
-              </section>
+    <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-8 px-3 pt-4 pb-12 sm:px-6">
+      <div className="grid min-w-0 gap-4 border-b pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="grid min-w-0 gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {item.title}
+              </h1>
+              <Badge variant="outline">{getCategoryLabel(item.category)}</Badge>
+              {isPublished ? (
+                <StatusBadge tone="success">Published</StatusBadge>
+              ) : (
+                <StatusBadge>In progress</StatusBadge>
+              )}
             </div>
-          </DirectionProvider>
+            {guide?.summary && (
+              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                {guide.summary}
+              </p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!prevItem}
+              onClick={() => prevItem && onSelectComponent(prevItem.id)}
+              title={prevItem ? `Previous: ${prevItem.title}` : undefined}
+            >
+              <ArrowLeft /> Prev
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!nextItem}
+              onClick={() => nextItem && onSelectComponent(nextItem.id)}
+              title={nextItem ? `Next: ${nextItem.title}` : undefined}
+            >
+              Next <ArrowRight />
+            </Button>
+          </div>
         </div>
-      </section>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <code className="rounded-md border bg-muted/50 px-2 py-0.5 font-mono text-foreground">
+            {item.id}
+          </code>
+          {meta?.upstream.map((pkg) => (
+            <Badge key={pkg} variant="secondary" className="font-mono text-[11px]">
+              {pkg}
+            </Badge>
+          ))}
+          <a
+            href={`/system-map/${item.id}`}
+            onClick={handleLink}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium text-muted-foreground hover:bg-control-hover hover:text-foreground"
+          >
+            <Network className="size-3.5" />
+            System map
+          </a>
+        </div>
+
+        {meta && (
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-muted/35 px-3 py-2">
+            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap text-foreground">
+              {meta.importSnippet.replace(/\s*\n\s*/g, " ")}
+            </code>
+            <CodeBlockCopyButton
+              value={meta.importSnippet}
+              title="Copy import statement"
+              size="icon-xs"
+            />
+          </div>
+        )}
+
+        <nav aria-label="On this page" className="flex flex-wrap items-center gap-1.5 pt-1">
+          {jumpLinks.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-control-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {section.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <div id="stage" className="grid min-w-0 scroll-mt-4 gap-2">
+        <section
+          aria-label="Iteration toolbar"
+          className={toolbarVariants({
+            size: "sm",
+            className: "flex-wrap justify-between gap-2 rounded-lg bg-muted px-2 py-1.5",
+          })}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-muted-foreground mr-1 text-xs">Width</span>
+              {(Object.keys(VIEWPORT_WIDTHS) as ViewportPreset[]).map((preset) => (
+                <Button
+                  key={preset}
+                  size="sm"
+                  aria-pressed={viewport === preset}
+                  variant={viewport === preset ? "secondary" : "ghost"}
+                  onClick={() => setViewport(preset)}
+                >
+                  {VIEWPORT_WIDTHS[preset].label}
+                </Button>
+              ))}
+            </div>
+
+            <Separator orientation="vertical" className="hidden h-4 sm:block" />
+
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-muted-foreground mr-1 text-xs">Surface</span>
+              {(Object.keys(PREVIEW_SURFACES) as SurfacePreset[]).map((preset) => (
+                <Button
+                  key={preset}
+                  size="sm"
+                  aria-pressed={surface === preset}
+                  variant={surface === preset ? "secondary" : "ghost"}
+                  onClick={() => setSurface(preset)}
+                >
+                  {PREVIEW_SURFACES[preset].label}
+                </Button>
+              ))}
+            </div>
+
+            <Separator orientation="vertical" className="hidden h-4 sm:block" />
+
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-muted-foreground mr-1 text-xs">Padding</span>
+              {(Object.keys(PADDING_CLASSES) as PaddingPreset[]).map((preset) => (
+                <Button
+                  key={preset}
+                  size="sm"
+                  aria-pressed={padding === preset}
+                  variant={padding === preset ? "secondary" : "ghost"}
+                  onClick={() => setPadding(preset)}
+                >
+                  {PADDING_CLASSES[preset].label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              nativeButton={false}
+              render={<a href="#combinations" aria-label="Combinations" />}
+            >
+              Combinations
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setDir((d) => (d === "ltr" ? "rtl" : "ltr"))}
+            >
+              {dir.toUpperCase()}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setMountKey((k) => k + 1)}>
+              Remount
+            </Button>
+          </div>
+        </section>
+
+        <section
+          aria-label="Live component stage"
+          className={`flex min-h-[460px] items-start justify-center overflow-x-auto rounded-xl p-1 transition-colors sm:p-3 ${PREVIEW_SURFACES[surface].className}`}
+        >
+          <div
+            style={{ maxWidth: VIEWPORT_WIDTHS[viewport].maxWidth }}
+            className="w-full transition-[max-width] duration-200"
+          >
+            <DirectionProvider direction={dir}>
+              <div
+                key={`${item.id}-${mountKey}`}
+                dir={dir}
+                className="ui-content-frame overflow-x-auto rounded-xl bg-background"
+              >
+                <ComponentExamples item={item} padding={padding} detail />
+                <section
+                  id="combinations"
+                  aria-labelledby="combinations-title"
+                  tabIndex={-1}
+                  className={`scroll-mt-2 ${PADDING_CLASSES[padding].className}`}
+                >
+                  <h2 id="combinations-title" className="mb-5 text-sm font-medium">
+                    Combinations
+                  </h2>
+                  <item.combinations />
+                </section>
+              </div>
+            </DirectionProvider>
+          </div>
+        </section>
+      </div>
+
+      {guide && <UseCasesSection useCases={guide.useCases} />}
+
+      {meta && <AnatomySection meta={meta} onLink={handleLink} />}
+
+      {meta && <ApiPropsSection meta={meta} />}
+
+      {meta && <TokensSpecSection componentId={item.id} meta={meta} onLink={handleLink} />}
+
+      {meta && <RelatedSection componentId={item.id} meta={meta} onLink={handleLink} />}
+
+      <nav
+        aria-label="Component pagination"
+        className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm"
+      >
+        {prevItem ? (
+          <Button variant="ghost" size="sm" onClick={() => onSelectComponent(prevItem.id)}>
+            <ArrowLeft /> {prevItem.title}
+          </Button>
+        ) : (
+          <span />
+        )}
+        {nextItem && (
+          <Button variant="ghost" size="sm" onClick={() => onSelectComponent(nextItem.id)}>
+            {nextItem.title} <ArrowRight />
+          </Button>
+        )}
+      </nav>
     </div>
   )
 }
