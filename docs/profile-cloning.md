@@ -44,6 +44,6 @@ Run `pnpm compare:profile <id> --source <file>` with a local file. The [comparis
 
 ## Check propagation and appearance
 
-Run `pnpm check:profiles`, `pnpm test:systems` and `pnpm check:architecture`. Browser checks need Chrome or `CHROME_PATH` pointing to a compatible executable. Verify a standalone component and a nested use at small and regular sizes, including the state that changes layout. Inspect both schemes, 1× and 2× edges, narrow and wide layouts, portaled menus, keyboard focus and touch targets. Switch profiles with an edited form open to check state retention.
+Run `pnpm check:profiles --profile studio` and `pnpm verify <item> --affected --profile studio` for the profile under review. Substitute its ID for `studio`. Browser checks need Chrome or `CHROME_PATH` pointing to a compatible executable. Verify a standalone component and a nested use at small and regular sizes, including the state that changes layout. Inspect both schemes, 1× and 2× edges, narrow and wide layouts, portaled menus, keyboard focus and touch targets. Switch profiles with an edited form open to check state retention.
 
 Complete the [before-and-after review](impact.md#compare-a-change) and record any deviations in the individual spec. Keep the roadmap entry unchecked until approval and release verification.

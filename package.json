@@ -13,12 +13,14 @@
     "typecheck": "turbo typecheck",
     "doctor": "react-doctor . --project '*' --verbose --no-score --no-supply-chain",
     "impact": "node --experimental-strip-types apps/web/impact.mjs",
+    "verify": "node --experimental-strip-types apps/web/verify.mjs",
+    "test:verification": "node --experimental-strip-types --test apps/web/tests/verification.test.mjs",
     "test:systems": "pnpm --filter @amenus/docs test:systems",
     "check:architecture": "node scripts/check-architecture.mjs",
     "prepare": "node scripts/prepare-styles.mjs",
     "check:profiles": "node scripts/check-profiles.mjs",
     "compare:profile": "node apps/web/compare-profile.mjs",
-    "check": "pnpm check:architecture && pnpm check:profiles && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
+    "check": "pnpm check:architecture && pnpm check:profiles --profile neutral && pnpm test:verification && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
   },
   "devDependencies": {
     "oxfmt": "0.80.0",

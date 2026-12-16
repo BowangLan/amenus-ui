@@ -1,105 +1,190 @@
 import assert from "node:assert/strict"
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from "node:fs"
 import { join } from "node:path"
-import { fileURLToPath } from "node:url"
-import { build } from "vite"
 import { docsPage, launch, origin } from "./docs-page.mjs"
+import { captureJobs } from "./verification-plan.mjs"
+import { captures, verificationBuild } from "./verification-build.mjs"
+import { measureControls } from "./catalog-geometry.mjs"
+import { checkRebuild } from "./blocks.mjs"
+import { controlSizes } from "./styles.mjs"
+import { checkButtonStates } from "./button-states.mjs"
 
-const root = fileURLToPath(new URL("../", import.meta.url))
-const captures = join(root, "dist-impact")
+const readJSON = (path) => JSON.parse(readFileSync(path, "utf8"))
+function save(path, contents) {
+  const tmp = path + "." + process.pid + ".tmp"
+  writeFileSync(tmp, contents)
+  renameSync(tmp, path)
+}
+
+async function render(page, job, dir, check, completed) {
+  const { route, scheme, views } = job
+  const first = views[0]
+  await page.setViewportSize({ width: first.width, height: 1000 })
+  await page.goto(origin + route + "?profile=" + first.profile + "&scheme=" + scheme)
+  await page.locator(first.shots[0].selector).first().waitFor()
+  await page.addStyleTag({
+    content:
+      "header.sticky {position: static} * {transition: none !important; animation: none !important}",
+  })
+  let current = first.profile
+  for (const { profile, width, shots } of views) {
+    if (current !== profile) {
+      await page.getByLabel("Design system", { exact: true }).selectOption(profile)
+      current = profile
+    }
+    if (page.viewportSize().width !== width) await page.setViewportSize({ width, height: 1000 })
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const actual = await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return [
+        document.documentElement.dataset.designSystem,
+        document.documentElement.classList.contains("dark"),
+      ]
+    })
+    assert.deepEqual(actual, [profile, scheme === "dark"])
+    for (const { id, selector, file } of shots) {
+      const target = page.locator(selector).first()
+      if (check && id.startsWith("component-")) {
+        assert.deepEqual(await target.evaluate(measureControls, await controlSizes(page)), [], file)
+      }
+      if (check && id.startsWith("block-")) {
+        const fits = await target.evaluate((article) => {
+          const box = article.getBoundingClientRect()
+          return (
+            box.width > 0 &&
+            box.left >= 0 &&
+            box.right <= innerWidth &&
+            [...article.querySelectorAll('[data-slot="card"]')].every(
+              (card) => card.scrollWidth <= card.clientWidth + 1,
+            )
+          )
+        })
+        assert(fits, file + " overflows its viewport or card")
+        if (id === "block-build-monitor" && profile === "neutral") await checkRebuild(page)
+      }
+      if (!existsSync(join(dir, file))) {
+        const image = await target.screenshot({ animations: "disabled" })
+        save(join(dir, file), image)
+      }
+      completed()
+    }
+    if (check && route === "/components/button" && width === first.width)
+      await checkButtonStates(page)
+  }
+}
 
 export async function capture(reports, options) {
-  const { capture: name, compare } = options
-  for (const label of [name, compare].filter((value) => value !== undefined)) {
-    assert.match(
-      label,
-      /^[a-zA-Z0-9_-]+$/,
-      "Use letters, digits, underscores and hyphens for capture names",
-    )
-  }
-  const width = Number(options.width ?? 1440)
+  const { compare } = options
+  const widths = options.widths ?? [Number(options.width ?? 1440)]
   const scale = Number(options.scale ?? 1)
-  assert(Number.isInteger(width) && width >= 320 && width <= 3840, "Width must be 320–3840")
+  const workers = Number(options.workers ?? 2)
+  assert(
+    widths.every((w) => Number.isInteger(w) && w >= 320 && w <= 3840),
+    "Width must be 320–3840",
+  )
   assert([1, 2].includes(scale), "Scale must be 1 or 2")
-  const settings = { width, scale, urls: reports.map((report) => report.url) }
-  let previous
-  if (compare) {
-    previous = JSON.parse(readFileSync(join(captures, compare, "manifest.json"), "utf8"))
+  assert(Number.isInteger(workers) && workers >= 1 && workers <= 4, "Workers must be 1–4")
+  for (const label of [options.capture, compare])
+    if (label !== undefined)
+      assert.match(
+        label,
+        /^[a-zA-Z0-9_-]+$/,
+        "Use letters, digits, underscores and hyphens for capture names",
+      )
+  const settings = { width: widths[0], scale, urls: reports.map((report) => report.url) }
+  if (widths.length > 1) {
+    settings.widths = widths
+    settings.sample = options.quick ? "quick" : "affected"
+    if (options.block) settings.block = options.block
+  }
+  const previous = compare ? readJSON(join(captures, compare, "manifest.json")) : undefined
+  if (previous)
     assert.deepEqual(
       settings,
       previous.settings,
       "Compare the same item, profiles, schemes, width and scale",
     )
-  }
-  mkdirSync(captures, { recursive: true })
-  const dir = join(captures, name)
-  mkdirSync(dir) // Never silently replace a baseline.
-  const dist = join(dir, "dist")
-  await build({ root, logLevel: "error", build: { outDir: dist, copyPublicDir: false } })
+  const { dist, key } = options.build ?? (await verificationBuild())
+  const jobs = captureJobs(reports, widths)
+  const files = jobs.flatMap((job) => job.views.flatMap((view) => view.shots.map((s) => s.file)))
+  assert(files.length, "No screenshots selected")
   const browser = await launch(scale)
-  const files = []
   try {
-    for (const report of reports) {
+    const identity = {
+      key,
+      settings,
+      files,
+      browser: browser.version(),
+      executable: process.env.CHROME_PATH,
+      runner: [
+        "capture-impact.mjs",
+        "docs-page.mjs",
+        "verification-plan.mjs",
+        "button-states.mjs",
+      ].map((file) => readFileSync(new URL(file, import.meta.url), "utf8")),
+    }
+    const fingerprint = createHash("sha256").update(JSON.stringify(identity)).digest("hex")
+    const name = options.capture ?? "verify-" + fingerprint.slice(0, 16)
+    const dir = join(captures, name)
+    const marker = join(dir, "fingerprint")
+    mkdirSync(captures, { recursive: true })
+    if (existsSync(dir)) {
+      assert(
+        options.resume || !options.capture,
+        "Capture already exists. Use a new name or --resume.",
+      )
+      assert(
+        existsSync(marker) && readFileSync(marker, "utf8") === fingerprint,
+        "Sources or settings changed. Choose a new capture name.",
+      )
+      console.log("Reusing matching captures from", name)
+    } else {
+      mkdirSync(dir)
+      writeFileSync(marker, fingerprint)
+    }
+    let count = 0
+    function completed() {
+      count++
+      if (count % 50 === 0) console.log("Verified " + count + "/" + files.length + " images")
+    }
+    async function worker() {
       const errors = []
       const page = await docsPage(browser, scale, errors, dist)
-      await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: "reduce" })
       await page.clock.setFixedTime(new Date("2026-06-15T12:00:00Z"))
-      async function open(path, selector) {
-        await page.goto(origin + path + "?profile=" + report.profile + "&scheme=" + report.scheme)
-        assert.deepEqual(
-          await page.evaluate(() => [
-            document.documentElement.dataset.designSystem,
-            document.documentElement.classList.contains("dark"),
-          ]),
-          [report.profile, report.scheme === "dark"],
-        )
-        await page.locator(selector).first().waitFor()
-        await page.addStyleTag({
-          content:
-            "header.sticky {position: static} * {transition: none !important; animation: none !important}",
-        })
-        await page.evaluate(async () => {
-          await document.fonts.ready
-          await new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          )
-        })
-      }
-      async function save(id, locator) {
-        const file = report.profile + "-" + report.scheme + "-" + id + ".png"
-        await locator.screenshot({ path: join(dir, file), animations: "disabled" })
-        files.push(file)
-      }
-      const hasDoc = (id) => report.docs.some((entry) => entry.id === id)
-      if (report.blocks.length || hasDoc("catalog")) {
-        await open("/", 'article > a[href^="/blocks/"]')
-        if (hasDoc("catalog"))
-          await save("catalog", page.locator('[data-slot="sidebar-wrapper"]').first())
-        for (const { id } of report.blocks) {
-          await save("block-" + id, page.locator(`article:has(> a[href="/blocks/${id}"])`))
+      while (jobs.length) {
+        const job = jobs.shift()
+        if (
+          !options.check &&
+          job.views.every((v) => v.shots.every((s) => existsSync(join(dir, s.file))))
+        ) {
+          for (const view of job.views) count += view.shots.length
+          continue
+        }
+        try {
+          await render(page, job, dir, options.check, completed)
+          assert.deepEqual(errors, [])
+        } catch (error) {
+          // A page error can arrive after a PNG was written. Invalidate that
+          // route so resuming cannot silently accept the failed render.
+          for (const view of job.views)
+            for (const shot of view.shots) rmSync(join(dir, shot.file), { force: true })
+          throw new Error(job.route + " " + job.scheme + " failed", { cause: error })
         }
       }
-      if (hasDoc("stage")) {
-        await open("/components/button", '[aria-label="Iteration toolbar"]')
-        await save("stage", page.locator("#root > div:has(> header)").first())
-      }
-      for (const { id } of report.components) {
-        const stage = '[aria-label="Live component stage"]'
-        await open("/components/" + id, stage)
-        await save("component-" + id, page.locator(stage))
-      }
       await page.close()
-      assert.deepEqual(errors, [], report.url)
     }
+    await Promise.all(Array.from({ length: Math.min(workers, jobs.length) }, worker))
+    const manifest = { settings, files, reports }
+    save(join(dir, "manifest.json"), JSON.stringify(manifest, null, 2))
+    writeReport(dir, name, compare, manifest, previous)
+    return name
   } finally {
     await browser.close()
-    rmSync(dist, { recursive: true, force: true })
   }
-  writeFileSync(join(dir, "manifest.json"), JSON.stringify({ settings, files, reports }, null, 2))
-  writeReport(dir, name, compare, { settings, reports, files }, previous)
 }
-
 export function writeReport(dir, name, compare, { settings, reports, files }, previous) {
   const { width, scale } = settings
   const rows = [...new Set([...files, ...(previous?.files ?? [])])]
@@ -156,11 +241,11 @@ export function writeReport(dir, name, compare, { settings, reports, files }, pr
   #difference:checked ~ section.pair figure + figure { mix-blend-mode:difference }
 </style>
 <h1>${item}</h1>
-<p>${compare ? compare + " → " : ""}${name} · ${summary} · ${width}px · ${scale}×</p>
+<p>${compare ? compare + " → " : ""}${name} · ${summary} · ${settings.widths?.join(" / ") ?? width}px · ${scale}×</p>
 <input type="checkbox" id="actual"><label for="actual">Actual pixels</label>
 ${
   compare
-    ? `<input type="checkbox" id="changes"><label for="changes">Changes only</label>
+    ? `<input type="checkbox" id="changes" checked><label for="changes">Changes only</label>
 <input type="checkbox" id="difference"><label for="difference">Difference overlay (black means unchanged)</label>`
     : ""
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 
 import { controlSizes, expectStyle } from "./styles.mjs"
 
-function measureControls(stage, heights) {
+export function measureControls(stage, heights) {
   const failures = []
   const controls = stage.querySelectorAll(
     ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=button-group-text], [data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]",
@@ -208,11 +208,20 @@ async function checkMenu(page, id, expectStyle) {
   }
 }
 
-export async function checkCatalog(page, origin, profiles) {
+export async function checkCatalog(page, origin, profiles, ids) {
+  const routes = ids ? ids.map((id) => "/components/" + id) : await catalogRoutes(page, origin)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await checkRoutes(page, origin, profiles, routes)
+}
+
+async function catalogRoutes(page, origin) {
   await page.goto(origin)
   const links = page.locator('nav[aria-label="Components"] a[href^="/components/"]')
   await links.first().waitFor()
-  const routes = await links.evaluateAll((rows) => rows.map((row) => row.pathname))
+  return links.evaluateAll((rows) => rows.map((row) => row.pathname))
+}
+
+async function checkRoutes(page, origin, profiles, routes) {
   const stage = page.locator('[aria-label="Live component stage"]')
   for (const path of routes) {
     const id = path.split("/").at(-1)
@@ -423,6 +432,6 @@ export async function checkCatalog(page, origin, profiles) {
     }
   }
   console.log(
-    `Checked ${routes.length} previews in ${profiles.length} profiles at desktop and mobile widths`,
+    `Checked ${routes.length} previews in ${profiles.join(", ")} at desktop and mobile widths`,
   )
 }

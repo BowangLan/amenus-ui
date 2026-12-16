@@ -8,7 +8,6 @@ export async function checkImpact(page, origin, profiles) {
   const trace = (name, profile = "neutral") => traceImpact(data, name, profile, true)
   const path = (items, id) => items.find((entry) => entry.id === id)?.path
   assert.deepEqual(Object.keys(data.impact.previews).sort(), Object.keys(data.components).sort())
-  assert.deepEqual(Object.keys(data.impact.values).sort(), [...profiles].sort())
   for (const profile of profiles) {
     for (const dark of [false, true]) {
       const action = traceImpact(data, "--ui-action", profile, dark)

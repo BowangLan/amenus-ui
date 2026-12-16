@@ -20,7 +20,7 @@ Keep product names, source selectors, target measurements and exceptions local t
 
 Run `pnpm check:profiles` for the neutral contract and installed profiles, or `pnpm check:profiles --profile <id>` to focus on one. The validator checks metadata, stylesheet scope, a nonempty specification and the resolved [contract](../scripts/profile-contract.mjs) in both schemes at 1× and 2×. It checks value types, scale order and selected color pairs. A passing result still requires visual review of rendered controls and text.
 
-Use `pnpm test:systems` to exercise the built catalog and blocks. Use `pnpm compare:profile <id> --source <file>` for an independent [archive comparison](profile-cloning.md#verify-a-match) where mappings exist. Neither command interprets the prose in the specification.
+Use `pnpm verify <item> --affected --profile <id>` to check the profile in context. The default `pnpm test:systems` suite exercises the neutral catalog and blocks. Use `pnpm compare:profile <id> --source <file>` for an independent [archive comparison](profile-cloning.md#verify-a-match) where mappings exist. Neither command interprets the prose in the specification.
 
 ## Write an individual spec
 

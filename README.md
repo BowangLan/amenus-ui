@@ -16,7 +16,7 @@ To add a block, default-export a React component from `packages/ui/src/blocks/<i
 
 Keep presentation in the shared components. Blocks use `className` for layout, including grid tracks, gaps, alignment and available space. Use component props for density, emphasis and state. For example, `<Item size="compact">` and `<Label variant="row">` share the same row height and touch behavior. Keep content-specific rendering such as chart shapes or an illustration in its block. Run `pnpm check:architecture` to catch common styling overrides.
 
-Use the **Design system** picker to preview a profile in either scheme. Run `pnpm check:profiles` to validate the profile packages and `pnpm test:systems` to check how their configuration reaches components and blocks.
+Use the **Design system** picker to preview a profile in either scheme. Use `pnpm verify button --quick` for design iteration and `pnpm verify button --affected` for targeted verification. Both default to neutral. See the [verification workflow](docs/impact.md) for baselines, named profiles and full regression.
 
 ## Develop
 
@@ -29,7 +29,7 @@ pnpm dev
 
 The docs run at http://localhost:3000. To enable the React Scan overlay, use `pnpm dev:scan` in place of `pnpm dev`.
 
-Run the design system tests, lint, format verification, type checking, and React Doctor with `pnpm check`. The browser tests use Chrome or the executable at `CHROME_PATH`. Run them separately with `pnpm test:systems`. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
+Run the design system tests, lint, format verification, type checking, and React Doctor with `pnpm check`. The browser tests use Chrome or the executable at `CHROME_PATH`. Run them separately with `pnpm test:systems` on neutral or `pnpm test:systems --all-profiles` for all installed profiles. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
 
 ## Components and registry
 

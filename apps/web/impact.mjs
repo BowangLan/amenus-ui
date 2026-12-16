@@ -6,11 +6,11 @@ const args = process.argv.slice(2)
 const item = args.shift()
 if (!item || item === "--help") {
   console.log(`pnpm impact list [filter]
-pnpm impact <item|all> [--profile <id>|neutral] [--scheme light|dark] [--json]
-  [--capture <name> [--compare <previous>] [--width 1440] [--scale 1|2]]
+pnpm impact <item|all> [--profile <id>|neutral|all] [--scheme light|dark] [--json]
+  [--capture <name> [--compare <previous>] [--width 1440] [--scale 1|2] [--workers 2] [--resume]]
 
 Use exact names, e.g. --ui-check, --primary, .ui-button, controlSizes, input.
-Defaults to every profile and both schemes. Capture builds the docs and writes
+Defaults to neutral and both schemes. Use --profile all for the full matrix. Capture builds the docs and writes
 PNG files and a review page under apps/web/dist-impact/<name>/.`)
   process.exit(0)
 }
@@ -25,6 +25,8 @@ const { values, positionals } = parseArgs({
     compare: string,
     width: string,
     scale: string,
+    workers: string,
+    resume: { type: "boolean" },
     json: { type: "boolean" },
   },
 })
@@ -45,7 +47,10 @@ if (item === "list") {
 if (positionals.length) fail("Unexpected arguments. See pnpm impact --help")
 if (item !== "all" && !Object.values(groups).flat().includes(item))
   fail("Unknown item. Run pnpm impact list to see exact names.")
-if (!values.capture && (values.compare || values.width || values.scale))
+if (
+  !values.capture &&
+  (values.compare || values.width || values.scale || values.workers || values.resume)
+)
   fail("Use --capture <name> for screenshot options.")
 if (values.json && values.capture) fail("Choose --json or --capture.")
 function selected(value, options) {
@@ -53,7 +58,10 @@ function selected(value, options) {
   if (!options.includes(value)) fail("Expected one of " + options.join(", "))
   return [value]
 }
-const profiles = selected(values.profile, Object.keys(data.impact.values))
+const profiles = selected(
+  values.profile === "all" ? undefined : (values.profile ?? "neutral"),
+  Object.keys(data.impact.values),
+)
 const schemes = selected(values.scheme, ["light", "dark"])
 const reports = profiles.flatMap((profile) =>
   schemes.map((scheme) => ({

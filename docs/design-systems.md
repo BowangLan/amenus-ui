@@ -224,4 +224,4 @@ Set `document.documentElement.dataset.designSystem = "studio"` (or apply `data-d
 
 ## Verify a match
 
-Use the [reference comparison workflow](profile-cloning.md#verify-a-match) to check source evidence against a preview. Run `pnpm check:profiles` for package consistency and `pnpm test:systems` for propagation. Review the result against the [individual spec](roadmap.md#design-system-profiles) before approving a change.
+Use the [reference comparison workflow](profile-cloning.md#verify-a-match) to check source evidence against a preview. Run `pnpm check:profiles --profile <id>` for package consistency and `pnpm verify <item> --affected --profile <id>` for targeted propagation checks. Review the result against the [individual spec](roadmap.md#design-system-profiles) before approving a change.

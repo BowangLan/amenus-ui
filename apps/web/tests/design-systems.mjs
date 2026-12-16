@@ -1,3 +1,5 @@
+import { verificationBuild } from "./verification-build.mjs"
+import { checkButtonStates } from "./button-states.mjs"
 import { checkImpact } from "./impact.mjs"
 import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
@@ -12,11 +14,14 @@ import { checkCatalog } from "./catalog-geometry.mjs"
 // Run against the production CSS, including Tailwind's class detection and layer order.
 // No server, network access, or private reference archives are needed.
 const errors = []
-const docsPage = (browser, scale) => createPage(browser, scale, errors)
+const docsPage = (browser, scale) => createPage(browser, scale, errors, dist)
 
 const { impact } = indexSources()
 const installed = discoverProfiles()
-const profiles = ["neutral", ...installed.map(({ id }) => id)]
+const available = ["neutral", ...installed.map(({ id }) => id)]
+const args = process.argv.slice(2)
+const profiles = args.includes("--all-profiles") ? available : ["neutral"]
+assert.deepEqual(Object.keys(impact.values).sort(), [...available].sort())
 const stage = '[aria-label="Live component stage"] '
 const action = stage + ".ui-button.ui-solid"
 const systemPicker = (page) => page.getByLabel("Design system", { exact: true })
@@ -216,16 +221,7 @@ async function checkSchemes(page) {
             await page.getByRole("listbox").waitFor({ state: "hidden" })
           }
           if (path === "/components/button") {
-            await page.mouse.move(0, 0)
-            const colors = { backgroundColor: "--ui-action", color: "--ui-action-fg" }
-            await check(action, colors)
-            await page.locator(action).first().hover()
-            await check(action, { backgroundColor: "--ui-action-hover" })
-            await page.mouse.down()
-            await check(action, { backgroundColor: "--ui-action-active" })
-            await page.mouse.move(0, 0)
-            await page.mouse.up()
-            await check(action, colors)
+            await checkButtonStates(page)
           }
         } catch (error) {
           throw new Error(
@@ -238,26 +234,24 @@ async function checkSchemes(page) {
   }
 }
 
-const retina = await launch(2)
-try {
-  await checkSchemes(await docsPage(retina, 2))
-} finally {
-  await retina.close()
-}
+async function checkProfiles(page) {
+  const retina = await launch(2)
+  try {
+    await checkSchemes(await docsPage(retina, 2))
+  } finally {
+    await retina.close()
+  }
 
-const browser = await launch(1)
-try {
-  const page = await docsPage(browser, 1)
   const picker = systemPicker(page)
-  const expectStyle = (selector, expected) => checkStyle(selector, expected, page)
   await page.goto(origin)
   assert.equal(await picker.inputValue(), "neutral")
   assert.deepEqual(
     await picker.locator("option").evaluateAll((options) => options.map((option) => option.value)),
-    profiles,
+    available,
   )
   for (const { id, name } of installed) {
     assert.equal(await picker.locator(`option[value="${id}"]`).innerText(), name)
+    if (!profiles.includes(id)) continue
     await choose(page, id)
     assert.equal(await picker.inputValue(), id)
   }
@@ -269,7 +263,12 @@ try {
   await page.goto(origin)
   assert.equal(await picker.inputValue(), saved)
   await checkSchemes(page)
-  console.log(`Checked ${profiles.length} profiles in both schemes at 1× and 2×`)
+  console.log(`Checked ${profiles.join(", ")} in both schemes at 1× and 2×`)
+}
+
+async function checkControls(page) {
+  const picker = systemPicker(page)
+  const expectStyle = (selector, expected) => checkStyle(selector, expected, page)
   const expectControlRow = async (selector, height, { wraps = false } = {}) => {
     const boxes = await page.locator(selector).evaluateAll((controls) =>
       controls.map((control) => {
@@ -504,11 +503,10 @@ try {
       await consumerOverride.evaluate((el) => el.remove())
     }
   }
-  await checkCatalog(page, origin, profiles)
-  await checkSystemMap(page, origin, profiles)
-  await checkBlocks(page, origin, profiles)
-  await checkImpact(page, origin, profiles)
+}
 
+async function checkOverrides(page) {
+  const expectStyle = (selector, expected) => checkStyle(selector, expected, page)
   // An application can introduce an unknown profile without a React branch.
   const unknown = "test-" + randomUUID()
   const openTestProfile = async (id) => {
@@ -588,8 +586,34 @@ try {
   const outline = stage + ".ui-button.ui-outline"
   await page.locator(outline).first().hover()
   await expectStyle(outline, { textDecorationLine: "underline" })
-  assert.deepEqual(errors, [])
-  console.log("Design system checks passed")
+}
+
+const suites = {
+  profiles: checkProfiles,
+  controls: checkControls,
+  catalog: checkCatalog,
+  map: checkSystemMap,
+  blocks: checkBlocks,
+  impact: checkImpact,
+  overrides: checkOverrides,
+}
+const requested = args.filter((arg) => arg !== "--all-profiles")
+const names = requested.length ? requested : Object.keys(suites)
+console.log("System profiles:", profiles.join(", "))
+for (const name of names)
+  assert(Object.hasOwn(suites, name), "Choose suites from " + Object.keys(suites).join(", "))
+const { dist } = await verificationBuild()
+const browser = await launch(1)
+try {
+  for (const name of names) {
+    const start = performance.now()
+    const page = await docsPage(browser, 1)
+    console.log("Checking", name)
+    await suites[name](page, origin, profiles)
+    await page.close()
+    assert.deepEqual(errors, [])
+    console.log(name, "passed in", ((performance.now() - start) / 1000).toFixed(1) + "s")
+  }
 } finally {
   await browser.close()
 }

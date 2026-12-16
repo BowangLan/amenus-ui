@@ -1,0 +1,63 @@
+name: UI verification
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @amenus/docs exec playwright-core install --with-deps chromium
+      - run: pnpm test:verification
+      - name: Check neutral base
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm check:architecture
+          pnpm check:profiles --profile neutral
+          pnpm test:systems
+      - name: Check out the PR base for visual comparison
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: comparison-base
+          persist-credentials: false
+      - name: Compare neutral previews
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm --dir comparison-base install --frozen-lockfile
+          pnpm --dir comparison-base impact all --profile neutral --capture before
+          mkdir -p apps/web/dist-impact
+          mv comparison-base/apps/web/dist-impact/before apps/web/dist-impact/before
+          pnpm impact all --profile neutral --capture after --compare before
+      - name: Full regression for releases and manual runs
+        if: github.event_name != 'pull_request'
+        run: pnpm verify --full --capture after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-review
+          path: |
+            apps/web/dist-impact/before/
+            apps/web/dist-impact/after/
+          if-no-files-found: ignore
+          retention-days: 7

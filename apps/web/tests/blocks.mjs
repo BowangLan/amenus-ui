@@ -12,6 +12,22 @@ const ids = (dir) =>
 const linkIds = (locator) =>
   locator.evaluateAll((links) => links.map((link) => link.pathname.split("/").at(-1)).sort())
 
+export async function checkRebuild(page) {
+  const button =
+    'article:has(> a[href="/blocks/build-monitor"]) [data-slot="card-footer"] .ui-button'
+  await expectStyle(
+    button,
+    {
+      height: "--ui-control-sm",
+      fontSize: "--ui-control-text",
+      gap: "--ui-control-gap",
+      paddingInline: "--ui-control-gutter",
+    },
+    page,
+  )
+  await expectStyle(button + " svg", { width: "--ui-icon-sm", height: "--ui-icon-sm" }, page)
+}
+
 export async function checkBlocks(page, origin, profiles) {
   await page.goto(origin + "/?profile=neutral")
   const links = page.locator('article > a[href^="/blocks/"]')
@@ -29,6 +45,7 @@ export async function checkBlocks(page, origin, profiles) {
     await page.setViewportSize({ width: 1280, height: 800 })
     await picker.selectOption(system)
     assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
+    if (system === "neutral") await checkRebuild(page)
     const form = 'article[aria-label="Savings goal"]'
     await expectStyle(form + " form", { gap: "--ui-space-section" }, page)
     await expectStyle(form + " [data-slot=field]", { gap: "--ui-space-inline" }, page)
