@@ -5,8 +5,8 @@ import { parseArgs } from "node:util"
 import { discoverProfiles, profilesDir, generateBase, generateProfile } from "./profiles.mts"
 import { checkScheme, contract, scales } from "./profile-contract.mjs"
 
-const webRequire = createRequire(new URL("../apps/web/package.json", import.meta.url))
-const postcss = webRequire("postcss")
+const studioRequire = createRequire(new URL("../apps/studio/package.json", import.meta.url))
+const postcss = studioRequire("postcss")
 const read = (path) => readFileSync(path, "utf8")
 const roles = new Set(Object.values(contract).flat())
 
@@ -112,7 +112,7 @@ async function checkProfiles() {
     })
   })
   const sources = [{ id: null, css: "" }, ...selected.map(loadProfile)]
-  const { chromium } = webRequire("playwright-core")
+  const { chromium } = studioRequire("playwright-core")
   const browser = await chromium.launch(
     process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }

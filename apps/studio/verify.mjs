@@ -70,7 +70,7 @@ if (mode !== "quick") run("scripts/check-architecture.mjs")
 const build = await verificationBuild()
 if (full) {
   run("scripts/check-profiles.mjs")
-  run("apps/web/tests/design-systems.mjs", "--all-profiles")
+  run("apps/studio/tests/design-systems.mjs", "--all-profiles")
 }
 if (mode === "affected" && ids.length) {
   const browser = await launch(1)

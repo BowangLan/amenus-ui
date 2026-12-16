@@ -21,9 +21,9 @@ The report lists changed, added and removed PNGs for visual review. A pixel diff
 
 ## Caching and reruns
 
-Runs print the report path under the ignored `apps/web/dist-impact/` directory. Keep named baselines for comparison. Match the same mode, item, profile, block and widths. Unnamed runs reuse matching screenshots and rerun assertions. Named captures refuse to overwrite existing directories. To resume an interruption, rerun the same named command with `--resume`. Use a new name if sources or settings changed. Use `--workers 1` for constrained machines. The default is two concurrent pages, with four as the maximum.
+Runs print the report path under the ignored `apps/studio/dist-impact/` directory. Keep named baselines for comparison. Match the same mode, item, profile, block and widths. Unnamed runs reuse matching screenshots and rerun assertions. Named captures refuse to overwrite existing directories. To resume an interruption, rerun the same named command with `--resume`. Use a new name if sources or settings changed. Use `--workers 1` for constrained machines. The default is two concurrent pages, with four as the maximum.
 
-Production builds are cached under `apps/web/dist-impact/.builds/` by source, configuration and dependency inputs. A changed build, browser version or capture configuration invalidates screenshot reuse. Use a fresh capture name after a system font change. Remove unused local capture and build directories when no longer needed.
+Production builds are cached under `apps/studio/dist-impact/.builds/` by source, configuration and dependency inputs. A changed build, browser version or capture configuration invalidates screenshot reuse. Use a fresh capture name after a system font change. Remove unused local capture and build directories when no longer needed.
 
 Run `pnpm test:systems` for the complete neutral browser suite or pass suite names, for example `pnpm test:systems controls catalog`. Available suites are `profiles`, `controls`, `catalog`, `map`, `blocks`, `impact` and `overrides`. Use `--all-profiles` explicitly for cross-profile tests. The verification planner has separate checks in `pnpm test:verification`.
 
@@ -54,7 +54,7 @@ pnpm impact --ui-sidebar-gap --profile "$profile" --capture rows-before
 pnpm impact --ui-sidebar-gap --profile "$profile" --capture rows-after --compare rows-before
 ```
 
-Open the printed `index.html` under `apps/web/dist-impact/rows-after/`. Review changes side by side. Turn on **Difference overlay** and **Actual pixels** to spot fine strokes or one-pixel shifts. Unchanged pixels appear black. The report compares PNG bytes and lists added or removed matches. A changed image is a prompt for review. Compare with the same browser and fonts. The command builds production CSS and uses Playwright offline with a fixed date and reduced motion. Set `CHROME_PATH` to override the local browser. No running server is required.
+Open the printed `index.html` under `apps/studio/dist-impact/rows-after/`. Review changes side by side. Turn on **Difference overlay** and **Actual pixels** to spot fine strokes or one-pixel shifts. Unchanged pixels appear black. The report compares PNG bytes and lists added or removed matches. A changed image is a prompt for review. Compare with the same browser and fonts. The command builds production CSS and uses Playwright offline with a fixed date and reduced motion. Set `CHROME_PATH` to override the local browser. No running server is required.
 
 - Use `--profile all` only for an explicit cross-profile review. Both schemes run by default. Use `--scheme light` or `--scheme dark` for a focused pass. Try `--width 375` for wrapping and `--scale 2` for density-dependent borders.
 - Try `pnpm impact .ui-solid`, `pnpm impact controlSizes` or `pnpm -s impact --primary --json`. Use `pnpm impact all` for global changes and when removing or renaming an item. Capture names are local and ignored by Git.

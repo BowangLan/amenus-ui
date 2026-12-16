@@ -21,10 +21,10 @@ function fixture(t) {
   const styles = join(dir, "packages/ui/src/styles")
   mkdirSync(styles, { recursive: true })
   mkdirSync(join(dir, "scripts"))
-  mkdirSync(join(dir, "apps/web"), { recursive: true })
+  mkdirSync(join(dir, "apps/studio"), { recursive: true })
   symlinkSync(
-    new URL("../apps/web/node_modules", import.meta.url),
-    join(dir, "apps/web/node_modules"),
+    new URL("../apps/studio/node_modules", import.meta.url),
+    join(dir, "apps/studio/node_modules"),
     "junction",
   )
   for (const file of [

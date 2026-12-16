@@ -10,8 +10,8 @@ pnpm impact <item|all> [--profile <id>|neutral|all] [--scheme light|dark] [--jso
   [--capture <name> [--compare <previous>] [--width 1440] [--scale 1|2] [--workers 2] [--resume]]
 
 Use exact names, e.g. --ui-check, --primary, .ui-button, controlSizes, input.
-Defaults to neutral and both schemes. Use --profile all for the full matrix. Capture builds the docs and writes
-PNG files and a review page under apps/web/dist-impact/<name>/.`)
+Defaults to neutral and both schemes. Use --profile all for the full matrix. Capture builds Studio and writes
+PNG files and a review page under apps/studio/dist-impact/<name>/.`)
   process.exit(0)
 }
 const string = { type: "string" }

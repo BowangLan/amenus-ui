@@ -18,7 +18,7 @@ const dir = mkdtempSync("node_modules/.registry-")
 try {
   const file = join(dir, "registry.json")
   writeFileSync(file, JSON.stringify(registry))
-  execFileSync("shadcn", ["build", file, "--output", "apps/web/public/r"], { stdio: "inherit" })
+  execFileSync("shadcn", ["build", file, "--output", "apps/studio/public/r"], { stdio: "inherit" })
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

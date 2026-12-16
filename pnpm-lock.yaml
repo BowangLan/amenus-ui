@@ -24,7 +24,7 @@ importers:
         specifier: ^2.11.11
         version: 2.11.11
 
-  apps/web:
+  apps/studio:
     dependencies:
       '@amenus/ui':
         specifier: workspace:*

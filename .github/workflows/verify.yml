@@ -26,7 +26,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @amenus/docs exec playwright-core install --with-deps chromium
+      - run: pnpm --filter @amenus/studio exec playwright-core install --with-deps chromium
       - run: pnpm test:verification
       - name: Check neutral base
         if: github.event_name == 'pull_request'
@@ -46,8 +46,9 @@ jobs:
         run: |
           pnpm --dir comparison-base install --frozen-lockfile
           pnpm --dir comparison-base impact all --profile neutral --capture before
-          mkdir -p apps/web/dist-impact
-          mv comparison-base/apps/web/dist-impact/before apps/web/dist-impact/before
+          mkdir -p apps/studio/dist-impact
+          # The base revision may predate the Studio rename.
+          mv comparison-base/apps/*/dist-impact/before apps/studio/dist-impact/before
           pnpm impact all --profile neutral --capture after --compare before
       - name: Full regression for releases and manual runs
         if: github.event_name != 'pull_request'
@@ -57,7 +58,7 @@ jobs:
         with:
           name: ui-review
           path: |
-            apps/web/dist-impact/before/
-            apps/web/dist-impact/after/
+            apps/studio/dist-impact/before/
+            apps/studio/dist-impact/after/
           if-no-files-found: ignore
           retention-days: 7

@@ -9,8 +9,8 @@ const rootDir = fileURLToPath(new URL("..", import.meta.url))
 const stylesDir = join(rootDir, "packages/ui/src/styles")
 const componentsDir = join(rootDir, "packages/ui/src/components")
 
-const webRequire = createRequire(join(rootDir, "apps/web/package.json"))
-const postcss = webRequire("postcss")
+const studioRequire = createRequire(join(rootDir, "apps/studio/package.json"))
+const postcss = studioRequire("postcss")
 
 const failures = []
 
