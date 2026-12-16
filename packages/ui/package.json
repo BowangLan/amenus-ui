@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#system/*": "./src/system/*.ts"
+  },
   "exports": {
     "./core.css": "./src/styles/core.css",
     "./globals.css": "./src/styles/globals.css",
@@ -12,7 +15,9 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./blocks/*": "./src/blocks/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts"
+    "./hooks/*": "./src/hooks/*.ts",
+    "./system": "./src/system/index.ts",
+    "./system/profiles/*.json": "./src/system/profiles/*.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

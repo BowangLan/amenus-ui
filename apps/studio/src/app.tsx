@@ -8,6 +8,7 @@ import { blocks } from "./components/showcase/blocks"
 import { getItemById } from "./components/showcase/index"
 
 const ImpactPage = lazy(() => import("./components/showcase/impact-page"))
+const JsonParityPage = lazy(() => import("./components/showcase/json-parity-page"))
 const SystemMapPage = lazy(() => import("./components/showcase/system-map-page"))
 
 function getComponentIdFromPath(pathname: string): string | null {
@@ -51,7 +52,11 @@ export function App() {
   return (
     <TooltipProvider>
       <Toaster>
-        {impactRoute ? (
+        {/^\/json-parity\/?$/.test(pathname) ? (
+          <Suspense fallback={<p className="p-4">Loading JSON comparison…</p>}>
+            <JsonParityPage dark={dark} onToggleTheme={toggleTheme} navigate={navigate} />
+          </Suspense>
+        ) : impactRoute ? (
           <Suspense fallback={<p className="p-4">Loading impact…</p>}>
             <ImpactPage
               navigate={navigate}

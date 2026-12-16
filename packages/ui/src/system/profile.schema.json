@@ -1,0 +1,1356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Amenus UI Profile",
+  "$defs": {
+    "Literal": {
+      "type": "string",
+      "pattern": "^(?!\\s*$)(?!\\s*--)(?!.*(?:[{};<>\\\\]|\\/\\*|!\\s*[iI][mM][pP][oO][rR][tT][aA][nN][tT]|(?:[vV][aA][rR]|[lL][iI][gG][hH][tT]-[dD][aA][rR][kK]|[cC][oO][lL][oO][rR]-[mM][iI][xX]|[cC][aA][lL][cC]|[uU][rR][lL])\\s*\\())[^\\r\\n]+$"
+    },
+    "Ref": { "type": "string", "pattern": "^\\{[a-zA-Z][\\w-]*(?:\\.[a-zA-Z0-9_-]+)*\\}$" },
+    "ColorExpr": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mix": {
+              "type": "array",
+              "prefixItems": [
+                { "$ref": "#/$defs/ColorValue" },
+                { "$ref": "#/$defs/ColorValue" },
+                { "type": "number", "minimum": 0, "maximum": 1 }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["mix"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "alpha": {
+              "type": "array",
+              "prefixItems": [
+                { "$ref": "#/$defs/ColorValue" },
+                { "type": "number", "minimum": 0, "maximum": 1 }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["alpha"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ColorScalar": {
+      "anyOf": [
+        { "$ref": "#/$defs/Literal" },
+        { "$ref": "#/$defs/Ref" },
+        { "$ref": "#/$defs/ColorExpr" }
+      ]
+    },
+    "ColorValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "$ref": "#/$defs/ColorScalar" },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "$ref": "#/$defs/ColorScalar" },
+                "2x": { "$ref": "#/$defs/ColorScalar" }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "$ref": "#/$defs/ColorScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/ColorScalar" },
+                    "2x": { "$ref": "#/$defs/ColorScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "$ref": "#/$defs/ColorScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/ColorScalar" },
+                    "2x": { "$ref": "#/$defs/ColorScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CalcOperand": {
+      "anyOf": [
+        { "$ref": "#/$defs/Literal" },
+        { "type": "number" },
+        { "$ref": "#/$defs/Ref" },
+        { "$ref": "#/$defs/CalcExpr" }
+      ]
+    },
+    "CalcExpr": {
+      "type": "object",
+      "properties": {
+        "calc": {
+          "type": "object",
+          "properties": {
+            "op": { "enum": ["+", "-", "*", "/"] },
+            "left": { "$ref": "#/$defs/CalcOperand" },
+            "right": { "$ref": "#/$defs/CalcOperand" }
+          },
+          "required": ["op", "left", "right"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["calc"],
+      "additionalProperties": false
+    },
+    "DimensionScalar": {
+      "anyOf": [
+        { "$ref": "#/$defs/Literal" },
+        { "$ref": "#/$defs/Ref" },
+        { "$ref": "#/$defs/CalcExpr" }
+      ]
+    },
+    "DimensionValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "$ref": "#/$defs/DimensionScalar" },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "$ref": "#/$defs/DimensionScalar" },
+                "2x": { "$ref": "#/$defs/DimensionScalar" }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "$ref": "#/$defs/DimensionScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/DimensionScalar" },
+                    "2x": { "$ref": "#/$defs/DimensionScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "$ref": "#/$defs/DimensionScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/DimensionScalar" },
+                    "2x": { "$ref": "#/$defs/DimensionScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "NumberScalar": {
+      "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }, { "type": "number" }]
+    },
+    "NumberValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "$ref": "#/$defs/NumberScalar" },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "$ref": "#/$defs/NumberScalar" },
+                "2x": { "$ref": "#/$defs/NumberScalar" }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "$ref": "#/$defs/NumberScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/NumberScalar" },
+                    "2x": { "$ref": "#/$defs/NumberScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "$ref": "#/$defs/NumberScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/NumberScalar" },
+                    "2x": { "$ref": "#/$defs/NumberScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DurationValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "StringValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ShadowLayer": {
+      "type": "object",
+      "properties": {
+        "x": { "$ref": "#/$defs/DimensionScalar" },
+        "y": { "$ref": "#/$defs/DimensionScalar" },
+        "blur": { "$ref": "#/$defs/DimensionScalar" },
+        "spread": { "$ref": "#/$defs/DimensionScalar" },
+        "color": { "$ref": "#/$defs/ColorScalar" },
+        "inset": { "type": "boolean" }
+      },
+      "required": ["x", "y", "blur", "color"],
+      "additionalProperties": false
+    },
+    "ShadowScalar": {
+      "anyOf": [
+        { "enum": ["none"] },
+        { "type": "array", "items": { "$ref": "#/$defs/ShadowLayer" }, "minItems": 1 },
+        { "$ref": "#/$defs/Ref" }
+      ]
+    },
+    "ShadowValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "$ref": "#/$defs/ShadowScalar" },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "$ref": "#/$defs/ShadowScalar" },
+                "2x": { "$ref": "#/$defs/ShadowScalar" }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "$ref": "#/$defs/ShadowScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/ShadowScalar" },
+                    "2x": { "$ref": "#/$defs/ShadowScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "$ref": "#/$defs/ShadowScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/ShadowScalar" },
+                    "2x": { "$ref": "#/$defs/ShadowScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FontStack": {
+      "anyOf": [
+        { "type": "array", "items": { "$ref": "#/$defs/Literal" }, "minItems": 1 },
+        { "$ref": "#/$defs/Ref" }
+      ]
+    },
+    "FontSpec": {
+      "type": "object",
+      "properties": {
+        "weight": { "$ref": "#/$defs/NumberScalar" },
+        "size": { "$ref": "#/$defs/DimensionScalar" },
+        "lineHeight": { "$ref": "#/$defs/NumberScalar" },
+        "family": { "$ref": "#/$defs/FontStack" }
+      },
+      "required": ["weight", "size", "lineHeight", "family"],
+      "additionalProperties": false
+    },
+    "IntentDefinition": {
+      "type": "object",
+      "properties": {
+        "solid": { "$ref": "#/$defs/ColorValue" },
+        "ink": { "$ref": "#/$defs/ColorValue" },
+        "onSolid": { "$ref": "#/$defs/ColorValue" },
+        "hover": { "$ref": "#/$defs/ColorValue" },
+        "pressed": { "$ref": "#/$defs/ColorValue" },
+        "tint": { "$ref": "#/$defs/ColorValue" },
+        "highlight": { "$ref": "#/$defs/ColorValue" },
+        "border": { "$ref": "#/$defs/ColorValue" }
+      },
+      "required": ["solid", "ink", "onSolid", "hover", "pressed", "tint", "highlight", "border"],
+      "additionalProperties": false
+    },
+    "ButtonSizeMetrics": {
+      "type": "object",
+      "properties": {
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "gap": { "$ref": "#/$defs/DimensionValue" },
+        "fontSize": { "$ref": "#/$defs/DimensionValue" },
+        "radius": { "$ref": "#/$defs/DimensionValue" },
+        "labeledIconSize": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": ["gutter", "gap", "fontSize", "radius", "labeledIconSize"],
+      "additionalProperties": false
+    },
+    "FieldSizeMetrics": {
+      "type": "object",
+      "properties": {
+        "radius": { "$ref": "#/$defs/DimensionValue" },
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "gap": { "$ref": "#/$defs/DimensionValue" },
+        "textSize": { "$ref": "#/$defs/DimensionValue" },
+        "iconSize": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": ["radius", "gutter", "gap", "textSize", "iconSize"],
+      "additionalProperties": false
+    },
+    "ButtonConfig": {
+      "type": "object",
+      "properties": {
+        "defaultBorderWidth": { "$ref": "#/$defs/DimensionValue" },
+        "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+        "nonOutlineBorderWidth": { "$ref": "#/$defs/DimensionValue" },
+        "labeledNonDefaultIconOffset": { "$ref": "#/$defs/DimensionValue" },
+        "filledBackgroundClip": { "enum": ["border-box", "padding-box"] },
+        "softDangerBackgroundClip": { "enum": ["border-box", "padding-box"] },
+        "solidShadow": { "$ref": "#/$defs/ShadowValue" },
+        "solidAccentShadow": { "$ref": "#/$defs/ShadowValue" },
+        "softShadow": { "$ref": "#/$defs/ShadowValue" },
+        "softDangerShadow": { "$ref": "#/$defs/ShadowValue" },
+        "softDangerBorderColor": { "$ref": "#/$defs/ColorValue" },
+        "ghostHoverInkFallback": { "$ref": "#/$defs/ColorValue" },
+        "outlineFrame": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": { "mode": { "enum": ["border"] } },
+              "required": ["mode"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["inset"] },
+                "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+                "strokeFallback": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["mode", "strokeWidth", "strokeFallback"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "iconInset": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": { "mode": { "enum": ["uniform"] } },
+              "required": ["mode"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["asymmetric"] },
+                "sm": { "$ref": "#/$defs/DimensionValue" },
+                "lg": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["mode", "sm", "lg"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "xs": { "$ref": "#/$defs/ButtonSizeMetrics" },
+            "sm": { "$ref": "#/$defs/ButtonSizeMetrics" },
+            "default": { "$ref": "#/$defs/ButtonSizeMetrics" },
+            "lg": { "$ref": "#/$defs/ButtonSizeMetrics" }
+          },
+          "required": ["xs", "sm", "default", "lg"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "defaultBorderWidth",
+        "borderWidth",
+        "nonOutlineBorderWidth",
+        "labeledNonDefaultIconOffset",
+        "filledBackgroundClip",
+        "softDangerBackgroundClip",
+        "solidShadow",
+        "solidAccentShadow",
+        "softShadow",
+        "softDangerShadow",
+        "softDangerBorderColor",
+        "ghostHoverInkFallback",
+        "outlineFrame",
+        "iconInset",
+        "sizes"
+      ],
+      "additionalProperties": false
+    },
+    "FieldConfig": {
+      "type": "object",
+      "properties": {
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "gap": { "$ref": "#/$defs/DimensionValue" },
+        "textSize": { "$ref": "#/$defs/DimensionValue" },
+        "iconSize": { "$ref": "#/$defs/DimensionValue" },
+        "focusRingWidth": { "$ref": "#/$defs/DimensionValue" },
+        "restBorder": { "$ref": "#/$defs/ColorValue" },
+        "frame": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["border"] },
+                "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+                "defaultBorderWidth": { "$ref": "#/$defs/DimensionValue" },
+                "borderColor": { "$ref": "#/$defs/ColorValue" },
+                "hoverBorderColor": { "$ref": "#/$defs/ColorValue" },
+                "focusBorderColor": { "$ref": "#/$defs/ColorValue" },
+                "focusRingColor": { "$ref": "#/$defs/ColorValue" },
+                "invalidBorderColor": { "$ref": "#/$defs/ColorValue" },
+                "invalidRingColor": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [
+                "mode",
+                "borderWidth",
+                "defaultBorderWidth",
+                "borderColor",
+                "hoverBorderColor",
+                "focusBorderColor",
+                "focusRingColor",
+                "invalidBorderColor",
+                "invalidRingColor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["inset"] },
+                "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+                "restColor": { "$ref": "#/$defs/ColorValue" },
+                "hoverColor": { "$ref": "#/$defs/ColorValue" },
+                "focusColor": { "$ref": "#/$defs/ColorValue" },
+                "invalidColor": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [
+                "mode",
+                "strokeWidth",
+                "restColor",
+                "hoverColor",
+                "focusColor",
+                "invalidColor"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "xs": { "$ref": "#/$defs/FieldSizeMetrics" },
+            "sm": { "$ref": "#/$defs/FieldSizeMetrics" },
+            "default": { "$ref": "#/$defs/FieldSizeMetrics" },
+            "lg": { "$ref": "#/$defs/FieldSizeMetrics" }
+          },
+          "required": ["xs", "sm", "default", "lg"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gutter",
+        "gap",
+        "textSize",
+        "iconSize",
+        "focusRingWidth",
+        "restBorder",
+        "frame",
+        "sizes"
+      ],
+      "additionalProperties": false
+    },
+    "PickerConfig": {
+      "type": "object",
+      "properties": {
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "gap": { "$ref": "#/$defs/DimensionValue" },
+        "textSize": { "$ref": "#/$defs/DimensionValue" },
+        "caretWidth": { "$ref": "#/$defs/DimensionValue" },
+        "alternatePaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+        "compactRadius": { "$ref": "#/$defs/DimensionValue" },
+        "compactFieldRadius": { "$ref": "#/$defs/DimensionValue" },
+        "defaultFontWeight": { "$ref": "#/$defs/NumberValue" },
+        "nonDefaultFontWeight": { "$ref": "#/$defs/NumberValue" },
+        "textRendering": {
+          "enum": ["auto", "optimizeLegibility", "optimizeSpeed", "geometricPrecision"]
+        },
+        "placeholderColor": { "$ref": "#/$defs/ColorValue" },
+        "largeLayout": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": { "mode": { "enum": ["standard"] } },
+              "required": ["mode"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["inset"] },
+                "margin": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["mode", "margin"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["border"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "hoverBackground": { "$ref": "#/$defs/ColorValue" },
+                "foreground": { "$ref": "#/$defs/ColorValue" },
+                "borderColor": { "$ref": "#/$defs/ColorValue" },
+                "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+                "shadow": { "$ref": "#/$defs/ShadowValue" }
+              },
+              "required": [
+                "mode",
+                "background",
+                "hoverBackground",
+                "foreground",
+                "borderColor",
+                "borderWidth",
+                "shadow"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["painted"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "foreground": { "$ref": "#/$defs/ColorValue" },
+                "strokeColor": { "$ref": "#/$defs/ColorValue" },
+                "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+                "shadow": { "$ref": "#/$defs/ShadowValue" },
+                "duration": { "$ref": "#/$defs/DurationValue" },
+                "hover": {
+                  "type": "object",
+                  "properties": {
+                    "background": { "$ref": "#/$defs/ColorValue" },
+                    "strokeColor": { "$ref": "#/$defs/ColorValue" },
+                    "duration": { "$ref": "#/$defs/DurationValue" }
+                  },
+                  "required": ["background", "strokeColor", "duration"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "mode",
+                "background",
+                "foreground",
+                "strokeColor",
+                "strokeWidth",
+                "shadow",
+                "duration",
+                "hover"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "caret": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "layout": { "enum": ["inline"] },
+                "color": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["layout", "color"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "layout": { "enum": ["reserved"] },
+                "width": { "$ref": "#/$defs/DimensionValue" },
+                "color": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["layout", "width", "color"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "gutter",
+        "gap",
+        "textSize",
+        "caretWidth",
+        "alternatePaddingBlock",
+        "compactRadius",
+        "compactFieldRadius",
+        "defaultFontWeight",
+        "nonDefaultFontWeight",
+        "textRendering",
+        "placeholderColor",
+        "largeLayout",
+        "frame",
+        "caret"
+      ],
+      "additionalProperties": false
+    },
+    "CardConfig": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["ring"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "foreground": { "$ref": "#/$defs/ColorValue" },
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "ringWidth": { "$ref": "#/$defs/DimensionValue" },
+                "ringColor": { "$ref": "#/$defs/ColorValue" },
+                "shadow": { "$ref": "#/$defs/ShadowValue" }
+              },
+              "required": [
+                "mode",
+                "background",
+                "foreground",
+                "radius",
+                "ringWidth",
+                "ringColor",
+                "shadow"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["raised"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "foreground": { "$ref": "#/$defs/ColorValue" },
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+                "strokeColor": { "$ref": "#/$defs/ColorValue" },
+                "shadow": { "$ref": "#/$defs/ShadowValue" }
+              },
+              "required": [
+                "mode",
+                "background",
+                "foreground",
+                "radius",
+                "strokeWidth",
+                "strokeColor",
+                "shadow"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["frame"],
+      "additionalProperties": false
+    },
+    "ActionMenuConfig": {
+      "type": "object",
+      "properties": {
+        "surface": { "$ref": "#/$defs/ColorValue" },
+        "highlight": { "$ref": "#/$defs/ColorValue" },
+        "strokeColor": { "$ref": "#/$defs/ColorValue" },
+        "foreground": { "$ref": "#/$defs/ColorValue" },
+        "focusForeground": { "$ref": "#/$defs/ColorValue" },
+        "mutedForeground": { "$ref": "#/$defs/ColorValue" },
+        "highlightInset": { "$ref": "#/$defs/DimensionValue" },
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "radius": { "$ref": "#/$defs/DimensionValue" },
+        "ringWidth": { "$ref": "#/$defs/DimensionValue" },
+        "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+        "width": { "$ref": "#/$defs/DimensionValue" },
+        "minWidth": { "$ref": "#/$defs/DimensionValue" },
+        "maxWidth": { "$ref": "#/$defs/DimensionValue" },
+        "scrollPaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+        "rowHeight": { "$ref": "#/$defs/DimensionValue" },
+        "itemRadius": { "$ref": "#/$defs/DimensionValue" },
+        "iconSize": { "$ref": "#/$defs/DimensionValue" },
+        "indicatorSize": { "$ref": "#/$defs/DimensionValue" },
+        "itemGutter": { "$ref": "#/$defs/DimensionValue" },
+        "itemGap": { "$ref": "#/$defs/DimensionValue" },
+        "shadow": { "$ref": "#/$defs/ShadowValue" },
+        "filter": { "$ref": "#/$defs/StringValue" },
+        "padding": { "$ref": "#/$defs/StringValue" },
+        "scrollbarWidth": { "enum": ["auto", "thin", "none"] },
+        "motion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["animate"] },
+                "duration": { "$ref": "#/$defs/DurationValue" }
+              },
+              "required": ["mode", "duration"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["scaleFade"] },
+                "scaleDuration": { "$ref": "#/$defs/DurationValue" },
+                "scaleEasing": { "$ref": "#/$defs/StringValue" },
+                "fadeDuration": { "$ref": "#/$defs/DurationValue" },
+                "fadeEasing": { "$ref": "#/$defs/StringValue" },
+                "endpointScale": { "$ref": "#/$defs/NumberValue" },
+                "exitDuration": { "$ref": "#/$defs/DurationValue" }
+              },
+              "required": [
+                "mode",
+                "scaleDuration",
+                "scaleEasing",
+                "fadeDuration",
+                "fadeEasing",
+                "endpointScale",
+                "exitDuration"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "submenu": {
+          "type": "object",
+          "properties": {
+            "alignment": { "enum": ["default", "firstRow"] },
+            "shadow": { "$ref": "#/$defs/ShadowValue" },
+            "overlap": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["alignment", "shadow", "overlap"],
+          "additionalProperties": false
+        },
+        "label": {
+          "type": "object",
+          "properties": {
+            "layout": { "enum": ["standard", "flushFirst"] },
+            "height": { "$ref": "#/$defs/DimensionValue" },
+            "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "font": { "$ref": "#/$defs/FontSpec" }
+          },
+          "required": ["layout", "height", "paddingBlock", "font"],
+          "additionalProperties": false
+        },
+        "divider": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "layout": { "enum": ["line"] },
+                "height": { "$ref": "#/$defs/DimensionValue" },
+                "color": { "$ref": "#/$defs/ColorValue" },
+                "margin": { "$ref": "#/$defs/StringValue" }
+              },
+              "required": ["layout", "height", "color", "margin"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "layout": { "enum": ["centered"] },
+                "height": { "$ref": "#/$defs/DimensionValue" },
+                "inset": { "$ref": "#/$defs/DimensionValue" },
+                "strokeColor": { "$ref": "#/$defs/ColorValue" },
+                "margin": { "$ref": "#/$defs/StringValue" }
+              },
+              "required": ["layout", "height", "inset", "strokeColor", "margin"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "item": {
+          "type": "object",
+          "properties": {
+            "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "paddingEnd": { "$ref": "#/$defs/DimensionValue" },
+            "font": { "$ref": "#/$defs/FontSpec" },
+            "whiteSpace": { "enum": ["normal", "nowrap"] },
+            "disabledColor": { "$ref": "#/$defs/ColorValue" },
+            "iconColor": { "$ref": "#/$defs/ColorValue" },
+            "focusIconColor": { "$ref": "#/$defs/ColorValue" },
+            "closedArrowColor": { "$ref": "#/$defs/ColorValue" },
+            "openParentHighlight": { "$ref": "#/$defs/ColorValue" },
+            "destructiveColor": { "$ref": "#/$defs/ColorValue" },
+            "destructiveHighlight": { "$ref": "#/$defs/ColorValue" },
+            "checkStrokeWidth": { "$ref": "#/$defs/NumberValue" },
+            "checkEndSpacing": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": [
+            "paddingBlock",
+            "paddingEnd",
+            "font",
+            "whiteSpace",
+            "disabledColor",
+            "iconColor",
+            "focusIconColor",
+            "closedArrowColor",
+            "openParentHighlight",
+            "destructiveColor",
+            "destructiveHighlight",
+            "checkStrokeWidth",
+            "checkEndSpacing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "surface",
+        "highlight",
+        "strokeColor",
+        "foreground",
+        "focusForeground",
+        "mutedForeground",
+        "highlightInset",
+        "gutter",
+        "radius",
+        "ringWidth",
+        "strokeWidth",
+        "width",
+        "minWidth",
+        "maxWidth",
+        "scrollPaddingBlock",
+        "rowHeight",
+        "itemRadius",
+        "iconSize",
+        "indicatorSize",
+        "itemGutter",
+        "itemGap",
+        "shadow",
+        "filter",
+        "padding",
+        "scrollbarWidth",
+        "motion",
+        "submenu",
+        "label",
+        "divider",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    "Definition": {
+      "anyOf": [
+        { "$ref": "#/$defs/Literal" },
+        { "$ref": "#/$defs/Ref" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "array", "items": { "$ref": "#/$defs/Definition" }, "minItems": 0 },
+        { "type": "object", "additionalProperties": { "$ref": "#/$defs/Definition" } }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "$schema": { "$ref": "#/$defs/Literal" },
+    "version": { "enum": [1] },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "$ref": "#/$defs/Literal" },
+    "fonts": { "type": "array", "items": { "$ref": "#/$defs/Literal" }, "minItems": 0 },
+    "defs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Definition" } },
+    "color": {
+      "type": "object",
+      "properties": {
+        "background": { "$ref": "#/$defs/ColorValue" },
+        "foreground": { "$ref": "#/$defs/ColorValue" },
+        "card": { "$ref": "#/$defs/ColorValue" },
+        "cardForeground": { "$ref": "#/$defs/ColorValue" },
+        "popover": { "$ref": "#/$defs/ColorValue" },
+        "popoverForeground": { "$ref": "#/$defs/ColorValue" },
+        "primary": { "$ref": "#/$defs/ColorValue" },
+        "primaryForeground": { "$ref": "#/$defs/ColorValue" },
+        "primaryHover": { "$ref": "#/$defs/ColorValue" },
+        "primaryActive": { "$ref": "#/$defs/ColorValue" },
+        "secondary": { "$ref": "#/$defs/ColorValue" },
+        "secondaryForeground": { "$ref": "#/$defs/ColorValue" },
+        "muted": { "$ref": "#/$defs/ColorValue" },
+        "mutedForeground": { "$ref": "#/$defs/ColorValue" },
+        "accent": { "$ref": "#/$defs/ColorValue" },
+        "accentForeground": { "$ref": "#/$defs/ColorValue" },
+        "destructive": { "$ref": "#/$defs/ColorValue" },
+        "dangerSolid": { "$ref": "#/$defs/ColorValue" },
+        "success": { "$ref": "#/$defs/ColorValue" },
+        "successSolid": { "$ref": "#/$defs/ColorValue" },
+        "warning": { "$ref": "#/$defs/ColorValue" },
+        "warningSolid": { "$ref": "#/$defs/ColorValue" },
+        "border": { "$ref": "#/$defs/ColorValue" },
+        "input": { "$ref": "#/$defs/ColorValue" },
+        "ring": { "$ref": "#/$defs/ColorValue" },
+        "controlHover": { "$ref": "#/$defs/ColorValue" },
+        "selected": { "$ref": "#/$defs/ColorValue" },
+        "icon": { "$ref": "#/$defs/ColorValue" },
+        "controlBorder": { "$ref": "#/$defs/ColorValue" },
+        "action": { "$ref": "#/$defs/ColorValue" },
+        "actionHover": { "$ref": "#/$defs/ColorValue" },
+        "actionActive": { "$ref": "#/$defs/ColorValue" },
+        "actionForeground": { "$ref": "#/$defs/ColorValue" },
+        "ghostForeground": { "$ref": "#/$defs/ColorValue" },
+        "link": { "$ref": "#/$defs/ColorValue" },
+        "field": { "$ref": "#/$defs/ColorValue" },
+        "fieldHover": { "$ref": "#/$defs/ColorValue" },
+        "fieldFocus": { "$ref": "#/$defs/ColorValue" },
+        "placeholder": { "$ref": "#/$defs/ColorValue" },
+        "backdrop": { "$ref": "#/$defs/ColorValue" },
+        "menuSurface": { "$ref": "#/$defs/ColorValue" },
+        "tooltip": { "$ref": "#/$defs/ColorValue" },
+        "tooltipForeground": { "$ref": "#/$defs/ColorValue" },
+        "contentBorder": { "$ref": "#/$defs/ColorValue" },
+        "rowHover": { "$ref": "#/$defs/ColorValue" }
+      },
+      "required": [
+        "background",
+        "foreground",
+        "card",
+        "cardForeground",
+        "popover",
+        "popoverForeground",
+        "primary",
+        "primaryForeground",
+        "primaryHover",
+        "primaryActive",
+        "secondary",
+        "secondaryForeground",
+        "muted",
+        "mutedForeground",
+        "accent",
+        "accentForeground",
+        "destructive",
+        "dangerSolid",
+        "success",
+        "successSolid",
+        "warning",
+        "warningSolid",
+        "border",
+        "input",
+        "ring",
+        "controlHover",
+        "selected",
+        "icon",
+        "controlBorder",
+        "action",
+        "actionHover",
+        "actionActive",
+        "actionForeground",
+        "ghostForeground",
+        "link",
+        "field",
+        "fieldHover",
+        "fieldFocus",
+        "placeholder",
+        "backdrop",
+        "menuSurface",
+        "tooltip",
+        "tooltipForeground",
+        "contentBorder",
+        "rowHover"
+      ],
+      "additionalProperties": false
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "neutral": { "$ref": "#/$defs/IntentDefinition" },
+        "accent": { "$ref": "#/$defs/IntentDefinition" },
+        "success": { "$ref": "#/$defs/IntentDefinition" },
+        "warning": { "$ref": "#/$defs/IntentDefinition" },
+        "danger": { "$ref": "#/$defs/IntentDefinition" }
+      },
+      "required": ["neutral", "accent", "success", "warning", "danger"],
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "sans": { "$ref": "#/$defs/FontStack" },
+        "mono": { "$ref": "#/$defs/FontStack" },
+        "textXs": {
+          "type": "object",
+          "properties": {
+            "size": { "$ref": "#/$defs/DimensionValue" },
+            "lineHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["size", "lineHeight"],
+          "additionalProperties": false
+        },
+        "textSm": {
+          "type": "object",
+          "properties": {
+            "size": { "$ref": "#/$defs/DimensionValue" },
+            "lineHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["size", "lineHeight"],
+          "additionalProperties": false
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "size": { "$ref": "#/$defs/DimensionValue" },
+            "lineHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["size", "lineHeight"],
+          "additionalProperties": false
+        },
+        "weights": {
+          "type": "object",
+          "properties": {
+            "normal": { "$ref": "#/$defs/NumberValue" },
+            "medium": { "$ref": "#/$defs/NumberValue" },
+            "semibold": { "$ref": "#/$defs/NumberValue" }
+          },
+          "required": ["normal", "medium", "semibold"],
+          "additionalProperties": false
+        },
+        "controlText": { "$ref": "#/$defs/DimensionValue" },
+        "readingWidth": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": [
+        "sans",
+        "mono",
+        "textXs",
+        "textSm",
+        "body",
+        "weights",
+        "controlText",
+        "readingWidth"
+      ],
+      "additionalProperties": false
+    },
+    "spacing": {
+      "type": "object",
+      "properties": {
+        "detail": { "$ref": "#/$defs/DimensionValue" },
+        "tight": { "$ref": "#/$defs/DimensionValue" },
+        "inline": { "$ref": "#/$defs/DimensionValue" },
+        "row": { "$ref": "#/$defs/DimensionValue" },
+        "group": { "$ref": "#/$defs/DimensionValue" },
+        "section": { "$ref": "#/$defs/DimensionValue" },
+        "display": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": ["detail", "tight", "inline", "row", "group", "section", "display"],
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "object",
+      "properties": {
+        "sm": { "$ref": "#/$defs/DimensionValue" },
+        "md": { "$ref": "#/$defs/DimensionValue" },
+        "base": { "$ref": "#/$defs/DimensionValue" },
+        "panel": { "$ref": "#/$defs/DimensionValue" },
+        "control": { "$ref": "#/$defs/DimensionValue" },
+        "action": { "$ref": "#/$defs/DimensionValue" },
+        "picker": { "$ref": "#/$defs/DimensionValue" },
+        "field": { "$ref": "#/$defs/DimensionValue" },
+        "popupTrigger": { "$ref": "#/$defs/DimensionValue" },
+        "toggle": { "$ref": "#/$defs/DimensionValue" },
+        "tab": { "$ref": "#/$defs/DimensionValue" },
+        "navigation": { "$ref": "#/$defs/DimensionValue" },
+        "buttonGroup": { "$ref": "#/$defs/DimensionValue" },
+        "popup": { "$ref": "#/$defs/DimensionValue" },
+        "menu": { "$ref": "#/$defs/DimensionValue" },
+        "dialog": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": [
+        "sm",
+        "md",
+        "base",
+        "panel",
+        "control",
+        "action",
+        "picker",
+        "field",
+        "popupTrigger",
+        "toggle",
+        "tab",
+        "navigation",
+        "buttonGroup",
+        "popup",
+        "menu",
+        "dialog"
+      ],
+      "additionalProperties": false
+    },
+    "shadow": {
+      "type": "object",
+      "properties": {
+        "control": { "$ref": "#/$defs/ShadowValue" },
+        "popup": { "$ref": "#/$defs/ShadowValue" },
+        "menu": { "$ref": "#/$defs/ShadowValue" },
+        "dialog": { "$ref": "#/$defs/ShadowValue" },
+        "tooltip": { "$ref": "#/$defs/ShadowValue" }
+      },
+      "required": ["control", "popup", "menu", "dialog", "tooltip"],
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "feedbackDuration": { "$ref": "#/$defs/DurationValue" },
+        "overlayDuration": { "$ref": "#/$defs/DurationValue" },
+        "rowHoverDuration": { "$ref": "#/$defs/DurationValue" }
+      },
+      "required": ["feedbackDuration", "overlayDuration", "rowHoverDuration"],
+      "additionalProperties": false
+    },
+    "interaction": {
+      "type": "object",
+      "properties": {
+        "cursor": { "$ref": "#/$defs/StringValue" },
+        "focusWidth": { "$ref": "#/$defs/DimensionValue" },
+        "focusOffset": { "$ref": "#/$defs/DimensionValue" },
+        "contentBorderWidth": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": ["cursor", "focusWidth", "focusOffset", "contentBorderWidth"],
+      "additionalProperties": false
+    },
+    "control": {
+      "type": "object",
+      "properties": {
+        "heights": {
+          "type": "object",
+          "properties": {
+            "xs": { "$ref": "#/$defs/DimensionValue" },
+            "sm": { "$ref": "#/$defs/DimensionValue" },
+            "default": { "$ref": "#/$defs/DimensionValue" },
+            "lg": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["xs", "sm", "default", "lg"],
+          "additionalProperties": false
+        },
+        "gutter": { "$ref": "#/$defs/DimensionValue" },
+        "gap": { "$ref": "#/$defs/DimensionValue" },
+        "icons": {
+          "type": "object",
+          "properties": {
+            "sm": { "$ref": "#/$defs/DimensionValue" },
+            "default": { "$ref": "#/$defs/DimensionValue" },
+            "lg": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["sm", "default", "lg"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["heights", "gutter", "gap", "icons"],
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "button": { "$ref": "#/$defs/ButtonConfig" },
+        "field": { "$ref": "#/$defs/FieldConfig" },
+        "picker": { "$ref": "#/$defs/PickerConfig" },
+        "card": { "$ref": "#/$defs/CardConfig" },
+        "actionMenu": { "$ref": "#/$defs/ActionMenuConfig" }
+      },
+      "required": ["button", "field", "picker", "card", "actionMenu"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "fonts",
+    "color",
+    "intent",
+    "typography",
+    "spacing",
+    "radius",
+    "shadow",
+    "motion",
+    "interaction",
+    "control",
+    "components"
+  ],
+  "additionalProperties": false
+}
