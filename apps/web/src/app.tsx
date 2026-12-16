@@ -2,8 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { Toaster } from "@amenus/ui/components/toast"
 import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
-import { ComponentDetailPage } from "./components/showcase/component-detail-page"
-import { HomePage } from "./components/showcase/home-page"
+import { CatalogPage } from "./components/showcase/home-page"
 import { blocks } from "./components/showcase/blocks"
 import { getItemById } from "./components/showcase/index"
 
@@ -67,19 +66,11 @@ export function App() {
               navigate={navigate}
             />
           </Suspense>
-        ) : selectedItem ? (
-          <ComponentDetailPage
-            key={selectedItem.id}
-            item={selectedItem}
-            dark={dark}
-            onToggleTheme={toggleTheme}
-            onBack={() => navigate("/")}
-            onSelectComponent={(id) => navigate(`/components/${id}`)}
-          />
         ) : (
-          <HomePage
+          <CatalogPage
+            item={selectedItem}
             block={blocks.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
-            onMap={() => navigate("/system-map")}
+            onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
             dark={dark}
             onToggleTheme={toggleTheme}
             navigate={navigate}

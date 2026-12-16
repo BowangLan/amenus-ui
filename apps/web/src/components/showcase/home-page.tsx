@@ -9,8 +9,15 @@ import {
   Workflow,
   Search,
   Sun,
-  ArrowLeft,
 } from "@amenus/ui/lib/icons"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@amenus/ui/components/breadcrumb"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import {
   Sidebar,
@@ -24,11 +31,19 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@amenus/ui/components/sidebar"
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 import { SystemPicker } from "./system-picker"
-import { ALL_ITEMS, CATEGORIES, type CategoryId } from "./index"
+import {
+  ALL_ITEMS,
+  CATEGORIES,
+  getCategoryLabel,
+  type CategoryId,
+  type ShowcaseItem,
+} from "./index"
+import { ComponentDetailPage } from "./component-detail-page"
 import { BlockGallery, BlockDetail } from "./block-gallery"
 import type { Block } from "./blocks"
 
@@ -38,7 +53,22 @@ const filters = [
   { id: "in-progress", label: "In progress", Icon: CircleDashed },
 ] as const
 
-function CatalogSidebar({ onLink }: { onLink: MouseEventHandler<HTMLAnchorElement> }) {
+function revealCurrentLink(link: HTMLAnchorElement | null) {
+  link?.scrollIntoView({ block: "nearest" })
+}
+
+function CatalogSidebar({
+  currentId,
+  onLink,
+}: {
+  currentId?: string
+  onLink: MouseEventHandler<HTMLAnchorElement>
+}) {
+  const { setOpenMobile } = useSidebar()
+  const followLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    onLink(event)
+    if (event.defaultPrevented) setOpenMobile(false)
+  }
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<(typeof filters)[number]["id"]>("all")
   const [collapsed, setCollapsed] = useState<Set<CategoryId>>(new Set())
@@ -59,6 +89,7 @@ function CatalogSidebar({ onLink }: { onLink: MouseEventHandler<HTMLAnchorElemen
       <SidebarHeader>
         <a
           href="/"
+          onClick={followLink}
           className="flex h-(--ui-control) items-center gap-1.5 px-[5px] font-semibold tracking-[-0.1px]"
         >
           <span className="grid size-5 place-items-center rounded-md bg-primary text-primary-foreground">
@@ -129,19 +160,23 @@ function CatalogSidebar({ onLink }: { onLink: MouseEventHandler<HTMLAnchorElemen
                 {!closed && (
                   <SidebarMenu>
                     {items.map((item) => {
+                      const current = item.id === currentId
                       const published = item.status === "published"
                       const Icon = published ? CheckCircle2 : CircleDashed
                       return (
                         <SidebarMenuItem key={item.id}>
                           <SidebarMenuButton
+                            isActive={current}
                             render={
                               <a
+                                ref={current ? revealCurrentLink : undefined}
+                                aria-current={current ? "page" : undefined}
                                 href={"/components/" + item.id}
                                 aria-label={item.title}
                                 title={
                                   item.title + " · " + (published ? "Published" : "In progress")
                                 }
-                                onClick={onLink}
+                                onClick={followLink}
                               />
                             }
                           >
@@ -176,7 +211,64 @@ function CatalogSidebar({ onLink }: { onLink: MouseEventHandler<HTMLAnchorElemen
   )
 }
 
-interface HomePageProps {
+function CatalogBreadcrumb({
+  item,
+  block,
+  onLink,
+}: {
+  item?: ShowcaseItem
+  block?: Block
+  onLink: MouseEventHandler<HTMLAnchorElement>
+}) {
+  const detail = item ?? block
+  return (
+    <Breadcrumb
+      className={
+        detail
+          ? "me-auto min-w-0 @max-3xl:order-last @max-3xl:w-full @max-3xl:px-2"
+          : "me-auto min-w-0"
+      }
+    >
+      <BreadcrumbList className="flex-nowrap">
+        {detail && (
+          <>
+            <BreadcrumbItem className="shrink-0">
+              <BreadcrumbLink
+                href="/"
+                onClick={onLink}
+                aria-label="Back to blocks"
+                title="Back to blocks"
+                className="inline-flex min-h-(--ui-control) items-center gap-1.5"
+              >
+                <Layers size={15} />
+                {!item && "Blocks"}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
+        {item && (
+          <>
+            <BreadcrumbItem>Components</BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="hidden shrink-0 @lg:inline-flex">
+              {getCategoryLabel(item.category)}
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden @lg:block" />
+          </>
+        )}
+        <BreadcrumbItem className="min-w-0">
+          <h1 className="min-w-0 truncate">
+            <BreadcrumbPage className="font-semibold">{detail?.title ?? "Blocks"}</BreadcrumbPage>
+          </h1>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+interface CatalogPageProps {
+  item?: ShowcaseItem
   block?: Block
   onMap: () => void
   dark: boolean
@@ -184,7 +276,15 @@ interface HomePageProps {
   navigate: (path: string) => void
 }
 
-export function HomePage({ block, onMap, dark, onToggleTheme, navigate }: HomePageProps) {
+export function CatalogPage({
+  item,
+  block,
+  onMap,
+  dark,
+  onToggleTheme,
+  navigate,
+}: CatalogPageProps) {
+  const detail = item ?? block
   const [query, setQuery] = useState("")
   const returnLink = useRef<string | null>(null)
   const onLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
@@ -197,37 +297,18 @@ export function HomePage({ block, onMap, dark, onToggleTheme, navigate }: HomePa
   }
   return (
     <SidebarProvider className="h-svh">
-      <CatalogSidebar onLink={onLink} />
+      <CatalogSidebar currentId={item?.id} onLink={onLink} />
       <SidebarInset className="min-w-0 overflow-hidden">
-        <header className="shrink-0">
+        <header className="@container shrink-0">
           <div
             className={toolbarVariants({
               className:
                 "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5",
             })}
           >
-            <SidebarTrigger />
-            {block && (
-              <a
-                href="/"
-                onClick={onLink}
-                aria-label="Back to blocks"
-                className={buttonVariants({ variant: "ghost", className: "max-sm:mr-auto" })}
-              >
-                <ArrowLeft />
-                Blocks
-              </a>
-            )}
-            <h1
-              className={
-                block
-                  ? "mr-auto truncate text-sm font-semibold max-sm:order-last max-sm:w-full max-sm:px-2"
-                  : "mr-auto truncate text-sm font-semibold"
-              }
-            >
-              {block?.title ?? "Blocks"}
-            </h1>
-            {!block && (
+            <SidebarTrigger className={detail ? "@max-3xl:me-auto" : undefined} />
+            <CatalogBreadcrumb item={item} block={block} onLink={onLink} />
+            {!detail && (
               <InputGroup className="order-last w-full sm:order-none sm:w-44 lg:w-56">
                 <InputGroupInput
                   type="search"
@@ -266,8 +347,16 @@ export function HomePage({ block, onMap, dark, onToggleTheme, navigate }: HomePa
             </Button>
           </div>
         </header>
-        <div key={block?.id ?? "gallery"} className="@container min-h-0 flex-1 overflow-y-auto">
-          {block ? (
+        <div
+          key={item ? `component-${item.id}` : (block?.id ?? "gallery")}
+          className="@container min-h-0 flex-1 overflow-y-auto"
+        >
+          {item ? (
+            <ComponentDetailPage
+              item={item}
+              onSelectComponent={(id) => navigate(`/components/${id}`)}
+            />
+          ) : block ? (
             <BlockDetail onLink={onLink} block={block} />
           ) : (
             <BlockGallery
