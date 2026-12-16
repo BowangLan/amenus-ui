@@ -14,7 +14,7 @@ Use Inter Variable at 13px/18px, weight 450, with Berkeley Mono where available.
 
 - At `xs`, `sm`, default and `lg`, reserve 20, 24, 28 and 32px. A 44px toolbar holds default controls. Keep the 28px control row when it wraps at 375px.
 - Commands are pills. Pickers, fields and grouped inputs share an 8px radius except at `sm` where both use 6px. The field follows the picker even on focus. Popup triggers, navigation, default tabs, toggles and joined controls use picker corners. Navigation glyphs are 14px.
-- A default action or picker uses 12px type with normal leading, 10px inline padding and a 6px gap. Inputs use 13px type. Default single-line inputs and groups share the 10px control inset. Other sizes use 12px insets. Other picker sizes use 13px type and 10px leading inset. Default native padding is 10px/26px. The 10px caret sits 11px from the wrapper edge at 1× and 10.5px at 2×.
+- A default action or picker uses 12px type with `leading-normal` (1.5), 10px inline padding and a 6px gap. Inputs use 13px type. Default single-line inputs and groups share the 10px control inset. Other sizes use 12px insets. The 20px extra-small picker uses 12px type with no block padding so the 18px line fits between the borders. Small and large pickers use 13px type. All three use a 10px leading inset. Default native padding is 10px/26px. The 10px caret sits 11px from the wrapper edge at 1× and 10.5px at 2×.
 - Solid actions use `--primary`. Keep `--primary-active` at `#454bad` in light and `#585ec2` in dark. Check keyboard focus inside the native picker and the 1px focus shadow on a navigation popup link.
 
 ## Sidebar and list edges
@@ -40,7 +40,7 @@ The card and picker both use Linear’s `shadowLow` through `--shadow-low`. The 
 
 The archive preserves the layout and caret fill. Its matching theme generator supplies the missing runtime values for the settings card’s elevated palette, including `color.controlSecondary` and `color.controlSecondaryHover`. The saved page uses dark mode. Light mode uses the same theme calculations with Linear’s light palette.
 
-Check the Select settings preview on Dots, Plain and Muted. The card has 10px corners. The picker uses 1px 28px 1px 10px padding, 13px type at weight 450, normal leading and a transparent thin border. The 10px caret sits 10px from the right. Keep the custom stroke at inset 0 and the native wrapper stroke inset one thin pixel. Check the Combobox pseudo-element matches the trigger corners.
+Check the Select settings preview on Dots, Plain and Muted. The card has 10px corners. The picker uses 1px 28px 1px 10px padding, 13px type at weight 450, `leading-normal` (1.5) and a transparent thin border. The 10px caret sits 10px from the right. Keep the custom stroke at inset 0 and the native wrapper stroke inset one thin pixel. Check the Combobox pseudo-element matches the trigger corners.
 
 | Raised surface             | Light                | Dark                     |
 | -------------------------- | -------------------- | ------------------------ |

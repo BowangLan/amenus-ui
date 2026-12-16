@@ -82,7 +82,6 @@ export const actions: readonly Recipe[] = [
   {
     selector: ".ui-picker:not(.ui-control-default)",
     declarations: {
-      "line-height": "$picker.nonDefault.lineHeight",
       "font-weight": "$picker.nonDefault.fontWeight",
     },
   },

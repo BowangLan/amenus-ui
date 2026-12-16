@@ -7,6 +7,47 @@
   box-shadow: var(--ui-sidebar-shadow);
 }
 
+/* Keep control text, including nested labels with their own text size, on
+   Tailwind's unitless scale across component, profile and utility layers. */
+:where(
+  .ui-button,
+  .ui-toolbar-item,
+  .ui-toggle,
+  .ui-tab,
+  .ui-field,
+  .ui-field-text,
+  .ui-item,
+  .ui-badge,
+  .ui-menu,
+  .ui-menu-item,
+  .ui-compact-row,
+  button[data-slot],
+  input[data-slot],
+  label[data-slot],
+  [role="button"][data-slot],
+  [data-slot="button-group-text"],
+  [data-slot="field-label"],
+  [data-slot="label"],
+  [data-slot="navigation-menu-link"],
+  [data-slot="pagination-ellipsis"],
+  [data-slot="breadcrumb-item"],
+  [data-slot="status-badge"],
+  [data-slot="sidebar-group-label"],
+  [data-slot="sidebar-menu-badge"],
+  [data-sidebar="menu-item"],
+  [data-sidebar="menu-button"],
+  [data-sidebar="menu-sub-button"],
+  [data-slot="combobox-chips"],
+  [data-slot="input-otp-slot"],
+  [data-slot="questionnaire-choice"],
+  [cmdk-group-heading]
+) {
+  &,
+  & * {
+    @apply leading-normal;
+  }
+}
+
 /* These classes belong to the component layer so callers' utilities win.
    CVA emits the same roles for buttons, links and composed triggers. */
 @layer components {
@@ -128,7 +169,6 @@
     gap: var(--ui-control-gap);
     border-radius: var(--control-radius);
     font-size: var(--ui-control-text);
-    line-height: var(--ui-control-leading);
     transition:
       color var(--ui-feedback-duration),
       background-color var(--ui-feedback-duration),
@@ -203,6 +243,10 @@
   }
 
   .ui-control-xs {
+    /* A 20px control has 18px for one line between its borders. */
+    --ui-control-text: 0.75rem;
+    --ui-field-text: var(--ui-control-text);
+    --ui-picker-text: var(--ui-control-text);
     --control-size: var(--ui-control-xs);
     --control-icon: var(--ui-icon-sm);
   }
@@ -396,11 +440,7 @@
     padding-inline: var(--ui-picker-gutter);
     gap: var(--ui-picker-gap);
     font-size: var(--ui-picker-text, var(--ui-text));
-    line-height: var(--ui-leading);
     background-color: var(--secondary);
-    &:is(.ui-control-xs, .ui-control-default) {
-      line-height: var(--ui-control-leading);
-    }
     &.ui-control-default {
       @apply font-medium;
     }
@@ -488,10 +528,8 @@
   }
   .ui-field-text {
     font-size: 1rem;
-    line-height: 1.5;
     @media (width >= 48rem) {
       font-size: var(--ui-field-text, var(--ui-text));
-      line-height: var(--ui-field-leading, var(--ui-leading));
     }
   }
   /* Align a questionnaire indicator with the first line of the choice label. */
@@ -545,7 +583,6 @@
     & .ui-field-text {
       padding: 0;
       font-size: var(--ui-chat-text);
-      line-height: var(--ui-chat-leading);
     }
     display: flex;
     min-width: 0;
@@ -572,7 +609,6 @@
   .ui-badge {
     border-radius: 9999px;
     gap: 6px;
-    line-height: normal;
     padding-inline: 8px;
     font-size: 12px;
     font-weight: var(--ui-weight);

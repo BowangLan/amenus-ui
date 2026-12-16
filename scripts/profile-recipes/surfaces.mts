@@ -142,11 +142,12 @@ export const surfaces: readonly Recipe[] = [
   },
   {
     selector: [".ui-picker", "&:not(.ui-control-default)"],
-    declarations: {
-      "padding-block": "$picker.alternate.paddingBlock",
-      "font-weight": "$picker.alternate.weight",
-      "line-height": "$picker.alternate.lineHeight",
-    },
+    declarations: { "font-weight": "$picker.alternate.weight" },
+  },
+  {
+    // Extra-small pickers need the entire inner height for the label.
+    selector: [".ui-picker", "&:is(.ui-control-sm, .ui-control-lg)"],
+    declarations: { "padding-block": "$picker.alternate.paddingBlock" },
   },
   // Default custom triggers keep the caret in flow. Other sizes reserve room
   // for the absolute caret; native controls need that reserve at every size.

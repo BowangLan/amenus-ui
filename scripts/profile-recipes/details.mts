@@ -25,7 +25,6 @@ function controlSize(size: "xs" | "sm" | "lg") {
       selector,
       declarations: {
         "--ui-control-text": `$${path}.controlFontSize`,
-        "--ui-control-leading": `$${path}.lineHeight`,
         "--ui-control-gutter": `$${path}.paddingInline`,
         "--ui-control-gap": `$${path}.gap`,
         "--ui-field-gutter": `$${path}.fieldPaddingInline`,
@@ -141,10 +140,6 @@ export const details: readonly Recipe[] = [
   ...controlSize("sm"),
   ...controlSize("lg"),
   {
-    selector: ".ui-picker",
-    declarations: { "line-height": "$picker.lineHeight" },
-  },
-  {
     selector: '[data-slot="dropdown-menu-group"]',
     when: { "dropdown.group.layout": "stack" },
     declarations: { display: "flex", "flex-direction": "column", "row-gap": "$dropdown.group.gap" },
@@ -154,7 +149,6 @@ export const details: readonly Recipe[] = [
     declarations: {
       "padding-block": "$dropdown.label.paddingBlock",
       "margin-block": "$dropdown.label.marginBlock",
-      "line-height": "$dropdown.label.lineHeight",
     },
   },
   {
@@ -164,7 +158,6 @@ export const details: readonly Recipe[] = [
       gap: "$badge.gap",
       "padding-inline": "$badge.paddingInline",
       "font-size": "$badge.fontSize",
-      "line-height": "$badge.lineHeight",
       "font-weight": "$badge.fontWeight",
     },
   },

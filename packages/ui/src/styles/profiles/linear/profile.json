@@ -97,7 +97,6 @@
       "--ui-control": "28px",
       "--ui-control-lg": "32px",
       "--ui-control-text": "12px",
-      "--ui-control-leading": "normal",
       "--ui-control-gutter": "10px",
       "--ui-control-gap": "6px",
       "--ui-control-radius": "var(--radius)",
@@ -333,8 +332,7 @@
       "textRendering": "optimizeLegibility",
       "alternate": {
         "paddingBlock": "1px",
-        "weight": "var(--ui-weight)",
-        "lineHeight": "normal"
+        "weight": "var(--ui-weight)"
       },
       "placeholderColor": "var(--raised-muted)",
       "caret": {

@@ -91,7 +91,6 @@
       "--ui-control": "28px",
       "--ui-control-lg": "32px",
       "--ui-control-text": "14px",
-      "--ui-control-leading": "1.2",
       "--ui-control-gutter": "8px",
       "--ui-control-gap": "6px",
       "--ui-control-border": "transparent",
@@ -115,7 +114,6 @@
       "--ui-combobox-search-border": "var(--input)",
       "--ui-choice-border": "var(--border-strong-translucent)",
       "--ui-choice-hover": "var(--ui-choice-border)",
-      "--ui-field-leading": "1.2",
       "--ui-radio": "16px",
       "--ui-radio-indicator": "6px",
       "--ui-check": "16px",
@@ -227,7 +225,6 @@
       "gap": "4px",
       "paddingInline": "6px",
       "fontSize": "14px",
-      "lineHeight": "1.2",
       "nonOutlineBorderWidth": "0",
       "soft": {
         "default": {
@@ -290,9 +287,6 @@
         }
       }
     },
-    "picker": {
-      "lineHeight": "var(--ui-control-leading)"
-    },
     "dropdown": {
       "group": {
         "layout": "stack",
@@ -300,8 +294,7 @@
       },
       "label": {
         "paddingBlock": "0",
-        "marginBlock": "6px 8px",
-        "lineHeight": "120%"
+        "marginBlock": "6px 8px"
       }
     },
     "table": {

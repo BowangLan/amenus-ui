@@ -153,7 +153,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[selected=true]:text-foreground data-[checked=true]:font-medium has-[[data-slot=command-label]]:min-h-11 has-[[data-slot=command-label]]:gap-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[selected=true]:text-foreground data-[checked=true]:font-medium has-[[data-slot=command-label]]:min-h-11 has-[[data-slot=command-label]]:py-0.5 has-[[data-slot=command-label]]:gap-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-selected:*:[svg]:text-foreground",
         className,
       )}
       {...props}
@@ -193,10 +193,10 @@ function CommandLabel({
           {icon}
         </span>
       )}
-      <span data-slot="command-label" className="grid min-w-0 leading-5">
+      <span data-slot="command-label" className="grid min-w-0 leading-normal">
         <span className="truncate">{children}</span>
         {description && (
-          <span className="truncate text-xs leading-4 font-normal text-muted-foreground">
+          <span className="truncate text-xs leading-normal font-normal text-muted-foreground">
             {description}
           </span>
         )}

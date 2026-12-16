@@ -74,7 +74,6 @@ export type ComponentOverrides = {
     fontWeight?: string
     gap?: string
     hairlineWidth?: string
-    lineHeight?: string
     nonOutlineBorderWidth?: string
     outlineFrame?: "inset"
     paddingInline?: string
@@ -237,7 +236,6 @@ export type ComponentOverrides = {
         fieldPaddingInline?: string
         fontSize?: string
         gap?: string
-        lineHeight?: string
         paddingInline?: string
         radius?: string
         radiusSource?: "picker"
@@ -249,7 +247,6 @@ export type ComponentOverrides = {
         fieldPaddingInline?: string
         fontSize?: string
         gap?: string
-        lineHeight?: string
         paddingInline?: string
         radius?: string
         radiusSource?: "picker"
@@ -261,7 +258,6 @@ export type ComponentOverrides = {
         fieldPaddingInline?: string
         fontSize?: string
         gap?: string
-        lineHeight?: string
         paddingInline?: string
         radius?: string
         radiusSource?: "picker"
@@ -283,7 +279,6 @@ export type ComponentOverrides = {
       layout?: "stack"
     }
     label?: {
-      lineHeight?: string
       marginBlock?: string
       paddingBlock?: string
     }
@@ -355,7 +350,6 @@ export type ComponentOverrides = {
   }
   picker?: {
     alternate?: {
-      lineHeight?: string
       paddingBlock?: string
       weight?: string
     }
@@ -377,10 +371,8 @@ export type ComponentOverrides = {
     }
     largeLayout?: "inset"
     largeMargin?: string
-    lineHeight?: string
     nonDefault?: {
       fontWeight?: string
-      lineHeight?: string
     }
     placeholderColor?: string
     shadow?: string

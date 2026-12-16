@@ -394,7 +394,7 @@ async function checkControls(page) {
     })
     await expectStyle(".ui-composer input", {
       fontSize: "--ui-chat-text",
-      lineHeight: "--ui-chat-leading",
+      lineHeight: "--leading-normal",
     })
     assert.equal(await input.inputValue(), "Unsubmitted")
   }

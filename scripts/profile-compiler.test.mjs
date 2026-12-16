@@ -56,6 +56,10 @@ test("component presets compose across arbitrary profile IDs without global effe
 
 test("invalid fields, incomplete presets and raw CSS fail at compilation", () => {
   for (const patch of [
+    { tokens: { standard: { "--ui-control-leading": "normal" } } },
+    { tokens: { dark: { "--leading-normal": "1" } } },
+    { tokens: { retina: { "--ui-field-leading": "20px" } } },
+    { components: { badge: { lineHeight: "1.2" } } },
     { rawCss: "body {}" },
     { tokens: { high: {} } },
     { tokens: { standard: { "--edge": "0; color: red" } } },

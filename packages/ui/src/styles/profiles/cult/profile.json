@@ -65,7 +65,6 @@
       "--ui-control": "36px",
       "--ui-control-lg": "48px",
       "--ui-control-text": "14px",
-      "--ui-control-leading": "20px",
       "--ui-control-gutter": "16px",
       "--ui-control-gap": "6px",
       "--ui-control-border": "transparent",
@@ -145,7 +144,6 @@
         },
         "lg": {
           "controlFontSize": "16px",
-          "lineHeight": "24px",
           "paddingInline": "24px",
           "gap": "8px",
           "fieldPaddingInline": "16px"

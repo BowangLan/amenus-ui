@@ -135,6 +135,8 @@ export function compileProfile(profile: ProfileConfig) {
     if (tokens[mode] === undefined) continue
     const declarations = entries(tokens[mode], mode).map(([key, value]) => {
       if (!/^--[\w-]+$/.test(key)) throw new Error(`Invalid token name ${key}`)
+      if (["--leading-normal", "--ui-control-leading", "--ui-field-leading"].includes(key))
+        throw new Error(`${id}: control text uses leading-normal, cannot override ${key}`)
       return `  ${key}: ${cssValue(value, key)};`
     })
     if (!declarations.length) continue

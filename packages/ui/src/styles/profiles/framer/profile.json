@@ -64,7 +64,6 @@
       "--ui-control": "30px",
       "--ui-control-lg": "36px",
       "--ui-control-text": "var(--ui-text)",
-      "--ui-control-leading": "1.2",
       "--ui-control-gap": "10px",
       "--ui-control-border": "transparent",
       "--control-shadow": "none",

@@ -72,7 +72,6 @@
       "--ui-control": "28px",
       "--ui-control-lg": "32px",
       "--ui-control-text": "14px",
-      "--ui-control-leading": "normal",
       "--ui-control-gutter": "10px",
       "--ui-control-gap": "6px",
       "--ui-control-radius": "var(--radius)",

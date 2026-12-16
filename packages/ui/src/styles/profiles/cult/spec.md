@@ -30,7 +30,7 @@ Use Geist Variable at 14px/20px for the interface. Check that the 500 weight loa
 | Field and picker inset | 12  | 12  | 16      | 16  |
 | Field and picker type  | 13  | 14  | 14      | 14  |
 
-- Use a 56px toolbar. Default actions have 14px/20px labels with a 6px gap. Check the large homepage action at 48px with 16px type, an 8px gap and symmetric 24px padding in both schemes. Preserve the press effect only when motion is allowed.
+- Use a 56px toolbar. Default actions have 14px/21px labels with a 6px gap. Check the large homepage action at 48px with 16px type, an 8px gap and symmetric 24px padding in both schemes. Preserve the press effect only when motion is allowed.
 - Extend pill ends to popup triggers, toggles, tabs, navigation and joined groups. Plain toggles, tabs and toolbar links are borderless. Outline toggles keep their 1px stroke. Fields and pickers retain 10px corners throughout the scale. Check 16px carets and navigation glyphs and 16px/38px default native padding.
 - The sidebar's 2px gap is independent of menu and compact row spacing. Check the first and last component link to catch drift.
 

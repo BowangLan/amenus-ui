@@ -24,7 +24,7 @@ Use system sans with Inter as a fallback, 14px/20px for the interface and 16px/2
 | Field, picker and action label | 12  | 14  | 16      | 18  |
 | Action gap                     | 6   | 6   | 8       | 10  |
 
-- Use a 56px toolbar. Default labels have 16px leading. Extend the pill shape to toggles, tabs, popup triggers, navigation and joined control ends. Default toggles, tabs and toolbar links have no border. Keep the outline toggle's 1px stroke.
+- Use a 56px toolbar. Default labels use 16px type with 24px leading. Extend the pill shape to toggles, tabs, popup triggers, navigation and joined control ends. Default toggles, tabs and toolbar links have no border. Keep the outline toggle's 1px stroke.
 - Retain 8px corners on grouped fields and pickers at every size, 16px carets and navigation glyphs, and 14px/38px default native padding. Focus changes the field stroke. Verify no extra ring appears.
 - Pressed soft actions and toggles double the hover tint. In dark mode the checked switch has a white track. Its thumb must remain visibly distinct.
 

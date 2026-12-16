@@ -13,7 +13,7 @@ Run `pnpm compare:profile chatgpt --source "/path/to/Evaluate Personal Website.m
 Use system sans at 14px/20px for the interface and 16px/24px for body text. The archive’s `--thread-content-max-width` is 48rem. Available space explains narrower rendered threads. Check the Message preview with a draft in the composer.
 
 - Incoming replies flow as prose with a transparent background and zero padding. Outgoing messages use 16px/26px text, 10px 16px padding and 22px corners. A single line occupies 46px. Use `#173e76` in dark and `#e8f3fe` with `#0c274a` ink in light.
-- A 36px submit action plus 8px on each side produces a 52px composer. Derive the 26px radius from half the control height plus the outer gutter. Keep the input unpadded at 16px/26px and the composer buttons pill-shaped. Submit uses `#2c67c5`.
+- A 36px submit action plus 8px on each side produces a 52px composer. Derive the 26px radius from half the control height plus the outer gutter. Keep the input unpadded at 16px/24px and the composer buttons pill-shaped. Submit uses `#2c67c5`.
 
 ## Hierarchy and states
 
@@ -30,7 +30,7 @@ Paint field boundaries inside the box so the content does not shift. Focus on gr
 
 ## Geometry and composition
 
-- In `xs`, `sm`, default and `lg` order, heights are 24, 32, 36 and 40px. Actions, fields and pickers use 4px corners at `xs` and 8px otherwise. Default buttons use 14px/14px labels with a 6px gap and no border. Small icon buttons are 32px square.
+- In `xs`, `sm`, default and `lg` order, heights are 24, 32, 36 and 40px. Actions, fields and pickers use 4px corners at `xs` and 8px otherwise. Default buttons use 14px/21px labels with a 6px gap and no border. Small icon buttons are 32px square.
 - Horizontal insets are 8, 12, 12 and 14px. Field and add-on type is 12, 14, 14 and 16px. Keep large action and picker labels at 14px. Grouped input start spacing after an add-on is 4, 8, 6 and 10px. Default native padding is 12px/36px. Carets are 16px at `xs` and 18px otherwise.
 - Use large spacing anchored to the 20px dialog gutter. Check the Savings goal card and form at 20px with a 10px label gap. Small cards use 16px. Launch checklist, Build monitor, File browser and Notification settings share 36px compact rows. Check a 12px content gap and 10px inset on checklist items.
 - A 52px header contains 36px controls, 21px search leading and 20px icon-only glyphs. Preserve control height when wrapping at 375px. The inset has no frame or shadow. Dark header dividers are 1px at 15% white. Interactive Item and Table hover uses `--accent` at 10% white in dark with a 100ms transition.

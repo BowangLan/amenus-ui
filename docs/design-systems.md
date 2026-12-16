@@ -73,6 +73,8 @@ Keep measured control, picker, sidebar and menu metrics on their dedicated roles
 
 ## Author a component
 
+Use Tailwind `leading-normal` (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `recipes.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
+
 Choose the meaning, emphasis, and size independently. Omit `intent` when the surrounding surface should decide the default action. A toolbar action and a composer submission can resolve to different fills.
 
 ```tsx

@@ -14,7 +14,7 @@ function Label({
       data-slot="label"
       htmlFor={htmlFor}
       className={cn(
-        "flex items-center gap-(--ui-space-inline) text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex items-center gap-(--ui-space-inline) text-sm leading-normal font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         variant === "row" &&
           "ui-interactive-row ui-compact-row cursor-(--ui-cursor) gap-(--ui-space-row) rounded-md [&>svg]:size-(--ui-item-icon) [&>svg]:text-muted-foreground [&>[data-slot=switch]]:ms-auto",
         variant === "choice" &&

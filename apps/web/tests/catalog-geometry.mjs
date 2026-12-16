@@ -4,6 +4,14 @@ import { controlSizes, expectStyle } from "./styles.mjs"
 
 export function measureControls(stage, heights) {
   const failures = []
+  const labels = stage.querySelectorAll(
+    ".ui-button, .ui-field, .ui-field-text, .ui-picker, .ui-item, [data-slot=item-title], [data-slot=item-description], [data-sidebar=menu-button], .ui-badge, [data-slot=status-badge], .ui-menu-item, .ui-tab, .ui-toggle",
+  )
+  for (const label of labels) {
+    const { lineHeight, fontSize } = getComputedStyle(label)
+    if (parseFloat(lineHeight) !== parseFloat(fontSize) * 1.5)
+      failures.push({ slot: label.dataset.slot, lineHeight, fontSize })
+  }
   const controls = stage.querySelectorAll(
     ".ui-button, .ui-field, .ui-tab, .ui-toggle, .ui-toolbar-item, [data-slot=button-group-text], [data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]",
   )
@@ -66,7 +74,7 @@ const standard = {
   paddingInline: "--ui-control-gutter",
   gap: "--ui-control-gap",
   fontSize: "--ui-control-text",
-  lineHeight: "--ui-control-leading",
+  lineHeight: "--leading-normal",
 }
 
 async function checkNavigation(page, id, check) {
@@ -192,6 +200,7 @@ async function checkMenu(page, id, expectStyle) {
       })
   }
   await expectStyle(".ui-menu-item:visible", {
+    lineHeight: "--leading-normal",
     minHeight: "--ui-menu-row",
     borderRadius: "--ui-menu-radius",
     paddingInlineStart: "--ui-menu-item-gutter",

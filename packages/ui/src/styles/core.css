@@ -51,7 +51,7 @@
   --text-sm: var(--ui-text);
   --text-sm--line-height: var(--ui-leading);
   --text-control: var(--ui-control-text);
-  --text-control--line-height: var(--ui-control-leading);
+  --text-control--line-height: var(--leading-normal);
   --text-chat: var(--ui-chat-text);
   --text-chat--line-height: var(--ui-chat-leading);
   --font-weight-normal: var(--ui-weight);

@@ -36,7 +36,7 @@ Run `pnpm compare:profile notion --source "/path/to/Links 2 _ Default view _ Not
 
 ## Controls and composition
 
-Use system sans at 14px/21px. The primary action uses `#2783de` with `#f3f9fd` ink and weight 500. The default label is 14px with 16.8px leading and a 6px icon gap. Ghost actions, toolbar items and plain toggles have no border. Keep 1px edges for outlines.
+Use system sans at 14px/21px. The primary action uses `#2783de` with `#f3f9fd` ink and weight 500. The default label is 14px with 21px leading and a 6px icon gap. Ghost actions, toolbar items and plain toggles have no border. Keep 1px edges for outlines.
 
 | CSS pixels                      | xs  | sm  | default | lg  |
 | ------------------------------- | --- | --- | ------- | --- |
@@ -52,7 +52,7 @@ Adopt compact spacing to fit database density. Check 16px card and form spacing 
 
 ## Menus and smaller elements
 
-The archive’s linked `UISpacePermissionGroupToken` bundle supplies the desktop menu section. The group label uses 14.4px leading, zero block padding and 6px/8px vertical margins. A 4px panel inset and 1px group gap put its top 10px below the popup top and the next action 9px after its bottom. Verify with both pointer and keyboard.
+The archive’s linked `UISpacePermissionGroupToken` bundle supplies the desktop menu section. The reference group label uses 14.4px leading. Use 18px leading for the 12px label, zero block padding and 6px/8px vertical margins. A 4px panel inset and 1px group gap put its top 10px below the popup top and the next action 9px after its bottom. Verify with both pointer and keyboard.
 
 - Menu options and actions are 30px high with 6px corners, 8px start padding and an 8px gap. Dividers have 4px block margins. Dialogs are 384px wide with 12px corners and 16px padding and gap. Tooltips use 12px/16px type with 6px corners.
 - Badges use 4px corners, 6px insets and a 4px gap. Avatar diameter/initials pairs are 20/10, 24/11 and 32/14px. Use 16px choice marks, 3px checkbox corners, 6px radio and questionnaire dots and 8px between radio choices.
