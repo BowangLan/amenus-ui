@@ -1,9 +1,13 @@
-import { useState } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import { Button } from "@amenus/ui/components/button"
 import { Card, CardContent } from "@amenus/ui/components/card"
 import { Checkbox } from "@amenus/ui/components/checkbox"
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  useComboboxAnchor,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
@@ -12,7 +16,17 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "@amenus/ui/components/combobox"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@amenus/ui/components/field"
+import {
+  Field,
+  FieldSet,
+  FieldGroup,
+  FieldContent,
+  FieldLegend,
+  FieldSeparator,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
 import {
   InputGroup,
@@ -29,11 +43,18 @@ import {
   InputOTPSlot,
 } from "@amenus/ui/components/input-otp"
 import { Label } from "@amenus/ui/components/label"
-import { NativeSelect, NativeSelectOption } from "@amenus/ui/components/native-select"
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@amenus/ui/components/native-select"
 import { RadioGroup, RadioGroupItem } from "@amenus/ui/components/radio-group"
 import {
   Select,
   SelectContent,
+  SelectGroup,
+  SelectLabel,
+  SelectSeparator,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -41,8 +62,11 @@ import {
 import { Slider } from "@amenus/ui/components/slider"
 import { Switch } from "@amenus/ui/components/switch"
 import { Textarea } from "@amenus/ui/components/textarea"
-import { controlSizes, type FieldSize } from "@amenus/ui/lib/foundation"
+import { controlSizes, intents, surfaceVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 
+import { toast } from "@amenus/ui/components/toast"
+import { Mail, ArrowUp, UsersRound } from "@amenus/ui/lib/icons"
+import { PreviewGrid, PreviewCell, PreviewOptions } from "./preview-matrix"
 import { PREVIEW_SURFACES, type ShowcaseItem } from "./showcase-card"
 
 const FRAMEWORKS = ["Vite", "Next.js", "Astro", "Remix", "TanStack Start"]
@@ -149,9 +173,875 @@ function SliderDemo() {
   )
 }
 
+type Access = { disabled: boolean; readOnly: boolean; "aria-invalid": boolean }
+
+function ControlStates({
+  children,
+  allowReadOnly = true,
+}: {
+  children: (props: Access) => ReactNode
+  allowReadOnly?: boolean
+}) {
+  return (
+    <PreviewOptions
+      label="State"
+      options={allowReadOnly ? ["Enabled", "Read only", "Disabled"] : ["Enabled", "Disabled"]}
+    >
+      {(state) => (
+        <PreviewOptions label="Validation" options={["Valid", "Invalid"]}>
+          {(validation) =>
+            children({
+              disabled: state === "Disabled",
+              readOnly: state === "Read only",
+              "aria-invalid": validation === "Invalid",
+            })
+          }
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function ValueGrid({
+  children,
+}: {
+  children: (size: FieldSize, filled: boolean, label: string) => ReactNode
+}) {
+  return (
+    <PreviewGrid min="13rem">
+      {FIELD_SIZES.flatMap((size) =>
+        [false, true].map((filled) => {
+          const label = `${size} · ${filled ? "Filled" : "Empty"}`
+          return (
+            <PreviewCell label={label} key={label}>
+              {children(size, filled, label)}
+            </PreviewCell>
+          )
+        }),
+      )}
+    </PreviewGrid>
+  )
+}
+
+function InputMatrix() {
+  return (
+    <PreviewOptions
+      label="Type"
+      options={[
+        "text",
+        "search",
+        "number",
+        "email",
+        "url",
+        "password",
+        "tel",
+        "date",
+        "time",
+        "datetime-local",
+        "month",
+        "week",
+        "color",
+        "file",
+      ]}
+    >
+      {(type) => {
+        const samples: Record<string, string> = {
+          text: "Amenus",
+          search: "Invoices",
+          number: "84",
+          email: "lee@example.com",
+          url: "https://example.com",
+          password: "sample",
+          tel: "+1 555 0100",
+          date: "2026-04-01",
+          time: "09:30",
+          "datetime-local": "2026-04-01T09:30",
+          month: "2026-04",
+          week: "2026-W14",
+          color: "#465dda",
+        }
+        return (
+          <ControlStates key={type} allowReadOnly={type !== "file" && type !== "color"}>
+            {(props) => (
+              <PreviewGrid min="13rem">
+                {FIELD_SIZES.flatMap((size) =>
+                  (type === "file" ? [false] : type === "color" ? [true] : [false, true]).map(
+                    (filled) => {
+                      const label = `${size} · ${type === "file" ? "Choose file" : filled ? "Filled" : "Empty"}`
+                      return (
+                        <PreviewCell key={label} label={label}>
+                          <Input
+                            {...props}
+                            type={type}
+                            size={size}
+                            aria-label={label}
+                            placeholder="Enter a value"
+                            defaultValue={filled ? samples[type] : undefined}
+                          />
+                        </PreviewCell>
+                      )
+                    },
+                  ),
+                )}
+              </PreviewGrid>
+            )}
+          </ControlStates>
+        )
+      }}
+    </PreviewOptions>
+  )
+}
+
+const addonTypes = [
+  "Text",
+  "Icon + text",
+  "Icon",
+  "Button",
+  "Icon + button",
+  "Icon button",
+  "None",
+] as const
+
+function AddonOptions({
+  children,
+}: {
+  children: (
+    addon: (typeof addonTypes)[number],
+    buttonProps?: {
+      variant: keyof typeof surfaceVariants.variant
+      intent?: keyof typeof intents
+      size: FieldSize
+    },
+  ) => ReactNode
+}) {
+  const variants = Object.keys(surfaceVariants.variant) as (keyof typeof surfaceVariants.variant)[]
+  const tones = Object.keys(intents) as (keyof typeof intents)[]
+  return (
+    <PreviewOptions label="Add-on" options={addonTypes}>
+      {(addon) =>
+        addon === "Button" || addon === "Icon + button" || addon === "Icon button" ? (
+          <PreviewOptions label="Button" options={variants}>
+            {(variant) => (
+              <PreviewOptions label="Intent" options={["Inherited", ...tones]}>
+                {(intent) => (
+                  <PreviewOptions label="Button size" options={FIELD_SIZES}>
+                    {(size) =>
+                      children(addon, {
+                        variant,
+                        intent: intent === "Inherited" ? undefined : intent,
+                        size,
+                      })
+                    }
+                  </PreviewOptions>
+                )}
+              </PreviewOptions>
+            )}
+          </PreviewOptions>
+        ) : (
+          children(addon)
+        )
+      }
+    </PreviewOptions>
+  )
+}
+
+function InputGroupMatrix() {
+  return (
+    <ControlStates>
+      {(props) => (
+        <PreviewOptions label="Control" options={["Input", "Numeric", "Textarea"]}>
+          {(control) => (
+            <PreviewOptions label="Content" options={["Empty", "Filled"]}>
+              {(content) => (
+                <AddonOptions>
+                  {(addon, buttonProps) => (
+                    <PreviewGrid min="13rem">
+                      {(["default", "composer"] as const).flatMap((variant) => {
+                        const positions =
+                          variant === "composer"
+                            ? (["inline-start", "inline-end"] as const)
+                            : (["inline-start", "inline-end", "block-start", "block-end"] as const)
+                        return FIELD_SIZES.flatMap((size) =>
+                          positions
+                            .slice(0, addon === "None" ? 1 : positions.length)
+                            .map((align) => {
+                              const label = [variant, size, addon !== "None" && align]
+                                .filter(Boolean)
+                                .join(" · ")
+                              const numeric = control === "Numeric"
+                              const field = {
+                                ...props,
+                                "aria-label": label,
+                                placeholder: numeric ? "Amount" : "Message",
+                                defaultValue:
+                                  content === "Filled" ? (numeric ? "120" : "Hello") : undefined,
+                              }
+                              return (
+                                <PreviewCell key={label} label={label}>
+                                  <InputGroup variant={variant} size={size} key={control + content}>
+                                    {control === "Textarea" ? (
+                                      <InputGroupTextarea rows={2} {...field} />
+                                    ) : (
+                                      <InputGroupInput
+                                        {...field}
+                                        inputMode={numeric ? "decimal" : "text"}
+                                      />
+                                    )}
+                                    {addon !== "None" && (
+                                      <InputGroupAddon align={align}>
+                                        {buttonProps ? (
+                                          <InputGroupButton
+                                            aria-label="Send"
+                                            disabled={props.disabled}
+                                            iconOnly={addon === "Icon button"}
+                                            {...buttonProps}
+                                            onClick={() => toast.add({ title: "Message sent" })}
+                                          >
+                                            {addon !== "Button" && <ArrowUp />}
+                                            {addon !== "Icon button" && "Send"}
+                                          </InputGroupButton>
+                                        ) : (
+                                          <InputGroupText>
+                                            {addon !== "Text" && <Mail />}
+                                            {addon !== "Icon" && "To"}
+                                          </InputGroupText>
+                                        )}
+                                      </InputGroupAddon>
+                                    )}
+                                  </InputGroup>
+                                </PreviewCell>
+                              )
+                            }),
+                        )
+                      })}
+                    </PreviewGrid>
+                  )}
+                </AddonOptions>
+              )}
+            </PreviewOptions>
+          )}
+        </PreviewOptions>
+      )}
+    </ControlStates>
+  )
+}
+
+function OtpMatrix() {
+  return (
+    <ControlStates>
+      {(props) => (
+        <PreviewOptions label="Digits" options={["4", "6"]}>
+          {(digits) => (
+            <PreviewGrid min="16rem">
+              {[false, true].flatMap((expanded) =>
+                [false, true].flatMap((split) =>
+                  ["Empty", "Partial", "Complete"].map((state) => {
+                    const length = Number(digits)
+                    const code = "482910".slice(0, length)
+                    const label = [
+                      expanded ? "Expanded" : "Default",
+                      split ? "Split" : "Joined",
+                      state,
+                    ].join(" · ")
+                    const slots = Array.from({ length }, (_, index) => (
+                      <InputOTPSlot
+                        key={index}
+                        index={index}
+                        aria-invalid={props["aria-invalid"]}
+                      />
+                    ))
+                    return (
+                      <PreviewCell key={label + digits} label={label}>
+                        <InputOTP
+                          {...props}
+                          aria-label={label}
+                          maxLength={length}
+                          expanded={expanded}
+                          defaultValue={
+                            state === "Empty" ? "" : state === "Partial" ? code.slice(0, 2) : code
+                          }
+                        >
+                          <InputOTPGroup>
+                            {split ? slots.slice(0, length / 2) : slots}
+                          </InputOTPGroup>
+                          {split && (
+                            <>
+                              <InputOTPSeparator />
+                              <InputOTPGroup>{slots.slice(length / 2)}</InputOTPGroup>
+                            </>
+                          )}
+                        </InputOTP>
+                      </PreviewCell>
+                    )
+                  }),
+                ),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </ControlStates>
+  )
+}
+
+function FieldMatrix() {
+  return (
+    <ControlStates>
+      {(props) => (
+        <PreviewOptions label="Legend" options={["legend", "label"] as const}>
+          {(legend) => (
+            <PreviewOptions label="Separator" options={["Plain", "With text"]}>
+              {(separator) => (
+                <PreviewGrid min="29rem">
+                  {(["vertical", "horizontal", "responsive"] as const).map((orientation) => (
+                    <PreviewCell key={orientation} label={orientation}>
+                      <FieldSet className="min-w-0">
+                        <FieldLegend variant={legend}>Contact details</FieldLegend>
+                        <FieldGroup>
+                          {[false, true].map((description) => {
+                            const id = `contact-${orientation}-${description}`
+                            return (
+                              <Fragment key={id}>
+                                {description && (
+                                  <FieldSeparator>
+                                    {separator === "With text" && "or"}
+                                  </FieldSeparator>
+                                )}
+                                <Field
+                                  orientation={orientation}
+                                  data-disabled={props.disabled}
+                                  data-invalid={props["aria-invalid"]}
+                                >
+                                  <FieldLabel htmlFor={id}>
+                                    {description ? "Work" : "Personal"}
+                                  </FieldLabel>
+                                  <FieldContent className="min-w-0">
+                                    <Input
+                                      {...props}
+                                      id={id}
+                                      placeholder="Email address"
+                                      aria-describedby={`${id}-hint`}
+                                    />
+                                    <div id={`${id}-hint`}>
+                                      {description && (
+                                        <FieldDescription>Use your company email.</FieldDescription>
+                                      )}
+                                      {props["aria-invalid"] && (
+                                        <FieldError
+                                          errors={
+                                            description
+                                              ? [
+                                                  { message: "Enter an email." },
+                                                  { message: "Use a work domain." },
+                                                ]
+                                              : [{ message: "Enter an email." }]
+                                          }
+                                        />
+                                      )}
+                                    </div>
+                                  </FieldContent>
+                                </Field>
+                              </Fragment>
+                            )
+                          })}
+                        </FieldGroup>
+                      </FieldSet>
+                    </PreviewCell>
+                  ))}
+                </PreviewGrid>
+              )}
+            </PreviewOptions>
+          )}
+        </PreviewOptions>
+      )}
+    </ControlStates>
+  )
+}
+
+function MixedCheckbox({ access }: { access: Access }) {
+  const [mixed, setMixed] = useState(true)
+  return (
+    <Checkbox
+      {...access}
+      aria-label="Email"
+      indeterminate={mixed}
+      onCheckedChange={() => setMixed(false)}
+    />
+  )
+}
+
+function LabelMatrix() {
+  return (
+    <PreviewOptions label="Control" options={["Input", "Checkbox", "Switch", "Radio"]}>
+      {(control) =>
+        control === "Input" ? (
+          <ControlStates>
+            {(props) => (
+              <PreviewGrid min="13rem">
+                {(["default", "row", "choice", "heading"] as const).flatMap((variant) =>
+                  ["Text", "Icon + text", "Icon"].map((content) => {
+                    const id = `label-demo-${variant}-${content.replaceAll(" ", "-")}`
+                    return (
+                      <PreviewCell label={`${variant} · ${content}`} key={id}>
+                        <div className="group grid gap-2" data-disabled={props.disabled}>
+                          <Label variant={variant} htmlFor={id}>
+                            {content !== "Text" && <Mail className="size-4" />}
+                            <span className={content === "Icon" ? "sr-only" : undefined}>
+                              Email
+                            </span>
+                          </Label>
+                          <Input id={id} {...props} placeholder="lee@example.com" />
+                        </div>
+                      </PreviewCell>
+                    )
+                  }),
+                )}
+              </PreviewGrid>
+            )}
+          </ControlStates>
+        ) : (
+          <ChoiceMatrix
+            kind={control === "Checkbox" ? "checkbox" : control === "Radio" ? "radio" : "switch"}
+            labeled
+          />
+        )
+      }
+    </PreviewOptions>
+  )
+}
+
+function ChoiceMatrix({
+  kind,
+  labeled = false,
+}: {
+  kind: "checkbox" | "switch" | "radio"
+  labeled?: boolean
+}) {
+  const variants = ["default", "row", "choice", "heading"] as const
+  const sizes = kind === "switch" ? (["sm", "default"] as const) : (["default"] as const)
+  return (
+    <ControlStates>
+      {(props) => (
+        <PreviewOptions
+          label="Content"
+          options={
+            labeled
+              ? ["Text", "Icon + text", "Icon"]
+              : ["Text", "Icon + text", "Icon", "Control only"]
+          }
+        >
+          {(content) => (
+            <PreviewGrid min="12rem">
+              {(content === "Control only" ? (["default"] as const) : variants).flatMap((variant) =>
+                sizes.flatMap((size) =>
+                  (kind === "checkbox" ? ["Off", "On", "Mixed"] : ["Off", "On"]).map((state) => {
+                    const label = [
+                      content !== "Control only" && variant,
+                      kind === "switch" && size,
+                      state,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                    const checked = state === "On"
+                    const wrap = (control: ReactNode, name: string) =>
+                      content === "Control only" ? (
+                        control
+                      ) : (
+                        <Label variant={variant}>
+                          {content !== "Text" && <Mail className="size-4" />}
+                          {content !== "Icon" && name}
+                          {control}
+                        </Label>
+                      )
+                    return (
+                      <PreviewCell key={label} label={label}>
+                        <div className="group" data-disabled={props.disabled}>
+                          {kind === "radio" ? (
+                            <RadioGroup
+                              {...props}
+                              aria-label={label}
+                              defaultValue={checked ? "Daily" : undefined}
+                            >
+                              {["Daily", "Weekly"].map((name) => (
+                                <div key={name}>
+                                  {wrap(
+                                    <RadioGroupItem
+                                      aria-invalid={props["aria-invalid"]}
+                                      value={name}
+                                      aria-label={name}
+                                    />,
+                                    name,
+                                  )}
+                                </div>
+                              ))}
+                            </RadioGroup>
+                          ) : (
+                            wrap(
+                              kind === "switch" ? (
+                                <Switch
+                                  {...props}
+                                  size={size}
+                                  defaultChecked={checked}
+                                  aria-label="Email"
+                                />
+                              ) : state === "Mixed" ? (
+                                <MixedCheckbox access={props} />
+                              ) : (
+                                <Checkbox {...props} defaultChecked={checked} aria-label="Email" />
+                              ),
+                              "Email",
+                            )
+                          )}
+                        </div>
+                      </PreviewCell>
+                    )
+                  }),
+                ),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </ControlStates>
+  )
+}
+
+function SliderMatrix() {
+  return (
+    <PreviewOptions
+      label="Thumb alignment"
+      options={["edge", "center", "edge-client-only"] as const}
+    >
+      {(thumbAlignment) => (
+        <PreviewOptions label="Range collision" options={["push", "swap", "none"] as const}>
+          {(thumbCollisionBehavior) => (
+            <PreviewGrid min="12rem">
+              {(["horizontal", "vertical"] as const).flatMap((orientation) =>
+                [false, true].flatMap((disabled) =>
+                  [false, true].map((range) => {
+                    const label = [
+                      orientation,
+                      range ? "Range" : "Single",
+                      disabled ? "Disabled" : "Enabled",
+                    ].join(" · ")
+                    return (
+                      <PreviewCell key={label} label={label}>
+                        <div
+                          className={
+                            orientation === "vertical" ? "flex h-44 justify-center py-2" : "p-2"
+                          }
+                        >
+                          <Slider
+                            aria-label={label}
+                            orientation={orientation}
+                            disabled={disabled}
+                            thumbAlignment={thumbAlignment}
+                            thumbCollisionBehavior={thumbCollisionBehavior}
+                            defaultValue={range ? [25, 75] : [40]}
+                          />
+                        </div>
+                      </PreviewCell>
+                    )
+                  }),
+                ),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function TextareaMatrix() {
+  return (
+    <ControlStates>
+      {(props) => (
+        <PreviewGrid>
+          {(["default", "editor"] as const).flatMap((variant) =>
+            ["Empty", "Filled", "Multiline"].map((content) => {
+              const label = `${variant} · ${content}`
+              return (
+                <PreviewCell key={label} label={label}>
+                  <Textarea
+                    {...props}
+                    variant={variant}
+                    aria-label={label}
+                    rows={2}
+                    placeholder="Notes"
+                    defaultValue={
+                      content === "Empty"
+                        ? ""
+                        : content === "Filled"
+                          ? "Meeting notes"
+                          : "Meeting notes\n• Review drafts\n• Assign owners\n• Share timeline"
+                    }
+                  />
+                </PreviewCell>
+              )
+            }),
+          )}
+        </PreviewGrid>
+      )}
+    </ControlStates>
+  )
+}
+
+type Placement = {
+  side: "bottom" | "top" | "left" | "right" | "inline-start" | "inline-end"
+  align: "start" | "center" | "end"
+}
+
+function PopupPlacement({ children }: { children: (placement: Placement) => ReactNode }) {
+  return (
+    <PreviewOptions
+      label="Side"
+      options={["bottom", "top", "left", "right", "inline-start", "inline-end"]}
+    >
+      {(side) => (
+        <PreviewOptions label="Align" options={["start", "center", "end"]}>
+          {(align) => children({ side, align })}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function SelectMatrix() {
+  return (
+    <ControlStates>
+      {({ disabled, readOnly, "aria-invalid": invalid }) => (
+        <PopupPlacement>
+          {(placement) => (
+            <PreviewOptions label="Position" options={["Popup", "Align selected item"]}>
+              {(position) => (
+                <PreviewOptions label="Selection" options={["Single", "Multiple"]}>
+                  {(mode) => (
+                    <PreviewOptions label="Trigger" options={["Text", "Icon + text", "Icon"]}>
+                      {(content) => (
+                        <ValueGrid key={mode}>
+                          {(size, filled, label) => (
+                            <Select<string, boolean>
+                              multiple={mode === "Multiple"}
+                              disabled={disabled}
+                              readOnly={readOnly}
+                              defaultValue={
+                                mode === "Multiple"
+                                  ? filled
+                                    ? ["Ops", "Design"]
+                                    : []
+                                  : filled
+                                    ? "Design"
+                                    : null
+                              }
+                            >
+                              <SelectTrigger
+                                size={size}
+                                aria-label={`Team · ${label}`}
+                                aria-invalid={invalid}
+                                className={content === "Icon" ? undefined : "w-full"}
+                              >
+                                {content !== "Text" && <UsersRound />}
+                                <SelectValue className={content === "Icon" ? "sr-only" : "min-w-0"}>
+                                  {(value: string | string[] | null) => (
+                                    <span className="truncate">
+                                      {(Array.isArray(value) ? value.join(", ") : value) ||
+                                        "Select a team"}
+                                    </span>
+                                  )}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent
+                                {...placement}
+                                alignItemWithTrigger={position === "Align selected item"}
+                              >
+                                <SelectGroup>
+                                  <SelectLabel>Teams</SelectLabel>
+                                  <SelectItem value="Design">Design</SelectItem>
+                                  <SelectItem value="Ops">Ops</SelectItem>
+                                  <SelectSeparator />
+                                  <SelectItem value="Sales" disabled>
+                                    Sales
+                                  </SelectItem>
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </ValueGrid>
+                      )}
+                    </PreviewOptions>
+                  )}
+                </PreviewOptions>
+              )}
+            </PreviewOptions>
+          )}
+        </PopupPlacement>
+      )}
+    </ControlStates>
+  )
+}
+
+function NativeSelectMatrix() {
+  return (
+    <ControlStates allowReadOnly={false}>
+      {({ disabled, "aria-invalid": invalid }) => (
+        <PreviewOptions label="Options" options={["Flat", "Grouped"]}>
+          {(grouping) => {
+            const choices = (
+              <>
+                <NativeSelectOption value="design">Design</NativeSelectOption>
+                <NativeSelectOption value="ops">Ops</NativeSelectOption>
+                <NativeSelectOption value="sales" disabled>
+                  Sales
+                </NativeSelectOption>
+              </>
+            )
+            return (
+              <ValueGrid>
+                {(size, filled, label) => (
+                  <NativeSelect
+                    size={size}
+                    aria-invalid={invalid}
+                    disabled={disabled}
+                    aria-label={label}
+                    defaultValue={filled ? "design" : ""}
+                  >
+                    <NativeSelectOption value="">Select a team</NativeSelectOption>
+                    {grouping === "Flat" ? (
+                      choices
+                    ) : (
+                      <NativeSelectOptGroup label="Teams">{choices}</NativeSelectOptGroup>
+                    )}
+                  </NativeSelect>
+                )}
+              </ValueGrid>
+            )
+          }}
+        </PreviewOptions>
+      )}
+    </ControlStates>
+  )
+}
+
+function FrameworkPicker({
+  access: { disabled, readOnly, "aria-invalid": invalid },
+  placement,
+  filled,
+  label,
+  size,
+  chips,
+  showClear,
+  showTrigger,
+}: {
+  access: Access
+  placement: Placement
+  filled: boolean
+  label: string
+  size?: FieldSize
+  chips?: boolean
+  showClear: boolean
+  showTrigger: boolean
+}) {
+  const anchor = useComboboxAnchor()
+  const input = { disabled, showClear, showTrigger, "aria-label": label, "aria-invalid": invalid }
+  return (
+    <Combobox<string, boolean>
+      items={FRAMEWORKS}
+      disabled={disabled}
+      readOnly={readOnly}
+      multiple={!!chips}
+      defaultValue={chips ? (filled ? ["Vite", "Astro"] : []) : filled ? "Vite" : null}
+    >
+      {chips ? (
+        <ComboboxChips ref={anchor}>
+          <ComboboxValue>
+            {(values: string[]) =>
+              values.map((value) => (
+                <ComboboxChip key={value} showRemove={showClear}>
+                  {value}
+                </ComboboxChip>
+              ))
+            }
+          </ComboboxValue>
+          <ComboboxChipsInput aria-label={label} aria-invalid={invalid} placeholder="Find..." />
+          {showTrigger && <ComboboxTrigger aria-label="Show frameworks" />}
+        </ComboboxChips>
+      ) : size ? (
+        <ComboboxTrigger size={size} className="w-full" aria-label={label} aria-invalid={invalid}>
+          <ComboboxValue placeholder="Framework" />
+        </ComboboxTrigger>
+      ) : (
+        <ComboboxInput {...input} placeholder="Framework" />
+      )}
+      <ComboboxContent {...placement} anchor={chips ? anchor : undefined}>
+        {size && <ComboboxInput {...input} placeholder="Search" />}
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item} disabled={item === "Remix"}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+}
+
+function ComboboxMatrix() {
+  return (
+    <ControlStates>
+      {(access) => (
+        <PopupPlacement>
+          {(placement) => (
+            <PreviewOptions label="Search" options={["Inline", "Popup", "Chips"]}>
+              {(search) => (
+                <PreviewOptions label="Actions" options={["Trigger", "Clear", "Both", "Neither"]}>
+                  {(actions) => {
+                    const props = {
+                      access,
+                      placement,
+                      showClear: actions === "Both" || actions === "Clear",
+                      showTrigger: actions === "Both" || actions === "Trigger",
+                    }
+                    return search === "Popup" ? (
+                      <ValueGrid>
+                        {(size, filled, label) => (
+                          <FrameworkPicker {...props} size={size} filled={filled} label={label} />
+                        )}
+                      </ValueGrid>
+                    ) : (
+                      <PreviewGrid>
+                        {[false, true].map((filled) => {
+                          const label = filled ? "Filled" : "Empty"
+                          return (
+                            <PreviewCell key={search + label} label={label}>
+                              <FrameworkPicker
+                                {...props}
+                                chips={search === "Chips"}
+                                filled={filled}
+                                label={label}
+                              />
+                            </PreviewCell>
+                          )
+                        })}
+                      </PreviewGrid>
+                    )
+                  }}
+                </PreviewOptions>
+              )}
+            </PreviewOptions>
+          )}
+        </PopupPlacement>
+      )}
+    </ControlStates>
+  )
+}
+
 export const formsItems: ShowcaseItem[] = [
   {
     id: "checkbox",
+    combinations: () => <ChoiceMatrix kind="checkbox" />,
     title: "Checkbox",
     category: "forms",
     variants: [
@@ -182,6 +1072,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "combobox",
+    combinations: () => <ComboboxMatrix />,
     title: "Combobox",
     category: "forms",
     variants: [
@@ -191,6 +1082,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "field",
+    combinations: () => <FieldMatrix />,
     title: "Field",
     category: "forms",
     variants: [
@@ -227,6 +1119,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "input",
+    combinations: () => <InputMatrix />,
     title: "Input",
     category: "forms",
     variants: [
@@ -294,6 +1187,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "input-group",
+    combinations: () => <InputGroupMatrix />,
     title: "Input Group",
     category: "forms",
     variants: [
@@ -330,6 +1224,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "input-otp",
+    combinations: () => <OtpMatrix />,
     title: "Input OTP",
     category: "forms",
     variants: [
@@ -368,6 +1263,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "label",
+    combinations: () => <LabelMatrix />,
     title: "Label",
     category: "forms",
     render: () => (
@@ -379,6 +1275,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "native-select",
+    combinations: () => <NativeSelectMatrix />,
     title: "Native Select",
     category: "forms",
     variants: [
@@ -401,6 +1298,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "radio-group",
+    combinations: () => <ChoiceMatrix kind="radio" />,
     title: "Radio Group",
     category: "forms",
     render: () => (
@@ -422,6 +1320,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "select",
+    combinations: () => <SelectMatrix />,
     title: "Select",
     category: "forms",
     variants: [
@@ -489,12 +1388,14 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "slider",
+    combinations: () => <SliderMatrix />,
     title: "Slider",
     category: "forms",
     render: () => <SliderDemo />,
   },
   {
     id: "switch",
+    combinations: () => <ChoiceMatrix kind="switch" />,
     title: "Switch",
     category: "forms",
     variants: [
@@ -525,6 +1426,7 @@ export const formsItems: ShowcaseItem[] = [
   },
   {
     id: "textarea",
+    combinations: () => <TextareaMatrix />,
     title: "Textarea",
     category: "forms",
     variants: [

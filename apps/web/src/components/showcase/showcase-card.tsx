@@ -21,7 +21,7 @@ export type CategoryId =
 
 export interface ShowcaseVariant {
   label: string
-  render: () => ReactNode
+  render: (detail?: boolean) => ReactNode
 }
 
 export interface ShowcaseItem {
@@ -29,6 +29,7 @@ export interface ShowcaseItem {
   title: string
   category: CategoryId
   status?: "published" | "in-progress"
+  combinations: () => ReactNode
   variants?: ShowcaseVariant[]
   render?: () => ReactNode
 }

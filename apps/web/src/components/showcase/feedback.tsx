@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle } from "@amenus/ui/components/alert"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@amenus/ui/components/alert"
 import { Button } from "@amenus/ui/components/button"
 import {
   Empty,
@@ -13,11 +13,254 @@ import { Skeleton } from "@amenus/ui/components/skeleton"
 import { Spinner } from "@amenus/ui/components/spinner"
 import { toast } from "@amenus/ui/components/toast"
 
+import { Folder, Info, Plus } from "@amenus/ui/lib/icons"
+import { controlSizes, intents } from "@amenus/ui/lib/foundation"
+import { PreviewCell, PreviewGrid, PreviewOptions } from "./preview-matrix"
 import type { ShowcaseItem } from "./showcase-card"
+
+const alertIntents = ["inherited", ...(Object.keys(intents) as (keyof typeof intents)[])] as const
+const spinnerSizes = { small: "size-3", medium: "size-4", large: "size-6" }
+
+function AlertMatrix() {
+  return (
+    <PreviewOptions label="Content" options={["Title + description", "Title", "Description"]}>
+      {(content) => (
+        <PreviewOptions label="Action" options={["None", "With action"]}>
+          {(action) => (
+            <PreviewGrid>
+              {(["default", "destructive"] as const).flatMap((variant) =>
+                alertIntents.map((intent) => {
+                  const label = `${variant} · ${intent}`
+                  return (
+                    <PreviewCell key={label} label={label}>
+                      <div className="grid gap-3">
+                        {[false, true].map((icon) => (
+                          <Alert
+                            key={String(icon)}
+                            variant={variant}
+                            intent={intent === "inherited" ? undefined : intent}
+                          >
+                            {icon && <Info />}
+                            {content !== "Description" && <AlertTitle>Review access</AlertTitle>}
+                            {content !== "Title" && (
+                              <AlertDescription>Your permissions have changed.</AlertDescription>
+                            )}
+                            {action === "With action" && (
+                              <AlertAction>
+                                <Button
+                                  size="xs"
+                                  variant="outline"
+                                  onClick={() =>
+                                    toast.add({
+                                      title: "Access",
+                                      description: "You can view and comment.",
+                                    })
+                                  }
+                                >
+                                  Details
+                                </Button>
+                              </AlertAction>
+                            )}
+                          </Alert>
+                        ))}
+                      </div>
+                    </PreviewCell>
+                  )
+                }),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function EmptyMatrix() {
+  return (
+    <PreviewOptions label="Content" options={["Title + description", "Title", "Description"]}>
+      {(content) => (
+        <PreviewOptions label="Action" options={["None", "Text", "Icon + text", "Icon"]}>
+          {(action) => (
+            <PreviewGrid>
+              {[false, true].flatMap((compact) =>
+                (["none", "default", "icon"] as const).map((media) => {
+                  const label = `${compact ? "Compact" : "Default"} · ${media} media`
+                  return (
+                    <PreviewCell key={label} label={label}>
+                      <Empty compact={compact} className="border">
+                        <EmptyHeader>
+                          {media !== "none" && (
+                            <EmptyMedia variant={media}>
+                              <Folder />
+                            </EmptyMedia>
+                          )}
+                          {content !== "Description" && <EmptyTitle>No files</EmptyTitle>}
+                          {content !== "Title" && (
+                            <EmptyDescription>Add a file to this folder.</EmptyDescription>
+                          )}
+                        </EmptyHeader>
+                        {action !== "None" && (
+                          <EmptyContent>
+                            <Button
+                              size="sm"
+                              iconOnly={action === "Icon"}
+                              aria-label="Add file"
+                              onClick={() => toast.add({ title: "File added", type: "success" })}
+                            >
+                              {action !== "Text" && <Plus />}
+                              {action !== "Icon" && "Add file"}
+                            </Button>
+                          </EmptyContent>
+                        )}
+                      </Empty>
+                    </PreviewCell>
+                  )
+                }),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function ProgressMatrix() {
+  return (
+    <PreviewOptions label="Content" options={["Label + value", "Label", "Value", "Track only"]}>
+      {(content) => (
+        <PreviewGrid min="13rem">
+          {[false, true].flatMap((highlightComplete) =>
+            [null, 0, 45, 100].map((value) => {
+              const label = `${highlightComplete ? "Highlight" : "Default"} · ${value === null ? "Indeterminate" : value + "%"}`
+              return (
+                <PreviewCell key={label} label={label}>
+                  <Progress aria-label="Upload" value={value} highlightComplete={highlightComplete}>
+                    {(content === "Label" || content === "Label + value") && (
+                      <ProgressLabel>Upload</ProgressLabel>
+                    )}
+                    {(content === "Value" || content === "Label + value") && <ProgressValue />}
+                  </Progress>
+                </PreviewCell>
+              )
+            }),
+          )}
+        </PreviewGrid>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function SkeletonMatrix() {
+  return (
+    <PreviewGrid min="12rem">
+      {(["default", "value"] as const).map((variant) => (
+        <PreviewCell key={variant} label={variant}>
+          <div className="grid gap-4" role="status" aria-label="Loading files">
+            <Skeleton
+              variant={variant}
+              className={variant === "default" ? "h-4 w-3/4" : undefined}
+            />
+            <div className="flex items-center gap-2 text-sm">
+              <Folder className="size-4" />
+              Files
+              <Skeleton
+                variant={variant}
+                className={variant === "default" ? "h-4 flex-1" : undefined}
+              />
+            </div>
+          </div>
+        </PreviewCell>
+      ))}
+    </PreviewGrid>
+  )
+}
+
+function SpinnerMatrix() {
+  return (
+    <PreviewGrid min="12rem">
+      {Object.entries(spinnerSizes).map(([label, className]) => (
+        <PreviewCell key={label} label={label}>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Spinner className={className} />
+            <span className="inline-flex items-center gap-2">
+              <Spinner className={className} />
+              Loading
+            </span>
+          </div>
+        </PreviewCell>
+      ))}
+      {(Object.keys(controlSizes) as (keyof typeof controlSizes)[]).map((size) => (
+        <PreviewCell key={size} label={`Button · ${size}`}>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled size={size}>
+              <Spinner />
+              Loading
+            </Button>
+            <Button disabled size={size}>
+              Loading
+              <Spinner />
+            </Button>
+            <Button disabled iconOnly size={size} aria-label="Loading">
+              <Spinner />
+            </Button>
+          </div>
+        </PreviewCell>
+      ))}
+    </PreviewGrid>
+  )
+}
+
+const toastMessages = {
+  default: ["File moved", "The file is in your archive."],
+  success: ["Upload complete", "Your file is ready."],
+  info: ["Update available", "A new version is ready."],
+  warning: ["Storage nearly full", "You have 2 GB left."],
+  error: ["Upload failed", "Please check your connection."],
+  loading: ["Uploading", "Preparing your file."],
+}
+
+function ToastMatrix() {
+  return (
+    <PreviewOptions label="Content" options={["Title + description", "Title", "Description"]}>
+      {(content) => (
+        <PreviewGrid min="12rem">
+          {Object.entries(toastMessages).map(([type, [title, description]]) => (
+            <PreviewCell key={type} label={type}>
+              <div className="flex flex-wrap gap-2">
+                {[false, true].map((action) => (
+                  <Button
+                    key={String(action)}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      const id = toast.add({
+                        type: type === "default" ? undefined : type,
+                        title: content === "Description" ? undefined : title,
+                        description: content === "Title" ? undefined : description,
+                        actionProps: action
+                          ? { children: "Got it", onClick: () => toast.close(id) }
+                          : undefined,
+                      })
+                    }}
+                  >
+                    {action ? "With action" : "Show"}
+                  </Button>
+                ))}
+              </div>
+            </PreviewCell>
+          ))}
+        </PreviewGrid>
+      )}
+    </PreviewOptions>
+  )
+}
 
 export const feedbackItems: ShowcaseItem[] = [
   {
     id: "alert",
+    combinations: () => <AlertMatrix />,
     title: "Alert",
     category: "feedback",
     variants: [
@@ -43,6 +286,7 @@ export const feedbackItems: ShowcaseItem[] = [
   },
   {
     id: "empty",
+    combinations: () => <EmptyMatrix />,
     title: "Empty",
     category: "feedback",
     variants: [
@@ -67,7 +311,9 @@ export const feedbackItems: ShowcaseItem[] = [
         render: () => (
           <Empty className="border p-6">
             <EmptyHeader>
-              <EmptyMedia variant="icon">∅</EmptyMedia>
+              <EmptyMedia variant="icon">
+                <Folder />
+              </EmptyMedia>
               <EmptyTitle>No projects yet</EmptyTitle>
               <EmptyDescription>Create your first project to get started.</EmptyDescription>
             </EmptyHeader>
@@ -81,6 +327,7 @@ export const feedbackItems: ShowcaseItem[] = [
   },
   {
     id: "progress",
+    combinations: () => <ProgressMatrix />,
     title: "Progress",
     category: "feedback",
     variants: [
@@ -107,6 +354,7 @@ export const feedbackItems: ShowcaseItem[] = [
   },
   {
     id: "skeleton",
+    combinations: () => <SkeletonMatrix />,
     title: "Skeleton",
     category: "feedback",
     variants: [
@@ -129,6 +377,7 @@ export const feedbackItems: ShowcaseItem[] = [
   },
   {
     id: "spinner",
+    combinations: () => <SpinnerMatrix />,
     title: "Spinner",
     category: "feedback",
     variants: [
@@ -150,6 +399,7 @@ export const feedbackItems: ShowcaseItem[] = [
   },
   {
     id: "toast",
+    combinations: () => <ToastMatrix />,
     title: "Toast",
     category: "feedback",
     variants: [

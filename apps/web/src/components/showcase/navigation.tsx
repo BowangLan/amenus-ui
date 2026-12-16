@@ -1,5 +1,13 @@
+import { useState, type KeyboardEvent, type MouseEvent } from "react"
+import { PreviewCell, PreviewGrid, PreviewOptions } from "./preview-matrix"
 import {
   CircleCheck as CheckCircle2,
+  Archive,
+  ChevronDown,
+  Copy,
+  FileText,
+  Folder,
+  Layers,
   CircleDashed,
   CircleDot,
   CircleEllipsis,
@@ -22,6 +30,14 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarCheckboxItem,
+  MenubarGroup,
+  MenubarLabel,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
   MenubarSeparator,
   MenubarShortcut,
   MenubarTrigger,
@@ -53,8 +69,14 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuAction,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@amenus/ui/components/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@amenus/ui/components/tabs"
 
@@ -137,9 +159,488 @@ function IssueTabs() {
   )
 }
 
+const formats = ["Text", "Icon + text", "Icon"] as const
+type Format = (typeof formats)[number]
+const orientations = ["horizontal", "vertical"] as const
+const alignments = ["start", "center", "end"] as const
+
+function navLabel(format: Format, label: string, Icon: typeof Folder) {
+  return (
+    <>
+      {format !== "Text" && <Icon size={15} />}
+      <span className={format === "Icon" ? "sr-only" : undefined}>{label}</span>
+    </>
+  )
+}
+
+function BreadcrumbMatrix() {
+  return (
+    <PreviewGrid min="19rem">
+      {formats.flatMap((format) =>
+        ["Full", "Collapsed"].flatMap((path) =>
+          ["Chevron", "Slash"].map((separator) => {
+            const label = [format, path, separator].join(" · ")
+            const divider = (
+              <BreadcrumbSeparator>{separator === "Slash" ? "/" : null}</BreadcrumbSeparator>
+            )
+            return (
+              <PreviewCell key={label} label={label}>
+                <Breadcrumb aria-label={label}>
+                  <BreadcrumbList>
+                    <BreadcrumbItem>
+                      <BreadcrumbLink href="#files" className="inline-flex items-center gap-1">
+                        {navLabel(format, "Files", Folder)}
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    {divider}
+                    <BreadcrumbItem>
+                      {path === "Collapsed" ? (
+                        <BreadcrumbEllipsis />
+                      ) : (
+                        <BreadcrumbLink href="#notes" className="inline-flex items-center gap-1">
+                          {navLabel(format, "Notes", Layers)}
+                        </BreadcrumbLink>
+                      )}
+                    </BreadcrumbItem>
+                    {divider}
+                    <BreadcrumbItem>
+                      <BreadcrumbPage className="inline-flex items-center gap-1">
+                        {navLabel(format, "Draft", FileText)}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </BreadcrumbList>
+                </Breadcrumb>
+              </PreviewCell>
+            )
+          }),
+        ),
+      )}
+    </PreviewGrid>
+  )
+}
+
+function MenubarMatrix() {
+  return (
+    <PreviewOptions
+      label="Open toward"
+      options={["bottom", "top", "left", "right", "inline-start", "inline-end"] as const}
+    >
+      {(side) => (
+        <PreviewOptions label="Alignment" options={alignments}>
+          {(align) => (
+            <PreviewGrid>
+              {orientations.flatMap((orientation) =>
+                (["sm", "default"] as const).flatMap((size) =>
+                  formats.map((format) => {
+                    const label = [orientation, size, format].join(" · ")
+                    return (
+                      <PreviewCell key={label} label={label}>
+                        <Menubar
+                          aria-label={label}
+                          orientation={orientation}
+                          className={
+                            orientation === "vertical" ? "flex-col items-start" : "flex-wrap"
+                          }
+                        >
+                          {["File", "Edit", "Locked"].map((name, index) => (
+                            <MenubarMenu key={name}>
+                              <MenubarTrigger
+                                size={size}
+                                iconOnly={format === "Icon"}
+                                disabled={index === 2}
+                              >
+                                {navLabel(
+                                  format,
+                                  name,
+                                  index === 0 ? Folder : index === 1 ? FileText : Archive,
+                                )}
+                              </MenubarTrigger>
+                              <MenubarContent side={side} align={align}>
+                                {[false, true].map((inset) => (
+                                  <MenubarGroup key={String(inset)}>
+                                    <MenubarLabel inset={inset}>
+                                      {inset ? "Inset" : "Standard"}
+                                    </MenubarLabel>
+                                    {(["default", "destructive"] as const).flatMap((variant) =>
+                                      [false, true].map((disabled) => (
+                                        <MenubarItem
+                                          key={variant + disabled}
+                                          inset={inset}
+                                          variant={variant}
+                                          disabled={disabled}
+                                        >
+                                          {variant === "default"
+                                            ? navLabel(format, "Copy", Copy)
+                                            : navLabel(format, "Archive", Archive)}
+                                          {!disabled && variant === "default" && (
+                                            <MenubarShortcut>⌘C</MenubarShortcut>
+                                          )}
+                                        </MenubarItem>
+                                      )),
+                                    )}
+                                    <MenubarCheckboxItem inset={inset} defaultChecked>
+                                      Show hints
+                                    </MenubarCheckboxItem>
+                                    <MenubarRadioGroup defaultValue="grid">
+                                      <MenubarRadioItem inset={inset} value="grid">
+                                        Grid
+                                      </MenubarRadioItem>
+                                      <MenubarRadioItem inset={inset} value="list">
+                                        List
+                                      </MenubarRadioItem>
+                                    </MenubarRadioGroup>
+                                    <MenubarSub>
+                                      <MenubarSubTrigger inset={inset}>Export</MenubarSubTrigger>
+                                      <MenubarSubContent>
+                                        <MenubarItem>PDF</MenubarItem>
+                                      </MenubarSubContent>
+                                    </MenubarSub>
+                                  </MenubarGroup>
+                                ))}
+                              </MenubarContent>
+                            </MenubarMenu>
+                          ))}
+                        </Menubar>
+                      </PreviewCell>
+                    )
+                  }),
+                ),
+              )}
+            </PreviewGrid>
+          )}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function NavigationMatrix() {
+  return (
+    <PreviewOptions label="Content" options={formats}>
+      {(format) => (
+        <PreviewGrid min="22rem">
+          {orientations.flatMap((orientation) =>
+            alignments.map((align) => (
+              <PreviewCell key={orientation + align} label={orientation + " · " + align}>
+                <NavigationMenu
+                  orientation={orientation}
+                  align={align}
+                  aria-label={orientation + " " + align}
+                >
+                  <NavigationMenuList
+                    className={orientation === "vertical" ? "flex-col items-start" : "flex-wrap"}
+                  >
+                    <NavigationMenuItem>
+                      <NavigationMenuTrigger>
+                        {navLabel(format, "Files", Folder)}
+                      </NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <div className="grid w-44 gap-1 p-2">
+                          <NavigationMenuLink href="#drafts">
+                            {navLabel(format, "Drafts", FileText)}
+                          </NavigationMenuLink>
+                          <NavigationMenuLink href="#archive" active>
+                            {navLabel(format, "Archive", Archive)}
+                          </NavigationMenuLink>
+                        </div>
+                      </NavigationMenuContent>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink href="#notes" active>
+                        {navLabel(format, "Notes", FileText)}
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink href="#layers">
+                        {navLabel(format, "Layers", Layers)}
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem>
+                      <NavigationMenuTrigger disabled>
+                        {navLabel(format, "Team", Archive)}
+                      </NavigationMenuTrigger>
+                    </NavigationMenuItem>
+                  </NavigationMenuList>
+                </NavigationMenu>
+              </PreviewCell>
+            )),
+          )}
+        </PreviewGrid>
+      )}
+    </PreviewOptions>
+  )
+}
+
+const pageSizes = ["xs", "sm", "default", "lg", "icon-xs", "icon-sm", "icon", "icon-lg"] as const
+
+function PageLinks({ size, format }: { size: (typeof pageSizes)[number]; format: Format }) {
+  const [current, setCurrent] = useState(2)
+  function link(page: number) {
+    return {
+      href: "#page-" + page,
+      onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault()
+        setCurrent(page)
+      },
+    }
+  }
+  return (
+    <Pagination aria-label={size + " " + format}>
+      <PaginationContent className="flex-wrap justify-center">
+        <PaginationItem>
+          <PaginationPrevious
+            size={size}
+            text={size.startsWith("icon") ? "" : "Previous"}
+            {...(current > 1 ? link(current - 1) : { "aria-disabled": true })}
+          />
+        </PaginationItem>
+        {[1, 2, 3].map((page) => (
+          <PaginationItem key={page}>
+            <PaginationLink
+              size={size}
+              isActive={page === current}
+              {...link(page)}
+              aria-label={"Page " + page}
+            >
+              {navLabel(
+                format,
+                String(page),
+                page === 1 ? Folder : page === 2 ? FileText : Archive,
+              )}
+            </PaginationLink>
+          </PaginationItem>
+        ))}
+        <PaginationItem>
+          <PaginationNext
+            size={size}
+            text={size.startsWith("icon") ? "" : "Next"}
+            {...(current < 3 ? link(current + 1) : { "aria-disabled": true })}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  )
+}
+
+function PaginationMatrix() {
+  return (
+    <PreviewGrid min="26rem">
+      {pageSizes.flatMap((size) =>
+        formats
+          .filter((format) => !size.startsWith("icon") || format !== "Icon + text")
+          .map((format) => (
+            <PreviewCell key={size + format} label={size + " · " + format}>
+              <PageLinks size={size} format={format} />
+            </PreviewCell>
+          )),
+      )}
+    </PreviewGrid>
+  )
+}
+
+// Tabs currently consumes orientation before rendering Base UI. Keep vertical
+// examples operable with the up and down keys until the root forwards it.
+function moveVerticalTab(event: KeyboardEvent<HTMLElement>) {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+  const tabs = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      '[role="tab"]:not(:disabled):not([aria-disabled="true"])',
+    ),
+  )
+  const index = tabs.findIndex((tab) => tab === document.activeElement)
+  if (index < 0) return
+  event.preventDefault()
+  event.stopPropagation()
+  const next = tabs[(index + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length]
+  next?.focus()
+  next?.click()
+}
+
+function TabsMatrix() {
+  return (
+    <PreviewOptions label="Tab content" options={formats}>
+      {(format) => (
+        <PreviewGrid min="21rem">
+          {orientations.flatMap((orientation) =>
+            (["default", "line"] as const).flatMap((variant) =>
+              [false, true].map((bordered) => {
+                const label = [orientation, variant, bordered ? "Bordered" : "Plain"].join(" · ")
+                return (
+                  <PreviewCell key={label} label={label}>
+                    <div className="overflow-x-auto p-1">
+                      <Tabs
+                        orientation={orientation}
+                        defaultValue="Files"
+                        className={orientation === "vertical" ? "flex-row!" : undefined}
+                      >
+                        <TabsList
+                          variant={variant}
+                          bordered={bordered}
+                          aria-label={label}
+                          aria-orientation={orientation}
+                          className={orientation === "vertical" ? "w-fit flex-col" : undefined}
+                          onKeyDownCapture={
+                            orientation === "vertical" ? moveVerticalTab : undefined
+                          }
+                        >
+                          <TabsTrigger value="Files">
+                            {navLabel(format, "Files", Folder)}
+                          </TabsTrigger>
+                          <TabsTrigger value="Notes">
+                            {navLabel(format, "Notes", FileText)}
+                          </TabsTrigger>
+                          <TabsTrigger value="Archive" disabled>
+                            {navLabel(format, "Archive", Archive)}
+                          </TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="Files">12 files</TabsContent>
+                        <TabsContent value="Notes">3 notes</TabsContent>
+                      </Tabs>
+                    </div>
+                  </PreviewCell>
+                )
+              }),
+            ),
+          )}
+        </PreviewGrid>
+      )}
+    </PreviewOptions>
+  )
+}
+
+function SidebarRows({ format: requestedFormat }: { format: Format }) {
+  const { state, isMobile } = useSidebar()
+  const format = state === "collapsed" && !isMobile ? "Icon" : requestedFormat
+  const [active, setActive] = useState("default-sm")
+  const [expanded, setExpanded] = useState({ default: true, outline: true })
+  return (
+    <SidebarContent>
+      {(["default", "outline"] as const).map((variant) => (
+        <SidebarGroup key={variant}>
+          <SidebarGroupLabel>{variant}</SidebarGroupLabel>
+          <SidebarMenu>
+            {(["sm", "default", "lg"] as const).flatMap((size) =>
+              [false, true].map((disabled) => {
+                const id = variant + "-" + size
+                return (
+                  <SidebarMenuItem key={id + disabled}>
+                    <SidebarMenuButton
+                      variant={variant}
+                      size={size}
+                      disabled={disabled}
+                      tooltip={id}
+                      isActive={active === id}
+                      onClick={() => setActive(id)}
+                    >
+                      {navLabel(
+                        format,
+                        disabled ? size + " · Locked" : size,
+                        disabled ? Archive : Folder,
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              }),
+            )}
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                variant={variant}
+                aria-expanded={expanded[variant]}
+                onClick={() => setExpanded({ ...expanded, [variant]: !expanded[variant] })}
+              >
+                {navLabel(format, "Projects", Layers)}
+              </SidebarMenuButton>
+              <SidebarMenuAction
+                showOnHover={variant === "outline"}
+                aria-label="Toggle projects"
+                onClick={() => setExpanded({ ...expanded, [variant]: !expanded[variant] })}
+              >
+                <ChevronDown />
+              </SidebarMenuAction>
+              {expanded[variant] &&
+                [false, true].map((compact) => (
+                  <SidebarMenuSub key={String(compact)} compact={compact}>
+                    {(["sm", "md"] as const).map((size) => {
+                      const name = (compact ? "Compact" : "Regular") + " · " + size
+                      return (
+                        <SidebarMenuSubItem key={size}>
+                          <SidebarMenuSubButton
+                            href="#projects"
+                            size={size}
+                            isActive={active === variant + name}
+                            onClick={(event) => {
+                              event.preventDefault()
+                              setActive(variant + name)
+                            }}
+                          >
+                            {navLabel(format, name, FileText)}
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      )
+                    })}
+                  </SidebarMenuSub>
+                ))}
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuSkeleton />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuSkeleton showIcon />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+      ))}
+    </SidebarContent>
+  )
+}
+
+function SidebarMatrix() {
+  return (
+    <PreviewOptions label="Surface" options={["sidebar", "floating", "inset"] as const}>
+      {(variant) => (
+        <PreviewOptions label="Side" options={["left", "right"] as const}>
+          {(side) => (
+            <PreviewOptions label="Collapse" options={["icon", "offcanvas", "none"] as const}>
+              {(collapsible) => (
+                <PreviewOptions label="Menu content" options={formats}>
+                  {(format) => (
+                    <div className="relative h-96 overflow-hidden rounded-lg border [transform:translateZ(0)]">
+                      <SidebarProvider
+                        key={collapsible}
+                        className={
+                          side === "left"
+                            ? "h-full min-h-0 rtl:flex-row-reverse"
+                            : "h-full min-h-0 flex-row-reverse rtl:flex-row"
+                        }
+                      >
+                        <Sidebar
+                          variant={variant}
+                          side={side}
+                          collapsible={collapsible}
+                          className="h-full"
+                        >
+                          <SidebarRows format={format} />
+                        </Sidebar>
+                        <div className="min-w-0 flex-1 p-2">
+                          {collapsible !== "none" && <SidebarTrigger />}
+                        </div>
+                      </SidebarProvider>
+                    </div>
+                  )}
+                </PreviewOptions>
+              )}
+            </PreviewOptions>
+          )}
+        </PreviewOptions>
+      )}
+    </PreviewOptions>
+  )
+}
+
 export const navigationItems: ShowcaseItem[] = [
   {
     id: "breadcrumb",
+    combinations: () => <BreadcrumbMatrix />,
     title: "Breadcrumb",
     category: "navigation",
     variants: [
@@ -187,6 +688,7 @@ export const navigationItems: ShowcaseItem[] = [
   },
   {
     id: "menubar",
+    combinations: () => <MenubarMatrix />,
     title: "Menubar",
     category: "navigation",
     render: () => (
@@ -213,6 +715,7 @@ export const navigationItems: ShowcaseItem[] = [
   },
   {
     id: "navigation-menu",
+    combinations: () => <NavigationMatrix />,
     title: "Navigation Menu",
     category: "navigation",
     render: () => (
@@ -242,6 +745,7 @@ export const navigationItems: ShowcaseItem[] = [
   },
   {
     id: "pagination",
+    combinations: () => <PaginationMatrix />,
     title: "Pagination",
     category: "navigation",
     render: () => (
@@ -270,6 +774,7 @@ export const navigationItems: ShowcaseItem[] = [
   },
   {
     id: "tabs",
+    combinations: () => <TabsMatrix />,
     title: "Tabs",
     category: "navigation",
     variants: [
@@ -320,6 +825,7 @@ export const navigationItems: ShowcaseItem[] = [
   },
   {
     id: "sidebar",
+    combinations: () => <SidebarMatrix />,
     title: "Sidebar",
     category: "navigation",
     render: () => (

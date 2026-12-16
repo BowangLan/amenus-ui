@@ -184,7 +184,15 @@ export function ComponentDetailPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              nativeButton={false}
+              render={<a href="#combinations" />}
+            >
+              Combinations
+            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -212,7 +220,18 @@ export function ComponentDetailPage({
                 dir={dir}
                 className="ui-content-frame overflow-x-auto rounded-xl bg-background"
               >
-                <ComponentExamples item={item} padding={padding} />
+                <ComponentExamples item={item} padding={padding} detail />
+                <section
+                  id="combinations"
+                  aria-labelledby="combinations-title"
+                  tabIndex={-1}
+                  className={`scroll-mt-32 sm:scroll-mt-20 ${PADDING_CLASSES[padding].className}`}
+                >
+                  <h2 id="combinations-title" className="mb-5 text-sm font-medium">
+                    Combinations
+                  </h2>
+                  <item.combinations />
+                </section>
               </div>
             </DirectionProvider>
           </div>
@@ -225,9 +244,11 @@ export function ComponentDetailPage({
 export function ComponentExamples({
   item,
   padding = "compact",
+  detail = false,
 }: {
   item: ShowcaseItem
   padding?: PaddingPreset
+  detail?: boolean
 }) {
   return (
     <>
@@ -238,7 +259,7 @@ export function ComponentExamples({
             className={`ui-content-divider last:border-b-0 ${PADDING_CLASSES[padding].className}`}
           >
             <div className="text-muted-foreground mb-4 text-xs font-medium">{variant.label}</div>
-            {variant.render()}
+            {variant.render(detail)}
           </div>
         ))
       ) : (
