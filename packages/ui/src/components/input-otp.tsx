@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
 import { OTPInput, OTPInputContext } from "input-otp"
-import { MinusIcon } from "lucide-react"
+import { Minus as MinusIcon } from "@amenus/ui/lib/icons"
 
 function InputOTP({
   className,

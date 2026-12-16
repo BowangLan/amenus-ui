@@ -12,7 +12,11 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@amenus/ui/components/input-group"
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
+import {
+  ChevronDown as ChevronDownIcon,
+  X as XIcon,
+  Check as CheckIcon,
+} from "@amenus/ui/lib/icons"
 
 const Combobox = ComboboxPrimitive.Root
 

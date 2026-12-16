@@ -6,7 +6,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@amenus/ui/components/collapsible"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRight as ChevronRightIcon } from "@amenus/ui/lib/icons"
 
 function Trace({
   className,

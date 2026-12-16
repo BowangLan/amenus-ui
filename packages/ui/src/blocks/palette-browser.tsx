@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Copy, Heart } from "lucide-react"
+import { Copy, Heart } from "@amenus/ui/lib/icons"
 import { AspectRatio } from "@amenus/ui/components/aspect-ratio"
 import { SwatchButton, Button } from "@amenus/ui/components/button"
 import { CardMeta, Card, CardContent, CardTitle } from "@amenus/ui/components/card"

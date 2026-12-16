@@ -1,7 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CircleCheck, CircleDashed, GitBranch, RotateCw, Terminal, Timer } from "lucide-react"
+import {
+  CircleCheck,
+  CircleDashed,
+  GitBranch,
+  RotateCw,
+  Terminal,
+  Timer,
+} from "@amenus/ui/lib/icons"
 import {
   CardStatus,
   Card,

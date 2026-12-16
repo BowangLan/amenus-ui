@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { ArrowUp, Plus } from "lucide-react"
+import { ArrowUp, Plus } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import {
   DropdownMenu,

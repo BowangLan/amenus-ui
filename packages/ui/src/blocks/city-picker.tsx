@@ -3,7 +3,7 @@
 import { Timeline, TimelineItem, ItemTitle } from "@amenus/ui/components/item"
 
 import { useState } from "react"
-import { ArrowRight, MapPin } from "lucide-react"
+import { ArrowRight, MapPin } from "@amenus/ui/lib/icons"
 import {
   CardMeta,
   Card,

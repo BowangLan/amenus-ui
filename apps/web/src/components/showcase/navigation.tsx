@@ -1,4 +1,9 @@
-import { CheckCircle2, CircleDashed, CircleDot, CircleEllipsis } from "lucide-react"
+import {
+  CircleCheck as CheckCircle2,
+  CircleDashed,
+  CircleDot,
+  CircleEllipsis,
+} from "@amenus/ui/lib/icons"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
 import { Badge } from "@amenus/ui/components/badge"
 import { Checkbox } from "@amenus/ui/components/checkbox"

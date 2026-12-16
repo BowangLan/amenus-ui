@@ -9,6 +9,10 @@
 
 A draft pushed to the public GitHub repository is visible as source code. The entry in `registry.json` → `items` controls whether it is offered as a registry install.
 
+## Shared icons
+
+Components, blocks, and docs use [Hugeicons Free](https://hugeicons.com/) Stroke Rounded through `packages/ui/src/lib/icons.ts`. The free package supplies the glyphs and `@hugeicons/react` renders them. Profiles control icon sizes. Neither current registry item uses the icon module.
+
 ## Existing starter
 
 - [ ] Amenus Core (`amenus-core`) — **In progress**. Listed in `registry.json` → `items[].name` as `amenus-core`. Distributes `packages/ui/src/lib/utils.ts`, `packages/ui/src/lib/foundation.ts`, the neutral `base.generated.css` contract compiled from `neutral.json`, `core.css`, `recipes.css`, `globals.css`, `profiles.generated.css`, and profile stylesheets compiled from each `profile.json`. The field fill mixes 30% `--input` with 70% transparent in every profile. The shared compact row recipe uses `--ui-menu-row` and a coarse-pointer minimum for items, labels, trace steps and accordion triggers. The [layout spacing scale](design-systems.md#layout-spacing) adapts the [shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) Nova and Maia approach to profile roles. Shared layouts, forms, overlays, rows, conversation components and blocks consume the scale. Clean consumer install verification pending.
@@ -36,7 +40,7 @@ Each draft links to its own specification, including the original sources, desig
 
 - [ ] `avatar` — **In progress** (imported from shadcn `base-nova`). Sizes and fallback initials follow the profile scale. Added indexed fallback colors, presence, and profile controls. Large online indicators scale with the avatar.
 - [ ] `badge` — **In progress** (imported from shadcn `base-nova`). Verified height, spacing, and corners. Counts use tabular figures.
-- [ ] `button` — **In progress** (imported from shadcn `base-nova`, with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. Neutral `sm` buttons with labels use 12px icons, 13px text and a 6px gap at 24px height. The preview compares both `Button.radiusRole` choices with identical height, inset, and emphasis. PickerButton uses the entry field surface for popover-backed values. Added inline actions and swatches with contrast derived from the hex color.
+- [ ] `button` — **In progress** (imported from shadcn `base-nova`, with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. Neutral `sm` buttons with labels use 12px icons, 13px text and a 6px gap at 24px height. The preview shows text, icon with text, and icon-only buttons for every variant and control size, plus the small outline “Copy palette” example from Palette browser. It compares both `Button.radiusRole` choices with identical height, inset, and emphasis. PickerButton uses the entry field surface for popover-backed values. Added inline actions and swatches with contrast derived from the hex color.
 - [ ] `button-group` — **In progress** (imported from shadcn `base-nova`, with single dividers for horizontal and vertical groups and mirrored corners in RTL). The export preview checks `--ui-button-group-radius`, padding, and shared edges in both writing directions.
 - [ ] `direction` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `kbd` — **In progress** (imported from shadcn `base-nova`). Keyboard hints hide on coarse pointers.

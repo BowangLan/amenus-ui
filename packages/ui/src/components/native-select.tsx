@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
 import { controlSizes, fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDown as ChevronDownIcon } from "@amenus/ui/lib/icons"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   size?: FieldSize

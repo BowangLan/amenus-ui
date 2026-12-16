@@ -6,7 +6,7 @@ import { cn } from "@amenus/ui/lib/utils"
 import { fieldVariants } from "@amenus/ui/lib/foundation"
 
 import { buttonVariants, type Button } from "@amenus/ui/components/button"
-import { CheckIcon } from "lucide-react"
+import { Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function Questionnaire({
   className,

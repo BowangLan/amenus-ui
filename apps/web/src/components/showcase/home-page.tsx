@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEventHandler } from "react"
 import {
-  CheckCircle2,
+  CircleCheck as CheckCircle2,
   ChevronDown,
   CircleDashed,
   Layers,
@@ -10,7 +10,7 @@ import {
   Search,
   Sun,
   ArrowLeft,
-} from "lucide-react"
+} from "@amenus/ui/lib/icons"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import {
   Sidebar,

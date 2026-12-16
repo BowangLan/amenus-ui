@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@amenus/ui/components/dialog"
 import { InputGroup, InputGroupAddon } from "@amenus/ui/components/input-group"
-import { SearchIcon, CheckIcon } from "lucide-react"
+import { Search as SearchIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function Command({
   className,

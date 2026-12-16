@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import {
-  Ellipsis,
+  MoreHorizontal as Ellipsis,
   FileText,
   Folder,
   FolderOpen,
@@ -14,7 +14,7 @@ import {
   Shapes,
   SquarePen,
   X,
-} from "lucide-react"
+} from "@amenus/ui/lib/icons"
 import {
   SidebarTitle,
   SidebarMenuSub,

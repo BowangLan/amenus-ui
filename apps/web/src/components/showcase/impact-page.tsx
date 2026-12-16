@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useState, type MouseEventHandler } from "react"
-import { ArrowLeft, ArrowUpRight, Moon, Sun } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Moon, Sun } from "@amenus/ui/lib/icons"
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { NativeSelect, NativeSelectOption } from "@amenus/ui/components/native-select"
 import { SidebarProvider } from "@amenus/ui/components/sidebar"

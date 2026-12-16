@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { Check as CheckIcon, Copy as CopyIcon } from "@amenus/ui/lib/icons"
 
 const codeBlockVariants = cva(
   "group/code-block [--code-spacing:var(--ui-space-group)] data-[size=sm]:[--code-spacing:var(--ui-space-row)] relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-1 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:text-xs",

@@ -97,7 +97,7 @@ Choose the meaning, emphasis, and size independently. Omit `intent` when the sur
 Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon actions, fields, pickers, toggles, and tabs, including controls inside layout wrappers. Use `ui-toolbar-item` for a link that shares button padding, label size, and icon spacing. Menubar triggers, top-level NavigationMenu links, and toolbar utilities use `--ui-navigation-radius`. Popup links expand to fit their descriptions. Labels, badges, and separators keep their natural size.
 
 ```tsx
-import { Settings } from "lucide-react"
+import { Settings } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupInput } from "@amenus/ui/components/input-group"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"

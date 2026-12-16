@@ -21,7 +21,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@amenus/ui/components/dropdown-menu"
-import { CheckIcon } from "lucide-react"
+import { Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (

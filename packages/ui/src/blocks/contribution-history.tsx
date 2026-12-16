@@ -10,7 +10,7 @@ import {
   TableValue,
 } from "@amenus/ui/components/table"
 
-import { ArrowRight } from "lucide-react"
+import { ArrowRight } from "@amenus/ui/lib/icons"
 import { Bar, BarChart, XAxis } from "recharts"
 import { Button } from "@amenus/ui/components/button"
 import {

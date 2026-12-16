@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState } from "react"
-import { Check, MonitorSmartphone } from "lucide-react"
+import { Check, MonitorSmartphone } from "@amenus/ui/lib/icons"
 import { CardMeta, Card, CardDescription, CardHeader, CardTitle } from "@amenus/ui/components/card"
 import { InlineButton, Button } from "@amenus/ui/components/button"
 import {

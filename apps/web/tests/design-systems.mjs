@@ -23,7 +23,7 @@ const args = process.argv.slice(2)
 const profiles = args.includes("--all-profiles") ? available : ["neutral"]
 assert.deepEqual(Object.keys(impact.values).sort(), [...available].sort())
 const stage = '[aria-label="Live component stage"] '
-const action = stage + ".ui-button.ui-solid"
+const action = stage + ".ui-button.ui-solid.ui-control-default"
 const systemPicker = (page) => page.getByLabel("Design system", { exact: true })
 const choose = async (page, system) => {
   await systemPicker(page).selectOption(system)

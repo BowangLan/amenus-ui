@@ -250,9 +250,15 @@ async function checkRoutes(page, origin, profiles, routes) {
             ...standard,
             borderRadius: "--ui-picker-radius",
           })
-          for (const size of ["xs", "sm", "lg"]) {
+          assert.equal(await stage.locator("table").count(), 8)
+          for (const size of Object.keys(heights)) {
+            const buttons = stage.locator(`table .ui-button.ui-control-${size}`)
+            assert.equal(await buttons.count(), 24)
+            assert.equal(await buttons.filter({ hasText: "Add" }).count(), 16)
+            assert.equal(await buttons.locator('[data-icon="inline-start"]').count(), 8)
+            assert.equal(await buttons.locator("svg").count(), 16)
             const dim = heights[size] + "px"
-            await check(`[aria-label="Add (${size})"]`, {
+            await check(`[aria-label="Add (outline, ${size})"]`, {
               height: dim,
               width: dim,
               paddingInline: "0px",

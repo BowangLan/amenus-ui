@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ArrowUp, Check, CheckCheck, FileText } from "lucide-react"
+import { ArrowUp, Check, CheckCheck, FileText } from "@amenus/ui/lib/icons"
 import { Avatar, AvatarBadge, AvatarFallback } from "@amenus/ui/components/avatar"
 import {
   Card,

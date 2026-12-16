@@ -6,13 +6,13 @@ import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
 import {
-  XIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  OctagonXIcon,
-  Loader2Icon,
-} from "lucide-react"
+  X as XIcon,
+  CircleCheck as CircleCheckIcon,
+  Info as InfoIcon,
+  TriangleAlert as TriangleAlertIcon,
+  OctagonX as OctagonXIcon,
+  Loader2 as Loader2Icon,
+} from "@amenus/ui/lib/icons"
 
 const toast = ToastPrimitive.createToastManager()
 

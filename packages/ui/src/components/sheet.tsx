@@ -3,7 +3,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
-import { XIcon } from "lucide-react"
+import { X as XIcon } from "@amenus/ui/lib/icons"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />

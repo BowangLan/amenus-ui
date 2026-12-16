@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { RotateCcw } from "lucide-react"
+import { RotateCcw } from "@amenus/ui/lib/icons"
 import { HexAlphaColorPicker } from "react-colorful"
 import { Popover, PopoverContent, PopoverTrigger } from "@amenus/ui/components/popover"
 

@@ -6,7 +6,7 @@ import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"
-import { XIcon } from "lucide-react"
+import { X as XIcon } from "@amenus/ui/lib/icons"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />

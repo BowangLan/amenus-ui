@@ -1,6 +1,6 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { cn } from "@amenus/ui/lib/utils"
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from "@amenus/ui/lib/icons"
 
 function Accordion({
   className,

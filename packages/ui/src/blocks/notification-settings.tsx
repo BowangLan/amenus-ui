@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { FolderKanban, MessageSquare, UserPlus } from "lucide-react"
+import { FolderKanban, MessageSquare, UserPlus } from "@amenus/ui/lib/icons"
 import {
   CardStatus,
   Card,

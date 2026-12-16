@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react"
+import { Copy, Plus } from "@amenus/ui/lib/icons"
 import {
   Avatar,
   AvatarBadge,
@@ -19,8 +19,69 @@ import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { Toggle } from "@amenus/ui/components/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
+import { controlSizes, surfaceVariants } from "@amenus/ui/lib/foundation"
 
 import type { ShowcaseItem } from "./showcase-card"
+
+const buttonSizes = Object.keys(controlSizes) as (keyof typeof controlSizes)[]
+const buttonVariants = Object.keys(
+  surfaceVariants.variant,
+) as (keyof typeof surfaceVariants.variant)[]
+
+function ButtonMatrix() {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-8">
+      {buttonVariants.map((variant) => (
+        <table key={variant} className="w-full text-center">
+          <caption className="mb-2 text-start font-mono text-sm font-medium">{variant}</caption>
+          <thead className="text-muted-foreground text-xs">
+            <tr className="border-b [&>th]:pb-2 [&>th]:font-medium">
+              <th scope="col" className="text-start">
+                Size
+              </th>
+              <th scope="col">Text</th>
+              <th scope="col">Icon + text</th>
+              <th scope="col">Icon</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buttonSizes.map((size) => (
+              <tr key={size} className="[&>td]:pt-3">
+                <th
+                  scope="row"
+                  className="text-muted-foreground pt-3 text-start font-mono text-xs font-normal"
+                >
+                  {size}
+                </th>
+                <td>
+                  <Button variant={variant} size={size}>
+                    Add
+                  </Button>
+                </td>
+                <td>
+                  <Button variant={variant} size={size}>
+                    <Plus data-icon="inline-start" />
+                    Add
+                  </Button>
+                </td>
+                <td>
+                  <Button
+                    variant={variant}
+                    size={size}
+                    iconOnly
+                    aria-label={`Add (${variant}, ${size})`}
+                  >
+                    <Plus />
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </div>
+  )
+}
 
 function DirectionBox({ label }: { label: string }) {
   const dir = useDirection()
@@ -145,20 +206,16 @@ export const foundationsItems: ShowcaseItem[] = [
     category: "foundations",
     variants: [
       {
-        label: "Variants",
+        label: "Variants and sizes",
+        render: () => <ButtonMatrix />,
+      },
+      {
+        label: "Small outline with icon",
         render: () => (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="default">Default</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="ghost">
-              <Plus data-icon="inline-start" />
-              New issue
-            </Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="link">Link</Button>
-          </div>
+          <Button variant="outline" size="sm">
+            <Copy />
+            Copy palette
+          </Button>
         ),
       },
       {
@@ -171,35 +228,6 @@ export const foundationsItems: ShowcaseItem[] = [
             <Button variant="outline" radiusRole="picker">
               Choose view
             </Button>
-          </div>
-        ),
-      },
-      {
-        label: "Sizes",
-        render: () => (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="xs">Extra small</Button>
-            <Button size="sm">Small</Button>
-            <Button size="default">Default</Button>
-            <Button size="lg">Large</Button>
-          </div>
-        ),
-      },
-      {
-        label: "Icon sizes",
-        render: () => (
-          <div className="flex flex-wrap items-center gap-2">
-            {(["xs", "sm", "default", "lg"] as const).map((size) => (
-              <Button
-                key={size}
-                iconOnly
-                size={size}
-                variant="outline"
-                aria-label={`Add (${size})`}
-              >
-                <Plus />
-              </Button>
-            ))}
           </div>
         ),
       },

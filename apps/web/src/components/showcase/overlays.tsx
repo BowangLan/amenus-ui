@@ -1,4 +1,4 @@
-import { Copy, Share, Archive, Link, Mail } from "lucide-react"
+import { Copy, Share, Archive, Link, Mail } from "@amenus/ui/lib/icons"
 import {
   AlertDialog,
   AlertDialogAction,

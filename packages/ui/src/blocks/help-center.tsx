@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check } from "lucide-react"
+import { Check } from "@amenus/ui/lib/icons"
 import { Card, CardContent, CardTitle } from "@amenus/ui/components/card"
 import {
   NavigationMenu,

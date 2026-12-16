@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import { CodeXml, FileCode2, WrapText } from "lucide-react"
+import { CodeXml, FileCode2, WrapText } from "@amenus/ui/lib/icons"
 import {
   CodeBlock,
   CodeBlockHeader,

@@ -10,7 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Sun,
-} from "lucide-react"
+} from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import { impactUrl } from "../../lib/impact"

@@ -2,7 +2,11 @@ import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import {
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
+  MoreHorizontal as MoreHorizontalIcon,
+} from "@amenus/ui/lib/icons"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (

@@ -8,7 +8,7 @@ import {
 import { cn } from "@amenus/ui/lib/utils"
 
 import { Button } from "@amenus/ui/components/button"
-import { ArrowDownIcon } from "lucide-react"
+import { ArrowDown as ArrowDownIcon } from "@amenus/ui/lib/icons"
 
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,

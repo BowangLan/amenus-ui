@@ -1,5 +1,5 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown } from "@amenus/ui/lib/icons"
 import { cn } from "@amenus/ui/lib/utils"
 
 function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {

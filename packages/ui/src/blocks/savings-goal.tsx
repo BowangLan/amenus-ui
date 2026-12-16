@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { CalendarDays, Check } from "lucide-react"
+import { CalendarDays, Check } from "@amenus/ui/lib/icons"
 import {
   Card,
   CardContent,

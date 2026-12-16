@@ -6,7 +6,7 @@ import { Item, ItemActions, ItemButton, ItemGroup } from "@amenus/ui/components/
 
 import { useState } from "react"
 import {
-  Ellipsis,
+  MoreHorizontal as Ellipsis,
   FileArchive,
   FileImage,
   FileSpreadsheet,
@@ -15,7 +15,7 @@ import {
   PenTool,
   Star,
   StarOff,
-} from "lucide-react"
+} from "@amenus/ui/lib/icons"
 import { CardMeta, CardToolbar, Card, CardContent } from "@amenus/ui/components/card"
 import {
   Breadcrumb,

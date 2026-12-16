@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState } from "react"
-import { ArrowRight, Building2, CircleCheck, UserRound, UsersRound } from "lucide-react"
+import { ArrowRight, Building2, CircleCheck, UserRound, UsersRound } from "@amenus/ui/lib/icons"
 import {
   CardDescription,
   CardResult,

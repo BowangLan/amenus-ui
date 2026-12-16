@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState } from "react"
-import { CircleCheck, RotateCcw } from "lucide-react"
+import { CircleCheck, RotateCcw } from "@amenus/ui/lib/icons"
 import { CardContent, CardStatus, Card, CardTitle } from "@amenus/ui/components/card"
 import {
   Collapsible,

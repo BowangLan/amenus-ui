@@ -6,13 +6,13 @@ import {
   AlignRight,
   Bold,
   ChevronDown,
-  Ellipsis,
+  MoreHorizontal as Ellipsis,
   Italic,
   Minus,
   NotebookPen,
   Plus,
   Underline,
-} from "lucide-react"
+} from "@amenus/ui/lib/icons"
 import { Card, CardContent, CardStatus } from "@amenus/ui/components/card"
 import {
   Menubar,

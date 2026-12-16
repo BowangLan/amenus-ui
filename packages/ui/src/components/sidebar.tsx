@@ -17,7 +17,7 @@ import {
 } from "@amenus/ui/components/sheet"
 import { Skeleton } from "@amenus/ui/components/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@amenus/ui/components/tooltip"
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeft as PanelLeftIcon } from "@amenus/ui/lib/icons"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7

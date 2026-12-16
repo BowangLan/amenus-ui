@@ -2,7 +2,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "@amenus/ui/lib/utils"
 import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
-import { ChevronRightIcon, CheckIcon } from "lucide-react"
+import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
