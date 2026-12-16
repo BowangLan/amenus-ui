@@ -186,7 +186,7 @@ function formatPart2Output(profile: Profile, css: string): string {
     `// picker.frame.mode:      ${light1x.components.picker.frame.mode} · caret: ${light1x.components.picker.caret.layout}`,
     "",
     `/* 2. translateProfile(${profile.id}, { scope: "docs-arch-tracer" }) — live CSS excerpt */`,
-    "@layer base {",
+    "@layer amenus {",
     '  [data-design-system="docs-arch-tracer"] {',
     ...baseVars.map((line) => `    ${line}`),
     "  }",
@@ -194,7 +194,7 @@ function formatPart2Output(profile: Profile, css: string): string {
       ? "  @media (min-resolution: 2dppx) { /* emits 2x hairline overrides only where 2x != 1x */ }"
       : "  /* No @media (min-resolution: 2dppx) needed: 1x and 2x quadrants are identical */",
     "}",
-    "@layer components {",
+    "@layer amenus {",
     `  ${scopeHeader}`,
     '    :scope[data-design-system="docs-arch-tracer"] {',
     ...formattedCardBlock,
@@ -418,7 +418,7 @@ export function ArchitecturePage() {
                   <span>
                     {part.number === 1
                       ? "validated & resolved by Part 2"
-                      : "emits @layer base + @layer components for Part 3"}
+                      : "emits @layer amenus for Part 3"}
                   </span>
                 </div>
               )}

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
+import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
@@ -13,8 +14,16 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
   return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
 }
 
-function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
-  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+function AlertDialogPortal({ container, ...props }: AlertDialogPrimitive.Portal.Props) {
+  const host = useDesignSystemPortalContainer()
+  if (container === undefined && host === null) return null
+  return (
+    <AlertDialogPrimitive.Portal
+      container={container === undefined ? host : container}
+      data-slot="alert-dialog-portal"
+      {...props}
+    />
+  )
 }
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
@@ -22,7 +31,7 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdr
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-(--ui-backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-(--ui-z-overlay) bg-(--ui-backdrop) ui-backdrop",
         className,
       )}
       {...props}
@@ -45,7 +54,7 @@ function AlertDialogContent({
         data-size={size}
         className={cn(
           overlayVariants({ surface: "dialog" }),
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-(--ui-dialog-width)",
+          "group/alert-dialog-content fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-(--ui-dialog-width)",
           className,
         )}
         {...props}
@@ -72,7 +81,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
+        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}
@@ -101,7 +110,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        "text-sm font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "text-title text-balance font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className,
       )}
       {...props}
@@ -117,7 +126,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm text-pretty text-muted-foreground *:[a]:underline *:[a]:decoration-current/40 *:[a]:hover:decoration-current *:[a]:underline-offset-4 *:[a]:hover:text-foreground",
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState, type RefCallback } from "react"
+import { useMemo, useState, type RefCallback } from "react"
 import { Button } from "@amenus/ui/components/button"
 import {
   Card,
@@ -269,23 +269,13 @@ export default function JsonParityPage({ dark, onToggleTheme, navigate }: PagePr
   )
   const css = useMemo(() => translateProfile(activeProfile, { scope }), [activeProfile, scope])
 
-  // A saved catalog profile on <html> would also match controls in both columns.
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    const previous = root.dataset.designSystem
-    root.dataset.designSystem = "neutral"
-    return () => {
-      if (previous === undefined) delete root.dataset.designSystem
-      else root.dataset.designSystem = previous
-    }
-  }, [])
-
   // Legacy popups go to the body. Give their positioner the same scope as the left column.
   const legacyPopup: RefCallback<HTMLDivElement> = (popup) => {
     const positioner = popup?.parentElement
     if (!positioner) return
     positioner.dataset.designSystem = id
     positioner.classList.toggle("dark", dark)
+    positioner.classList.toggle("light", !dark)
     positioner.classList.add("font-sans", "font-normal", "text-sm")
   }
   const column = `min-w-0 rounded-xl border bg-background p-4 font-sans text-sm font-normal text-foreground sm:p-6 ${dark ? "dark" : "light"}`

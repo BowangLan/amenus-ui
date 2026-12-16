@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
@@ -23,20 +24,22 @@ function PopoverContent({
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
+  const host = useDesignSystemPortalContainer()
+  if (host === null) return null
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={host}>
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-50"
+        className="isolate z-(--ui-z-overlay)"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
             overlayVariants({ surface: "popover" }),
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-(--ui-space-row) p-(--ui-space-row) text-sm outline-hidden",
+            "z-(--ui-z-overlay) flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-(--ui-space-row) p-(--ui-space-row) text-sm outline-hidden",
             flush && "w-auto p-0",
             className,
           )}
@@ -61,7 +64,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("font-medium", className)}
+      className={cn("text-balance font-medium", className)}
       {...props}
     />
   )
@@ -71,7 +74,7 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
+      className={cn("text-pretty text-muted-foreground", className)}
       {...props}
     />
   )

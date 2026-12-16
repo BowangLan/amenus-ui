@@ -10,7 +10,7 @@ function Textarea({
     <textarea
       data-slot="textarea"
       className={cn(
-        "ui-entry ui-field-text flex field-sizing-content min-h-16 w-full py-2 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",
+        "ui-entry ui-field-text flex field-sizing-content min-h-16 w-full py-2 disabled:cursor-not-allowed",
         variant === "editor" && "max-h-64 min-w-0 resize-y p-2 leading-normal underline-offset-2",
         className,
       )}

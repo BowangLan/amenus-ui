@@ -3,7 +3,6 @@ import type { Recipe } from "../profile-compiler.mts"
 const field = ":is(.ui-entry, .ui-picker, .ui-field-group)"
 const sizedField = ':is(.ui-field, [data-slot="native-select-wrapper"])'
 const search = '[data-slot="combobox-content"] > [data-slot="input-group"]'
-const insetField = { "field.frame": "inset" } as const
 const insetOutline = { "button.outline.frame": "inset" } as const
 const button = ".ui-button"
 const labeled = "&:not(.ui-control-icon)"
@@ -12,6 +11,59 @@ const prose = { "bubble.incoming": "prose" } as const
 const sidebarButton = '[data-sidebar="menu-button"]'
 const sidebarSlot = '[data-slot="sidebar-menu-button"]'
 const offsetSubmenu = { "menu.submenu.alignment": "relative" } as const
+
+function fieldFrames(mode: "inset" | "outer"): Recipe[] {
+  const when = { "field.frame": mode }
+  const outer = mode === "outer"
+  const frame = (edge: string) => {
+    const halo = outer && edge === "--ui-field-focus" ? ", $field.focusHalo" : ""
+    return `${outer ? "" : "inset "}0 0 0 $field.strokeWidth var(${edge})${halo}`
+  }
+  return [
+    // Focus and invalid states must outrank hover,
+    // without letting the controls in an open popover restyle the field.
+    {
+      selector: field,
+      when,
+      requires: outer ? ["field.strokeWidth", "field.focusHalo"] : ["field.strokeWidth"],
+      declarations: {
+        "border-width": "0",
+        "box-shadow": frame("--input"),
+      },
+    },
+    {
+      selector: [field, "&:where(:hover:not(:disabled, :has(:disabled)))"],
+      when,
+      declarations: { "box-shadow": frame("--ui-field-hover") },
+    },
+    {
+      selector: [
+        field,
+        '&:focus-visible, &:has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible)), &:has(> :focus-visible)',
+      ],
+      when,
+      declarations: { "box-shadow": frame("--ui-field-focus") },
+    },
+    {
+      selector: [
+        field,
+        '&[aria-invalid="true"], &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])), &:has(> [aria-invalid="true"])',
+      ],
+      when,
+      declarations: { "box-shadow": frame("--destructive") },
+    },
+    {
+      selector: search,
+      when,
+      declarations: { "box-shadow": frame("--input") },
+    },
+    {
+      selector: [search, "&:focus-within"],
+      when,
+      declarations: { "box-shadow": frame("--ui-field-focus") },
+    },
+  ]
+}
 
 export const actions: readonly Recipe[] = [
   {
@@ -37,48 +89,8 @@ export const actions: readonly Recipe[] = [
       "--ui-picker-gutter": "$field.sizes.lg.paddingInline",
     },
   },
-  // Paint inside the field. Focus and invalid states must outrank hover,
-  // without letting the controls in an open popover restyle the field.
-  {
-    selector: field,
-    when: insetField,
-    requires: ["field.strokeWidth"],
-    declarations: {
-      "border-width": "0",
-      "box-shadow": "inset 0 0 0 $field.strokeWidth var(--input)",
-    },
-  },
-  {
-    selector: [field, "&:where(:hover:not(:disabled, :has(:disabled)))"],
-    when: insetField,
-    declarations: { "box-shadow": "inset 0 0 0 $field.strokeWidth var(--ui-field-hover)" },
-  },
-  {
-    selector: [
-      field,
-      '&:focus-visible, &:has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible)), &:has(> :focus-visible)',
-    ],
-    when: insetField,
-    declarations: { "box-shadow": "inset 0 0 0 $field.strokeWidth var(--ui-field-focus)" },
-  },
-  {
-    selector: [
-      field,
-      '&[aria-invalid="true"], &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])), &:has(> [aria-invalid="true"])',
-    ],
-    when: insetField,
-    declarations: { "box-shadow": "inset 0 0 0 $field.strokeWidth var(--destructive)" },
-  },
-  {
-    selector: search,
-    when: insetField,
-    declarations: { "box-shadow": "inset 0 0 0 $field.strokeWidth var(--input)" },
-  },
-  {
-    selector: [search, "&:focus-within"],
-    when: insetField,
-    declarations: { "box-shadow": "inset 0 0 0 $field.strokeWidth var(--ui-field-focus)" },
-  },
+  ...fieldFrames("inset"),
+  ...fieldFrames("outer"),
   {
     selector: ".ui-picker:not(.ui-control-default)",
     declarations: {
@@ -106,14 +118,6 @@ export const actions: readonly Recipe[] = [
     declarations: { "--ui-control-gutter": "$button.sizes.lg.paddingInline" },
   },
   { selector: [button, labeled], declarations: { "--control-icon": "$button.labeled.iconSize" } },
-  {
-    selector: [button, labeled, "&:not(.ui-control-default) > svg:first-child:not(:only-child)"],
-    declarations: { "margin-inline-start": "$button.labeled.nonDefaultIconOffset" },
-  },
-  {
-    selector: [button, labeled, "&:not(.ui-control-default) > svg:last-child:not(:only-child)"],
-    declarations: { "margin-inline-end": "$button.labeled.nonDefaultIconOffset" },
-  },
   {
     selector: [button, outline],
     when: insetOutline,
@@ -250,10 +254,6 @@ export const actions: readonly Recipe[] = [
     },
   },
   {
-    selector: [sidebarButton, "& > svg:first-child"],
-    declarations: { "stroke-width": "$sidebar.menuButton.iconStrokeWidth" },
-  },
-  {
     selector: [sidebarButton, "&:focus-visible"],
     when: { "sidebar.menuButton.focus": "insetRing" },
     requires: ["sidebar.menuButton.focusWidth"],
@@ -320,7 +320,7 @@ export const actions: readonly Recipe[] = [
     selector: [".ui-switch", '& [data-slot="switch-thumb"]'],
     declarations: {
       "box-shadow": "$switch.thumbShadow",
-      transition: "inset-inline-start $switch.thumbTransition",
+      transition: "translate $switch.thumbTransition",
     },
   },
   {

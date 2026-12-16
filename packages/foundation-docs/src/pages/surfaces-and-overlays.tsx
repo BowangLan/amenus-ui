@@ -858,13 +858,9 @@ export function SurfacesAndOverlaysPage() {
             mounted at the application root, rules target <InlineCode>:root</InlineCode> so every
             document-body portal inherits automatically. In scoped mode (omitting{" "}
             <InlineCode>root</InlineCode>), <InlineCode>&lt;DesignSystem&gt;</InlineCode> renders a{" "}
-            <InlineCode>&lt;div data-design-system=&#123;scope&#125;&gt;</InlineCode> wrapper plus
-            an internal portal host exposed via{" "}
-            <InlineCode>useDesignSystemPortalContainer()</InlineCode>.{" "}
-            <InlineCode>DropdownMenuContent</InlineCode> and <InlineCode>SelectContent</InlineCode>{" "}
-            pass <InlineCode>container=&#123;portalContainer ?? undefined&#125;</InlineCode> to Base
-            UI <InlineCode>Portal</InlineCode> so popups stay inside the{" "}
-            <InlineCode>@scope</InlineCode> boundary and inherit the scoped profile cleanly.
+            <InlineCode>&lt;div data-design-system=&#123;scope&#125;&gt;</InlineCode> wrapper plus a
+            separate host under the document body. It mirrors the profile, scheme and direction.
+            Shared overlays wait for that host before mounting.
           </p>
         </Callout>
       </Section>

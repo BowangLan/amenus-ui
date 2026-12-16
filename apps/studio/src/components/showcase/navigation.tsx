@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent } from "react"
+import { useState, type MouseEvent } from "react"
 import { PreviewCell, PreviewGrid, PreviewOptions } from "./preview-matrix"
 import {
   CircleCheck as CheckCircle2,
@@ -438,24 +438,6 @@ function PaginationMatrix() {
   )
 }
 
-// Tabs currently consumes orientation before rendering Base UI. Keep vertical
-// examples operable with the up and down keys until the root forwards it.
-function moveVerticalTab(event: KeyboardEvent<HTMLElement>) {
-  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
-  const tabs = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>(
-      '[role="tab"]:not(:disabled):not([aria-disabled="true"])',
-    ),
-  )
-  const index = tabs.findIndex((tab) => tab === document.activeElement)
-  if (index < 0) return
-  event.preventDefault()
-  event.stopPropagation()
-  const next = tabs[(index + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length]
-  next?.focus()
-  next?.click()
-}
-
 function TabsMatrix() {
   return (
     <PreviewOptions label="Tab content" options={formats}>
@@ -468,21 +450,8 @@ function TabsMatrix() {
                 return (
                   <PreviewCell key={label} label={label}>
                     <div className="overflow-x-auto p-1">
-                      <Tabs
-                        orientation={orientation}
-                        defaultValue="Files"
-                        className={orientation === "vertical" ? "flex-row!" : undefined}
-                      >
-                        <TabsList
-                          variant={variant}
-                          bordered={bordered}
-                          aria-label={label}
-                          aria-orientation={orientation}
-                          className={orientation === "vertical" ? "w-fit flex-col" : undefined}
-                          onKeyDownCapture={
-                            orientation === "vertical" ? moveVerticalTab : undefined
-                          }
-                        >
+                      <Tabs orientation={orientation} defaultValue="Files">
+                        <TabsList variant={variant} bordered={bordered} aria-label={label}>
                           <TabsTrigger value="Files">
                             {navLabel(format, "Files", Folder)}
                           </TabsTrigger>
@@ -818,6 +787,19 @@ export const navigationItems: ShowcaseItem[] = [
             <TabsContent value="reports" className="rounded-lg border p-3 text-sm">
               Reports panel.
             </TabsContent>
+          </Tabs>
+        ),
+      },
+      {
+        label: "Vertical",
+        render: () => (
+          <Tabs orientation="vertical" defaultValue="general">
+            <TabsList variant="line" bordered aria-label="Preferences">
+              <TabsTrigger value="general">General</TabsTrigger>
+              <TabsTrigger value="alerts">Notifications</TabsTrigger>
+            </TabsList>
+            <TabsContent value="general">General settings</TabsContent>
+            <TabsContent value="alerts">Notification settings</TabsContent>
           </Tabs>
         ),
       },

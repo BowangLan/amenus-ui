@@ -227,11 +227,17 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   // 1. Parse neutral base contract.
   const neutralSheet = parse(read("styles/base.generated.css"))
   neutralSheet.walkAtRules("layer", (layer) => {
-    if (layer.params !== "base") return
+    if (
+      layer.params !== "base" ||
+      (layer.parent?.type === "atrule" && layer.parent.name === "scope")
+    )
+      return
     layer.walkRules((rule) => {
       for (const [prop, value] of Object.entries(declarations(rule))) {
         const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
-        const dark = rule.selector.includes(".dark")
+        const dark =
+          rule.selector.includes(".dark") ||
+          (rule.parent?.type === "atrule" && rule.parent.name === "scope")
         const table = dense ? (dark ? retinaDark : retina) : dark ? darkValues : values
         ;(table.neutral ??= {})[prop] = value
         if (dense || dark) continue
@@ -254,9 +260,17 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const profileSheet = parse(read(relPath))
     profileSheets.set(system, profileSheet)
     profileSheet.walkAtRules("layer", (layer) => {
+      if (
+        layer.parent?.type === "atrule" &&
+        layer.parent.name === "scope" &&
+        layer.params === "base"
+      )
+        return
       if (layer.params === "base") {
         layer.walkRules((rule) => {
-          const isDark = rule.selector.includes(".dark")
+          const isDark =
+            rule.selector.includes(".dark") ||
+            (rule.parent?.type === "atrule" && rule.parent.name === "scope")
           const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
           const table = dense ? (isDark ? retinaDark : retina) : isDark ? darkValues : values
           const props = declarations(rule)

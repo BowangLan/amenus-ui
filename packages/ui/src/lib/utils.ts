@@ -4,7 +4,7 @@ import { extendTailwindMerge } from "tailwind-merge"
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["chat", "control"],
+      text: ["chat", "control", "title", "section", "metric", "micro"],
       shadow: ["menu", "dialog", "tooltip", "control", "popup"],
     },
   },

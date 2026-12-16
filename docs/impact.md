@@ -25,7 +25,7 @@ Runs print the report path under the ignored `apps/studio/dist-impact/` director
 
 Production builds are cached under `apps/studio/dist-impact/.builds/` by source, configuration and dependency inputs. A changed build, browser version or capture configuration invalidates screenshot reuse. Use a fresh capture name after a system font change. Remove unused local capture and build directories when no longer needed.
 
-Run `pnpm test:systems` for the complete neutral browser suite or pass suite names, for example `pnpm test:systems controls catalog`. Available suites are `profiles`, `controls`, `catalog`, `map`, `blocks`, `impact` and `overrides`. Use `--all-profiles` explicitly for cross-profile tests. The verification planner has separate checks in `pnpm test:verification`.
+Run `pnpm test:systems` for the complete neutral browser suite or pass suite names, for example `pnpm test:systems controls catalog`. Available suites are `interactions`, `profiles`, `controls`, `catalog`, `map`, `blocks`, `impact` and `overrides`. Use `--all-profiles` explicitly for cross-profile tests. Run `pnpm test:verification` for the planner, compiler, profile contracts and runtime tests, including nested portals in Chromium.
 
 ## Trace consumers
 

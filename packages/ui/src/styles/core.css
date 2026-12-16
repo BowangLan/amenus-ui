@@ -1,3 +1,4 @@
+@layer theme, base, components, amenus, states, utilities;
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -10,7 +11,17 @@
 @source not "./profiles/*/profile.json";
 @source not "./neutral.json";
 
-@custom-variant dark (&:is(.dark *));
+/* Match the profile compiler's nearest explicit scheme boundary. */
+@custom-variant dark {
+  @scope (.dark:not(.light)) to (.light, :is(.system, [data-color-scheme="system"])) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    @scope (:is(.system, [data-color-scheme="system"]):not(.light, .dark)) to (.light, .dark) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -32,6 +43,12 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-success-solid: var(--success-solid);
+  --color-danger-solid: var(--danger-solid);
+  --color-warning-solid: var(--warning-solid);
+  --color-overlay-border: var(--ui-overlay-border);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -50,6 +67,18 @@
   --text-xs--line-height: var(--ui-text-xs-leading);
   --text-sm: var(--ui-text);
   --text-sm--line-height: var(--ui-leading);
+  --text-title: var(--ui-text);
+  --text-title--line-height: var(--ui-leading);
+  --text-title--letter-spacing: normal;
+  --text-section: calc(var(--ui-text) + 0.125rem);
+  --text-section--line-height: 1.5;
+  --text-section--letter-spacing: -0.015em;
+  --text-metric: 1.25rem;
+  --text-metric--line-height: 1.4;
+  --text-metric--letter-spacing: -0.025em;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-micro--letter-spacing: 0.01em;
   --text-control: var(--ui-control-text);
   --text-control--line-height: var(--leading-normal);
   --text-chat: var(--ui-chat-text);
@@ -80,6 +109,21 @@
 }
 
 @layer base {
+  :root {
+    /* Portals share a layer so a popup opened in a modal can paint above it. */
+    --ui-z-overlay: 50;
+    --ui-z-toast: 60;
+  }
+  @media (forced-colors: none) {
+    ::selection {
+      background-color: var(--ui-selection-bg);
+      color: var(--ui-selection-fg, inherit);
+    }
+  }
+  /* Hugeicons places width attributes directly on each shape. */
+  svg[data-ui-icon] :where(path, circle, ellipse, rect, line, polyline, polygon) {
+    stroke-width: var(--ui-icon-stroke);
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -97,14 +141,42 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-button,
-  .ui-toggle,
-  .ui-tab,
-  .ui-field,
-  .ui-switch,
+  :root,
+  [data-design-system] {
+    --ui-feedback-duration: 0ms;
+    --ui-overlay-duration: 0ms;
+    --ui-row-hover-duration: 0ms;
+  }
+  /* Some profiles supply full transition shorthands with independent timings. */
+  :is(.ui-button, .ui-toggle, .ui-tab, .ui-field, .ui-switch, .ui-interactive-row, .ui-item),
   .ui-switch [data-slot="switch-thumb"],
-  .ui-interactive-row,
-  .ui-item {
+  :is(.ui-picker, [data-slot="native-select-wrapper"])::after {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Windows removes shadows, including the inset and painted frames. */
+  :where(
+    .ui-entry,
+    .ui-field-group,
+    .ui-picker,
+    .ui-button:not(.ui-ghost, .ui-link),
+    .ui-switch
+  ):not([data-slot="input-group-control"]) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  :is(.ui-dialog, .ui-menu, .ui-popover, .ui-tooltip, .ui-card, [data-slot="toast"]) {
+    outline: 1px solid CanvasText;
+  }
+  :is(.ui-button, .ui-toggle, .ui-tab, .ui-switch, .ui-entry, .ui-picker):focus-visible,
+  .ui-field-group:has(> :focus-visible) {
+    outline: var(--ui-focus-width) solid Highlight;
+    outline-offset: var(--ui-focus-offset);
+  }
+  .ui-switch [data-slot="switch-thumb"],
+  [data-slot="radio-group-indicator"] > span {
+    background-color: ButtonText;
   }
 }

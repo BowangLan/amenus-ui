@@ -440,9 +440,9 @@ pnpm dlx shadcn@latest add http://localhost:3000/r/status-badge.json`}
               <InlineCode>assertValidProfile()</InlineCode> (which also narrows TypeScript to{" "}
               <InlineCode>Profile</InlineCode>), and mount{" "}
               <InlineCode>&lt;DesignSystem profile=&#123;neutral&#125; root&gt;</InlineCode> around
-              your app providers. Under the hood, React 19 hoists the translated{" "}
-              <InlineCode>&lt;style precedence=&quot;amenus&quot;&gt;</InlineCode> tag into{" "}
-              <InlineCode>&lt;head&gt;</InlineCode> for SSR with zero FOUC.
+              your app providers. The provider renders its own{" "}
+              <InlineCode>&lt;style&gt;</InlineCode> element before the children, including during
+              server rendering.
             </p>
             <CodeSnippet
               title="src/main.tsx"

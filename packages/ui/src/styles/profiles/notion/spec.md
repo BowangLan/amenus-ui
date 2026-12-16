@@ -60,3 +60,7 @@ The archive’s linked `UISpacePermissionGroupToken` bundle supplies the desktop
 ## Field fill
 
 As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.
+
+## Additional Amenus adaptations
+
+Use dark text on the bright red action and lighten its fill on hover and press. Check Button and the destructive confirmation in Launch checklist in both schemes. The tag palette retains its own ink and background overrides.

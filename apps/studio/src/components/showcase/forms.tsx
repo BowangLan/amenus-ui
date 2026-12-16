@@ -139,18 +139,19 @@ function ComboboxDemo({ popupSearch = false }: { popupSearch?: boolean }) {
 }
 
 function SliderDemo() {
-  const [single, setSingle] = useState([40])
+  const [single, setSingle] = useState(40)
   const [range, setRange] = useState([25, 75])
   return (
     <div className="space-y-5">
       <div className="space-y-2">
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>Single</span>
-          <span className="tabular-nums">{single[0]}%</span>
+          <span className="tabular-nums">{single}%</span>
         </div>
         <Slider
           value={single}
-          onValueChange={(next) => setSingle(Array.isArray(next) ? [...next] : [next])}
+          getAriaLabel={() => "Single"}
+          onValueChange={(next) => setSingle(Array.isArray(next) ? next[0] : next)}
         />
       </div>
       <div className="space-y-2">
@@ -162,12 +163,13 @@ function SliderDemo() {
         </div>
         <Slider
           value={range}
+          getAriaLabel={(index) => (index === 0 ? "Minimum" : "Maximum")}
           onValueChange={(next) => setRange(Array.isArray(next) ? [...next] : [next])}
         />
       </div>
       <div className="space-y-2">
         <span className="text-xs text-muted-foreground">Disabled</span>
-        <Slider defaultValue={[60]} disabled />
+        <Slider defaultValue={60} getAriaLabel={() => "Disabled"} disabled />
       </div>
     </div>
   )
@@ -1056,6 +1058,10 @@ export const formsItems: ShowcaseItem[] = [
             <div className="flex items-center gap-2">
               <Checkbox id="cb-checked" defaultChecked />
               <Label htmlFor="cb-checked">Checked</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <MixedCheckbox access={{ disabled: false, readOnly: false, "aria-invalid": false }} />
+              <span>Mixed</span>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox id="cb-disabled" disabled />

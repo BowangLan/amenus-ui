@@ -24,7 +24,7 @@ The dimensions below are estimates in CSS pixels. The 899px composer and 300px s
 
 Sampled dark fills are `#141515` for the canvas, `#141415` for the sidebar, `#191919` for the file card, `#1f1f1f` for the composer, `#222323` for the sent message and `#262627` for selected navigation. The selected row and ordinary highlights share the accent. The message shares the muted surface so it remains distinct from the primary action. Use the action's `#f5f5f5` as strong ink and approximate secondary text with gray. Green and red follow the change counts.
 
-Light mode is inferred. White cards and composer sit on an off-white canvas with charcoal ink, pale gray selection and a dark submit action. Both modes use a blue focus ring and links. Hover brightens dark surfaces and darkens light ones. Primary press mixes more inverse ink into the fill and release returns to hover. Keep shared disabled opacity, destructive validation, touch minimums, field fill, compact spacing and size steps (20/24/28/32px). Only the selected row was visible in the reference. Interaction states, light mode, overlays and narrow layouts have no independent source measurements.
+Light mode is inferred. White cards and composer sit on an off-white canvas with charcoal ink, pale gray selection and a dark submit action. Both modes use a blue focus ring and links. Hover brightens dark surfaces and darkens light ones. Primary press mixes more inverse ink into the fill and release returns to hover. Keep shared disabled treatments, destructive validation, touch minimums, field fill, compact spacing and size steps (20/24/28/32px). Only the selected row was visible in the reference. Interaction states, light mode, overlays and narrow layouts have no independent source measurements.
 
 ## Review
 
@@ -33,3 +33,7 @@ Compare Message with Team chat and Sidebar with Workspace sidebar in both scheme
 The shared catalog toolbar needs 41px to fit its controls and padding. Keep the neutral 44px height there. The source window title bar is not a measurement for that toolbar.
 
 The first review used the current neutral styles because Cursor had no previous rendering. In the Message preview at 1280px, the composer measured 768 × 44px, the buttons 28 × 28px and the single-line outgoing bubble 40px high. At 375px and 2×, the composer measured 317 × 44 CSS pixels and the same message wrapped to 64px. Both schemes retained the draft across profile changes and supported keyboard selection in the prompt menu.
+
+## Additional Amenus adaptations
+
+The leading sidebar glyph uses a 1.6-unit stroke on its 24-unit grid. Check the paths and the spacing to their labels in Workspace sidebar. Disabled field and button fills use shared disabled colors. Selected controls keep their dimmed active state.

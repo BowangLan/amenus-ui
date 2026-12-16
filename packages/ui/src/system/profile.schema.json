@@ -46,7 +46,187 @@
     },
     "ColorScalar": {
       "anyOf": [
-        { "$ref": "#/$defs/Literal" },
+        {
+          "anyOf": [
+            {
+              "enum": [
+                "transparent",
+                "currentColor",
+                "aliceblue",
+                "antiquewhite",
+                "aqua",
+                "aquamarine",
+                "azure",
+                "beige",
+                "bisque",
+                "black",
+                "blanchedalmond",
+                "blue",
+                "blueviolet",
+                "brown",
+                "burlywood",
+                "cadetblue",
+                "chartreuse",
+                "chocolate",
+                "coral",
+                "cornflowerblue",
+                "cornsilk",
+                "crimson",
+                "cyan",
+                "darkblue",
+                "darkcyan",
+                "darkgoldenrod",
+                "darkgray",
+                "darkgreen",
+                "darkgrey",
+                "darkkhaki",
+                "darkmagenta",
+                "darkolivegreen",
+                "darkorange",
+                "darkorchid",
+                "darkred",
+                "darksalmon",
+                "darkseagreen",
+                "darkslateblue",
+                "darkslategray",
+                "darkslategrey",
+                "darkturquoise",
+                "darkviolet",
+                "deeppink",
+                "deepskyblue",
+                "dimgray",
+                "dimgrey",
+                "dodgerblue",
+                "firebrick",
+                "floralwhite",
+                "forestgreen",
+                "fuchsia",
+                "gainsboro",
+                "ghostwhite",
+                "gold",
+                "goldenrod",
+                "gray",
+                "green",
+                "greenyellow",
+                "grey",
+                "honeydew",
+                "hotpink",
+                "indianred",
+                "indigo",
+                "ivory",
+                "khaki",
+                "lavender",
+                "lavenderblush",
+                "lawngreen",
+                "lemonchiffon",
+                "lightblue",
+                "lightcoral",
+                "lightcyan",
+                "lightgoldenrodyellow",
+                "lightgray",
+                "lightgreen",
+                "lightgrey",
+                "lightpink",
+                "lightsalmon",
+                "lightseagreen",
+                "lightskyblue",
+                "lightslategray",
+                "lightslategrey",
+                "lightsteelblue",
+                "lightyellow",
+                "lime",
+                "limegreen",
+                "linen",
+                "magenta",
+                "maroon",
+                "mediumaquamarine",
+                "mediumblue",
+                "mediumorchid",
+                "mediumpurple",
+                "mediumseagreen",
+                "mediumslateblue",
+                "mediumspringgreen",
+                "mediumturquoise",
+                "mediumvioletred",
+                "midnightblue",
+                "mintcream",
+                "mistyrose",
+                "moccasin",
+                "navajowhite",
+                "navy",
+                "oldlace",
+                "olive",
+                "olivedrab",
+                "orange",
+                "orangered",
+                "orchid",
+                "palegoldenrod",
+                "palegreen",
+                "paleturquoise",
+                "palevioletred",
+                "papayawhip",
+                "peachpuff",
+                "peru",
+                "pink",
+                "plum",
+                "powderblue",
+                "purple",
+                "rebeccapurple",
+                "red",
+                "rosybrown",
+                "royalblue",
+                "saddlebrown",
+                "salmon",
+                "sandybrown",
+                "seagreen",
+                "seashell",
+                "sienna",
+                "silver",
+                "skyblue",
+                "slateblue",
+                "slategray",
+                "slategrey",
+                "snow",
+                "springgreen",
+                "steelblue",
+                "tan",
+                "teal",
+                "thistle",
+                "tomato",
+                "turquoise",
+                "violet",
+                "wheat",
+                "white",
+                "whitesmoke",
+                "yellow",
+                "yellowgreen",
+                "AccentColor",
+                "AccentColorText",
+                "ActiveText",
+                "ButtonBorder",
+                "ButtonFace",
+                "ButtonText",
+                "Canvas",
+                "CanvasText",
+                "Field",
+                "FieldText",
+                "GrayText",
+                "Highlight",
+                "HighlightText",
+                "LinkText",
+                "Mark",
+                "MarkText",
+                "SelectedItem",
+                "SelectedItemText",
+                "VisitedText"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^(?:#[\\da-fA-F]{3}(?:[\\da-fA-F]|[\\da-fA-F]{3}|[\\da-fA-F]{5})?|(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\\([\\w.,+%/ -]+\\))$"
+            }
+          ]
+        },
         { "$ref": "#/$defs/Ref" },
         { "$ref": "#/$defs/ColorExpr" }
       ]
@@ -106,7 +286,10 @@
     },
     "CalcOperand": {
       "anyOf": [
-        { "$ref": "#/$defs/Literal" },
+        {
+          "type": "string",
+          "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0|[+-]?(?:\\d*\\.)?\\d+)$"
+        },
         { "type": "number" },
         { "$ref": "#/$defs/Ref" },
         { "$ref": "#/$defs/CalcExpr" }
@@ -131,7 +314,10 @@
     },
     "DimensionScalar": {
       "anyOf": [
-        { "$ref": "#/$defs/Literal" },
+        {
+          "type": "string",
+          "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0|auto|none|min-content|max-content|fit-content)$"
+        },
         { "$ref": "#/$defs/Ref" },
         { "$ref": "#/$defs/CalcExpr" }
       ]
@@ -190,7 +376,11 @@
       ]
     },
     "NumberScalar": {
-      "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }, { "type": "number" }]
+      "anyOf": [
+        { "type": "string", "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+)$" },
+        { "$ref": "#/$defs/Ref" },
+        { "type": "number" }
+      ]
     },
     "NumberValue": {
       "anyOf": [
@@ -249,12 +439,27 @@
       "anyOf": [
         {
           "anyOf": [
-            { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+            {
+              "anyOf": [
+                { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                { "$ref": "#/$defs/Ref" }
+              ]
+            },
             {
               "type": "object",
               "properties": {
-                "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                "1x": {
+                  "anyOf": [
+                    { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                "2x": {
+                  "anyOf": [
+                    { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                }
               },
               "required": ["1x", "2x"],
               "additionalProperties": false
@@ -266,12 +471,27 @@
           "properties": {
             "light": {
               "anyOf": [
-                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "anyOf": [
+                    { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
                 {
                   "type": "object",
                   "properties": {
-                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                    "1x": {
+                      "anyOf": [
+                        { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
                   },
                   "required": ["1x", "2x"],
                   "additionalProperties": false
@@ -280,12 +500,27 @@
             },
             "dark": {
               "anyOf": [
-                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "anyOf": [
+                    { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
                 {
                   "type": "object",
                   "properties": {
-                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                    "1x": {
+                      "anyOf": [
+                        { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        { "type": "string", "pattern": "^(?:(?:\\d*\\.)?\\d+m?s)$" },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
                   },
                   "required": ["1x", "2x"],
                   "additionalProperties": false
@@ -298,16 +533,40 @@
         }
       ]
     },
-    "StringValue": {
+    "EasingValue": {
       "anyOf": [
         {
           "anyOf": [
-            { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+            {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                },
+                { "$ref": "#/$defs/Ref" }
+              ]
+            },
             {
               "type": "object",
               "properties": {
-                "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                "1x": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                "2x": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                }
               },
               "required": ["1x", "2x"],
               "additionalProperties": false
@@ -319,12 +578,36 @@
           "properties": {
             "light": {
               "anyOf": [
-                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
                 {
                   "type": "object",
                   "properties": {
-                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                    "1x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
                   },
                   "required": ["1x", "2x"],
                   "additionalProperties": false
@@ -333,12 +616,161 @@
             },
             "dark": {
               "anyOf": [
-                { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
                 {
                   "type": "object",
                   "properties": {
-                    "1x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] },
-                    "2x": { "anyOf": [{ "$ref": "#/$defs/Literal" }, { "$ref": "#/$defs/Ref" }] }
+                    "1x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "InsetValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                },
+                { "$ref": "#/$defs/Ref" }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "1x": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                "2x": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)(?: +(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)){0,3})$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
                   },
                   "required": ["1x", "2x"],
                   "additionalProperties": false
@@ -435,7 +867,17 @@
       "properties": {
         "weight": { "$ref": "#/$defs/NumberScalar" },
         "size": { "$ref": "#/$defs/DimensionScalar" },
-        "lineHeight": { "$ref": "#/$defs/NumberScalar" },
+        "lineHeight": {
+          "anyOf": [
+            { "enum": ["normal"] },
+            {
+              "type": "string",
+              "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0|(?:\\d*\\.)?\\d+)$"
+            },
+            { "type": "number" },
+            { "$ref": "#/$defs/Ref" }
+          ]
+        },
         "family": { "$ref": "#/$defs/FontStack" }
       },
       "required": ["weight", "size", "lineHeight", "family"],
@@ -486,14 +928,20 @@
         "defaultBorderWidth": { "$ref": "#/$defs/DimensionValue" },
         "borderWidth": { "$ref": "#/$defs/DimensionValue" },
         "nonOutlineBorderWidth": { "$ref": "#/$defs/DimensionValue" },
-        "labeledNonDefaultIconOffset": { "$ref": "#/$defs/DimensionValue" },
         "filledBackgroundClip": { "enum": ["border-box", "padding-box"] },
-        "softDangerBackgroundClip": { "enum": ["border-box", "padding-box"] },
+        "softDanger": {
+          "type": "object",
+          "properties": {
+            "borderColor": { "$ref": "#/$defs/ColorValue" },
+            "shadow": { "$ref": "#/$defs/ShadowValue" },
+            "backgroundClip": { "enum": ["border-box", "padding-box"] }
+          },
+          "required": ["borderColor", "shadow", "backgroundClip"],
+          "additionalProperties": false
+        },
         "solidShadow": { "$ref": "#/$defs/ShadowValue" },
         "solidAccentShadow": { "$ref": "#/$defs/ShadowValue" },
         "softShadow": { "$ref": "#/$defs/ShadowValue" },
-        "softDangerShadow": { "$ref": "#/$defs/ShadowValue" },
-        "softDangerBorderColor": { "$ref": "#/$defs/ColorValue" },
         "ghostHoverInkFallback": { "$ref": "#/$defs/ColorValue" },
         "outlineFrame": {
           "anyOf": [
@@ -527,7 +975,9 @@
               "type": "object",
               "properties": {
                 "mode": { "enum": ["asymmetric"] },
+                "xs": { "$ref": "#/$defs/DimensionValue" },
                 "sm": { "$ref": "#/$defs/DimensionValue" },
+                "default": { "$ref": "#/$defs/DimensionValue" },
                 "lg": { "$ref": "#/$defs/DimensionValue" }
               },
               "required": ["mode", "sm", "lg"],
@@ -551,14 +1001,11 @@
         "defaultBorderWidth",
         "borderWidth",
         "nonOutlineBorderWidth",
-        "labeledNonDefaultIconOffset",
         "filledBackgroundClip",
-        "softDangerBackgroundClip",
+        "softDanger",
         "solidShadow",
         "solidAccentShadow",
         "softShadow",
-        "softDangerShadow",
-        "softDangerBorderColor",
         "ghostHoverInkFallback",
         "outlineFrame",
         "iconInset",
@@ -865,8 +1312,141 @@
         "itemGutter": { "$ref": "#/$defs/DimensionValue" },
         "itemGap": { "$ref": "#/$defs/DimensionValue" },
         "shadow": { "$ref": "#/$defs/ShadowValue" },
-        "filter": { "$ref": "#/$defs/StringValue" },
-        "padding": { "$ref": "#/$defs/StringValue" },
+        "filter": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    { "enum": ["none"] },
+                    {
+                      "type": "string",
+                      "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                    },
+                    { "$ref": "#/$defs/Ref" }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": {
+                      "anyOf": [
+                        { "enum": ["none"] },
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        { "enum": ["none"] },
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        { "enum": ["none"] },
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "1x": {
+                          "anyOf": [
+                            { "enum": ["none"] },
+                            {
+                              "type": "string",
+                              "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                            },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        },
+                        "2x": {
+                          "anyOf": [
+                            { "enum": ["none"] },
+                            {
+                              "type": "string",
+                              "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                            },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        }
+                      },
+                      "required": ["1x", "2x"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        { "enum": ["none"] },
+                        {
+                          "type": "string",
+                          "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                        },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "1x": {
+                          "anyOf": [
+                            { "enum": ["none"] },
+                            {
+                              "type": "string",
+                              "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                            },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        },
+                        "2x": {
+                          "anyOf": [
+                            { "enum": ["none"] },
+                            {
+                              "type": "string",
+                              "pattern": "^(?:(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\\([\\d.]+(?:%|px|deg|rem)?\\))$"
+                            },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        }
+                      },
+                      "required": ["1x", "2x"],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": ["light", "dark"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "padding": { "$ref": "#/$defs/InsetValue" },
         "scrollbarWidth": { "enum": ["auto", "thin", "none"] },
         "motion": {
           "anyOf": [
@@ -884,9 +1464,9 @@
               "properties": {
                 "mode": { "enum": ["scaleFade"] },
                 "scaleDuration": { "$ref": "#/$defs/DurationValue" },
-                "scaleEasing": { "$ref": "#/$defs/StringValue" },
+                "scaleEasing": { "$ref": "#/$defs/EasingValue" },
                 "fadeDuration": { "$ref": "#/$defs/DurationValue" },
-                "fadeEasing": { "$ref": "#/$defs/StringValue" },
+                "fadeEasing": { "$ref": "#/$defs/EasingValue" },
                 "endpointScale": { "$ref": "#/$defs/NumberValue" },
                 "exitDuration": { "$ref": "#/$defs/DurationValue" }
               },
@@ -932,7 +1512,7 @@
                 "layout": { "enum": ["line"] },
                 "height": { "$ref": "#/$defs/DimensionValue" },
                 "color": { "$ref": "#/$defs/ColorValue" },
-                "margin": { "$ref": "#/$defs/StringValue" }
+                "margin": { "$ref": "#/$defs/InsetValue" }
               },
               "required": ["layout", "height", "color", "margin"],
               "additionalProperties": false
@@ -944,7 +1524,7 @@
                 "height": { "$ref": "#/$defs/DimensionValue" },
                 "inset": { "$ref": "#/$defs/DimensionValue" },
                 "strokeColor": { "$ref": "#/$defs/ColorValue" },
-                "margin": { "$ref": "#/$defs/StringValue" }
+                "margin": { "$ref": "#/$defs/InsetValue" }
               },
               "required": ["layout", "height", "inset", "strokeColor", "margin"],
               "additionalProperties": false
@@ -961,12 +1541,27 @@
             "disabledColor": { "$ref": "#/$defs/ColorValue" },
             "iconColor": { "$ref": "#/$defs/ColorValue" },
             "focusIconColor": { "$ref": "#/$defs/ColorValue" },
-            "closedArrowColor": { "$ref": "#/$defs/ColorValue" },
             "openParentHighlight": { "$ref": "#/$defs/ColorValue" },
             "destructiveColor": { "$ref": "#/$defs/ColorValue" },
             "destructiveHighlight": { "$ref": "#/$defs/ColorValue" },
-            "checkStrokeWidth": { "$ref": "#/$defs/NumberValue" },
-            "checkEndSpacing": { "$ref": "#/$defs/DimensionValue" }
+            "arrow": {
+              "type": "object",
+              "properties": {
+                "color": { "$ref": "#/$defs/ColorValue" },
+                "openColor": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["color", "openColor"],
+              "additionalProperties": false
+            },
+            "check": {
+              "type": "object",
+              "properties": {
+                "strokeWidth": { "$ref": "#/$defs/NumberValue" },
+                "marginEnd": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["strokeWidth", "marginEnd"],
+              "additionalProperties": false
+            }
           },
           "required": [
             "paddingBlock",
@@ -976,12 +1571,11 @@
             "disabledColor",
             "iconColor",
             "focusIconColor",
-            "closedArrowColor",
             "openParentHighlight",
             "destructiveColor",
             "destructiveHighlight",
-            "checkStrokeWidth",
-            "checkEndSpacing"
+            "arrow",
+            "check"
           ],
           "additionalProperties": false
         }
@@ -1086,7 +1680,11 @@
         "tooltip": { "$ref": "#/$defs/ColorValue" },
         "tooltipForeground": { "$ref": "#/$defs/ColorValue" },
         "contentBorder": { "$ref": "#/$defs/ColorValue" },
-        "rowHover": { "$ref": "#/$defs/ColorValue" }
+        "rowHover": { "$ref": "#/$defs/ColorValue" },
+        "selectionBg": { "$ref": "#/$defs/ColorValue" },
+        "disabledBg": { "$ref": "#/$defs/ColorValue" },
+        "disabledFg": { "$ref": "#/$defs/ColorValue" },
+        "disabledBorder": { "$ref": "#/$defs/ColorValue" }
       },
       "required": [
         "background",
@@ -1133,7 +1731,11 @@
         "tooltip",
         "tooltipForeground",
         "contentBorder",
-        "rowHover"
+        "rowHover",
+        "selectionBg",
+        "disabledBg",
+        "disabledFg",
+        "disabledBorder"
       ],
       "additionalProperties": false
     },
@@ -1277,15 +1879,117 @@
       "properties": {
         "feedbackDuration": { "$ref": "#/$defs/DurationValue" },
         "overlayDuration": { "$ref": "#/$defs/DurationValue" },
-        "rowHoverDuration": { "$ref": "#/$defs/DurationValue" }
+        "rowHoverDuration": { "$ref": "#/$defs/DurationValue" },
+        "easeFeedback": { "$ref": "#/$defs/EasingValue" },
+        "easeOverlay": { "$ref": "#/$defs/EasingValue" }
       },
-      "required": ["feedbackDuration", "overlayDuration", "rowHoverDuration"],
+      "required": [
+        "feedbackDuration",
+        "overlayDuration",
+        "rowHoverDuration",
+        "easeFeedback",
+        "easeOverlay"
+      ],
       "additionalProperties": false
     },
     "interaction": {
       "type": "object",
       "properties": {
-        "cursor": { "$ref": "#/$defs/StringValue" },
+        "cursor": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "anyOf": [{ "enum": ["auto", "default", "pointer"] }, { "$ref": "#/$defs/Ref" }]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": {
+                      "anyOf": [
+                        { "enum": ["auto", "default", "pointer"] },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    "2x": {
+                      "anyOf": [
+                        { "enum": ["auto", "default", "pointer"] },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        { "enum": ["auto", "default", "pointer"] },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "1x": {
+                          "anyOf": [
+                            { "enum": ["auto", "default", "pointer"] },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        },
+                        "2x": {
+                          "anyOf": [
+                            { "enum": ["auto", "default", "pointer"] },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        }
+                      },
+                      "required": ["1x", "2x"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        { "enum": ["auto", "default", "pointer"] },
+                        { "$ref": "#/$defs/Ref" }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "1x": {
+                          "anyOf": [
+                            { "enum": ["auto", "default", "pointer"] },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        },
+                        "2x": {
+                          "anyOf": [
+                            { "enum": ["auto", "default", "pointer"] },
+                            { "$ref": "#/$defs/Ref" }
+                          ]
+                        }
+                      },
+                      "required": ["1x", "2x"],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": ["light", "dark"],
+              "additionalProperties": false
+            }
+          ]
+        },
         "focusWidth": { "$ref": "#/$defs/DimensionValue" },
         "focusOffset": { "$ref": "#/$defs/DimensionValue" },
         "contentBorderWidth": { "$ref": "#/$defs/DimensionValue" }
@@ -1309,6 +2013,7 @@
         },
         "gutter": { "$ref": "#/$defs/DimensionValue" },
         "gap": { "$ref": "#/$defs/DimensionValue" },
+        "iconStroke": { "$ref": "#/$defs/NumberValue" },
         "icons": {
           "type": "object",
           "properties": {
@@ -1320,7 +2025,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["heights", "gutter", "gap", "icons"],
+      "required": ["heights", "gutter", "gap", "iconStroke", "icons"],
       "additionalProperties": false
     },
     "components": {
@@ -1330,9 +2035,55 @@
         "field": { "$ref": "#/$defs/FieldConfig" },
         "picker": { "$ref": "#/$defs/PickerConfig" },
         "card": { "$ref": "#/$defs/CardConfig" },
-        "actionMenu": { "$ref": "#/$defs/ActionMenuConfig" }
+        "actionMenu": { "$ref": "#/$defs/ActionMenuConfig" },
+        "overlay": {
+          "type": "object",
+          "properties": {
+            "border": { "$ref": "#/$defs/ColorValue" },
+            "popupRing": { "$ref": "#/$defs/DimensionValue" },
+            "dialogWidth": { "$ref": "#/$defs/DimensionValue" },
+            "dialogGutter": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["border", "popupRing", "dialogWidth", "dialogGutter"],
+          "additionalProperties": false
+        },
+        "choice": {
+          "type": "object",
+          "properties": {
+            "border": { "$ref": "#/$defs/ColorValue" },
+            "hover": { "$ref": "#/$defs/ColorValue" },
+            "radioSelected": { "$ref": "#/$defs/ColorValue" },
+            "radioMark": { "$ref": "#/$defs/ColorValue" },
+            "radio": { "$ref": "#/$defs/DimensionValue" },
+            "radioIndicator": { "$ref": "#/$defs/DimensionValue" },
+            "radioGap": { "$ref": "#/$defs/DimensionValue" },
+            "check": { "$ref": "#/$defs/DimensionValue" },
+            "checkRadius": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": [
+            "border",
+            "hover",
+            "radioSelected",
+            "radioMark",
+            "radio",
+            "radioIndicator",
+            "radioGap",
+            "check",
+            "checkRadius"
+          ],
+          "additionalProperties": false
+        },
+        "table": {
+          "type": "object",
+          "properties": {
+            "rowHeight": { "$ref": "#/$defs/DimensionValue" },
+            "sectionHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["rowHeight", "sectionHeight"],
+          "additionalProperties": false
+        }
       },
-      "required": ["button", "field", "picker", "card", "actionMenu"],
+      "required": ["button", "field", "picker", "card", "actionMenu", "overlay", "choice", "table"],
       "additionalProperties": false
     }
   },

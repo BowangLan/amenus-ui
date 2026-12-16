@@ -19,14 +19,12 @@ Add `@amenus/foundation-docs` and `@amenus/ui` as `workspace:*` dependencies. Us
 @source "./";
 ```
 
+The core stylesheet provides neutral defaults. For named profiles, import their generated stylesheets as described in the [design system guide](../../docs/design-systems.md). A runtime JSON profile can also wrap the article in `DesignSystem`.
+
 Map your route parameter to `page.id` and build sidebar navigation from `foundationGroups` and `foundationPages`:
 
 ```tsx
-import {
-  FoundationArticle,
-  foundationGroups,
-  foundationPages,
-} from "@amenus/foundation-docs"
+import { FoundationArticle, foundationGroups, foundationPages } from "@amenus/foundation-docs"
 
 export function Guide({ slug }: { slug: string }) {
   const page = foundationPages.find((entry) => entry.id === slug)

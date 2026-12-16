@@ -363,9 +363,12 @@ async function checkControls(page) {
   for (const profile of profiles) {
     await choose(page, profile)
     const { sm: compact, default: regular } = await controlSizes(page)
-    await expectControlRow("header :is(.ui-button, select)", compact)
-    await expectControlRow('[aria-label="Iteration toolbar"] .ui-button', compact)
-    await expectControlRow('[data-slot="navigation-menu-item"] > :is(button, a)', regular)
+    await expectControlRow("header :is(.ui-button, select)", regular)
+    await expectControlRow('[aria-label="Iteration toolbar"] .ui-button', compact, { wraps: true })
+    await expectControlRow(
+      stage + '.ui-content-frame > div [data-slot="navigation-menu-item"] > :is(button, a)',
+      regular,
+    )
   }
   const navTrigger = page.locator('[data-slot="navigation-menu-trigger"]').first()
   await navTrigger.focus()
@@ -398,7 +401,7 @@ async function checkControls(page) {
     })
     assert.equal(await input.inputValue(), "Unsubmitted")
   }
-  await page.getByRole("button", { name: "Light", exact: true }).click()
+  await page.getByRole("button", { name: "Switch to light mode", exact: true }).click()
   await input.press("Enter")
   await page.getByText("Unsubmitted", { exact: true }).waitFor()
   await open(page, "/components/switch")
@@ -469,7 +472,16 @@ async function checkControls(page) {
     assert.notEqual(invalid, focused)
     await page.mouse.move(0, 0)
     assert.equal(await shadow(fieldGroup), invalid)
-    await groupInput.evaluate((el) => el.removeAttribute("aria-invalid"))
+    await groupInput.focus()
+    const invalidFocus = await fieldGroup.evaluate((el) => getComputedStyle(el).outlineStyle)
+    assert.ok(
+      invalidFocus === "solid" || (await shadow(fieldGroup)) !== invalid,
+      "Invalid fields retain a keyboard focus indicator",
+    )
+    await groupInput.evaluate((el) => {
+      el.removeAttribute("aria-invalid")
+      el.blur()
+    })
   }
   await open(page, "/components/button")
   for (const profile of profiles) {
@@ -588,7 +600,68 @@ async function checkOverrides(page) {
   await expectStyle(outline, { textDecorationLine: "underline" })
 }
 
+async function checkInteractions(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await open(page, "/components/slider")
+  const sliders = page.locator(stage + '.ui-content-frame > div [data-slot="slider"]')
+  assert.deepEqual(
+    await sliders.evaluateAll((nodes) =>
+      nodes.map((node) => node.querySelectorAll("input[type=range]").length),
+    ),
+    [1, 2, 1],
+  )
+  for (const name of ["Single", "Minimum", "Maximum"]) {
+    const thumb = page.getByRole("slider", { name, exact: true })
+    await thumb.press("ArrowRight")
+    assert.equal(await thumb.evaluate((el) => el === document.activeElement), true)
+  }
+
+  await open(page, "/components/checkbox")
+  const mixed = page.locator(stage + ".ui-content-frame > div [role=checkbox][aria-checked=mixed]")
+  const checked = page
+    .locator(
+      stage + ".ui-content-frame > div [role=checkbox][aria-checked=true]:not([data-disabled])",
+    )
+    .first()
+  const fill = (node) => node.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const mark = (node) => node.locator("svg").evaluate((el) => el.innerHTML)
+  assert.equal(await fill(mixed), await fill(checked))
+  assert.notEqual(await mark(mixed), await mark(checked))
+  await mixed.press("Space")
+  assert.equal(await mixed.count(), 0)
+
+  await open(page, "/components/tabs")
+  const list = page.getByRole("tablist", { name: "Preferences" })
+  assert.equal(await list.getAttribute("aria-orientation"), "vertical")
+  const tabs = list.getByRole("tab")
+  await tabs.first().press("ArrowDown")
+  assert.equal(await tabs.last().evaluate((el) => el === document.activeElement), true)
+  await page.keyboard.press("Enter")
+  assert.equal(await tabs.last().getAttribute("aria-selected"), "true")
+  for (const dir of ["ltr", "rtl"]) {
+    if (dir === "rtl") await page.getByRole("button", { name: "LTR", exact: true }).click()
+    await page.setViewportSize({ width: dir === "ltr" ? 1280 : 375, height: 800 })
+    await page.waitForFunction(() => {
+      const indicators = document.querySelectorAll(
+        '[aria-label="Live component stage"] .ui-content-frame > div [data-slot=tabs-indicator]',
+      )
+      return (
+        indicators.length >= 2 &&
+        [...indicators].every((indicator) => {
+          const list = indicator.closest("[role=tablist]")
+          const active = list.querySelector("[aria-selected=true]").getBoundingClientRect()
+          const rect = indicator.getBoundingClientRect()
+          return list.getAttribute("aria-orientation") === "vertical"
+            ? Math.abs(active.y - rect.y) <= 1 && Math.abs(active.height - rect.height) <= 1
+            : Math.abs(active.x - rect.x) <= 1 && Math.abs(active.width - rect.width) <= 1
+        })
+      )
+    })
+  }
+}
+
 const suites = {
+  interactions: checkInteractions,
   profiles: checkProfiles,
   controls: checkControls,
   catalog: checkCatalog,

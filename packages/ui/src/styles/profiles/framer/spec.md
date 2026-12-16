@@ -32,3 +32,7 @@ The source tint `#09f` remains the focus color. White over that tint measures 2.
 Run `pnpm compare:profile framer --source <dashboard-html>` on the restored dashboard to compare the first three navigation rows at 2×. The mapping covers height and pitch only. Check Dropdown Menu separately with keyboard and pointer, including the first three items and the divider before the fourth. Check Input and Button at all sizes for aligned edges, then Team Access and Launch Checklist for wrapping and target spacing. In Message, switch profiles while editing and check that the draft survives.
 
 The new ID had no prior rendering. Local Impact captures use the newly registered ID with neutral defaults as the baseline. Review both schemes at 1440px and narrow layouts at 375px. Live Framer interactions, native mobile rendering, non-Latin font metrics and the project canvas content remain outside the archive comparison.
+
+## Additional Amenus adaptations
+
+Keep the bright rose and green solid fills. Pair both with dark text, lightening the fills on hover and press. Use #666 for the light field placeholder and #aaa in dark mode. Check the search field and all solid states in Button, then check the invite form in Team access.

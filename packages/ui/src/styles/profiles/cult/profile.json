@@ -45,7 +45,7 @@
       "--card-shadow": "0 0 0 1px light-dark(#0000000f, #ffffff0f), 0 1px 2px -1px light-dark(#0000000f, #0006), 0 2px 4px light-dark(#0000000a, #0000004d)",
       "--popup-shadow": "0 0 0 1px light-dark(#00000012, #ffffff14), 0 2px 4px -1px light-dark(#0000000f, #00000073), 0 8px 16px -4px light-dark(#00000014, #0006)",
       "--radius": "10px",
-      "--ui-sans": "\"Geist Variable\", Geist, system-ui, sans-serif",
+      "--ui-sans": "\"Geist Variable\", Geist, \"Geist Fallback\", system-ui, sans-serif",
       "--ui-mono": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, monospace",
       "--ui-text": "0.875rem",
       "--ui-leading": "1.25rem",

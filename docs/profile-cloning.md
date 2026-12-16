@@ -40,7 +40,7 @@ With an archive, add `reference.json` beside the profile only when corresponding
 }
 ```
 
-Run `pnpm compare:profile <id> --source <file>` with a local file. The [comparison tool](../apps/studio/compare-profile.mjs) disables scripts in the source, blocks HTTP requests from it and compares heights and relative top offsets at 2×. A match covers only the selected rows. For references without mappings, use manual measurements. Record any unavailable evidence.
+Run `pnpm compare:profile <id> --source <file>` with a local file. The [comparison tool](../apps/studio/compare-profile.mjs) disables scripts in the source, blocks HTTP requests from it and compares heights and relative top offsets at 2×. Set `"controlMetrics": true` on a row to compare both inline insets, font size and weight as well. A match covers only the selected rows. For references without mappings, use manual measurements. Record any unavailable evidence.
 
 ## Check propagation and appearance
 

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
+import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
@@ -10,8 +11,16 @@ function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
 }
 
-function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props) {
-  return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+function ContextMenuPortal({ container, ...props }: ContextMenuPrimitive.Portal.Props) {
+  const host = useDesignSystemPortalContainer()
+  if (container === undefined && host === null) return null
+  return (
+    <ContextMenuPrimitive.Portal
+      container={container === undefined ? host : container}
+      data-slot="context-menu-portal"
+      {...props}
+    />
+  )
 }
 
 function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props) {
@@ -34,9 +43,9 @@ function ContextMenuContent({
 }: ContextMenuPrimitive.Popup.Props &
   Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPortal>
       <ContextMenuPrimitive.Positioner
-        className="isolate z-50 outline-none"
+        className="isolate z-(--ui-z-overlay) outline-none"
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -46,13 +55,13 @@ function ContextMenuContent({
           data-slot="context-menu-content"
           className={cn(
             overlayVariants({ surface: "menu" }),
-            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+            "z-(--ui-z-overlay) max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
             className,
           )}
           {...props}
         />
       </ContextMenuPrimitive.Positioner>
-    </ContextMenuPrimitive.Portal>
+    </ContextMenuPortal>
   )
 }
 

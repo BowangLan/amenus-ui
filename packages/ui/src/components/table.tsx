@@ -7,7 +7,10 @@ function Table({
   ...props
 }: React.ComponentProps<"table"> & { flush?: boolean }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      className="relative w-full overflow-x-auto overscroll-x-contain"
+    >
       <table
         data-slot="table"
         className={cn(
@@ -29,7 +32,10 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:not(:last-child)>:is(td,th)]:border-b", className)}
+      className={cn(
+        "[&_tr:not(:last-child)>:is(td,th)]:border-b-(length:--ui-content-border-width) [&_tr:not(:last-child)>:is(td,th)]:border-b-(color:--ui-content-border)",
+        className,
+      )}
       {...props}
     />
   )
@@ -39,7 +45,10 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("bg-muted/50 font-medium [&_td]:border-t", className)}
+      className={cn(
+        "bg-muted/50 font-medium [&_td]:border-t-(length:--ui-content-border-width) [&_td]:border-t-(color:--ui-content-border)",
+        className,
+      )}
       {...props}
     />
   )

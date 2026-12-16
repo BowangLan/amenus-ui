@@ -2,8 +2,7 @@ import type { Recipe } from "../profile-compiler.mts"
 
 // Each selector path is relative to the profile root. Keep compound selectors
 // nested to preserve specificity, especially :has(), :is() and state exclusions.
-const labeled =
-  ":where(.ui-button, .ui-toggle):is(.ui-control-sm, .ui-control-lg):not(.ui-control-icon)"
+const labeled = ":where(.ui-button, .ui-toggle):not(.ui-control-icon)"
 const pickerFrame = ':is(.ui-picker, [data-slot="native-select-wrapper"]):not(select)'
 const painted = { "picker.frame": "painted" } as const
 const reserved = { "picker.caret.layout": "reserved" } as const
@@ -20,22 +19,12 @@ const incoming = { "message.incoming.layout": "prose" } as const
 const composerIcon = "& .ui-composer > .ui-button.ui-control-icon"
 
 export const surfaces: readonly Recipe[] = [
-  {
-    selector: [labeled, '&:has([data-icon="inline-start"])'],
-    declarations: { "padding-inline-start": "$controlFrame.iconInset.lg" },
-  },
-  {
-    selector: [labeled, '&:has([data-icon="inline-end"])'],
-    declarations: { "padding-inline-end": "$controlFrame.iconInset.lg" },
-  },
-  {
-    selector: [labeled, '&.ui-control-sm:has([data-icon="inline-start"])'],
-    declarations: { "padding-inline-start": "$controlFrame.iconInset.sm" },
-  },
-  {
-    selector: [labeled, '&.ui-control-sm:has([data-icon="inline-end"])'],
-    declarations: { "padding-inline-end": "$controlFrame.iconInset.sm" },
-  },
+  ...["xs", "sm", "default", "lg"].flatMap((size) =>
+    ["start", "end"].map((side) => ({
+      selector: [labeled, `&.ui-control-${size}:has(> [data-icon="inline-${side}"])`],
+      declarations: { [`padding-inline-${side}`]: `$controlFrame.iconInset.${size}` },
+    })),
+  ),
   {
     selector:
       '[data-slot="button-group-text"], :is(.ui-button, .ui-field, .ui-toggle).ui-control-default',
@@ -102,7 +91,11 @@ export const surfaces: readonly Recipe[] = [
     },
   },
   {
-    selector: [pickerFrame, "&:is(:hover, :active):not(:disabled, :has(> :disabled))"],
+    selector: [
+      pickerFrame,
+      "@media (hover: hover)",
+      "&:is(:hover, :active):not(:disabled, :has(> :disabled))",
+    ],
     when: painted,
     declarations: {
       "--picker-fill": "$picker.hover.background",
@@ -120,7 +113,13 @@ export const surfaces: readonly Recipe[] = [
       "border-radius": "inherit",
       "pointer-events": "none",
       "box-shadow": "0 0 0 $picker.strokeWidth var(--picker-edge), $picker.shadow",
-      transition: "box-shadow var(--picker-duration)",
+    },
+  },
+  {
+    selector: [pickerFrame, "@media (prefers-reduced-motion: no-preference)", "&::after"],
+    when: painted,
+    declarations: {
+      transition: "box-shadow var(--picker-duration) var(--ui-ease-feedback)",
     },
   },
   {
@@ -136,7 +135,14 @@ export const surfaces: readonly Recipe[] = [
       background: "var(--picker-fill) padding-box",
       color: "$picker.foreground",
       "text-rendering": "$picker.textRendering",
+    },
+  },
+  {
+    selector: [".ui-picker", "@media (prefers-reduced-motion: no-preference)"],
+    when: painted,
+    declarations: {
       "transition-property": "background-color, border, color",
+      "transition-timing-function": "var(--ui-ease-feedback)",
       "transition-duration": "var(--picker-duration)",
     },
   },
@@ -305,7 +311,7 @@ export const surfaces: readonly Recipe[] = [
   },
   {
     selector: [...item, "& .ui-menu-check"],
-    declarations: { "stroke-width": "$actionMenu.item.checkStrokeWidth" },
+    declarations: { "--ui-icon-stroke": "$actionMenu.item.checkStrokeWidth" },
   },
   {
     selector: [...item, "&.ui-menu-choice-end .ui-menu-check"],
@@ -375,7 +381,7 @@ export const surfaces: readonly Recipe[] = [
     selector: '& [data-sidebar="menu-button"] > svg:first-child',
     declarations: {
       "margin-inline-end": "$sidebar.leadingIcon.endSpacing",
-      "stroke-width": "$sidebar.leadingIcon.strokeWeight",
+      "--ui-icon-stroke": "$sidebar.leadingIcon.strokeWidth",
     },
   },
   {

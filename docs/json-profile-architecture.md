@@ -5,11 +5,13 @@
 
 ---
 
+See the [profile maintenance guide](token-audit/README.md) for implementation decisions, remaining gaps and regression checks. The architecture below describes the target and its current runtime subset.
+
 ## 1. Motivation & Core Principles
 
 The legacy architecture splits a design system's visual decisions across four layers where Layer 2 ("profiles") sandwiches Layer 3 ("recipes"):
 
-- `packages/ui/src/styles/neutral.json` supplies fallback tokens (plus a small neutral `components` block that requires `:not([data-design-system]:not([data-design-system="neutral"]) *)` exclusion selectors).
+- `packages/ui/src/styles/neutral.json` supplies fallback tokens and scoped neutral component defaults.
 - `packages/ui/src/styles/recipes.css` hardcodes default visual styles (card ring, field border, menu animation, incoming chat bubble).
 - `scripts/profile-recipes/*.mts` acts as a second recipe engine that undoes and overwrites `recipes.css` through one-sided optional fields (`badge.outlineFrame?: "inset"`, `actionMenu.motion.preset?: "scaleFade"`).
 - `profile.json` embeds raw CSS syntax (`--ui-*` keys, `light-dark()`, `color-mix()`, `var()`, `calc()`).
@@ -17,7 +19,7 @@ The legacy architecture splits a design system's visual decisions across four la
 This specification defines a clean **3-part architecture**:
 
 1. **Profile (Complete, Self-Contained JSON)** — A single pure-JSON document describing an entire design system. **Zero `extends`**, **zero neutral fallback**, **zero CSS syntax**, and **zero hidden defaults**. `neutral.json` and `linear.json` are equal peers implementing the exact same total schema.
-2. **Translator (Zero-Dependency TS Schema + Pure `JSON → CSS` Engine)** — The single translation layer between Profile JSON and rendered CSS. Validates the JSON, resolves intra-profile links and structured expressions, and emits `@layer base` tokens + `@layer components` visual rules at runtime (SSR-safe via React 19 `<style precedence="amenus">`) or optionally at build time. Owns _zero_ aesthetic defaults — only mechanical/a11y invariants.
+2. **Translator (Zero-Dependency TS Schema + Pure `JSON → CSS` Engine)** — The single translation layer between Profile JSON and rendered CSS. Validates the JSON, resolves intra-profile links and structured expressions, and emits tokens and visual rules in `@layer amenus` at runtime or optionally at build time. Owns _zero_ aesthetic defaults — only mechanical/a11y invariants.
 3. **Components (Base UI + Tailwind Layout & `@theme inline` + Existing Hooks)** — React 19 + Base UI primitives keeping Tailwind for layout utilities and `@theme inline` aliases, and keeping `.ui-*` semantic classes, `data-slot` hooks, and `foundation.ts` CVA helpers as the Component ↔ Translator contract.
 
 ### Architectural Invariants
@@ -54,12 +56,12 @@ export type Adaptive<T> = T | DpiAdaptive<T> | SchemeAdaptive<T>
 
 The resolver evaluates every adaptive value across four deterministic quadrants:
 
-| Quadrant      | CSS Output Target                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------- |
-| `(light, 1x)` | Base scope (`:root` or `[data-design-system="<id>"]`)                                                           |
-| `(dark, 1x)`  | `light-dark(L, D)` for colors when both are simple colors, or `<scope>.dark` for non-color / complex values     |
-| `(light, 2x)` | `@media (min-resolution: 2dppx)` base scope (emitted only when different from `(light, 1x)`)                    |
-| `(dark, 2x)`  | `@media (min-resolution: 2dppx)` `<scope>.dark` (emitted only when different from `(dark, 1x)` / `(light, 2x)`) |
+| Quadrant      | CSS Output Target                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `(light, 1x)` | Base scope (`:root` or `[data-design-system="<id>"]`)                                                                   |
+| `(dark, 1x)`  | `light-dark(L, D)` for colors when both are simple colors, or the nearest dark scope for non-color / complex values     |
+| `(light, 2x)` | `@media (min-resolution: 2dppx)` base scope (emitted only when different from `(light, 1x)`)                            |
+| `(dark, 2x)`  | `@media (min-resolution: 2dppx)` the nearest dark scope (emitted only when different from `(dark, 1x)` / `(light, 2x)`) |
 
 > **Rule:** A plain scalar `"8px"` evaluates identically across all 4 quadrants. `{ "1x": "1px", "2x": "0.5px" }` varies by DPI in both schemes. `{ light: "#fff", dark: "#000" }` varies by scheme at both DPIs. Nesting `{ light: { "1x": ..., "2x": ... }, dark: { "1x": ..., "2x": ... } }` expresses full 4-quadrant control (e.g., Linear's hairline borders).
 
@@ -222,6 +224,10 @@ export interface Profile {
     readonly tooltipForeground: ColorValue
     readonly contentBorder: ColorValue
     readonly rowHover: ColorValue
+    readonly selectionBg: ColorValue
+    readonly disabledBg: ColorValue
+    readonly disabledFg: ColorValue
+    readonly disabledBorder: ColorValue
   }
 
   readonly intent: {
@@ -288,6 +294,8 @@ export interface Profile {
     readonly feedbackDuration: DurationValue
     readonly overlayDuration: DurationValue
     readonly rowHoverDuration: DurationValue
+    readonly easeFeedback: Adaptive<string>
+    readonly easeOverlay: Adaptive<string>
   }
 
   readonly interaction: {
@@ -306,6 +314,7 @@ export interface Profile {
     }
     readonly gutter: DimensionValue
     readonly gap: DimensionValue
+    readonly iconStroke: NumberValue
     readonly icons: {
       readonly sm: DimensionValue
       readonly default: DimensionValue
@@ -319,6 +328,27 @@ export interface Profile {
     readonly picker: PickerConfig
     readonly card: CardConfig
     readonly actionMenu: ActionMenuConfig
+    readonly overlay: {
+      readonly border: ColorValue
+      readonly popupRing: DimensionValue
+      readonly dialogWidth: DimensionValue
+      readonly dialogGutter: DimensionValue
+    }
+    readonly choice: {
+      readonly border: ColorValue
+      readonly hover: ColorValue
+      readonly radioSelected: ColorValue
+      readonly radioMark: ColorValue
+      readonly radio: DimensionValue
+      readonly radioIndicator: DimensionValue
+      readonly radioGap: DimensionValue
+      readonly check: DimensionValue
+      readonly checkRadius: DimensionValue
+    }
+    readonly table: {
+      readonly rowHeight: DimensionValue
+      readonly sectionHeight: DimensionValue
+    }
   }
 }
 
@@ -355,9 +385,11 @@ export interface ButtonConfig {
   readonly solidShadow: ShadowValue
   readonly solidAccentShadow: ShadowValue
   readonly softShadow: ShadowValue
-  readonly softDangerBorderColor: ColorValue
-  readonly softDangerShadow: ShadowValue
-  readonly softDangerBackgroundClip: "padding-box" | "border-box"
+  readonly softDanger: {
+    readonly borderColor: ColorValue
+    readonly shadow: ShadowValue
+    readonly backgroundClip: "padding-box" | "border-box"
+  }
   readonly ghostHoverInkFallback: ColorValue
   readonly outlineFrame:
     | { readonly mode: "border" }
@@ -370,10 +402,11 @@ export interface ButtonConfig {
     | { readonly mode: "uniform" }
     | {
         readonly mode: "asymmetric"
+        readonly xs?: DimensionValue
         readonly sm: DimensionValue
+        readonly default?: DimensionValue
         readonly lg: DimensionValue
       }
-  readonly labeledNonDefaultIconOffset: DimensionValue
   readonly sizes: {
     readonly xs: ButtonSizeMetrics
     readonly sm: ButtonSizeMetrics
@@ -574,9 +607,8 @@ export interface ActionMenuConfig {
     readonly disabledColor: ColorValue
     readonly iconColor: ColorValue
     readonly focusIconColor: ColorValue
-    readonly closedArrowColor: ColorValue
-    readonly checkStrokeWidth: NumberValue
-    readonly checkEndSpacing: DimensionValue
+    readonly arrow: { readonly color: ColorValue; readonly openColor: ColorValue }
+    readonly check: { readonly strokeWidth: NumberValue; readonly marginEnd: DimensionValue }
     readonly openParentHighlight: ColorValue
     readonly destructiveColor: ColorValue
     readonly destructiveHighlight: ColorValue
@@ -593,7 +625,7 @@ export interface ActionMenuConfig {
 ```ts
 export interface TranslateOptions {
   /**
-   * "root" emits rules on `:root` / `:root.dark` (plus `@layer components` directly).
+   * "root" emits rules on `:root` / `:root.dark` (plus `@layer amenus` directly).
    * Any non-empty string `scopeId` emits rules scoped to `[data-design-system="<scopeId>"]`.
    */
   readonly scope?: "root" | string
@@ -610,17 +642,15 @@ export function translateProfile(profile: Profile, options?: TranslateOptions): 
 
 `translateProfile` emits two cleanly layered sections:
 
-1. **`@layer base` (Semantic Token Bridge):**
+1. **`@layer amenus` (Semantic Token Bridge):**
    - Sets `color-scheme: light` (root) / `.dark { color-scheme: dark }` / `.light { color-scheme: light }` when `scope === "root"`.
    - Emits all public CSS custom properties consumed by Tailwind `@theme inline` and component layout utilities:
      - Palette/surface vars: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--primary-hover`, `--primary-active`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--danger-solid`, `--success`, `--success-solid`, `--warning`, `--warning-solid`, `--border`, `--input`, `--ring`, `--control-hover`, `--selected`, `--icon`
      - UI semantic vars: `--radius`, `--ui-radius-sm`, `--ui-radius-md`, `--ui-panel-radius`, `--ui-sans`, `--ui-mono`, `--ui-text-xs`, `--ui-text-xs-leading`, `--ui-text`, `--ui-leading`, `--ui-body-text`, `--ui-body-leading`, `--ui-weight`, `--ui-medium`, `--ui-semibold`, `--ui-space-detail`..`--ui-space-display`, `--ui-control-xs`, `--ui-control-sm`, `--ui-control`, `--ui-control-lg`, `--ui-control-text`, `--ui-control-gutter`, `--ui-control-gap`, `--ui-control-radius`, `--ui-control-border`, `--ui-icon-sm`, `--ui-icon`, `--ui-icon-lg`, `--ui-action`, `--ui-action-hover`, `--ui-action-active`, `--ui-action-fg`, `--ui-ghost-fg`, `--ui-link`, `--ui-action-radius`, `--ui-picker-radius`, `--ui-field-radius`, `--ui-popup-trigger-radius`, `--ui-toggle-radius`, `--ui-tab-radius`, `--ui-navigation-radius`, `--ui-button-group-radius`, `--ui-popup-radius`, `--ui-menu-radius`, `--ui-dialog-radius`, `--ui-field`, `--ui-field-hover`, `--ui-field-focus`, `--ui-field-gutter`, `--ui-field-gap`, `--ui-field-text`, `--ui-field-icon`, `--ui-field-ring`, `--ui-placeholder`, `--ui-picker-gutter`, `--ui-picker-gap`, `--ui-picker-text`, `--ui-picker-caret-width`, `--ui-feedback-duration`, `--ui-overlay-duration`, `--ui-row-hover-duration`, `--ui-focus-width`, `--ui-focus-offset`, `--ui-cursor`, `--ui-backdrop`, `--ui-menu-surface`, `--ui-menu-shadow`, `--ui-menu-filter`, `--ui-menu-width`, `--ui-menu-row`, `--ui-menu-icon`, `--ui-menu-indicator`, `--ui-menu-item-gutter`, `--ui-menu-item-gap`, `--ui-menu-padding`, `--ui-tooltip`, `--ui-tooltip-fg`, `--ui-tooltip-shadow`, `--ui-content-border`, `--ui-content-border-width`, `--ui-row-hover`, `--ui-reading-width`, `--control-shadow`, `--popup-shadow`, `--ui-dialog-shadow`.
-   - Dark-mode tokens:
-     - When `scope === "root"`: `:root.dark { ... }` (and `.dark :root` is N/A; also emit `.dark` for root so toggling `html.dark` works immediately).
-     - When scoped (`scopeId`): `:is(.dark [data-design-system="<scopeId>"], [data-design-system="<scopeId>"].dark) { ... }` AND `[data-design-system="<scopeId>"].light { color-scheme: light; ... }` so nested light/dark subtrees resolve reliably!
+   - Complex dark values follow the closest explicit scheme. A new provider ends the parent scope. Use `.system` to follow the OS when no closer light or dark boundary applies.
    - Retina tokens (`2dppx`): wrapped in `@media (min-resolution: 2dppx) { ... }` for both light and dark quadrants when values differ from `1x`.
 
-2. **`@layer components` (Unified Component Visual Rules):**
+2. **`@layer amenus` (Unified Component Visual Rules):**
    - Replaces both `recipes.css` visual defaults and `scripts/profile-recipes/*.mts` for the vertical slice:
      - **Intent isolation & intent ramps:** Resets `--intent`, `--intent-ink`, `--on-intent`, `--intent-hover`, `--intent-pressed`, `--intent-tint`, `--intent-highlight`, `--intent-border` on `:where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker)` and binds `.ui-neutral`, `.ui-accent`, `.ui-success`, `.ui-warning`, `.ui-danger` directly from `profile.intent.*`.
      - **Control geometry & purpose-split radii:** `.ui-button`, `.ui-field`, `.ui-control-{xs,sm,default,lg}`, `.ui-control-icon`, `.ui-radius-{action,picker}`, `.ui-toolbar`.
@@ -629,7 +659,7 @@ export function translateProfile(profile: Profile, options?: TranslateOptions): 
      - **Picker (`Select` / `NativeSelect`):** `.ui-picker`, `picker.frame` (`border` vs `painted` including `::after` overlay frame & transitions), `picker.caret` (`inline` vs `reserved`), `picker.largeLayout` (`standard` vs `inset`), compact radii, alternate weights & padding.
      - **Card:** `.ui-card`, `card.frame` (`ring` vs `raised` — explicitly setting `box-shadow`, `outline`, `outline-offset`, `border-radius`, `background-color`, `color` so neither mode leaks legacy styling).
      - **ActionMenu (`DropdownMenu`):** `.ui-action-menu`, `.ui-menu`, `.ui-menu-item`, `.ui-menu-label`, `.ui-menu-divider`, `.ui-menu-shortcut`, `.ui-submenu`, covering `motion` (`animate` vs `scaleFade`), `submenu.alignment` (`default` vs `firstRow`), `label.layout` (`standard` vs `flushFirst`), `divider.layout` (`line` vs `centered`), and every item/icon/check/destructive state.
-   - When `scope` is a `scopeId`, every component rule is nested inside `[data-design-system="<scopeId>"] { ... }` (and dark/retina overrides use `:is(.dark [data-design-system="<scopeId>"], [data-design-system="<scopeId>"].dark)`), guaranteeing **zero leakage** outside the scope and clean precedence over any legacy rules during side-by-side validation.
+   - Each provider owns its `@scope` up to the next provider. The `amenus` layer follows shared components and precedes states and utilities in either stylesheet insertion order.
 
 ---
 
@@ -656,15 +686,17 @@ export interface DesignSystemProps {
 
 export function DesignSystem(props: DesignSystemProps): React.ReactElement
 export function useDesignSystem(): { profile: Profile; scopeId: string | "root" } | null
-export function useDesignSystemPortalContainer(): HTMLElement | null
+export function useDesignSystemPortalContainer(): HTMLElement | null | undefined
 ```
 
-- Uses React 19 native `<style href={`amenus-ds-${styleKey}`} precedence="amenus">{css}</style>` so SSR hoists the stylesheet into `<head>` with zero FOUC and client renders deduplicate cleanly.
-- Memoizes `translateProfile(profile, { scope })` by profile reference/serialized key + scope so React state updates never re-run translation.
-- In scoped mode (`!root`), mounts a wrapper `<div data-design-system={resolvedScopeId}>` and a portal host ref (inside that same `data-design-system` container) exposed through `useDesignSystemPortalContainer()`.
-- `SelectContent` and `DropdownMenuContent` pass `container={portalContainer ?? undefined}` to Base UI `Portal`. Outside a scoped `<DesignSystem>`, `portalContainer` is `null`, preserving 100% existing document-body portal behavior.
+- Each provider renders a local style before its children. React updates the sheet in place on profile changes, so switching back to a previous profile cannot leave a newer sheet active.
+- Memoizes `translateProfile(profile, { scope })` by profile reference and scope. Keep the profile reference stable between renders.
+- Scoped providers mirror their ID, nearest scheme and text direction onto a body-level portal host. This keeps viewport overlays clear of clipping and transformed ancestors. Custom layout classes stay on the provider.
+- The hook returns `undefined` for ordinary document portals, `null` while the scoped host mounts and the host element when ready. Shared portals wait for the host and honor explicit containers, including `null`.
 
 ### 5.2 JSON-First Brand Customization Helper
+
+Use `withTokens()` before translation to recompute all references. References resolve to concrete values. A CSS override changes only direct CSS consumers and leaves the resolved JSON graph intact.
 
 ```ts
 export type DeepPartial<T> = {
@@ -679,6 +711,15 @@ export function withTokens(profile: Profile, overrides: DeepPartial<Profile>): P
 ```
 
 - Performs a clean immutable merge on the JSON object (preserving discriminated union objects cleanly — replacing an adaptive object `{ light, dark }` or discriminated `{ mode: ... }` node cleanly rather than corrupting mixed shapes) and returns a new validated `Profile` object ready for `<DesignSystem profile={custom}>`.
+
+### 5.3 Updating an earlier version 1 draft
+
+The draft contract changed while the version number stayed at 1. Existing custom JSON profiles need to migrate before validation. Start from the updated [neutral](../packages/ui/src/system/profiles/neutral.json) or [Linear](../packages/ui/src/system/profiles/linear.json) example and apply your changes with `withTokens()`.
+
+- Supply `color.selectionBg`, `color.disabledBg`, `color.disabledFg`, `color.disabledBorder`, `motion.easeFeedback`, `motion.easeOverlay` and `control.iconStroke`. Include complete `components.overlay`, `components.choice` and `components.table` groups.
+- Move the three `components.button.softDanger*` values into `softDanger.borderColor`, `softDanger.shadow` and `softDanger.backgroundClip`. Replace `labeledNonDefaultIconOffset` with the final insets for each size under `iconInset` when using asymmetric padding.
+- In `components.actionMenu.item`, move `closedArrowColor` to `arrow.color` and specify `arrow.openColor`. Move `checkStrokeWidth` and `checkEndSpacing` to `check.strokeWidth` and `check.marginEnd`.
+- Remove the old keys. Run `assertValidProfile()` on the result and check the translated styles in both schemes. Compiled profile packages in `src/styles/profiles` use a separate contract.
 
 ---
 
@@ -730,6 +771,7 @@ packages/ui/src/system/
 │   ├── neutral.json          # Complete, zero-extends Neutral profile
 │   └── linear.json           # Complete, zero-extends Linear profile
 └── __tests__/
+    ├── portal.test.mjs       # Chromium integration tests for scoped overlays and provider updates
     └── system.test.mjs       # Node test suite (schema, resolver, translator, profiles)
 
 scripts/

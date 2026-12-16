@@ -13,7 +13,7 @@ function Input({ className, type, size, ...props }: InputProps) {
       data-slot="input"
       className={cn(
         fieldVariants({ size: typeof size === "string" ? size : undefined }),
-        "w-full min-w-0 ui-field-text file:inline-flex file:h-full file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",
+        "w-full min-w-0 ui-field-text [&:is([type=number],[inputmode=decimal],[inputmode=numeric])]:tabular-nums file:inline-flex file:h-full file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
         className,
       )}
       {...props}

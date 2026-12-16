@@ -32,12 +32,22 @@ assert(Array.isArray(rows) && rows.length, "Expected row mappings in reference.j
 assert(statSync(values.source).isFile(), "Expected a local source file")
 
 // Only compare relative geometry. Never record the archive's text or absolute position.
-async function geometry(locator, count) {
+async function geometry(locator, { count, controlMetrics = false }) {
   await locator.nth(count - 1).waitFor({ state: "visible" })
-  return locator.evaluateAll((elements, count) => {
-    const boxes = elements.slice(0, count).map((element) => element.getBoundingClientRect())
-    return boxes.map(({ top, height }) => ({ top: top - boxes[0].top, height }))
-  }, count)
+  return locator.evaluateAll(
+    (elements, { count, controlMetrics }) => {
+      const firstTop = elements[0].getBoundingClientRect().top
+      return elements.slice(0, count).map((element) => {
+        const { top, height } = element.getBoundingClientRect()
+        const box = { top: top - firstTop, height }
+        if (!controlMetrics) return box
+        const { paddingInlineStart, paddingInlineEnd, fontSize, fontWeight } =
+          getComputedStyle(element)
+        return { ...box, paddingInlineStart, paddingInlineEnd, fontSize, fontWeight }
+      })
+    },
+    { count, controlMetrics },
+  )
 }
 
 const dist = mkdtempSync(join(tmpdir(), "amenus-compare-"))
@@ -64,8 +74,8 @@ try {
     assert(Number.isSafeInteger(count) && count > 0 && path.startsWith("/"), "Invalid row mapping")
     await target.goto(origin + path + "?profile=" + encodeURIComponent(id))
     assert.equal(await target.locator("html").getAttribute("data-design-system"), id)
-    const expected = await geometry(source.locator(mapping.source), count)
-    const actual = await geometry(target.locator(catalog), count)
+    const expected = await geometry(source.locator(mapping.source), mapping)
+    const actual = await geometry(target.locator(catalog), mapping)
     assert.deepEqual(actual, expected, catalog + " vs archived " + mapping.source)
     console.log("Matched archive geometry for " + catalog)
   }

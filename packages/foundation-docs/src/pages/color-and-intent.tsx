@@ -484,7 +484,7 @@ export function ColorAndIntentPage() {
       <Section
         id="semantic-surfaces"
         title="Semantic surfaces & foreground pairs"
-        description="Every profile.color.* token names a semantic role, not a hue. The Translator emits CSS custom properties in @layer base and core.css bridges them to Tailwind via @theme inline."
+        description="Every profile.color.* token names a semantic role, not a hue. The Translator emits CSS custom properties in @layer amenus and core.css bridges them to Tailwind via @theme inline."
       >
         <p className="text-muted-foreground">
           Each color in a Profile JSON co-locates its light and dark values (using{" "}
@@ -609,9 +609,9 @@ export function ColorAndIntentPage() {
           </p>
           <p>
             Soft danger buttons are governed explicitly in Profile JSON by{" "}
-            <InlineCode>components.button.softDangerBorderColor</InlineCode>,{" "}
-            <InlineCode>components.button.softDangerShadow</InlineCode>, and{" "}
-            <InlineCode>components.button.softDangerBackgroundClip</InlineCode> — with zero hidden
+            <InlineCode>components.button.softDanger.borderColor</InlineCode>,{" "}
+            <InlineCode>components.button.softDanger.shadow</InlineCode>, and{" "}
+            <InlineCode>components.button.softDanger.backgroundClip</InlineCode> — with zero hidden
             CSS overrides — so every profile declares whether soft danger controls drop their border
             and shadow (<InlineCode>&quot;transparent&quot;</InlineCode> /{" "}
             <InlineCode>&quot;none&quot;</InlineCode> /{" "}
@@ -649,7 +649,7 @@ export function ColorAndIntentPage() {
   }
 }
 
-/* Emitted by translateProfile() in @layer components: */
+/* Emitted by translateProfile() in @layer amenus: */
 :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
   --intent: initial;
   --intent-ink: initial;

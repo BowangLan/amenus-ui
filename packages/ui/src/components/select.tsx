@@ -72,23 +72,24 @@ function SelectContent({
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
-  const portalContainer = useDesignSystemPortalContainer()
+  const host = useDesignSystemPortalContainer()
+  if (host === null) return null
   return (
-    <SelectPrimitive.Portal container={portalContainer ?? undefined}>
+    <SelectPrimitive.Portal container={host}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        className="isolate z-(--ui-z-overlay)"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
             overlayVariants({ surface: "list" }),
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
+            "relative isolate z-(--ui-z-overlay) max-h-(--available-height) w-(--anchor-width) min-w-[min(9rem,var(--available-width))] max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain data-[align-trigger=true]:transition-none",
             className,
           )}
           {...props}
@@ -140,7 +141,10 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("pointer-events-none ui-menu-divider h-px bg-border", className)}
+      className={cn(
+        "pointer-events-none ui-menu-divider h-(--ui-content-border-width) bg-(--ui-content-border)",
+        className,
+      )}
       {...props}
     />
   )

@@ -24,14 +24,19 @@ export function measureControls(stage, heights) {
     // and the nested input must fill the remaining space.
     if (control.querySelector(':scope > :is(textarea, [data-align^="block"])')) continue
     const toolbar = control.closest(".ui-toolbar, .ui-composer, [data-slot=input-group-addon]")
-    const size = sizeOf(toolbar?.matches(".ui-toolbar") ? toolbar : control)
+    const parent = control.parentElement
+    const inheritsSize =
+      toolbar?.matches(".ui-toolbar") ||
+      (parent.matches(".ui-composer") && sizeOf(control) === "default")
+    const size = sizeOf(inheritsSize ? toolbar : control)
     // Questionnaire controls preserve a larger mobile touch target.
     const touchTarget = innerWidth < 640 && control.closest("[data-slot=questionnaire]")
-    const expected = touchTarget
-      ? 44
-      : control.parentElement.matches(".ui-field-group")
-        ? control.parentElement.clientHeight
-        : heights[size]
+    let expected = touchTarget ? 44 : heights[size]
+    if (parent.matches(".ui-field-group")) {
+      // A block addon occupies its own row inside the same field frame.
+      const addon = parent.querySelector(':scope > [data-align^="block"]')
+      expected = parent.clientHeight - (addon?.offsetHeight ?? 0)
+    }
     // Read the fractional layout size before any transient scaling transforms.
     const style = getComputedStyle(control)
     let height = parseFloat(style.height)
@@ -45,7 +50,10 @@ export function measureControls(stage, heights) {
     // Previous and Next collapse to icon-only links at the small breakpoint.
     const square =
       control.matches(".ui-control-icon") ||
-      (innerWidth < 640 && control.matches("[data-slot=pagination-link]"))
+      (innerWidth < 640 &&
+        control.matches(
+          '[data-slot=pagination-link]:is([aria-label="Go to previous page"], [aria-label="Go to next page"])',
+        ))
     if (height !== expected || (square && (width !== expected || style.paddingInline !== "0px"))) {
       failures.push({
         slot: control.dataset.slot,
@@ -83,7 +91,8 @@ async function checkNavigation(page, id, check) {
   const glyph = { width: "--control-icon" }
   if (id === "menubar") await check("[data-slot=menubar-trigger]", toolbarItem)
   if (id === "navigation-menu") {
-    const trigger = "[data-slot=navigation-menu-trigger]"
+    const trigger =
+      '[aria-label="Live component stage"] .ui-content-frame > div [data-slot=navigation-menu-trigger]'
     await check(trigger, toolbarItem)
     await check(trigger + " svg", glyph)
     await check("[data-slot=navigation-menu-item] > [data-slot=navigation-menu-link]", toolbarItem)
@@ -177,7 +186,7 @@ async function checkFields(page, heights, check) {
     await check(custom + " svg", { width: caret.width })
     if (size === "default") {
       await check(invite + " + button", { ...standard, borderRadius: "--ui-action-radius" })
-      await check(custom, standard)
+      await check(custom, { ...standard, paddingInline: "--ui-picker-gutter" })
     }
   }
 }

@@ -136,6 +136,13 @@ export const details: readonly Recipe[] = [
       "background-image": "linear-gradient(var(--accent), var(--accent))",
     },
   },
+  {
+    selector: ".ui-control-default",
+    declarations: {
+      "--ui-field-gutter": "$control.sizes.default.fieldPaddingInline",
+      "--ui-picker-gutter": "$control.sizes.default.fieldPaddingInline",
+    },
+  },
   ...controlSize("xs"),
   ...controlSize("sm"),
   ...controlSize("lg"),
@@ -188,7 +195,6 @@ export const details: readonly Recipe[] = [
     selector: '[data-slot="sidebar-menu-button"] > svg:first-child',
     declarations: {
       "margin-inline": "$sidebar.leadingIcon.marginInline",
-      "stroke-width": "$sidebar.leadingIcon.strokeWidth",
     },
   },
   {

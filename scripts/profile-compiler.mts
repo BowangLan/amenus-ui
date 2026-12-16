@@ -93,12 +93,9 @@ function componentRules(profile: ProfileConfig) {
     if (!declarations.length) continue
     conditions.forEach(([path]) => used.add(path))
     const selectors = typeof recipe.selector === "string" ? [recipe.selector] : [...recipe.selector]
-    // Neutral applies without an attribute, including explicit neutral roots.
-    // Exclude descendants of named profiles, even inside a neutral document.
     if (profile.id === "neutral") {
       const first = selectors.findIndex((selector) => !selector.startsWith("@"))
-      selectors[first] =
-        `:is(${selectors[first]!.replace(/^&\s+/, "")}):not([data-design-system]:not([data-design-system="neutral"]) *)`
+      selectors[first] = selectors[first]!.replace(/^&\s+/, "")
     }
     rules.push(
       selectors.reduceRight((body, selector) => `${selector} { ${body} }`, declarations.join(" ")),
@@ -112,10 +109,78 @@ function componentRules(profile: ProfileConfig) {
   }
   if (!rules.length) return ""
   const body = rules.join("\n")
-  return `@layer components {\n${profile.id === "neutral" ? body : `[data-design-system="${profile.id}"] {\n${body}\n}`}\n}\n`
+  const neutral = profile.id === "neutral"
+  const root = neutral
+    ? ':root:not([data-design-system]), [data-design-system="neutral"]'
+    : `[data-design-system="${profile.id}"]`
+  const content = neutral ? body : `:scope {\n${body}\n}`
+  return `@scope (${root}) to ([data-design-system]) {\n@layer components {\n${content}\n}\n}\n`
 }
 
-export function compileProfile(profile: ProfileConfig) {
+// A scheme applies up to the next explicit boundary. Unlike an ancestor
+// combinator, this works for any number of alternating light and dark scopes.
+const system = ':is(.system, [data-color-scheme="system"])'
+export const darkScope = `(.dark:not(.light)) to (.light, ${system})`
+export const systemScope = `(${system}:not(.light, .dark)) to (.light, .dark)`
+
+export const schemeSelectors = {
+  light: ".light",
+  dark: ".dark:not(.light)",
+  system: `${system}:not(.light, .dark)`,
+}
+
+// Class-only scheme changes below a provider need fresh aliases too. Rebind
+// just the affected dependency graph, preserving unrelated local overrides.
+function nestedSchemes(profile: ProfileConfig, defaults: TokenMap) {
+  const { id, tokens } = profile
+  if (!tokens.dark && !tokens.retinaDark) return ""
+  const owner =
+    id === "neutral"
+      ? ':root:not([data-design-system]), [data-design-system="neutral"]'
+      : `[data-design-system="${id}"]`
+  const light = { ...defaults, ...tokens.standard }
+  const dark = { ...light, ...tokens.dark }
+  const dense = { ...light, ...tokens.retina }
+  const denseDark = { ...dense, ...tokens.dark, ...tokens.retinaDark }
+  const keys = new Set(Object.keys({ ...tokens.dark, ...tokens.retinaDark }))
+  const variants = [light, dark, dense, denseDark]
+  const aliases = new Map<string, Set<string>>()
+  for (const variant of variants) {
+    for (const [name, value] of Object.entries(variant)) {
+      for (const [, dependency] of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!aliases.has(dependency!)) aliases.set(dependency!, new Set())
+        aliases.get(dependency!)!.add(name)
+      }
+    }
+  }
+  // Set iteration also visits each newly discovered alias.
+  for (const key of keys) {
+    for (const alias of aliases.get(key) ?? []) keys.add(alias)
+  }
+  const declarations = (values: TokenMap, previous?: TokenMap) =>
+    [...keys]
+      .flatMap((key) => {
+        const name = key as keyof TokenMap
+        if (previous && previous[name] === values[name]) return []
+        return [`  ${name}: ${values[name] ?? "initial"};`]
+      })
+      .join("\n")
+  const rules = (day: string, night: string) => {
+    const selectors = schemeSelectors
+    return (
+      (day ? `${selectors.light}, ${selectors.system} {\n${day}\n}\n` : "") +
+      (night
+        ? `${selectors.dark} {\n${night}\n}\n@media (prefers-color-scheme: dark) {\n${selectors.system} {\n${night}\n}\n}\n`
+        : "")
+    )
+  }
+  const base = rules(declarations(light), declarations(dark))
+  const retina = rules(declarations(dense, light), declarations(denseDark, dark))
+  const media = retina ? `@media (min-resolution: 2dppx) {\n${retina}}\n` : ""
+  return `@scope (${owner}) to ([data-design-system]) {\n@layer base {\n${base}${media}}\n}\n`
+}
+
+export function compileProfile(profile: ProfileConfig, defaults: TokenMap = {}) {
   const { id, tokens } = profile
   if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/.test(id)) throw new Error("Invalid profile ID")
   if (typeof profile.name !== "string" || !profile.name.trim())
@@ -126,11 +191,17 @@ export function compileProfile(profile: ProfileConfig) {
   for (const [mode] of entries(tokens, "tokens"))
     if (!modes.some((m) => m === mode)) throw new Error(`Unknown token mode ${mode}`)
   const neutral = id === "neutral"
-  const scope = neutral ? ":root" : `[data-design-system="${id}"]`
+  // Re-evaluate aliases (including transitive ones) against this provider's
+  // overrides, even for sparse profiles nested under a different provider.
+  const scope = neutral ? ":where(:root, [data-design-system])" : `[data-design-system="${id}"]`
   let css = "/* Generated from JSON by scripts/profile-compiler.mts. */\n"
   if (neutral)
-    css +=
-      "@layer base { :root { color-scheme: light; } .dark { color-scheme: dark; } .light { color-scheme: light; } }\n"
+    css += `@layer base {
+  :root { color-scheme: light; }
+  ${system}:not(.light, .dark) { color-scheme: light dark; }
+  .dark { color-scheme: dark; }
+  .light { color-scheme: light; }
+}\n`
   for (const mode of modes) {
     if (tokens[mode] === undefined) continue
     const declarations = entries(tokens[mode], mode).map(([key, value]) => {
@@ -141,8 +212,15 @@ export function compileProfile(profile: ProfileConfig) {
     })
     if (!declarations.length) continue
     const dark = mode === "dark" || mode === "retinaDark"
-    const layer = `@layer base {\n${scope}${dark ? ".dark" : ""} {\n${declarations.join("\n")}\n}\n}\n`
+    // A bare selector in @scope only targets descendants. Include a provider
+    // on the scheme boundary itself without increasing selector specificity.
+    const selector = dark ? `:where(:scope)${scope}, ${scope}` : scope
+    const rule = `${selector} {\n${declarations.join("\n")}\n}\n`
+    const content = dark
+      ? `@scope ${darkScope} {\n${rule}}\n@media (prefers-color-scheme: dark) {\n@scope ${systemScope} {\n${rule}}\n}\n`
+      : rule
+    const layer = `@layer base {\n${content}}\n`
     css += mode.startsWith("retina") ? `@media (min-resolution: 2dppx) {\n${layer}}\n` : layer
   }
-  return css + componentRules(profile)
+  return css + nestedSchemes(profile, defaults) + componentRules(profile)
 }

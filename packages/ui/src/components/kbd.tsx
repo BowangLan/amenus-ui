@@ -5,7 +5,7 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-(--ui-key) w-fit min-w-(--ui-key) items-center justify-center gap-1 rounded-sm border border-input bg-accent px-1 font-sans text-[11px] font-normal text-muted-foreground select-none in-data-[slot=tooltip-content]:text-foreground [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex h-(--ui-key) w-fit min-w-(--ui-key) items-center justify-center gap-1 rounded-sm border-(length:--ui-content-border-width) border-input bg-accent px-1 font-sans text-micro font-normal text-muted-foreground select-none in-data-[slot=tooltip-content]:text-foreground [&_svg:not([class*='size-'])]:size-3",
         className,
       )}
       {...props}
@@ -13,7 +13,7 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   )
 }
 
-function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
+function KbdGroup({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       data-slot="kbd-group"

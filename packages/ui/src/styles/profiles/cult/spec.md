@@ -44,3 +44,7 @@ The docs rail card anchors compact spacing. In Savings goal, check 16px card and
 ## Field fill
 
 As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.
+
+## Additional Amenus adaptations
+
+The optional Geist stylesheet provides a local Arial or Liberation Sans fallback at 107% size. In Linux Chromium at 14px/20px and weight 500, “Invite members” measured 102px with Geist, 110px with system UI and 102px with the fallback. Baselines matched at 15px. Check Team access with web fonts blocked. The adjustment targets compact Latin labels, and other platforms remain unmeasured.

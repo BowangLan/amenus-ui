@@ -11,7 +11,7 @@ function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1"
+        className="size-full rounded-[inherit] outline-none focus-visible:outline-(length:--ui-focus-width) focus-visible:outline-ring focus-visible:-outline-offset-(--ui-focus-width)"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>

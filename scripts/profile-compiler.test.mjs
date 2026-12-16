@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import { compileProfile } from "./profile-compiler.mts"
+import { compileProfile, darkScope, systemScope } from "./profile-compiler.mts"
 import { fieldsFile, fieldTypes } from "./profile-types.mjs"
 
 const sample = { id: "sample", name: "Sample", tokens: { standard: { "--ui-icon": "1rem" } } }
@@ -21,11 +21,19 @@ test("each density and scheme is scoped independently", () => {
     },
   })
   assert.match(css, /\[data-design-system="sample"\] \{\s*--surface: light-dark\(white, black\)/)
-  assert.match(css, /\]\.dark \{\s*--edge: var\(--surface\)/)
-  const sections = css.split("@media (min-resolution: 2dppx)")
+  assert.ok(css.includes(`@scope ${darkScope}`))
+  assert.ok(css.includes(`@scope ${systemScope}`))
+  assert.match(
+    css,
+    /:where\(:scope\)\[data-design-system="sample"\], \[data-design-system="sample"\] \{\s*--edge: var\(--surface\)/,
+  )
+  const sections = css
+    .split('@scope ([data-design-system="sample"])')[0]
+    .split("@media (min-resolution: 2dppx)")
   assert.equal(sections.length, 3)
   assert.match(sections[1], /\] \{\s*--edge: 0.5px/)
-  assert.match(sections[2], /\]\.dark \{\s*--edge: 1px/)
+  assert.ok(sections[2].includes(`@scope ${darkScope}`))
+  assert.match(sections[2], /\] \{\s*--edge: 1px/)
   assert.doesNotMatch(css, /@layer components/)
 })
 
@@ -44,14 +52,20 @@ test("component presets compose across arbitrary profile IDs without global effe
     actionMenu: { strokeWidth: "2px", strokeColor: "black", submenu: { alignment: "firstRow" } },
   }
   const css = compileProfile({ ...sample, components })
-  assert.match(css, /@layer components \{\s*\[data-design-system="sample"\]/)
+  assert.match(css, /@scope \(\[data-design-system="sample"\]\) to \(\[data-design-system\]\)/)
+  assert.match(css, /@layer components \{\s*:scope/)
   assert.match(css, /native-select-wrapper.*::after.*inset: 2px/)
   assert.match(css, /linear-gradient\(var\(--accent\), var\(--accent\)\)/)
   assert.match(css, /--control-icon: 11px/)
   assert.match(css, /top: calc\(-1 \* \(var\(--ui-menu-gutter\) \+ 2px\)\)/)
   assert.doesNotMatch(css, /--ui-control-gap|\$|undefined/)
   const neutral = compileProfile({ ...sample, id: "neutral", components })
-  assert.match(neutral, /:not\(\[data-design-system\]:not\(\[data-design-system="neutral"\]\) \*\)/)
+  assert.ok(
+    neutral.includes(
+      '@scope (:root:not([data-design-system]), [data-design-system="neutral"]) to ([data-design-system])',
+    ),
+  )
+  assert.match(neutral, /:where\(:root, \[data-design-system\]\)/)
 })
 
 test("invalid fields, incomplete presets and raw CSS fail at compilation", () => {
@@ -70,4 +84,27 @@ test("invalid fields, incomplete presets and raw CSS fail at compilation", () =>
     { components: { ".ui-button": { width: "1px" } } },
   ])
     assert.throws(() => compileProfile({ ...sample, ...patch }))
+})
+
+test("scoped controls expose one icon stroke, inset and outer field recipe", () => {
+  const css = compileProfile({
+    ...sample,
+    components: {
+      field: { frame: "outer", strokeWidth: "1px", focusHalo: "0 0 0 4px var(--ring)" },
+      controlFrame: { iconInset: { xs: "4px", sm: "6px", default: "8px", lg: "10px" } },
+      actionMenu: { item: { checkStrokeWidth: "2.25" } },
+      sidebar: { leadingIcon: { strokeWidth: "1.75" } },
+      switch: { thumbTransition: "150ms ease-out" },
+    },
+  })
+  assert.match(css, /0 0 0 1px var\(--ui-field-focus\), 0 0 0 4px var\(--ring\)/)
+  assert.match(css, /--ui-icon-stroke: 1.75/)
+  assert.match(css, /--ui-icon-stroke: 2.25/)
+  assert.match(css, /transition: translate 150ms ease-out/)
+  assert.equal((css.match(/padding-inline-(?:start|end):/g) ?? []).length, 8)
+  assert.throws(
+    () =>
+      compileProfile({ ...sample, components: { field: { frame: "outer", strokeWidth: "1px" } } }),
+    /focusHalo/,
+  )
 })

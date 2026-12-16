@@ -15,8 +15,8 @@ Components, blocks, and docs use [Hugeicons Free](https://hugeicons.com/) Stroke
 
 ## Existing starter
 
-- [ ] Amenus Core (`amenus-core`) — **In progress**. Listed in `registry.json` → `items[].name` as `amenus-core`. Distributes `packages/ui/src/lib/utils.ts`, `packages/ui/src/lib/foundation.ts`, the neutral `base.generated.css` contract compiled from `neutral.json`, `core.css`, `recipes.css`, `globals.css`, `profiles.generated.css`, and profile stylesheets compiled from each `profile.json`. The field fill mixes 30% `--input` with 70% transparent in every profile. All control text uses `leading-normal` across profiles, including nested labels and badge text. The shared compact row recipe uses `--ui-menu-row` and a coarse-pointer minimum for items, labels, trace steps and accordion triggers. The [layout spacing scale](design-systems.md#layout-spacing) adapts the [shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) Nova and Maia approach to profile roles. Shared layouts, forms, overlays, rows, conversation components and blocks consume the scale. Clean consumer install verification pending.
-- [x] Status Badge (`status-badge`) is previewed in the docs and listed in `registry.json` → `items[].name` as `status-badge` (with `registryDependencies: ["amenus-core"]`). Uses `cn` and semantic `--muted`, `--success`, and `--warning` tokens across all profiles. It uses compact padding inside table cells. Its install was verified in a clean consumer prior to the `amenus-core` dependency update.
+- [ ] Amenus Core (`amenus-core`) — **In progress**. Listed in `registry.json` → `items[].name` as `amenus-core`. Distributes `packages/ui/src/lib/utils.ts`, `packages/ui/src/lib/foundation.ts`, the neutral `base.generated.css` contract compiled from `neutral.json`, `core.css`, `recipes.css`, `globals.css`, `profiles.generated.css`, and profile stylesheets compiled from each `profile.json`. The default field fill mixes 30% `--input` with 70% transparent. Profiles can opt into opaque fields. Nested schemes, scoped recipes, semantic intent ramps and easing roles now share contract checks. All control text uses `leading-normal` across profiles, including nested labels and badge text. The shared compact row recipe uses `--ui-menu-row` and a coarse-pointer minimum for items, labels, trace steps and accordion triggers. The [layout spacing scale](design-systems.md#layout-spacing) adapts the [shadcn Create](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create) Nova and Maia approach to profile roles. Shared layouts, forms, overlays, rows, conversation components and blocks consume the scale. Clean consumer install verification pending.
+- [x] Status Badge (`status-badge`) is previewed in the docs and listed in `registry.json` → `items[].name` as `status-badge` (with `registryDependencies: ["amenus-core"]`). Uses `cn` and semantic `--muted`, `--success`, and `--warning` tokens across all profiles. It uses compact padding inside table cells. Its install was verified in a clean consumer prior to the `amenus-core` dependency update. Success and warning share intent tints with other controls.
 
 ## shadcn baseline
 
@@ -26,6 +26,7 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 
 Each draft links to its own specification, including the original sources, design decisions, measurements and remaining gaps. The catalog and System map use the profile packages in `packages/ui/src/styles/profiles/<id>/`. The registry build includes their styles in `amenus-core`. Profiles have no separate registry items. See the [design system guide](design-systems.md), [specification guide](profile-spec.md) and [cloning workflow](profile-cloning.md).
 
+- [ ] [Vercel](../packages/ui/src/styles/profiles/vercel/spec.md) — **In progress**. Adapted from public Geist buttons, fields and menu triggers. Authenticated dashboard surfaces remain unverified.
 - [ ] [Linear](../packages/ui/src/styles/profiles/linear/spec.md) — **In progress**. [Source archives](../packages/ui/src/styles/profiles/linear/spec.md#sources-and-scope).
 - [ ] [ChatGPT](../packages/ui/src/styles/profiles/chatgpt/spec.md) — **In progress**. [Source archive and screenshot](../packages/ui/src/styles/profiles/chatgpt/spec.md#sources-and-scope).
 - [ ] [Cursor](../packages/ui/src/styles/profiles/cursor/spec.md) — **In progress**. [Desktop chat screenshot](../packages/ui/src/styles/profiles/cursor/spec.md#sources-and-scope).
@@ -38,88 +39,88 @@ Each draft links to its own specification, including the original sources, desig
 
 ### Foundations
 
-- [ ] `avatar` — **In progress** (imported from shadcn `base-nova`). Sizes and fallback initials follow the profile scale. Added indexed fallback colors, presence, and profile controls. Large online indicators scale with the avatar.
+- [ ] `avatar` — **In progress** (imported from shadcn `base-nova`). Sizes and fallback initials follow the profile scale. Added indexed fallback colors, presence, and profile controls. Large online indicators scale with the avatar. Indexed initials use dedicated tints and wrap negative indices.
 - [ ] `badge` — **In progress** (imported from shadcn `base-nova`). Verified height, spacing, and corners. Counts use tabular figures.
-- [ ] `button` — **In progress** (imported from shadcn `base-nova`, with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. Soft danger buttons, including `destructive`, use a tinted fill without a visible border or shadow. Neutral labeled buttons use 6px horizontal padding, a 4px gap, 12px text and 12px icons at `xs` (20px high), and 8px padding, a 5px gap, 13px text and 14px icons at `sm` (24px high). The preview shows text, icon with text, and icon-only buttons for every variant and control size, plus the small outline “Copy palette” example from Palette browser. It compares both `Button.radiusRole` choices with identical height, inset, and emphasis. PickerButton uses the entry field surface for popover-backed values. Added inline actions and swatches with contrast derived from the hex color.
+- [ ] `button` — **In progress** (imported from shadcn `base-nova`, with shared size, emphasis, intent, and icon-only variants). Commands use `--ui-action-radius`. Soft danger buttons, including `destructive`, use a tinted fill without a visible border or shadow. Neutral labeled buttons use 6px horizontal padding, a 4px gap, 12px text and 12px icons at `xs` (20px high), and 8px padding, a 5px gap, 13px text and 14px icons at `sm` (24px high). The preview shows text, icon with text, and icon-only buttons for every variant and control size, plus the small outline “Copy palette” example from Palette browser. It compares both `Button.radiusRole` choices with identical height, inset, and emphasis. PickerButton uses the entry field surface for popover-backed values. Added inline actions and swatches with contrast derived from the hex color. Disabled surfaces and inline focus widths follow shared roles. Explicit inline icon markers use size-specific insets. Loading remains a separate API task.
 - [ ] `button-group` — **In progress** (imported from shadcn `base-nova`, with single dividers for horizontal and vertical groups and mirrored corners in RTL). The export preview checks `--ui-button-group-radius`, padding, and shared edges in both writing directions.
 - [ ] `direction` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `kbd` — **In progress** (imported from shadcn `base-nova`). Keyboard hints hide on coarse pointers.
-- [ ] `separator` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `kbd` — **In progress** (imported from shadcn `base-nova`). Keyboard hints hide on coarse pointers. Shortcut text uses the micro type role.
+- [ ] `separator` — **In progress** (imported from shadcn `base-nova`). Both axes follow content stroke color and width.
 - [ ] `toggle` — **In progress** (imported from shadcn `base-nova`). Default and outline toggles use `--ui-toggle-radius` with the standard control insets. Pressed outline toggles draw a single stroke. Favorite and star variants own pressed colors and icon fills.
 - [ ] `toggle-group` — **In progress** (imported from shadcn `base-nova`). The joined time range preview uses the same logical edges as ButtonGroup and preserves the default label padding.
 
 ### Forms and inputs
 
-- [ ] `checkbox` — **In progress** (imported from shadcn `base-nova`).
-- [ ] `combobox` — **In progress** (imported from shadcn `base-nova`). The preview includes inline search and search in a popup. Verified the picker radius on the value trigger and the field radius on both inline and focused popup search.
-- [ ] `field` — **In progress** (imported from shadcn `base-nova`). Fields can shrink in narrow form grids. Field groups use section spacing and labels use the inline gap. Field content and labels use `leading-normal`.
+- [ ] `checkbox` — **In progress** (imported from shadcn `base-nova`). Mixed selection shows a minus on the selected surface. Coarse pointers get extra hit space.
+- [ ] `combobox` — **In progress** (imported from shadcn `base-nova`). The preview includes inline search and search in a popup. Verified the picker radius on the value trigger and the field radius on both inline and focused popup search. Scoped search popups use the field fill and chips keep invalid focus visible.
+- [ ] `field` — **In progress** (imported from shadcn `base-nova`). Fields can shrink in narrow form grids. Field groups use section spacing and labels use the inline gap. Field content and labels use `leading-normal`. Checked rows use the same semantic colors across schemes.
 - [ ] `form` (not emitted as a file by shadcn `base-nova --all`)
-- [ ] `input` — **In progress** (imported from shadcn `base-nova`, with paired field and action sizes). The preview compares all four sizes with grouped fields and both pickers. Verified standalone and grouped inputs against both pickers at 1× and 2×.
-- [ ] `input-group` — **In progress** (imported from shadcn `base-nova`, with composer variant). Inline add-ons share the field inset and leave the text gap to the group. The outer frame matches the adjacent picker corners at each size, including when the input has focus. Numeric inputs use tabular figures and the composer handles leading input spacing.
-- [ ] `input-otp` — **In progress** (imported from shadcn `base-nova`). The expanded layout distributes digits across the available width.
-- [ ] `label` — **In progress** (imported from shadcn `base-nova`). Added compact rows, bordered choices and field headings. Row and heading icons follow `--ui-item-icon`. Label variants use `leading-normal`.
-- [ ] `native-select` — **In progress** (imported from shadcn `base-nova`, with shared toolbar sizing). The trigger and wrapper stroke use `--ui-picker-radius`. Native padding reserves room for the caret. The wrapper paints the same edge and low shadow as the custom picker.
-- [ ] `radio-group` — **In progress** (imported from shadcn `base-nova`). Profile spacing and selection marks are checked separately.
-- [ ] `select` — **In progress** (imported from shadcn `base-nova`). The default trigger uses `--ui-picker-radius` with standard sizing and insets. The preview compares all four `SelectTrigger.size` values on Dots, Plain, and Muted surfaces and shows a settings card. Select and standalone Combobox triggers share the picker layout.
-- [ ] `slider` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `switch` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `textarea` — **In progress** (imported from shadcn `base-nova`). Uses the field outline, radius, and text rhythm while retaining multiline sizing. The editor variant grows with content from the standard field minimum, with compact padding and vertical resizing.
+- [ ] `input` — **In progress** (imported from shadcn `base-nova`, with paired field and action sizes). The preview compares all four sizes with grouped fields and both pickers. Verified standalone and grouped inputs against both pickers at 1× and 2×. Numeric entry uses tabular figures. Editable touch fields have a zoom-safe minimum.
+- [ ] `input-group` — **In progress** (imported from shadcn `base-nova`, with composer variant). Inline add-ons share the field inset and leave the text gap to the group. The outer frame matches the adjacent picker corners at each size, including when the input has focus. Numeric inputs use tabular figures and the composer handles leading input spacing. The group owns the disabled frame and keeps invalid focus visible.
+- [ ] `input-otp` — **In progress** (imported from shadcn `base-nova`). The expanded layout distributes digits across the available width. Slots share field fill and focus, with a steady caret under reduced motion.
+- [ ] `label` — **In progress** (imported from shadcn `base-nova`). Added compact rows, bordered choices and field headings. Row and heading icons follow `--ui-item-icon`. Label variants use `leading-normal`. Headings share the section type role.
+- [ ] `native-select` — **In progress** (imported from shadcn `base-nova`, with shared toolbar sizing). The trigger and wrapper stroke use `--ui-picker-radius`. Native padding reserves room for the caret. The wrapper paints the same edge and low shadow as the custom picker. The field owns disabled styling and selection colors.
+- [ ] `radio-group` — **In progress** (imported from shadcn `base-nova`). Profile spacing and selection marks are checked separately. Selection transitions respect reduced motion and hit areas adapt to pointer type.
+- [ ] `select` — **In progress** (imported from shadcn `base-nova`). The default trigger uses `--ui-picker-radius` with standard sizing and insets. The preview compares all four `SelectTrigger.size` values on Dots, Plain, and Muted surfaces and shows a settings card. Select and standalone Combobox triggers share the picker layout. Scoped lists contain scrolling and fit available width.
+- [ ] `slider` — **In progress** (imported from shadcn `base-nova`). Scalar values render one named thumb. Only the dragged thumb scales.
+- [ ] `switch` — **In progress** (imported from shadcn `base-nova`). Thumb travel follows logical direction and respects reduced motion.
+- [ ] `textarea` — **In progress** (imported from shadcn `base-nova`). Uses the field outline, radius, and text rhythm while retaining multiline sizing. The editor variant grows with content from the standard field minimum, with compact padding and vertical resizing. The shared field recipe owns disabled colors.
 
 ### Feedback and status
 
-- [ ] `alert` — **In progress** (imported from shadcn `base-nova`). Descriptions wrap long user input.
-- [ ] `empty` — **In progress** (imported from shadcn `base-nova`). Added compact panel empty states.
+- [ ] `alert` — **In progress** (imported from shadcn `base-nova`). Descriptions wrap long user input. Short titles balance across lines and links share underline spacing.
+- [ ] `empty` — **In progress** (imported from shadcn `base-nova`). Added compact panel empty states. Compact titles and descriptions share text roles and link spacing.
 - [ ] `progress` — **In progress** (imported from shadcn `base-nova`). Optional success feedback on completion respects reduced motion.
 - [ ] `skeleton` — **In progress** (imported from shadcn `base-nova`). Added a value placeholder and reduced motion support.
 - [ ] `sonner` (not included in shadcn `base-nova --all`)
 - [ ] `spinner` — **In progress** (imported from shadcn `base-nova`). Respects reduced motion.
-- [ ] `toast` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `toast` — **In progress** (imported from shadcn `base-nova`). Scoped notifications use semantic icons and preserve stack positioning under reduced motion.
 
 ### Layout and data display
 
-- [ ] `accordion` — **In progress** (imported from shadcn `base-nova`). Compact questions follow shared row sizing and allow wrapping.
+- [ ] `accordion` — **In progress** (imported from shadcn `base-nova`). Compact questions follow shared row sizing and allow wrapping. The panel animates its own measured height and respects reduced motion.
 - [ ] `aspect-ratio` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `calendar` — **In progress** (imported from shadcn `base-nova`). Month navigation uses square icon buttons with `--ui-navigation-radius`. Day cells keep their range styling. Day buttons use `leading-normal`.
-- [ ] `card` — **In progress** (imported from shadcn `base-nova`). Default card headings scale with `--ui-text`, and the header reserves a separate column for actions when space is tight. Added list, centered and flush layouts, toolbar, metadata, status, metrics and result slots. Default and small cards share their profile inset across sections and nested slots.
+- [ ] `calendar` — **In progress** (imported from shadcn `base-nova`). Month navigation uses square icon buttons with `--ui-navigation-radius`. Day cells keep their range styling. Day buttons use `leading-normal`. Date ranges use logical edges, tabular figures and one focus indicator.
+- [ ] `card` — **In progress** (imported from shadcn `base-nova`). Default card headings scale with `--ui-text`, and the header reserves a separate column for actions when space is tight. Added list, centered and flush layouts, toolbar, metadata, status, metrics and result slots. Default and small cards share their profile inset across sections and nested slots. Section titles, metrics and divider widths follow shared roles.
 - [ ] `carousel` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `chart` — **In progress** (imported from shadcn `base-nova`). The container owns its keyboard focus ring.
+- [ ] `chart` — **In progress** (imported from shadcn `base-nova`). The container owns its keyboard focus ring. Axis labels use tabular figures.
 - [ ] `collapsible` — **In progress** (imported from shadcn `base-nova`). Added a section heading and a shared disclosure chevron.
-- [ ] `item` — **In progress** (imported from shadcn `base-nova`, with profile-specific row highlights for links, buttons, and rows with controls). Added compact and flush densities, task labels, selectable actions, and timeline entries. Titles and descriptions use `leading-normal`.
-- [ ] `resizable` — **In progress** (imported from shadcn `base-nova`). Panels support sidebar surfaces and handles highlight on focus.
-- [ ] `scroll-area` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `table` — **In progress** (imported from shadcn `base-nova`, shares the Item highlight for hovered and expanded rows). Added flush tables, row headers, value labels and secondary descriptions.
+- [ ] `item` — **In progress** (imported from shadcn `base-nova`, with profile-specific row highlights for links, buttons, and rows with controls). Added compact and flush densities, task labels, selectable actions, and timeline entries. Titles and descriptions use `leading-normal`. Action icons share semantic intent colors.
+- [ ] `resizable` — **In progress** (imported from shadcn `base-nova`). Panels support sidebar surfaces and handles highlight on focus. The centered divider has a separate 8px hit lane.
+- [ ] `scroll-area` — **In progress** (imported from shadcn `base-nova`). Keyboard focus uses one inset outline.
+- [ ] `table` — **In progress** (imported from shadcn `base-nova`, shares the Item highlight for hovered and expanded rows). Added flush tables, row headers, value labels and secondary descriptions. Cell dividers follow content stroke roles and horizontal scrolling stays local.
 
 ### Navigation
 
 - [ ] `breadcrumb` — **In progress** (imported from shadcn `base-nova`)
 - [ ] `menubar` — **In progress** (imported from shadcn `base-nova`, with triggers sized by the toolbar). Popups share the action menu layout. Menubar choices reserve a leading indicator column. Top-level triggers use `--ui-navigation-radius` and the shared control spacing. Small triggers size their icons. Icon-only triggers use `--ui-control-radius` and center the icon in a square matching the control height.
-- [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`, with equal-height top-level links and triggers). The top row shares the control height and uses `--ui-navigation-radius`. Popup links retain content-based height.
+- [ ] `navigation-menu` — **In progress** (imported from shadcn `base-nova`, with equal-height top-level links and triggers). The top row shares the control height and uses `--ui-navigation-radius`. Popup links retain content-based height. Scoped viewport transitions follow Base UI states and reduced motion.
 - [ ] `pagination` — **In progress** (imported from shadcn `base-nova`). Previous and Next use the default action insets and become square icon buttons on narrow screens. The ellipsis shares the icon size and row height.
-- [ ] `sidebar` — **In progress** (imported from shadcn `base-nova`). Verified `--ui-sidebar-row` and `--ui-sidebar-gap` against consecutive reference links. Hover and selection use separate sidebar roles. The global sidebar shortcut yields to editors that handle the same keystroke. Added a title and compact nested menus.
-- [ ] `tabs` — **In progress** (imported from shadcn `base-nova`, with toolbar sizing and an issue views preview using sample data and the shared interactive row). Default tabs use `--ui-tab-radius` and standard button sizing. Preview section headers use the profile section height. Added a bordered strip for line tabs.
+- [ ] `sidebar` — **In progress** (imported from shadcn `base-nova`). Verified `--ui-sidebar-row` and `--ui-sidebar-gap` against consecutive reference links. Hover and selection use separate sidebar roles. The global sidebar shortcut yields to editors that handle the same keystroke. Added a title and compact nested menus. Collapse timing is shared and labels collapse by one sidebar row.
+- [ ] `tabs` — **In progress** (imported from shadcn `base-nova`, with toolbar sizing and an issue views preview using sample data and the shared interactive row). Default tabs use `--ui-tab-radius` and standard button sizing. Preview section headers use the profile section height. Added a bordered strip for line tabs. Orientation reaches keyboard navigation. Line tabs use a measured indicator on both axes.
 
 ### Overlays and menus
 
-- [ ] `alert-dialog` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `command` — **In progress** (imported from shadcn `base-nova`). Search uses the shared field height and results follow menu sizing. Inline search supports multi-line results with an icon and description. Result labels and descriptions use `leading-normal` with 2px vertical padding to fit four rows in City picker.
-- [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`). Rows, selection marks, dividers, and submenus use the action menu layout.
-- [ ] `dialog` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `drawer` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`). The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×. The trigger uses `--ui-popup-trigger-radius` independently of the popup panel.
-- [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `popover` — **In progress** (imported from shadcn `base-nova`). The opening button follows `--ui-popup-trigger-radius`. Flush content fits embedded pickers.
-- [ ] `sheet` — **In progress** (imported from shadcn `base-nova`). Added a padded body for reports.
-- [ ] `tooltip` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `alert-dialog` — **In progress** (imported from shadcn `base-nova`). The scoped popup scrolls within the viewport and shares the title and divider roles.
+- [ ] `command` — **In progress** (imported from shadcn `base-nova`). Search uses the shared field height and results follow menu sizing. Inline search supports multi-line results with an icon and description. Result labels and descriptions use `leading-normal` with 2px vertical padding to fit four rows in City picker. The palette constrains its list to the viewport and uses menu padding.
+- [ ] `context-menu` — **In progress** (imported from shadcn `base-nova`). Rows, selection marks, dividers, and submenus use the action menu layout. Submenus share the scoped overlay layer and contain vertical scrolling.
+- [ ] `dialog` — **In progress** (imported from shadcn `base-nova`). Scoped dialogs scroll within short viewports and reserve logical close-button space.
+- [ ] `drawer` — **In progress** (imported from shadcn `base-nova`). Scoped drawers retain swipe positioning under reduced motion.
+- [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`). The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×. The trigger uses `--ui-popup-trigger-radius` independently of the popup panel. The portal wrapper owns scope and scroll containment.
+- [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`). Scoped previews respect the available width.
+- [ ] `popover` — **In progress** (imported from shadcn `base-nova`). The opening button follows `--ui-popup-trigger-radius`. Flush content fits embedded pickers. Scoped content fits available width and balances short titles.
+- [ ] `sheet` — **In progress** (imported from shadcn `base-nova`). Added a padded body for reports. Scoped sheets slide from the edge and constrain scrolling on short screens.
+- [ ] `tooltip` — **In progress** (imported from shadcn `base-nova`). Scoped tooltips warm up after 350ms and skip transitions for instant siblings.
 
 ### AI and conversation
 
 - [ ] `attachment` — **In progress** (imported from shadcn `base-nova`). Document media and grouped message corners use shared styling.
-- [ ] `bubble` — **In progress** (imported from shadcn `base-nova`, with incoming and outgoing variants). Long unbroken messages wrap within the bubble.
-- [ ] `code-block` — **In progress** (imported from shadcn `base-nova`)
+- [ ] `bubble` — **In progress** (imported from shadcn `base-nova`, with incoming and outgoing variants). Long unbroken messages wrap within the bubble. Tinted and destructive messages follow local semantic colors.
+- [ ] `code-block` — **In progress** (imported from shadcn `base-nova`). Diff additions use success ink and a plus marker. Syntax follows the local scheme.
 - [ ] `marker` — **In progress** (imported from shadcn `base-nova`). Separator markers use caption text.
 - [ ] `message` — **In progress** (imported from shadcn `base-nova`, with interactive local conversation preview). The composer and message actions retain their own typography and icon sizes. Grouped content joins consecutive bubbles and attachments on the sender’s side.
 - [ ] `message-scroller` — **In progress** (imported from shadcn `base-nova`)
-- [ ] `questionnaire` — **In progress** (imported from shadcn `base-nova`). Profiles share field and choice roles with a larger mobile touch target. Illustrated choices own their icon, selection and indicator styles. Choice labels and shortcuts use `leading-normal`.
+- [ ] `questionnaire` — **In progress** (imported from shadcn `base-nova`). Profiles share field and choice roles with a larger mobile touch target. Illustrated choices own their icon, selection and indicator styles. Choice labels and shortcuts use `leading-normal`. Shortcuts use the micro role and text input uses the shared invalid state.
 - [ ] `trace` — **In progress** (imported from shadcn `base-nova`). The steps variant aligns duration labels and shares compact sizing across build states.
 
 ### Blocks

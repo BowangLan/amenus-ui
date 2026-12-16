@@ -22,6 +22,8 @@ Run `pnpm check:profiles` for the neutral contract and installed profiles, or `p
 
 Use `pnpm verify <item> --affected --profile <id>` to check the profile in context. The default `pnpm test:systems` suite exercises the neutral catalog and blocks. Use `pnpm compare:profile <id> --source <file>` for an independent [archive comparison](profile-cloning.md#verify-a-match) where mappings exist. Neither command interprets the prose in the specification.
 
+Use `pnpm check:profiles --profile <id> --contrast` for the composited sRGB pairs, ratio floors and signed APCA Lc values. The contrast report includes rendered intent recipes at rest, on hover and on press. A 4.5:1 target applies to normal text. Lower regression floors for secondary text, tints, placeholders and some brand colors preserve reference choices. Record exceptions and review small text in each profile’s own spec. Lc is advisory and depends on type size, weight and polarity.
+
 ## Write an individual spec
 
 Start with the design goal and the surfaces that best express it. Use the following sections as a checklist. Group related decisions around the tasks a reviewer can perform.

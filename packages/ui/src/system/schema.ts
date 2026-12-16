@@ -47,7 +47,36 @@ const literal: Rule = {
 }
 const link = ref("Ref")
 const text = ref("Literal")
-const scalar = either(text, link)
+// Constrain literals before resolving links, including links through private defs.
+// The browser contract checks property-specific grammar (e.g. allowable units).
+const pattern = (source: string): Rule => ({ type: "string", pattern: "^(?:" + source + ")$" })
+const decimal = String.raw`(?:\d*\.)?\d+`
+const signed = "[+-]?" + decimal
+const length =
+  signed + "(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0"
+const sizeLiteral = pattern(length + "|auto|none|min-content|max-content|fit-content")
+// CSS named/system colors are keywords. Arbitrary words (e.g. a cursor or
+// shadow keyword pulled through a reference) are not interchangeable.
+const colorKeywords =
+  "transparent currentColor aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen AccentColor AccentColorText ActiveText ButtonBorder ButtonFace ButtonText Canvas CanvasText Field FieldText GrayText Highlight HighlightText LinkText Mark MarkText SelectedItem SelectedItemText VisitedText".split(
+    " ",
+  )
+const colorLiteral = either(
+  choice(...colorKeywords),
+  pattern(
+    String.raw`#[\da-fA-F]{3}(?:[\da-fA-F]|[\da-fA-F]{3}|[\da-fA-F]{5})?|(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\([\w.,+%/ -]+\)`,
+  ),
+)
+const unitX = String.raw`(?:0(?:\.\d+)?|\.\d+|1(?:\.0+)?)`
+const bezier = [unitX, signed, unitX, signed].join(String.raw`\s*,\s*`)
+const easing = adaptive(
+  either(
+    pattern(
+      String.raw`linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\(\s*${bezier}\s*\)|steps\(\s*[1-9]\d*(?:\s*,\s*(?:start|end|jump-(?:start|end|none|both)))?\s*\)`,
+    ),
+    link,
+  ),
+)
 const numeric: Rule = { type: "number" }
 const weight: Rule = { ...numeric, minimum: 0, maximum: 1 }
 const dim = ref("DimensionValue")
@@ -55,7 +84,7 @@ const color = ref("ColorValue")
 const shadow = ref("ShadowValue")
 const numberValue = ref("NumberValue")
 const duration = ref("DurationValue")
-const stringValue = ref("StringValue")
+const insets = adaptive(either(pattern(`(?:${length})(?: +(?:${length})){0,3}`), link))
 const font = ref("FontSpec")
 const stack = ref("FontStack")
 const clip = choice("border-box", "padding-box")
@@ -71,9 +100,9 @@ const definitions: Record<string, Rule> = {
     object({ mix: tuple(color, color, weight) }),
     object({ alpha: tuple(color, weight) }),
   ),
-  ColorScalar: either(text, link, ref("ColorExpr")),
+  ColorScalar: either(colorLiteral, link, ref("ColorExpr")),
   ColorValue: adaptive(ref("ColorScalar")),
-  CalcOperand: either(text, numeric, link, ref("CalcExpr")),
+  CalcOperand: either(pattern(length + "|" + signed), numeric, link, ref("CalcExpr")),
   CalcExpr: object({
     calc: object({
       op: choice("+", "-", "*", "/"),
@@ -81,12 +110,13 @@ const definitions: Record<string, Rule> = {
       right: ref("CalcOperand"),
     }),
   }),
-  DimensionScalar: either(text, link, ref("CalcExpr")),
+  DimensionScalar: either(sizeLiteral, link, ref("CalcExpr")),
   DimensionValue: adaptive(ref("DimensionScalar")),
-  NumberScalar: either(text, link, numeric),
+  NumberScalar: either(pattern(signed), link, numeric),
   NumberValue: adaptive(ref("NumberScalar")),
-  DurationValue: adaptive(scalar),
-  StringValue: adaptive(scalar),
+  DurationValue: adaptive(either(pattern(decimal + "m?s"), link)),
+  EasingValue: easing,
+  InsetValue: insets,
   ShadowLayer: object(
     {
       ...fields("x y blur spread", ref("DimensionScalar")),
@@ -101,27 +131,25 @@ const definitions: Record<string, Rule> = {
   FontSpec: object({
     weight: ref("NumberScalar"),
     size: ref("DimensionScalar"),
-    lineHeight: ref("NumberScalar"),
+    lineHeight: either(choice("normal"), pattern(length + "|" + decimal), numeric, link),
     family: stack,
   }),
   IntentDefinition: object(colors("solid ink onSolid hover pressed tint highlight border")),
   ButtonSizeMetrics: object(dimensions("gutter gap fontSize radius labeledIconSize")),
   FieldSizeMetrics: object(dimensions("radius gutter gap textSize iconSize")),
   ButtonConfig: object({
-    ...dimensions(
-      "defaultBorderWidth borderWidth nonOutlineBorderWidth labeledNonDefaultIconOffset",
-    ),
+    ...dimensions("defaultBorderWidth borderWidth nonOutlineBorderWidth"),
     filledBackgroundClip: clip,
-    softDangerBackgroundClip: clip,
-    ...fields("solidShadow solidAccentShadow softShadow softDangerShadow", shadow),
-    ...colors("softDangerBorderColor ghostHoverInkFallback"),
+    softDanger: object({ borderColor: color, shadow, backgroundClip: clip }),
+    ...fields("solidShadow solidAccentShadow softShadow", shadow),
+    ...colors("ghostHoverInkFallback"),
     outlineFrame: either(
       object({ mode: choice("border") }),
       object({ mode: choice("inset"), strokeWidth: dim, strokeFallback: color }),
     ),
     iconInset: either(
       object({ mode: choice("uniform") }),
-      object({ mode: choice("asymmetric"), sm: dim, lg: dim }),
+      object({ mode: choice("asymmetric"), ...dimensions("xs sm default lg") }, ["xs", "default"]),
     ),
     sizes: sizes("ButtonSizeMetrics"),
   }),
@@ -206,17 +234,25 @@ const definitions: Record<string, Rule> = {
       "highlightInset gutter radius ringWidth strokeWidth width minWidth maxWidth scrollPaddingBlock rowHeight itemRadius iconSize indicatorSize itemGutter itemGap",
     ),
     shadow,
-    filter: stringValue,
-    padding: stringValue,
+    filter: adaptive(
+      either(
+        choice("none"),
+        pattern(
+          String.raw`(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\([\d.]+(?:%|px|deg|rem)?\)`,
+        ),
+        link,
+      ),
+    ),
+    padding: ref("InsetValue"),
     scrollbarWidth: choice("auto", "thin", "none"),
     motion: either(
       object({ mode: choice("animate"), duration }),
       object({
         mode: choice("scaleFade"),
         scaleDuration: duration,
-        scaleEasing: stringValue,
+        scaleEasing: ref("EasingValue"),
         fadeDuration: duration,
-        fadeEasing: stringValue,
+        fadeEasing: ref("EasingValue"),
         endpointScale: numberValue,
         exitDuration: duration,
       }),
@@ -229,13 +265,13 @@ const definitions: Record<string, Rule> = {
       font,
     }),
     divider: either(
-      object({ layout: choice("line"), height: dim, color, margin: stringValue }),
+      object({ layout: choice("line"), height: dim, color, margin: ref("InsetValue") }),
       object({
         layout: choice("centered"),
         height: dim,
         inset: dim,
         strokeColor: color,
-        margin: stringValue,
+        margin: ref("InsetValue"),
       }),
     ),
     item: object({
@@ -244,10 +280,10 @@ const definitions: Record<string, Rule> = {
       font,
       whiteSpace: choice("normal", "nowrap"),
       ...colors(
-        "disabledColor iconColor focusIconColor closedArrowColor openParentHighlight destructiveColor destructiveHighlight",
+        "disabledColor iconColor focusIconColor openParentHighlight destructiveColor destructiveHighlight",
       ),
-      checkStrokeWidth: numberValue,
-      checkEndSpacing: dim,
+      arrow: object(colors("color openColor")),
+      check: object({ strokeWidth: numberValue, marginEnd: dim }),
     }),
   }),
   Definition: either(text, link, numeric, { type: "boolean" }, list(ref("Definition"), 0), {
@@ -265,7 +301,7 @@ const profileRule = object(
     defs: { type: "object", additionalProperties: ref("Definition") },
     color: object(
       colors(
-        "background foreground card cardForeground popover popoverForeground primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover selected icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover",
+        "background foreground card cardForeground popover popoverForeground primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover selected icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover selectionBg disabledBg disabledFg disabledBorder",
       ),
     ),
     intent: object(fields("neutral accent success warning danger", ref("IntentDefinition"))),
@@ -286,15 +322,19 @@ const profileRule = object(
       ),
     ),
     shadow: object(fields("control popup menu dialog tooltip", shadow)),
-    motion: object(fields("feedbackDuration overlayDuration rowHoverDuration", duration)),
+    motion: object({
+      ...fields("feedbackDuration overlayDuration rowHoverDuration", duration),
+      ...fields("easeFeedback easeOverlay", ref("EasingValue")),
+    }),
     interaction: object({
-      cursor: stringValue,
+      cursor: adaptive(either(choice("auto", "default", "pointer"), link)),
       ...dimensions("focusWidth focusOffset contentBorderWidth"),
     }),
     control: object({
       heights: object(dimensions("xs sm default lg")),
       gutter: dim,
       gap: dim,
+      iconStroke: numberValue,
       icons: object(dimensions("sm default lg")),
     }),
     components: object({
@@ -303,6 +343,12 @@ const profileRule = object(
       picker: ref("PickerConfig"),
       card: ref("CardConfig"),
       actionMenu: ref("ActionMenuConfig"),
+      overlay: object({ border: color, ...dimensions("popupRing dialogWidth dialogGutter") }),
+      choice: object({
+        ...colors("border hover radioSelected radioMark"),
+        ...dimensions("radio radioIndicator radioGap check checkRadius"),
+      }),
+      table: object(dimensions("rowHeight sectionHeight")),
     }),
   },
   ["$schema", "defs"],
@@ -352,7 +398,7 @@ function check(
     ) {
       const target = targets.get(value)
       const leaf = rule === definitions.FontStack ? rule : adaptive(rule)
-      check(leaf, target, value.slice(1, -1), errors, targets)
+      check(leaf, target, path + " → " + value, errors, targets)
       return
     }
     let closest: ValidationError[] | undefined

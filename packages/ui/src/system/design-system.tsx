@@ -13,20 +13,14 @@ export interface DesignSystemProps {
 }
 
 const System = React.createContext<{ profile: Profile; scopeId: string } | null>(null)
-const Portal = React.createContext<HTMLElement | null>(null)
+// Base UI treats undefined as its default container and null as pending.
+const Portal = React.createContext<HTMLElement | null | undefined>(undefined)
 
 export function useDesignSystem() {
   return React.useContext(System)
 }
 export function useDesignSystemPortalContainer() {
   return React.useContext(Portal)
-}
-
-// React deduplicates hoisted styles by href, including across SSR hydration.
-function styleKey(css: string) {
-  let hash = 2166136261
-  for (let i = 0; i < css.length; i++) hash = Math.imul(hash ^ css.charCodeAt(i), 16777619)
-  return (hash >>> 0).toString(36)
 }
 
 export function DesignSystem({
@@ -40,25 +34,54 @@ export function DesignSystem({
   const scope = root ? "root" : (scopeId ?? profile.id + "-" + suffix)
   if (!root && scope === "root") throw new Error('Scope "root" is reserved for root mode')
   const [host, setHost] = React.useState<HTMLDivElement | null>(null)
+  // A body sibling escapes transformed/clipped ancestors. Mirror only the
+  // provider boundary and inherited direction, never its layout classes.
+  const attach = React.useCallback((provider: HTMLDivElement | null) => {
+    if (!provider) return
+    const doc = provider.ownerDocument
+    const container = doc.createElement("div")
+    container.dataset.designSystemPortal = ""
+    const sync = () => {
+      container.dataset.designSystem = provider.dataset.designSystem
+      const scheme = provider.closest('.light, .dark, .system, [data-color-scheme="system"]')
+      container.className = !scheme
+        ? ""
+        : scheme.matches(".light")
+          ? "light"
+          : scheme.matches(".dark")
+            ? "dark"
+            : "system"
+      container.dir = getComputedStyle(provider).direction
+    }
+    sync()
+    doc.body.append(container)
+    const observer = new MutationObserver(sync)
+    for (let node: Element | null = provider; node; node = node.parentElement) {
+      observer.observe(node, {
+        attributeFilter: ["class", "data-design-system", "data-color-scheme", "dir"],
+      })
+    }
+    setHost(container)
+    return () => {
+      observer.disconnect()
+      container.remove()
+      setHost(null)
+    }
+  }, [])
   const context = React.useMemo(() => ({ profile, scopeId: scope }), [profile, scope])
-  const style = React.useMemo(() => {
-    const css = translateProfile(profile, { scope })
-    return (
-      <style href={`amenus-ds-${styleKey(css)}`} precedence="amenus">
-        {css}
-      </style>
-    )
-  }, [profile, scope])
+  // React retains hoisted styles by href across updates and unmounts.
+  // A local sheet follows the provider, even when the same scope returns
+  // to an earlier profile. React escapes its text during server rendering.
+  const css = React.useMemo(() => translateProfile(profile, { scope }), [profile, scope])
   return (
     <System value={context}>
-      {style}
-      <Portal value={root ? null : host}>
+      <style>{css}</style>
+      <Portal value={root ? undefined : host}>
         {root ? (
           children
         ) : (
-          <div data-design-system={scope} className={className}>
+          <div ref={attach} data-design-system={scope} className={className}>
             {children}
-            <div ref={setHost} data-design-system-portal="" />
           </div>
         )}
       </Portal>

@@ -14,6 +14,9 @@
       "--primary-active": "#173e76",
       "--success": "light-dark(#00692a, #04b84c)",
       "--success-solid": "#008635",
+      "--success-foreground": "white",
+      "--success-hover": "color-mix(in oklab, var(--success-solid) 92%, black)",
+      "--success-pressed": "color-mix(in oklab, var(--success-solid) 84%, black)",
       "--warning": "light-dark(#916f00, #ffc300)",
       "--warning-solid": "#ffc300",
       "--danger-solid": "#ba2623",
@@ -238,8 +241,7 @@
         }
       },
       "labeled": {
-        "iconSize": "var(--ui-item-icon)",
-        "nonDefaultIconOffset": "-1px"
+        "iconSize": "var(--ui-item-icon)"
       },
       "outline": {
         "frame": "inset",
@@ -304,9 +306,11 @@
       "menuButton": {
         "paddingBlock": "6px",
         "iconAlignment": "centerInSlot",
-        "iconStrokeWidth": "1.875",
         "focus": "insetRing",
         "focusWidth": "2px"
+      },
+      "leadingIcon": {
+        "strokeWidth": "1.875"
       }
     },
     "badge": {
@@ -355,6 +359,13 @@
         "checkedTrack": "color-mix(in srgb, var(--primary) 50%, transparent)",
         "thumbShadow": "none",
         "thumb": "var(--switch-disabled-thumb)"
+      }
+    },
+    "controlFrame": {
+      "iconInset": {
+        "xs": "calc(var(--ui-control-gutter) - 1px)",
+        "sm": "calc(var(--ui-control-gutter) - 1px)",
+        "lg": "calc(var(--ui-control-gutter) - 1px)"
       }
     }
   }

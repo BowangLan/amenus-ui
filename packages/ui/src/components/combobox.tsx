@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 
@@ -111,15 +112,17 @@ function ComboboxContent({
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
+  const host = useDesignSystemPortalContainer()
+  if (host === null) return null
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={host}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className="isolate z-50"
+        className="isolate z-(--ui-z-overlay)"
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
@@ -220,7 +223,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-(--ui-control) flex-wrap items-center gap-1 rounded-(--ui-field-radius) border border-input bg-field hover:border-(--ui-combobox-chips-hover) bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+        "flex min-h-(--ui-control) flex-wrap items-center gap-1 rounded-(--ui-field-radius) border border-input bg-field hover:border-(--ui-combobox-chips-hover) bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-(--ui-field-focus) focus-within:ring-(length:--ui-field-ring) focus-within:ring-(color:--ui-field-focus) has-aria-invalid:focus-within:outline-2 has-aria-invalid:focus-within:outline-ring has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-(color:--ui-invalid-ring) has-data-[slot=combobox-chip]:px-1",
         className,
       )}
       {...props}

@@ -236,8 +236,8 @@ function TimelineItem({ className, ...props }: React.ComponentProps<"li">) {
 
 const iconTones = {
   neutral: "text-icon",
-  success: "text-(--success)",
-  warning: "text-(--warning)",
+  success: "text-success",
+  warning: "text-warning",
   danger: "text-destructive",
   primary: "text-chart-1",
   secondary: "text-chart-2",

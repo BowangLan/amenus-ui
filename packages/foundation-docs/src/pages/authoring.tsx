@@ -303,12 +303,10 @@ export function AuthoringPage() {
             [
               "Scoped portal containers",
               <>
-                Portaled overlays call <InlineCode>useDesignSystemPortalContainer()</InlineCode>{" "}
-                from <InlineCode>@amenus/ui/system</InlineCode> and pass{" "}
-                <InlineCode>container=&#123;portalContainer ?? undefined&#125;</InlineCode> to Base
-                UI <InlineCode>Portal</InlineCode>. Outside a scoped{" "}
-                <InlineCode>&lt;DesignSystem&gt;</InlineCode>, the hook returns{" "}
-                <InlineCode>null</InlineCode> so document-body portaling stays unchanged.
+                Call <InlineCode>useDesignSystemPortalContainer()</InlineCode> and wait while the
+                result is <InlineCode>null</InlineCode>. Pass the host to the Base UI portal.
+                Outside a scoped provider, the hook returns <InlineCode>undefined</InlineCode> to
+                use the document body.
               </>,
             ],
             [
@@ -327,8 +325,9 @@ import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 
 export function DropdownMenuContent({ className, ...props }: MenuPrimitive.Popup.Props) {
   const portalContainer = useDesignSystemPortalContainer()
+  if (portalContainer === null) return null
   return (
-    <MenuPrimitive.Portal container={portalContainer ?? undefined}>
+    <MenuPrimitive.Portal container={portalContainer}>
       <MenuPrimitive.Positioner className="isolate z-50 outline-none">
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
@@ -406,10 +405,10 @@ export function DropdownMenuContent({ className, ...props }: MenuPrimitive.Popup
               Update <InlineCode>packages/ui/src/system/translate.ts</InlineCode> (and{" "}
               <InlineCode>resolve.ts</InlineCode> if new adaptive fields need 4-quadrant resolution)
               so every union branch emits all affected CSS properties inside{" "}
-              <InlineCode>@layer base</InlineCode> or <InlineCode>@layer components</InlineCode>{" "}
-              wrapped by <InlineCode>@scope</InlineCode>. Explicit resets (such as emitting{" "}
-              <InlineCode>outline: none</InlineCode> in <InlineCode>ring</InlineCode> mode) prevent
-              nested providers from ever inheriting stale styles.
+              <InlineCode>@layer amenus</InlineCode> wrapped by <InlineCode>@scope</InlineCode>.
+              Explicit resets (such as emitting <InlineCode>outline: none</InlineCode> in{" "}
+              <InlineCode>ring</InlineCode> mode) prevent nested providers from ever inheriting
+              stale styles.
             </p>
             <CodeSnippet
               title="packages/ui/src/system/translate.ts (explicit branch emission)"
@@ -547,7 +546,7 @@ export function DropdownMenuContent({ className, ...props }: MenuPrimitive.Popup
               {
                 title: "3. Scoped portal context",
                 detail:
-                  "Every portaled overlay reads useDesignSystemPortalContainer() and passes container={portalContainer ?? undefined} to Base UI Portal so scoped <DesignSystem> subtrees style popups reliably.",
+                  "Every portaled overlay reads useDesignSystemPortalContainer() and waits for the scoped host before passing container={portalContainer} to Base UI Portal so scoped <DesignSystem> subtrees style popups reliably.",
               },
               {
                 title: "4. Accessibility & touch ergonomics",

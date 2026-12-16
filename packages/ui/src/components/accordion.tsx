@@ -1,6 +1,6 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { cn } from "@amenus/ui/lib/utils"
-import { ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from "@amenus/ui/lib/icons"
+import { ChevronDown as ChevronDownIcon } from "@amenus/ui/lib/icons"
 
 function Accordion({
   className,
@@ -21,7 +21,10 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("not-last:border-b", className)}
+      className={cn(
+        "not-last:border-b-(length:--ui-content-border-width) not-last:border-b-(color:--ui-content-border)",
+        className,
+      )}
       {...props}
     />
   )
@@ -41,11 +44,7 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
         {children}
         <ChevronDownIcon
           data-slot="accordion-trigger-icon"
-          className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
-        />
-        <ChevronUpIcon
-          data-slot="accordion-trigger-icon"
-          className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
+          className="pointer-events-none shrink-0 motion-safe:transition-transform duration-(--ui-feedback-duration) group-aria-expanded/accordion-trigger:rotate-180"
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -56,12 +55,12 @@ function AccordionContent({ className, children, ...props }: AccordionPrimitive.
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className="overflow-hidden text-sm h-(--accordion-panel-height) data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] duration-200 ease-(--ui-ease-overlay)"
       {...props}
     >
       <div
         className={cn(
-          "h-(--accordion-panel-height) px-(--ui-space-inline) pt-(--ui-space-detail) pb-(--ui-space-row) group-data-compact/accordion:px-0 group-data-compact/accordion:pt-0 group-data-compact/accordion:pb-(--ui-space-group) group-data-compact/accordion:leading-relaxed group-data-compact/accordion:text-pretty group-data-compact/accordion:text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-(--ui-space-section)",
+          "px-(--ui-space-inline) pt-(--ui-space-detail) pb-(--ui-space-row) group-data-compact/accordion:px-0 group-data-compact/accordion:pt-0 group-data-compact/accordion:pb-(--ui-space-group) group-data-compact/accordion:leading-relaxed group-data-compact/accordion:text-pretty group-data-compact/accordion:text-muted-foreground [&_a]:underline [&_a]:decoration-current/40 [&_a:hover]:decoration-current [&_a]:underline-offset-4 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-(--ui-space-section)",
           className,
         )}
       >

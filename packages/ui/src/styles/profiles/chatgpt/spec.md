@@ -50,3 +50,7 @@ Derive `--ui-check`, menu icons and indicators from 16px `--ui-item-icon`. Match
 ## Field fill
 
 As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.
+
+## Additional Amenus adaptations
+
+Use white text on the darker success action. Darken the green on hover and press to preserve contrast. Labeled extra-small, small and large actions reduce their icon-side inset by 1px. The leading sidebar stroke is 1.875 units in the 24-unit SVG, yielding 1.25px at 16px. Check the painted paths and both icon positions on Button and Workspace sidebar.

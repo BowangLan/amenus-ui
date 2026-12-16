@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { discoverProfiles } from "../../../scripts/profiles.mts"
 import { indexSources } from "../index-system-map.ts"
 import { captureJobs, verificationPlan } from "./verification-plan.mjs"
 
@@ -65,4 +66,19 @@ test("only explicit full runs expand the matrix and share route loads", () => {
   for (const job of buttons) assert.equal(job.views.length, profiles.length)
   assert(names.includes("neutral-dark-component-button.png"))
   assert(names.includes("neutral-light-stage.png"))
+})
+
+test("impact separates compiler scheme boundaries from provider values", () => {
+  for (const { id, tokens } of discoverProfiles()) {
+    for (const [mode, table] of [
+      ["standard", "values"],
+      ["dark", "darkValues"],
+      ["retina", "retina"],
+      ["retinaDark", "retinaDark"],
+    ]) {
+      for (const [name, value] of Object.entries(tokens[mode] ?? {})) {
+        assert.equal(data.impact[table][id]?.[name], value, id + " " + mode + " " + name)
+      }
+    }
+  }
 })

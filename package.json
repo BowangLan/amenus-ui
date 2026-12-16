@@ -14,7 +14,7 @@
     "doctor": "react-doctor . --project '*' --verbose --no-score --no-supply-chain",
     "impact": "node --experimental-strip-types apps/studio/impact.mjs",
     "verify": "node --experimental-strip-types apps/studio/verify.mjs",
-    "test:verification": "node --experimental-strip-types --test apps/studio/tests/verification.test.mjs scripts/profile-compiler.test.mjs",
+    "test:verification": "node --experimental-strip-types --test --test-concurrency=1 apps/studio/tests/verification.test.mjs scripts/profile-compiler.test.mjs scripts/check-profiles.test.mjs packages/ui/src/system/__tests__/*.test.mjs",
     "test:systems": "pnpm --filter @amenus/studio test:systems",
     "check:architecture": "node scripts/check-architecture.mjs",
     "profiles:types": "node scripts/profile-types.mjs",
@@ -24,6 +24,7 @@
     "check": "pnpm check:architecture && pnpm check:profiles --profile neutral && pnpm test:verification && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
   },
   "devDependencies": {
+    "colorjs.io": "0.5.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "react-doctor": "0.9.23",

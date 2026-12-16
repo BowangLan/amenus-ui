@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "path": "/components/input",
+      "source": "input[aria-labelledby=\"Demo input\"][placeholder=\"Small\"]",
+      "catalog": "[aria-label=\"Live component stage\"] input.ui-control-sm",
+      "controlMetrics": true,
+      "count": 1
+    },
+    {
+      "path": "/components/input",
+      "source": "input[aria-labelledby=\"Demo input\"][placeholder=\"Default\"]",
+      "catalog": "[aria-label=\"Live component stage\"] input.ui-control-default",
+      "controlMetrics": true,
+      "count": 1
+    },
+    {
+      "path": "/components/input",
+      "source": "input[aria-labelledby=\"Demo input\"][placeholder=\"Large\"]",
+      "catalog": "[aria-label=\"Live component stage\"] input.ui-control-lg",
+      "controlMetrics": true,
+      "count": 1
+    }
+  ]
+}

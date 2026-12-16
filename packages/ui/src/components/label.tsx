@@ -20,7 +20,7 @@ function Label({
         variant === "choice" &&
           "ui-interactive-row min-h-(--ui-section-height) cursor-(--ui-cursor) rounded-(--ui-field-radius) border px-(--ui-space-group) has-data-checked:border-(--ui-radio-selected)",
         variant === "heading" &&
-          "text-[length:calc(var(--ui-text)+0.125rem)] font-semibold tracking-tight [&>svg]:size-(--ui-item-icon) [&>svg]:text-muted-foreground",
+          "text-section font-semibold [&>svg]:size-(--ui-item-icon) [&>svg]:text-muted-foreground",
         className,
       )}
       {...props}

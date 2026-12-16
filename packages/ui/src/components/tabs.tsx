@@ -1,14 +1,16 @@
 "use client"
 
+import { useCallback, useState } from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
+import { useDirection } from "@amenus/ui/components/direction"
 import { cn } from "@amenus/ui/lib/utils"
 
 function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      data-orientation={orientation}
+      orientation={orientation}
       className={cn("group/tabs flex gap-(--ui-space-inline) data-horizontal:flex-col", className)}
       {...props}
     />
@@ -21,7 +23,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        line: "gap-(--ui-space-detail) bg-transparent",
+        line: "relative z-0 gap-(--ui-space-detail) bg-transparent",
       },
     },
     defaultVariants: {
@@ -34,19 +36,48 @@ function TabsList({
   className,
   variant = "default",
   bordered,
+  children,
   ...props
 }: TabsPrimitive.List.Props & { bordered?: boolean } & VariantProps<typeof tabsListVariants>) {
+  // Base UI reads offsets during render. Remeasure after the ancestor dir
+  // attribute commits, even if the tab sizes stayed the same.
+  const direction = useDirection()
+  const [layoutDirection, setLayoutDirection] = useState(direction)
+  const measureDirection = useCallback(
+    (indicator: HTMLSpanElement | null) => {
+      if (indicator) setLayoutDirection(direction)
+    },
+    [direction],
+  )
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
       className={cn(
         tabsListVariants({ variant }),
-        bordered && "w-full justify-start border-b pb-(--ui-space-detail)",
+        bordered &&
+          "justify-start group-data-horizontal/tabs:w-full group-data-horizontal/tabs:border-b-(length:--ui-content-border-width) group-data-horizontal/tabs:border-b-(color:--ui-content-border) group-data-horizontal/tabs:pb-(--ui-space-detail) group-data-vertical/tabs:border-e-(length:--ui-content-border-width) group-data-vertical/tabs:border-e-(color:--ui-content-border) group-data-vertical/tabs:pe-(--ui-space-detail)",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {variant === "line" && (
+        <TabsPrimitive.Indicator
+          ref={measureDirection}
+          key={layoutDirection}
+          data-slot="tabs-indicator"
+          className={cn(
+            "pointer-events-none absolute bg-foreground motion-safe:transition-[translate,width,height] duration-200 ease-(--ui-ease-overlay)",
+            "group-data-horizontal/tabs:left-0 group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-x-(--active-tab-left)",
+            "group-data-vertical/tabs:top-0 group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:translate-y-(--active-tab-top)",
+            bordered
+              ? "group-data-horizontal/tabs:-bottom-(--ui-content-border-width) group-data-vertical/tabs:-end-(--ui-content-border-width)"
+              : "group-data-horizontal/tabs:-bottom-(--ui-space-detail) group-data-vertical/tabs:-end-(--ui-space-detail)",
+          )}
+        />
+      )}
+    </TabsPrimitive.List>
   )
 }
 
@@ -55,9 +86,8 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "ui-tab relative inline-flex shrink-0 items-center justify-center whitespace-nowrap group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "ui-tab relative inline-flex shrink-0 items-center justify-center whitespace-nowrap group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start disabled:pointer-events-none aria-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "group-data-[variant=line]/tabs-list:rounded-md group-data-[variant=line]/tabs-list:data-active:border-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:shadow-none",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className,
       )}
       {...props}

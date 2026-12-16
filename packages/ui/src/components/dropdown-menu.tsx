@@ -9,8 +9,16 @@ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
-function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+function DropdownMenuPortal({ container, ...props }: MenuPrimitive.Portal.Props) {
+  const host = useDesignSystemPortalContainer()
+  if (container === undefined && host === null) return null
+  return (
+    <MenuPrimitive.Portal
+      container={container === undefined ? host : container}
+      data-slot="dropdown-menu-portal"
+      {...props}
+    />
+  )
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -26,11 +34,10 @@ function DropdownMenuContent({
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
-  const portalContainer = useDesignSystemPortalContainer()
   return (
-    <MenuPrimitive.Portal container={portalContainer ?? undefined}>
+    <DropdownMenuPortal>
       <MenuPrimitive.Positioner
-        className="isolate z-50 outline-none"
+        className="isolate z-(--ui-z-overlay) outline-none"
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -40,13 +47,13 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn(
             overlayVariants({ surface: "menu" }),
-            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+            "z-(--ui-z-overlay) max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
             className,
           )}
           {...props}
         />
       </MenuPrimitive.Positioner>
-    </MenuPrimitive.Portal>
+    </DropdownMenuPortal>
   )
 }
 

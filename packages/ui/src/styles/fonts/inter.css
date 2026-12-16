@@ -1,2 +1,12 @@
 @import "@fontsource-variable/inter/standard.css";
 @import "@fontsource-variable/inter/standard-italic.css";
+
+/* Match compact Latin labels. Normalize the web font metrics by size-adjust. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 108%;
+  ascent-override: 89.72%;
+  descent-override: 22.31%;
+  line-gap-override: 0%;
+}

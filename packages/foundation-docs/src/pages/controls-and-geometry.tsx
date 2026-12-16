@@ -846,7 +846,7 @@ export function ControlsAndGeometryPage() {
           each component&apos;s exact visual contract via required <InlineCode>mode</InlineCode> and{" "}
           <InlineCode>layout</InlineCode> discriminants. Part 2 validates every branch strictly in{" "}
           <InlineCode>validateProfile()</InlineCode> and emits only the CSS rules for the chosen
-          branch inside <InlineCode>@layer components</InlineCode>.
+          branch inside <InlineCode>@layer amenus</InlineCode>.
         </p>
 
         <ComponentModesPlayground />
@@ -877,7 +877,7 @@ export function ControlsAndGeometryPage() {
               [
                 <InlineCode key="sd">components.button.softDanger*</InlineCode>,
                 <InlineCode key="sd-m">
-                  softDangerBorderColor, softDangerShadow, softDangerBackgroundClip
+                  softDanger.borderColor, softDanger.shadow, softDanger.backgroundClip
                 </InlineCode>,
                 "Dedicated .ui-button.ui-soft.ui-danger contract (transparent border, no shadow, border-box clip in Neutral & Linear) so tinted destructive pills stay crisp on light and dark surfaces.",
               ],

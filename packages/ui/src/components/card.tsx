@@ -46,7 +46,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "min-w-0 text-[length:calc(var(--ui-text)+0.125rem)] leading-snug font-semibold tracking-[-0.015em] text-balance wrap-anywhere group-data-[size=sm]/card:text-sm group-data-[variant=centered]/card:text-lg",
+        "min-w-0 text-section font-semibold text-balance wrap-anywhere group-data-[size=sm]/card:text-sm group-data-[variant=centered]/card:text-lg",
         className,
       )}
       {...props}
@@ -109,7 +109,7 @@ function CardFooter({
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center gap-(--ui-space-inline) rounded-b-[inherit] border-t bg-muted/50 px-(--card-spacing) py-(--ui-space-group)",
+        "flex items-center gap-(--ui-space-inline) rounded-b-[inherit] border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--card-spacing) py-(--ui-space-group)",
         plain && "bg-transparent py-(--ui-space-row)",
         className,
       )}
@@ -154,7 +154,7 @@ function CardToolbar({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-toolbar"
       className={cn(
-        "flex items-center gap-(--ui-space-inline) border-b py-(--ui-space-inline) ps-(--card-spacing) pe-(--ui-space-inline)",
+        "flex items-center gap-(--ui-space-inline) border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) py-(--ui-space-inline) ps-(--card-spacing) pe-(--ui-space-inline)",
         className,
       )}
       {...props}
@@ -166,7 +166,10 @@ function CardMetrics({ className, ...props }: React.ComponentProps<"dl">) {
   return (
     <dl
       data-slot="card-metrics"
-      className={cn("grid auto-cols-fr grid-flow-col divide-x tabular-nums", className)}
+      className={cn(
+        "grid auto-cols-fr grid-flow-col divide-x-(length:--ui-content-border-width) divide-(--ui-content-border) tabular-nums",
+        className,
+      )}
       {...props}
     />
   )
@@ -184,7 +187,7 @@ function CardMetric({
       {...props}
     >
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-xl font-semibold tracking-tight">{children}</dd>
+      <dd className="text-metric font-semibold tabular-nums">{children}</dd>
     </div>
   )
 }

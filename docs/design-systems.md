@@ -4,6 +4,8 @@
 
 The same component tree works with the neutral base or any installed profile. Adding a profile changes the available configuration. Components and blocks continue to use the same APIs. Start with [where decisions live](#where-decisions-live). To create or review a profile, use the [specification guide](profile-spec.md), [cloning workflow](profile-cloning.md) and [individual specs](roadmap.md#design-system-profiles).
 
+For the reasoning behind shared defaults, known gaps and regression checks, see the [profile maintenance guide](token-audit/README.md).
+
 ## Stylesheet setup
 
 Import all profiles together with `@amenus/ui/globals.css`, or import `@amenus/ui/core.css` with only the profile(s) you need. Because `core.css` uses `@import "tailwindcss" source(none);` and scans `@amenus/ui` via `@source "../";`, add `@source` for your own application files in your Tailwind entry stylesheet:
@@ -32,11 +34,13 @@ document.documentElement.dataset.designSystem = "studio"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Use the ID in the installed profile’s `profile.json`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. Mount portals inside that scope or apply the profile at the root.
+Use the ID in the installed profile’s `profile.json`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. For a CSS-only subtree, supply a portal container in the same scope or apply the profile at the root. The [runtime provider](json-profile-architecture.md#5-runtime-api-scoping--customization) creates a matching portal host under the document body so clipped ancestors cannot trap the overlay.
 
-The `html.dark` class controls `color-scheme` at the document root independently of the profile. If you nest a `.light` container inside a dark document under a `light-dark()` profile, also set `data-design-system="<name>"` on that container so its tokens re-evaluate in the light scheme. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
+The nearest explicit `.light` or `.dark` boundary wins. Opt into OS preferences with `.system` or `data-color-scheme="system"`. The default is light. The `html.dark` class controls `color-scheme` at the document root independently of the profile. Scheme boundaries can sit above or below a provider. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
-**Browser support:** Profiles rely on CSS `light-dark()` and relative color syntax (`rgb(from ...)`), which require Safari 17.5+, Chrome 123+, or Firefox 128+.
+For runtime JSON profiles, use `withTokens()` to change a brand and recompute references before translation. CSS edits to a single property cannot recompute JSON expressions. The CSS examples below target compiled profiles.
+
+**Browser support:** The supported minimums are Safari 17.5+, Chrome 123+ and Firefox 146+. Profiles use `light-dark()`, relative color syntax and CSS `@scope`. The Firefox minimum comes from `@scope`, which stops a parent recipe at the next provider.
 
 ## Override tokens for your brand
 
@@ -134,7 +138,7 @@ The height scale aligns controls on the same row. Other properties follow the co
 | `default` | `--ui-control`    |
 | `lg`      | `--ui-control-lg` |
 
-Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. Single-line controls share the following spacing roles. Their corner radius follows their purpose.
+Omitting `size` and passing `size="default"` use the same `controlSizes.default` class. Single-line controls start with the following spacing roles. A compiled profile can set `control.sizes.default.fieldPaddingInline` to give fields and pickers a different inset from actions while preserving their shared height. Measure field text from the field edge and button labels from the button edge.
 
 | Role                  | CSS property                             |
 | --------------------- | ---------------------------------------- |
@@ -227,7 +231,7 @@ Run `pnpm prepare` to regenerate CSS. Installation, Vite, the registry build and
 ### Configuration fields
 
 - [ProfileConfig](../scripts/profile-compiler.mts) defines the JSON shape. Values are CSS strings including units. Keep expressions such as `var()`, `light-dark()`, shadows and `color-mix()` intact so the browser resolves them in context.
-- `tokens.standard` applies to the profile scope. `dark` matches that scope with the dark class. `retina` and `retinaDark` apply at 2dppx and above. A named profile inherits the neutral base and must override at least one contract role. Use private tokens for related values within a profile.
+- `tokens.standard` applies to the profile scope. `dark` follows the nearest scheme boundary, including the provider itself. The compiler rebinds aliases that depend on scheme-specific overrides when the scheme changes inside the provider. `retina` and `retinaDark` apply at 2dppx and above. A named profile inherits the neutral base and must override at least one contract role. Use private tokens for related values within a profile.
 - [ComponentOverrides](../scripts/profile-fields.generated.d.ts) lists the supported settings and preset names. Omission leaves the shared recipe in charge. Neutral component overrides are excluded from named profile subtrees. A preset can enable several coordinated rules. For instance, `picker.frame` set to `painted` uses `background`, `strokeColor`, `strokeWidth`, `shadow` and `duration` for both native wrappers and custom triggers.
 - To support a new behavior, add a reusable [recipe](../scripts/profile-recipes) and a propagation test in [the compiler suite](../scripts/profile-compiler.test.mjs). Selectors and state handling live in recipes. A selector array nests rules in order. Reference settings with `$button.labeled.sizes.sm.iconSize` in a declaration template. Use `when` to gate a preset and `requires` for its essential inputs. Run `pnpm profiles:types` and `pnpm test:verification`. The compiler rejects unknown fields, inactive inputs and raw declaration blocks.
 

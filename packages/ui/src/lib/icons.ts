@@ -91,6 +91,7 @@ function icon(glyph: IconSvgElement) {
       "aria-hidden":
         props["aria-label"] || props["aria-labelledby"] || props.role ? undefined : true,
       ...props,
+      ...(strokeWidth == null && { "data-ui-icon": "" }),
       strokeWidth: strokeWidth == null ? undefined : Number(strokeWidth),
     })
   }

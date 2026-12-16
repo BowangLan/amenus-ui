@@ -10,11 +10,7 @@ type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
 function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
   return (
     <div
-      className={cn(
-        "group/native-select relative w-fit has-[select:disabled]:opacity-50",
-        controlSizes[size],
-        className,
-      )}
+      className={cn("group/native-select relative w-fit", controlSizes[size], className)}
       data-slot="native-select-wrapper"
       data-size={size}
     >
@@ -23,7 +19,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
         data-size={size}
         className={cn(
           fieldVariants({ size, surface: "picker" }),
-          "block w-full min-w-0 appearance-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
+          "block w-full min-w-0 appearance-none select-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
         )}
         {...props}
       />

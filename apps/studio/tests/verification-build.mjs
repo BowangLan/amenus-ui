@@ -30,7 +30,12 @@ export function buildKey() {
       .update(readFileSync(join(root, path)))
       .update("\0")
   }
-  for (const dir of ["src", "../../packages/ui/src", "../../packages/typescript-config"]) {
+  for (const dir of [
+    "src",
+    "../../packages/ui/src",
+    "../../packages/foundation-docs/src",
+    "../../packages/typescript-config",
+  ]) {
     const files = readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() || entry.isSymbolicLink())
       .map((entry) => relative(root, join(entry.parentPath, entry.name)))
@@ -43,6 +48,7 @@ export function buildKey() {
     "tsconfig.json",
     "vite.config.ts",
     "index-previews.ts",
+    "index-component-meta.ts",
     "index-system-map.ts",
     "../../scripts/profiles.mts",
     "../../package.json",

@@ -38,3 +38,7 @@ Use large spacing to accommodate the taller control scale. Expect a 20px form ga
 ## Field fill
 
 As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.
+
+## Additional Amenus adaptations
+
+Use dark text on the bright red action and lighten its fill on hover and press. Darken light-scheme warning and success text on tinted backgrounds. Check all three states in Button and the status treatment in Build monitor.

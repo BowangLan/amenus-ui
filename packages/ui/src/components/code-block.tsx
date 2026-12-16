@@ -13,8 +13,8 @@ const codeBlockVariants = cva(
     variants: {
       variant: {
         default:
-          "border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring dark:bg-input/30",
-        destructive: "border border-destructive/30 text-destructive dark:border-destructive/40",
+          "border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring bg-[light-dark(transparent,color-mix(in_oklab,var(--input)_30%,transparent))]",
+        destructive: "border border-destructive/30 text-destructive",
       },
     },
     defaultVariants: {
@@ -148,7 +148,7 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto px-(--code-spacing) py-(--code-spacing) text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-(--ui-space-inline) group-has-data-[slot=code-block-header]/code-block:pt-(--ui-space-inline) group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-(--ui-space-tight) data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto overscroll-x-contain px-(--code-spacing) py-(--code-spacing) text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-(--ui-space-inline) group-has-data-[slot=code-block-header]/code-block:pt-(--ui-space-inline) group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-(--ui-space-tight) data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
         className,
       )}
       {...props}
@@ -174,7 +174,7 @@ const codeBlockLineVariants = cva(
     variants: {
       variant: {
         default: "",
-        added: "bg-muted after:content-['+']",
+        added: "bg-success/10 after:text-success after:content-['+']",
         removed: "bg-destructive/10 after:text-destructive after:content-['−']",
         highlighted: "bg-muted",
       },

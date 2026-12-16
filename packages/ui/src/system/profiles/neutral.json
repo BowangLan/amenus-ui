@@ -50,7 +50,7 @@
       "dark": "#27272a"
     },
     "mutedForeground": {
-      "light": "#71717a",
+      "light": "#6b6b75",
       "dark": "#a1a1aa"
     },
     "accent": {
@@ -62,17 +62,17 @@
       "dark": "#fafafa"
     },
     "destructive": {
-      "light": "#dc2626",
-      "dark": "#f87171"
+      "light": "#b71d1d",
+      "dark": "#ff9191"
     },
     "dangerSolid": "#dc2626",
     "success": {
-      "light": "#15803d",
+      "light": "#116531",
       "dark": "#4ade80"
     },
     "successSolid": "#16a34a",
     "warning": {
-      "light": "#a16207",
+      "light": "#804c05",
       "dark": "#facc15"
     },
     "warningSolid": "#eab308",
@@ -119,7 +119,19 @@
     "tooltip": "{color.popover}",
     "tooltipForeground": "{color.popoverForeground}",
     "contentBorder": "{color.border}",
-    "rowHover": "{color.accent}"
+    "rowHover": "{color.accent}",
+    "selectionBg": {
+      "alpha": ["{color.primary}", 0.2]
+    },
+    "disabledBg": {
+      "alpha": ["{color.muted}", 0.65]
+    },
+    "disabledFg": {
+      "alpha": ["{color.foreground}", 0.45]
+    },
+    "disabledBorder": {
+      "alpha": ["{color.input}", 0.7]
+    }
   },
   "intent": {
     "neutral": {
@@ -161,21 +173,36 @@
     "success": {
       "solid": "{color.successSolid}",
       "ink": "{color.success}",
-      "onSolid": "white",
+      "onSolid": "#001609",
       "hover": {
-        "mix": ["{intent.success.solid}", "#000", 0.85]
+        "mix": ["{intent.success.solid}", "#fff", 0.92]
       },
       "pressed": {
-        "mix": ["{intent.success.solid}", "#000", 0.72]
+        "mix": ["{intent.success.solid}", "#fff", 0.84]
       },
       "tint": {
-        "alpha": ["{intent.success.ink}", 0.12]
+        "light": {
+          "alpha": ["{intent.success.ink}", 0.1]
+        },
+        "dark": {
+          "alpha": ["{intent.success.ink}", 0.15]
+        }
       },
       "highlight": {
-        "alpha": ["{intent.success.ink}", 0.2]
+        "light": {
+          "alpha": ["{intent.success.ink}", 0.16]
+        },
+        "dark": {
+          "alpha": ["{intent.success.ink}", 0.22]
+        }
       },
       "border": {
-        "alpha": ["{intent.success.ink}", 0.38]
+        "light": {
+          "alpha": ["{intent.success.ink}", 0.35]
+        },
+        "dark": {
+          "alpha": ["{intent.success.ink}", 0.4]
+        }
       }
     },
     "warning": {
@@ -183,19 +210,34 @@
       "ink": "{color.warning}",
       "onSolid": "#171000",
       "hover": {
-        "mix": ["{intent.warning.solid}", "#000", 0.85]
+        "mix": ["{intent.warning.solid}", "#fff", 0.92]
       },
       "pressed": {
-        "mix": ["{intent.warning.solid}", "#000", 0.72]
+        "mix": ["{intent.warning.solid}", "#fff", 0.84]
       },
       "tint": {
-        "alpha": ["{intent.warning.ink}", 0.12]
+        "light": {
+          "alpha": ["{intent.warning.ink}", 0.1]
+        },
+        "dark": {
+          "alpha": ["{intent.warning.ink}", 0.15]
+        }
       },
       "highlight": {
-        "alpha": ["{intent.warning.ink}", 0.2]
+        "light": {
+          "alpha": ["{intent.warning.ink}", 0.16]
+        },
+        "dark": {
+          "alpha": ["{intent.warning.ink}", 0.22]
+        }
       },
       "border": {
-        "alpha": ["{intent.warning.ink}", 0.38]
+        "light": {
+          "alpha": ["{intent.warning.ink}", 0.35]
+        },
+        "dark": {
+          "alpha": ["{intent.warning.ink}", 0.4]
+        }
       }
     },
     "danger": {
@@ -203,19 +245,34 @@
       "ink": "{color.destructive}",
       "onSolid": "white",
       "hover": {
-        "mix": ["{intent.danger.solid}", "#000", 0.85]
+        "mix": ["{intent.danger.solid}", "#000", 0.92]
       },
       "pressed": {
-        "mix": ["{intent.danger.solid}", "#000", 0.72]
+        "mix": ["{intent.danger.solid}", "#000", 0.84]
       },
       "tint": {
-        "alpha": ["{intent.danger.ink}", 0.12]
+        "light": {
+          "alpha": ["{intent.danger.ink}", 0.1]
+        },
+        "dark": {
+          "alpha": ["{intent.danger.ink}", 0.15]
+        }
       },
       "highlight": {
-        "alpha": ["{intent.danger.ink}", 0.2]
+        "light": {
+          "alpha": ["{intent.danger.ink}", 0.16]
+        },
+        "dark": {
+          "alpha": ["{intent.danger.ink}", 0.22]
+        }
       },
       "border": {
-        "alpha": ["{intent.danger.ink}", 0.38]
+        "light": {
+          "alpha": ["{intent.danger.ink}", 0.35]
+        },
+        "dark": {
+          "alpha": ["{intent.danger.ink}", 0.4]
+        }
       }
     }
   },
@@ -348,7 +405,9 @@
   "motion": {
     "feedbackDuration": "150ms",
     "overlayDuration": "100ms",
-    "rowHoverDuration": "{motion.feedbackDuration}"
+    "rowHoverDuration": "{motion.feedbackDuration}",
+    "easeFeedback": "ease-out",
+    "easeOverlay": "cubic-bezier(0.22, 1, 0.36, 1)"
   },
   "interaction": {
     "cursor": "pointer",
@@ -369,7 +428,8 @@
       "sm": "12px",
       "default": "14px",
       "lg": "16px"
-    }
+    },
+    "iconStroke": 1.5
   },
   "components": {
     "button": {
@@ -380,9 +440,6 @@
       "solidShadow": "{shadow.control}",
       "solidAccentShadow": "{shadow.control}",
       "softShadow": "{shadow.control}",
-      "softDangerBorderColor": "transparent",
-      "softDangerShadow": "none",
-      "softDangerBackgroundClip": "border-box",
       "ghostHoverInkFallback": "{color.accentForeground}",
       "outlineFrame": {
         "mode": "border"
@@ -390,7 +447,6 @@
       "iconInset": {
         "mode": "uniform"
       },
-      "labeledNonDefaultIconOffset": "0px",
       "sizes": {
         "xs": {
           "gutter": "6px",
@@ -420,6 +476,11 @@
           "radius": "{radius.action}",
           "labeledIconSize": "{control.icons.lg}"
         }
+      },
+      "softDanger": {
+        "borderColor": "transparent",
+        "shadow": "none",
+        "backgroundClip": "border-box"
       }
     },
     "field": {
@@ -578,9 +639,6 @@
         "disabledColor": "{components.actionMenu.foreground}",
         "iconColor": "currentColor",
         "focusIconColor": "currentColor",
-        "closedArrowColor": "currentColor",
-        "checkStrokeWidth": 1,
-        "checkEndSpacing": "0px",
         "openParentHighlight": "{components.actionMenu.highlight}",
         "destructiveColor": "{color.destructive}",
         "destructiveHighlight": {
@@ -590,8 +648,41 @@
           "dark": {
             "alpha": ["{color.destructive}", 0.2]
           }
+        },
+        "arrow": {
+          "color": "currentColor",
+          "openColor": "{components.actionMenu.item.iconColor}"
+        },
+        "check": {
+          "strokeWidth": 1,
+          "marginEnd": "0px"
         }
       }
+    },
+    "overlay": {
+      "border": "{color.input}",
+      "popupRing": "1px",
+      "dialogWidth": "384px",
+      "dialogGutter": "{spacing.section}"
+    },
+    "choice": {
+      "border": {
+        "alpha": ["{color.foreground}", 0.3]
+      },
+      "hover": {
+        "alpha": ["{color.foreground}", 0.5]
+      },
+      "radioSelected": "{color.primary}",
+      "radioMark": "{color.primaryForeground}",
+      "radio": "14px",
+      "radioIndicator": "8px",
+      "radioGap": "8px",
+      "check": "14px",
+      "checkRadius": "3px"
+    },
+    "table": {
+      "rowHeight": "44px",
+      "sectionHeight": "36px"
     }
   }
 }

@@ -3,8 +3,10 @@ import { spawnSync } from "node:child_process"
 import {
   copyFileSync,
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -12,6 +14,9 @@ import {
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
+import { createRequire } from "node:module"
+import { compileProfile } from "./profile-compiler.mts"
+import { translateProfile } from "../packages/ui/src/system/translate.ts"
 
 // Exercise the real CLI and discovery code without changing the checkout,
 // loading installed profiles, or needing a docs build.
@@ -73,7 +78,12 @@ test("a selected profile can use neutral defaults, aliases and mixed units in is
       "--ui-control-sm": "calc(var(--step) + 8px)",
       "--ui-control": "var(--ui-control-sm)",
       "--ui-control-gap": "var(--optional, 0px)",
+      "--ui-ease-feedback": "cubic-bezier(0.25, 0.5, 0.5, 1)",
+      "--ui-field": "var(--field-tint)",
+      "--field-tint": "var(--input)",
     },
+    dark: { "--input": "#ffffff24" },
+    retinaDark: { "--input": "#ffffff20" },
   })
   add("other", { standard: { body: "0px" } })
   assert.match(run(0, "--profile", "sample"), /neutral, sample/)
@@ -101,6 +111,9 @@ test("resolve both schemes and densities, including private dependencies and con
       "--ui-action": "42px",
       "--ui-focus-width": "0",
       "--ui-overlay-duration": "-1s",
+      "--ui-ease-overlay": "ease, linear",
+      "--ui-icon-stroke": "0",
+      "--warning-pressed": "var(--warning-foreground)",
       "--ui-field": "var(--missing)",
       "--private": "var(--typo)",
     },
@@ -120,14 +133,90 @@ test("resolve both schemes and densities, including private dependencies and con
     "action",
     "focus-width",
     "overlay-duration",
+    "icon-stroke",
+    "ease-overlay",
     "field",
   ]) {
     assert.match(output, new RegExp(`sample light 1x.*--ui-${name}\\b`))
   }
+  assert.match(output, /warning solid pressed contrast/)
   assert.match(output, /--private missing or unresolved/)
   assert.match(output, /sample dark 1x.*--foreground on --background contrast/)
   assert.match(output, /sample dark 1x.*--ui-switch-thumb is fully transparent/)
   assert.match(output, /sample dark 1x.*--ui-avatar missing or unresolved/)
   assert.match(output, /sample light 2x.*--ui-icon expected/)
   assert.doesNotMatch(output, /sample light .*--ui-avatar|sample .*1x.*--ui-icon expected/)
+})
+
+test("nested providers isolate recipes and auto schemes in either stylesheet order", async (t) => {
+  const { chromium } = createRequire(new URL("../apps/studio/package.json", import.meta.url))(
+    "playwright-core",
+  )
+  const browser = await chromium.launch(
+    process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : existsSync(chromium.executablePath())
+        ? {}
+        : { channel: "chrome" },
+  )
+  t.after(() => browser.close())
+  const page = await browser.newPage({ colorScheme: "dark" })
+  const runtime = JSON.parse(
+    readFileSync(
+      new URL("../packages/ui/src/system/profiles/neutral.json", import.meta.url),
+      "utf8",
+    ),
+  )
+  const fontSizes = { neutral: "11px", alpha: "9px", beta: "10px" }
+  const sheets = Object.entries(fontSizes).map(([id, fontSize]) =>
+    compileProfile({
+      id,
+      name: id,
+      tokens: { standard: { "--marker": "day" }, dark: { "--marker": "night" } },
+      components: { button: { labeled: { sizes: { xs: { fontSize } } } } },
+    }),
+  )
+  sheets.push(translateProfile(runtime, { scope: "runtime" }))
+  const button = '<button class="ui-button ui-control-xs">Test</button>'
+  const provider = (id, child = button) => `<div data-design-system="${id}">${child}</div>`
+  const pairs = [
+    ["alpha", "beta"],
+    ["beta", "alpha"],
+    ["alpha", "neutral"],
+    ["runtime", "alpha"],
+    ["alpha", "runtime"],
+  ]
+  for (const css of [sheets, [...sheets].reverse()]) {
+    await page.setContent(
+      `<style>${css.join("\n")}</style>${provider("runtime")}` +
+        pairs.map(([outer, inner]) => provider(outer, provider(inner))).join("") +
+        `<div class="system">${provider("alpha")}<div class="light">${provider("alpha")}</div></div>`,
+    )
+    const read = () =>
+      page.locator("button").evaluateAll((elements) =>
+        elements.map((element) => {
+          const style = getComputedStyle(element)
+          return [
+            style.getPropertyValue("--ui-control-text").trim(),
+            style.getPropertyValue("--marker").trim(),
+          ]
+        }),
+      )
+    const [[runtimeSize], ...rows] = await read()
+    assert.ok(runtimeSize)
+    assert.deepEqual(
+      rows.slice(0, pairs.length).map(([size]) => size),
+      pairs.map(([, inner]) => (inner === "runtime" ? runtimeSize : fontSizes[inner])),
+    )
+    assert.deepEqual(
+      rows.slice(-2).map(([, marker]) => marker),
+      ["night", "day"],
+    )
+    await page.emulateMedia({ colorScheme: "light" })
+    assert.deepEqual(
+      (await read()).slice(-2).map(([, marker]) => marker),
+      ["day", "day"],
+    )
+    await page.emulateMedia({ colorScheme: "dark" })
+  }
 })

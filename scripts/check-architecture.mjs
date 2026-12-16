@@ -1,3 +1,4 @@
+import { darkScope, systemScope, schemeSelectors } from "./profile-compiler.mts"
 import { generateProfileStyles, profilesDir } from "./profiles.mts"
 import { readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -22,13 +23,24 @@ function fail(check, message) {
 // Check 1: cn custom theme merge unit check
 // ---------------------------------------------------------------------------
 function checkCnMerge() {
-  const cases = [
-    ["text-chat text-foreground", "text-chat text-foreground"],
-    ["text-control text-muted-foreground", "text-control text-muted-foreground"],
-    ["text-chat text-sm", "text-sm"],
-    ["shadow-popup shadow-black", "shadow-popup shadow-black"],
-    ["shadow-menu shadow-popup", "shadow-popup"],
-  ]
+  const cases = []
+  const core = postcss.parse(readFileSync(join(stylesDir, "core.css"), "utf8"))
+  core.walkAtRules("theme", (theme) => {
+    if (theme.params !== "inline") return
+    theme.walkDecls(/^--(?:text|shadow|radius)-/, ({ prop }) => {
+      const [, kind, name] = prop.match(/^--(text|shadow|radius)-(.+)$/)
+      if (name.includes("--")) return // paired line heights, tracking and weight
+      const prefix = kind === "radius" ? "rounded" : kind
+      const utility = `${prefix}-${name}`
+      const fallback = `${prefix}-${name === "sm" ? "lg" : "sm"}`
+      const sibling = { text: "text-foreground", shadow: "shadow-black", radius: "border" }[kind]
+      cases.push(
+        [`${utility} ${sibling}`, `${utility} ${sibling}`],
+        [`${utility} ${fallback}`, fallback],
+        [`${fallback} ${utility}`, utility],
+      )
+    })
+  })
   for (const [input, expected] of cases) {
     const actual = cn(input)
     if (actual !== expected) {
@@ -125,12 +137,41 @@ function checkLayerIsolation() {
     const filePath = join(profilesDir, filename)
     const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
 
+    const provider = `[data-design-system="${id}"]`
+    root.walkAtRules("scope", (scope) => {
+      if (
+        ![darkScope, systemScope, `(${provider}) to ([data-design-system])`].includes(scope.params)
+      )
+        fail("layer-isolation", `profiles/${filename} has unexpected @scope ${scope.params}`)
+    })
+
     root.walkRules((rule) => {
       const line = rule.source?.start?.line ?? "?"
       const { layer, inRetinaMedia } = getAncestorInfo(rule)
 
+      let parent = rule.parent
+      while (parent?.name === "media") parent = parent.parent
+      const nestedScheme =
+        parent?.name === "layer" &&
+        parent.parent?.name === "scope" &&
+        parent.parent.params === `(${provider}) to ([data-design-system])` &&
+        [
+          schemeSelectors.dark,
+          schemeSelectors.system,
+          `${schemeSelectors.light}, ${schemeSelectors.system}`,
+        ].includes(rule.selector)
+      if (
+        layer === "base" &&
+        !nestedScheme &&
+        ![provider, `:where(:scope)${provider}, ${provider}`].includes(rule.selector)
+      )
+        fail(
+          "layer-isolation",
+          `profiles/${filename} has unexpected base selector ${rule.selector}`,
+        )
+
       // Top-level rules (not nested inside another rule) must never touch bare :root or bare .dark
-      if (rule.parent?.type !== "rule") {
+      if (!nestedScheme && rule.parent?.type !== "rule") {
         const bare = hasBareRootOrDark(rule.selector)
         if (bare) {
           const context = inRetinaMedia ? " inside @media (min-resolution: 2dppx)" : ""
@@ -189,7 +230,7 @@ function checkComponentBypasses() {
     .filter((name) => name.endsWith(".tsx"))
     .sort()
 
-  let darkCount = 0
+  const ts = studioRequire("typescript")
   let durationCount = 0
 
   for (const filename of files) {
@@ -207,12 +248,25 @@ function checkComponentBypasses() {
       )
     }
 
-    darkCount += (src.match(/\bdark:/g) ?? []).length
+    // Inspect literal class tokens, excluding object keys and comments.
+    const file = ts.createSourceFile(filename, src, ts.ScriptTarget.Latest)
+    function visit(node) {
+      if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+        for (const token of node.text.split(/\s+/)) {
+          if (!/(?:^|:)dark:.+/.test(token)) continue
+          // Blend mode is an image effect, not a profile color.
+          if (filename === "avatar.tsx" && token === "dark:after:mix-blend-lighten") continue
+          fail("component-bypass", `${filename} should use a local scheme role for ${token}`)
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(file)
     durationCount += (src.match(/\bduration-\d+\b/g) ?? []).length
   }
 
   console.log(
-    `Advisory: ${darkCount} dark: utilities and ${durationCount} numeric duration-* utilities across ${files.length} components`,
+    `Advisory: ${durationCount} numeric duration-* utilities across ${files.length} components`,
   )
 }
 

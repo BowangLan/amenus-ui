@@ -25,7 +25,7 @@ const fixture = {
   },
   color: {
     ...repeat(
-      "background foreground card cardForeground popover popoverForeground primaryForeground primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover",
+      "background foreground card cardForeground popover popoverForeground primaryForeground primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover selectionBg disabledBg disabledFg disabledBorder",
       "#fff",
     ),
     primary: { light: "#abc", dark: "#def" },
@@ -71,7 +71,11 @@ const fixture = {
       },
     ],
   },
-  motion: repeat("feedbackDuration overlayDuration rowHoverDuration", "150ms"),
+  motion: {
+    ...repeat("feedbackDuration overlayDuration rowHoverDuration", "150ms"),
+    easeFeedback: "ease-out",
+    easeOverlay: "cubic-bezier(0.22, 1, 0.36, 1)",
+  },
   interaction: {
     cursor: "pointer",
     focusWidth: "1px",
@@ -80,20 +84,23 @@ const fixture = {
   },
   control: {
     heights: sizes("28px"),
+    iconStroke: 1.5,
     icons: repeat("sm default lg", "16px"),
     gutter: "8px",
     gap: "4px",
   },
   components: {
+    overlay: { border: "{color.input}", ...repeat("popupRing dialogWidth dialogGutter", "4px") },
+    choice: {
+      ...repeat("border hover radioSelected radioMark", "red"),
+      ...repeat("radio radioIndicator radioGap check checkRadius", "8px"),
+    },
+    table: { rowHeight: "44px", sectionHeight: "36px" },
     button: {
-      ...repeat(
-        "defaultBorderWidth borderWidth nonOutlineBorderWidth labeledNonDefaultIconOffset",
-        "1px",
-      ),
+      ...repeat("defaultBorderWidth borderWidth nonOutlineBorderWidth", "1px"),
       filledBackgroundClip: "padding-box",
-      softDangerBackgroundClip: "border-box",
-      ...repeat("solidShadow solidAccentShadow softShadow softDangerShadow", "none"),
-      softDangerBorderColor: "red",
+      softDanger: { borderColor: "red", shadow: "none", backgroundClip: "border-box" },
+      ...repeat("solidShadow solidAccentShadow softShadow", "none"),
       ghostHoverInkFallback: "blue",
       outlineFrame: { mode: "border" },
       iconInset: { mode: "uniform" },
@@ -162,10 +169,10 @@ const fixture = {
         paddingEnd: "8px",
         font,
         whiteSpace: "nowrap",
-        checkStrokeWidth: 2,
-        checkEndSpacing: "2px",
+        arrow: { color: "black", openColor: "white" },
+        check: { strokeWidth: 2, marginEnd: "2px" },
         ...repeat(
-          "disabledColor iconColor focusIconColor closedArrowColor openParentHighlight destructiveColor destructiveHighlight",
+          "disabledColor iconColor focusIconColor openParentHighlight destructiveColor destructiveHighlight",
           "black",
         ),
       },
@@ -192,6 +199,17 @@ for (const [description, change] of Object.entries({
   weight: (p) => (p.color.card = { mix: ["red", "black", 1.1] }),
   alpha: (p) => (p.color.card = { alpha: ["red", -1] }),
   operator: (p) => (p.spacing.display.calc.op = "%"),
+  colorPointsToLength: (p) => (p.color.primary = "{radius.base}"),
+  colorPointsToCursor: (p) => (p.color.primary = "{interaction.cursor}"),
+  colorFromDef: (p) => (p.color.primary = "{defs.border}"),
+  colorIsLength: (p) => (p.color.primary = "12px"),
+  colorInShadow: (p) => (p.shadow.control[0].color = "{radius.base}"),
+  dimensionIsDuration: (p) => (p.spacing.row = "{motion.feedbackDuration}"),
+  invalidAdaptiveBranch: (p) => (p.color.primary.dark = { "1x": "#000", "2x": "1px" }),
+  colorAsNumber: (p) => (p.typography.weights.normal = "{color.primary}"),
+  durationIsColor: (p) => (p.motion.feedbackDuration = "{color.primary}"),
+  badTimingFunction: (p) => (p.motion.easeFeedback = "cubic-bezier(1.2, 0, 0.5, 1)"),
+  timingFunctionList: (p) => (p.motion.easeOverlay = "ease, linear"),
   wrongTarget: (p) => (p.color.card = "{components}"),
   badShadow: (p) => (p.shadow.control[0].inset = 1),
   badDef: (p) => (p.defs.pixel = { light: "1px" }),
@@ -264,13 +282,36 @@ test("immutable override replaces expressions, arrays, adaptive and tagged branc
   assert.match(translateProfile(patch), /var\(--outline-color\)/)
   assert.throws(() => withTokens(fixture, { color: { primary: { light: "bad" } } }))
 })
+test("reports source and target for a cross-category reference", () => {
+  const input = structuredClone(fixture)
+  input.color.primary = "{defs.border}"
+  assert.match(validateProfile(input).errors[0].path, /color.primary.*defs.border.*defs.pixel/)
+})
+test("JSON overrides propagate through public links and component slots", () => {
+  const profile = withTokens(fixture, {
+    color: { primary: "#123456", input: "#123456" },
+    motion: { easeFeedback: "linear" },
+    components: { choice: { radioSelected: "{color.primary}" }, table: { rowHeight: "51px" } },
+  })
+  const css = translateProfile(profile)
+  assert.match(css, /--_intent-success-solid: #123456;/)
+  assert.match(css, /--ui-overlay-border: #123456;/)
+  assert.match(css, /--ui-radio-selected: #123456;/)
+  assert.match(css, /--ui-row-height: 51px;/)
+  assert.match(css, /--ui-ease-feedback: linear;/)
+  assert.match(css, /--ui-ease-overlay: cubic-bezier/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]+--ui-feedback-duration: 0ms;/)
+  assert.match(css, /:is\(input, textarea\).ui-field-text:read-write/)
+  assert.match(css, /data-starting-style/)
+  assert.doesNotMatch(css, /animation: (enter|exit)/)
+})
 function checkCss(profile) {
   const root = translateProfile(profile)
   const scoped = translateProfile(profile, { scope: "sample" })
   for (const css of [root, scoped]) {
     assert.deepEqual(
       parse(css).nodes.map((n) => n.params),
-      ["base", "components"],
+      ["theme, base, components, amenus, states, utilities", "amenus"],
     )
     assert.doesNotMatch(css, /undefined|\{defs\.|--defs-/)
     for (const hook of [
@@ -283,11 +324,17 @@ function checkCss(profile) {
     ])
       assert.ok(css.includes("." + hook))
   }
-  assert.match(root, /:root\.dark/)
+  assert.match(root, /:root \{/)
   assert.ok(
-    scoped.includes(':is(.dark [data-design-system="sample"], [data-design-system="sample"].dark)'),
+    scoped.includes(
+      '@scope (.dark:not(.light)) to (.light, :is(.system, [data-color-scheme="system"]))',
+    ),
   )
-  assert.ok(scoped.includes('[data-design-system="sample"].light'))
+  assert.ok(
+    scoped.includes(':where(:scope)[data-design-system="sample"], [data-design-system="sample"]'),
+  )
+  assert.ok(scoped.includes("@media (prefers-color-scheme: dark)"))
+  assert.ok(scoped.includes(":scope.light, .light"))
   assert.ok(scoped.includes(':scope[data-design-system="sample"] {'))
   assert.doesNotMatch(scoped, /:root/)
   return scoped

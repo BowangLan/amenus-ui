@@ -118,6 +118,10 @@ export interface Profile {
     readonly tooltipForeground: ColorValue
     readonly contentBorder: ColorValue
     readonly rowHover: ColorValue
+    readonly selectionBg: ColorValue
+    readonly disabledBg: ColorValue
+    readonly disabledFg: ColorValue
+    readonly disabledBorder: ColorValue
   }
 
   readonly intent: {
@@ -184,6 +188,8 @@ export interface Profile {
     readonly feedbackDuration: DurationValue
     readonly overlayDuration: DurationValue
     readonly rowHoverDuration: DurationValue
+    readonly easeFeedback: Adaptive<string>
+    readonly easeOverlay: Adaptive<string>
   }
 
   readonly interaction: {
@@ -202,6 +208,7 @@ export interface Profile {
     }
     readonly gutter: DimensionValue
     readonly gap: DimensionValue
+    readonly iconStroke: NumberValue
     readonly icons: {
       readonly sm: DimensionValue
       readonly default: DimensionValue
@@ -215,6 +222,27 @@ export interface Profile {
     readonly picker: PickerConfig
     readonly card: CardConfig
     readonly actionMenu: ActionMenuConfig
+    readonly overlay: {
+      readonly border: ColorValue
+      readonly popupRing: DimensionValue
+      readonly dialogWidth: DimensionValue
+      readonly dialogGutter: DimensionValue
+    }
+    readonly choice: {
+      readonly border: ColorValue
+      readonly hover: ColorValue
+      readonly radioSelected: ColorValue
+      readonly radioMark: ColorValue
+      readonly radio: DimensionValue
+      readonly radioIndicator: DimensionValue
+      readonly radioGap: DimensionValue
+      readonly check: DimensionValue
+      readonly checkRadius: DimensionValue
+    }
+    readonly table: {
+      readonly rowHeight: DimensionValue
+      readonly sectionHeight: DimensionValue
+    }
   }
 }
 
@@ -245,9 +273,11 @@ export interface ButtonConfig {
   readonly solidShadow: ShadowValue
   readonly solidAccentShadow: ShadowValue
   readonly softShadow: ShadowValue
-  readonly softDangerBorderColor: ColorValue
-  readonly softDangerShadow: ShadowValue
-  readonly softDangerBackgroundClip: "padding-box" | "border-box"
+  readonly softDanger: {
+    readonly borderColor: ColorValue
+    readonly shadow: ShadowValue
+    readonly backgroundClip: "padding-box" | "border-box"
+  }
   readonly ghostHoverInkFallback: ColorValue
   readonly outlineFrame:
     | { readonly mode: "border" }
@@ -260,10 +290,11 @@ export interface ButtonConfig {
     | { readonly mode: "uniform" }
     | {
         readonly mode: "asymmetric"
+        readonly xs?: DimensionValue
         readonly sm: DimensionValue
+        readonly default?: DimensionValue
         readonly lg: DimensionValue
       }
-  readonly labeledNonDefaultIconOffset: DimensionValue
   readonly sizes: {
     readonly xs: ButtonSizeMetrics
     readonly sm: ButtonSizeMetrics
@@ -464,9 +495,8 @@ export interface ActionMenuConfig {
     readonly disabledColor: ColorValue
     readonly iconColor: ColorValue
     readonly focusIconColor: ColorValue
-    readonly closedArrowColor: ColorValue
-    readonly checkStrokeWidth: NumberValue
-    readonly checkEndSpacing: DimensionValue
+    readonly arrow: { readonly color: ColorValue; readonly openColor: ColorValue }
+    readonly check: { readonly strokeWidth: NumberValue; readonly marginEnd: DimensionValue }
     readonly openParentHighlight: ColorValue
     readonly destructiveColor: ColorValue
     readonly destructiveHighlight: ColorValue
@@ -475,7 +505,7 @@ export interface ActionMenuConfig {
 
 export interface TranslateOptions {
   /**
-   * "root" emits rules on `:root` / `:root.dark` (plus `@layer components` directly).
+   * "root" emits rules on `:root` with component overrides in `@layer amenus`.
    * Any non-empty string `scopeId` emits rules scoped to `[data-design-system="<scopeId>"]`.
    */
   readonly scope?: "root" | string

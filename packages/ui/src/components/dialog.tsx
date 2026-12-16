@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/lib/foundation"
 
@@ -16,8 +17,16 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+function DialogPortal({ container, ...props }: DialogPrimitive.Portal.Props) {
+  const host = useDesignSystemPortalContainer()
+  if (container === undefined && host === null) return null
+  return (
+    <DialogPrimitive.Portal
+      container={container === undefined ? host : container}
+      data-slot="dialog-portal"
+      {...props}
+    />
+  )
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
@@ -29,7 +38,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-(--ui-backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-(--ui-z-overlay) bg-(--ui-backdrop) ui-backdrop",
         className,
       )}
       {...props}
@@ -52,7 +61,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           overlayVariants({ surface: "dialog" }),
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) text-sm outline-none sm:max-w-(--ui-dialog-width)",
+          "fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) has-[>[data-slot=dialog-close]]:[&>[data-slot=dialog-header]]:pe-(--ui-control) text-sm outline-none sm:max-w-(--ui-dialog-width)",
           className,
         )}
         {...props}
@@ -61,7 +70,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-[calc(var(--ui-dialog-gutter)-4px)] end-[calc(var(--ui-dialog-gutter)-4px)]"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">Close</span>
@@ -94,7 +109,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) sm:flex-row sm:justify-end",
+        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) sm:flex-row sm:justify-end",
         className,
       )}
       {...props}
@@ -111,7 +126,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-sm leading-snug font-semibold", className)}
+      className={cn("text-title text-balance font-semibold", className)}
       {...props}
     />
   )
@@ -122,7 +137,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm text-pretty text-muted-foreground *:[a]:underline *:[a]:decoration-current/40 *:[a]:hover:decoration-current *:[a]:underline-offset-4 *:[a]:hover:text-foreground",
         className,
       )}
       {...props}

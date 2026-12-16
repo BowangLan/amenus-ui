@@ -25,7 +25,7 @@ function InputGroup({
         fieldVariants({ size, surface: variant === "composer" ? "composer" : "group" }),
         variant === "composer" && "has-[>input:first-child]:ps-3",
         variant !== "composer" &&
-          "flex min-w-0 items-center has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50 has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3",
+          "flex min-w-0 items-center has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3",
         className,
       )}
       {...props}
@@ -34,7 +34,7 @@ function InputGroup({
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 ui-field-text font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[max(2px,calc(var(--radius)-5px))] [&>svg:not([class*='size-'])]:size-(--ui-field-icon)",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 ui-field-text font-medium text-muted-foreground select-none [&>kbd]:rounded-[max(2px,calc(var(--radius)-5px))] [&>svg:not([class*='size-'])]:size-(--ui-field-icon)",
   {
     variants: {
       align: {
@@ -113,7 +113,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<typeof In
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 [&:is([inputmode=decimal],[inputmode=numeric])]:tabular-nums rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
         className,
       )}
       {...props}
@@ -126,7 +126,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<"texta
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
         className,
       )}
       {...props}

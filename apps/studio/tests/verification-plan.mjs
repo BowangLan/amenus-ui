@@ -87,7 +87,8 @@ export function captureJobs(reports, widths) {
     }
     for (const { id } of report.docs) {
       if (id === "catalog") add("/", id, '[data-slot="sidebar-wrapper"]')
-      if (id === "stage") add("/components/button", id, "#root > div:has(> header)")
+      if (id === "stage")
+        add("/components/button", id, "#root > div:has([aria-label='Live component stage'])")
     }
     for (const { id } of report.blocks)
       add("/", "block-" + id, `article:has(> a[href="/blocks/${id}"])`)

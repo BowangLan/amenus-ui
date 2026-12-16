@@ -19,6 +19,8 @@ function merge(base: unknown, patch: unknown): unknown {
     ),
   }
 }
+/** Resolve aliases and expressions from the updated JSON. Overriding emitted
+ * custom properties in CSS does not re-evaluate the original reference graph. */
 export function withTokens(profile: Profile, overrides: DeepPartial<Profile>): Profile {
   const result = merge(profile, overrides)
   assertValidProfile(result)
@@ -53,7 +55,7 @@ function tokens(t: ResolvedTokens) {
     control,
     radius,
     shadow,
-    components: { field, picker, actionMenu: menu, card },
+    components: { field, picker, actionMenu: menu, card, overlay, choice, table },
   } = t
   const values: Record<string, string> = {
     "_picker-radius": radius.picker,
@@ -76,6 +78,7 @@ function tokens(t: ResolvedTokens) {
     "ui-control-gutter": control.gutter,
     "ui-control-gap": control.gap,
     "ui-icon": control.icons.default,
+    "ui-icon-stroke": control.iconStroke,
     "ui-icon-sm": control.icons.sm,
     "ui-icon-lg": control.icons.lg,
     "ui-field-gutter": field.gutter,
@@ -101,7 +104,21 @@ function tokens(t: ResolvedTokens) {
     "ui-menu-item-gap": t.spacing.inline,
     "ui-menu-padding": t.spacing.detail,
     "ui-menu-divider-margin": menu.divider.margin,
-    "ui-popup-ring": "1px",
+    "ui-popup-ring": overlay.popupRing,
+    "ui-overlay-border": overlay.border,
+    "ui-dialog-width": overlay.dialogWidth,
+    "ui-dialog-gutter": overlay.dialogGutter,
+    "ui-choice-border": choice.border,
+    "ui-choice-hover": choice.hover,
+    "ui-radio-selected": choice.radioSelected,
+    "ui-radio-mark": choice.radioMark,
+    "ui-radio": choice.radio,
+    "ui-radio-indicator": choice.radioIndicator,
+    "ui-radio-gap": choice.radioGap,
+    "ui-check": choice.check,
+    "ui-check-radius": choice.checkRadius,
+    "ui-row-height": table.rowHeight,
+    "ui-section-height": table.sectionHeight,
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,
     "_list-shadow": stackShadow(shadow.menu),
     "_menu-shadow": stackShadow(menu.shadow),
@@ -110,6 +127,12 @@ function tokens(t: ResolvedTokens) {
   for (const [key, value] of Object.entries(t.color))
     values[palette.has(key) ? kebab(key) : "ui-" + kebab(key).replace(/-foreground$/, "-fg")] =
       value
+  for (const name of ["success", "warning", "danger"] as const) {
+    const ramp = t.intent[name]
+    values[name + "-foreground"] = ramp.onSolid
+    for (const key of ["hover", "pressed", "tint", "highlight", "border"] as const)
+      values[name + "-" + key] = ramp[key]
+  }
   for (const [key, value] of Object.entries(radius))
     if (!["sm", "md", "base"].includes(key)) values["ui-" + kebab(key) + "-radius"] = value
   for (const [key, value] of Object.entries(t.spacing)) values["ui-space-" + key] = value
@@ -136,7 +159,12 @@ function tokens(t: ResolvedTokens) {
       ]),
     ) as T
   }
-  return { values, components: bind(t.components, "_ui"), intent: bind(t.intent, "_intent") }
+  const { button, actionMenu } = t.components
+  return {
+    values,
+    components: bind({ button, field, picker, card, actionMenu }, "_ui"),
+    intent: bind(t.intent, "_intent"),
+  }
 }
 
 type Tokens = ReturnType<typeof tokens>
@@ -148,15 +176,13 @@ function baseRules(
   two: Tokens,
   darkTwo: Tokens,
 ) {
-  const darkSelector = root ? ":root.dark" : `:is(.dark ${scope}, ${scope}.dark)`
-  const lightSelector = scope + ".light"
   const rule = (selector: string, lines: string[]) =>
     lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : ""
   function pair(name: string, l: string, d: string) {
     if (
       l !== d &&
       [l, d].every((value) =>
-        /^(?:#[\da-f]+|(?:rgb|hsl|oklch|oklab|lab|lch|color)\(.+\)|transparent|white|black)$/i.test(
+        /^(?:#[\da-f]+|(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color|color-mix)\(.+\)|transparent|white|black)$/i.test(
           value,
         ),
       )
@@ -174,11 +200,27 @@ function baseRules(
         "font-weight: var(--ui-weight);",
         "color: var(--foreground);",
       ]
-  const night = ["color-scheme: dark;"],
-    day = ["color-scheme: light;"]
+  const system = ':is(.system, [data-color-scheme="system"])'
+  const boundaries = (light: string[], dark: string[]) => {
+    if (!dark.length) return ""
+    // An @scope root only matches an explicit :scope selector. Stop at
+    // intervening light/system boundaries, even for non-color roles.
+    const owner = rule(`:where(:scope)${scope}, ${scope}`, dark)
+    return (
+      `@scope (.dark:not(.light)) to (.light, ${system}) {\n${owner}}\n` +
+      `@media (prefers-color-scheme: dark) {\n@scope (${system}:not(.light, .dark)) to (.light, .dark) {\n${owner}}\n}\n` +
+      `@scope (${scope}) to ([data-design-system]) {\n` +
+      rule(".dark", dark) +
+      rule(".light", light) +
+      rule(system + ":not(.light, .dark)", light) +
+      `@media (prefers-color-scheme: dark) {\n${rule(system + ":not(.light, .dark)", dark)}}\n}\n`
+    )
+  }
+  const day: string[] = [],
+    night: string[] = []
   const retina: string[] = [],
-    retinaNight: string[] = [],
-    retinaDay: string[] = []
+    retinaDay: string[] = [],
+    retinaNight: string[] = []
   for (const [name, value] of Object.entries(one.values)) {
     const [l, d] = pair(name, value, dark.values[name]!)
     const [ll, dd] = pair(name, two.values[name]!, darkTwo.values[name]!)
@@ -188,19 +230,22 @@ function baseRules(
       day.push(l)
     }
     if (ll !== l) retina.push(ll)
-    // An existing dark override has higher specificity than the base rule,
-    // even if light and dark converge at 2x.
-    const overrideDark = (d !== l ? d : ll) !== dd
-    if (overrideDark) retinaNight.push(dd)
-    if ((d !== l && ll !== l) || overrideDark) retinaDay.push(ll)
+    if ((ll !== l || dd !== d) && (d !== l || dd !== ll)) {
+      retinaNight.push(dd)
+      retinaDay.push(ll)
+    }
   }
-  const media =
-    rule(scope, retina) + rule(darkSelector, retinaNight) + rule(lightSelector, retinaDay)
+  const media = rule(scope, retina) + boundaries(retinaDay, retinaNight)
   return (
     rule(scope, base) +
-    (root ? ".dark { color-scheme: dark; }\n.light { color-scheme: light; }\n" : "") +
-    rule(darkSelector, night) +
-    rule(lightSelector, day) +
+    (root ? "" : `@scope (${scope}) to ([data-design-system]) {\n`) +
+    rule(root ? ".dark" : ":scope.dark, .dark", ["color-scheme: dark;"]) +
+    rule(root ? ".light" : ":scope.light, .light", ["color-scheme: light;"]) +
+    rule((root ? "" : `:scope${system}:not(.light, .dark), `) + system + ":not(.light, .dark)", [
+      "color-scheme: light dark;",
+    ]) +
+    (root ? "" : "}\n") +
+    boundaries(day, night) +
     (media ? `@media (min-resolution: 2dppx) {\n${media}}\n` : "")
   )
 }
@@ -220,9 +265,7 @@ function controls({ components: { button, field, picker }, intent }: Tokens) {
       const b = button.sizes[size],
         f = field.sizes[size]
       const inset =
-        button.iconInset.mode === "asymmetric" && (size === "sm" || size === "lg")
-          ? button.iconInset[size]
-          : b.gutter
+        button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? b.gutter) : b.gutter
       return `
   .ui-control-${size} {
     --control-size: var(--ui-control${size === "default" ? "" : "-" + size});
@@ -235,8 +278,8 @@ function controls({ components: { button, field, picker }, intent }: Tokens) {
       --ui-control-gap: ${b.gap};
       --ui-control-text: ${b.fontSize};
       --control-icon: ${b.labeledIconSize};
-      &:has([data-icon="inline-start"]) { padding-inline-start: ${inset}; }
-      &:has([data-icon="inline-end"]) { padding-inline-end: ${inset}; }
+      &:has(> [data-icon="inline-start"]) { padding-inline-start: ${inset}; }
+      &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
     }
   }
   :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size} {
@@ -294,12 +337,12 @@ function buttonRules(b: Tokens["components"]["button"]) {
     box-shadow: none;
     gap: var(--ui-control-gap);
     font-size: var(--ui-control-text);
-    transition: color var(--ui-feedback-duration), background-color var(--ui-feedback-duration), border-color var(--ui-feedback-duration);
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: var(--ui-feedback-duration);
+    transition-timing-function: var(--ui-ease-feedback);
     &:not(.ui-control-icon) { padding-inline: var(--ui-control-gutter); }
     &:focus-visible { outline: var(--ui-focus-width) solid var(--ring); outline-offset: var(--ui-focus-offset); }
     & svg:where(:not([class*="size-"])) { width: var(--control-icon); height: var(--control-icon); }
-    &:not(.ui-control-icon, .ui-control-default) > svg:first-child:not(:only-child) { margin-inline-start: ${b.labeledNonDefaultIconOffset}; }
-    &:not(.ui-control-icon, .ui-control-default) > svg:last-child:not(:only-child) { margin-inline-end: ${b.labeledNonDefaultIconOffset}; }
     &:not(.ui-outline) { border-width: ${b.nonOutlineBorderWidth}; }
     &.ui-control-default { border-width: ${b.defaultBorderWidth}; }
     &:is(.ui-solid, .ui-soft) { background-clip: ${b.filledBackgroundClip}; }
@@ -318,9 +361,9 @@ function buttonRules(b: Tokens["components"]["button"]) {
       box-shadow: ${b.softShadow};
       &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-highlight, var(--control-hover)); }
       &.ui-danger {
-        border-color: ${b.softDangerBorderColor};
-        background-clip: ${b.softDangerBackgroundClip};
-        box-shadow: ${b.softDangerShadow};
+        border-color: ${b.softDanger.borderColor};
+        background-clip: ${b.softDanger.backgroundClip};
+        box-shadow: ${b.softDanger.shadow};
       }
     }
     &.ui-outline {
@@ -341,7 +384,7 @@ function buttonRules(b: Tokens["components"]["button"]) {
     &:is(.ui-ghost, .ui-outline):is(:hover, [aria-expanded="true"]) { background-color: var(--intent-tint, var(--accent)); }
     &.ui-link {
       color: var(--intent-ink, var(--ui-link));
-      text-underline-offset: 4px;
+      text-underline-offset: 0.2em;
       &:hover { text-decoration: underline; }
     }
   }
@@ -367,8 +410,12 @@ function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["compone
       ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.invalidRingColor};`
       : invalid
   return `
-  .ui-field-text { font-size: 1rem; }
-  @media (width >= 48rem) { .ui-field-text { font-size: var(--ui-field-text); } }
+  .ui-field-text { font-size: var(--ui-field-text, var(--ui-text)); }
+  @media (pointer: coarse) and (hover: none) {
+    :is(input, textarea).ui-field-text:read-write {
+      font-size: max(1rem, var(--ui-field-text, var(--ui-text)));
+    }
+  }
   .ui-field > .ui-field { height: 100%; }
   .ui-entry {
     padding-inline: var(--ui-field-gutter);
@@ -380,7 +427,9 @@ function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["compone
     border-radius: var(--ui-field-radius);
     background-color: var(--ui-field);
     outline: none;
-    transition: border-color var(--ui-feedback-duration), background-color var(--ui-feedback-duration);
+    transition-property: border-color, background-color;
+    transition-duration: var(--ui-feedback-duration);
+    transition-timing-function: var(--ui-ease-feedback);
     ${
       f.mode === "border"
         ? `
@@ -402,6 +451,10 @@ function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["compone
   .ui-picker {
     &:focus-visible, &:has(> :focus-visible) { ${pickerFocus} }
     &[aria-invalid="true"], &:has(> [aria-invalid="true"]) { ${pickerInvalid} }
+  }
+  .ui-field:is([aria-invalid="true"], :has(> [aria-invalid="true"])):is(:focus-visible, :has(> :focus-visible)) {
+    outline: var(--ui-focus-width) solid var(--ring);
+    outline-offset: var(--ui-focus-offset);
   }
   .ui-toolbar .ui-field:not([aria-invalid="true"], :has([aria-invalid="true"])):is(:focus-visible, :has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible))) {
     ${f.mode === "border" ? `box-shadow: inset 0 0 0 var(--ui-field-ring) ${f.focusRingColor};` : focus}
@@ -447,7 +500,7 @@ function pickerRules(p: Tokens["components"]["picker"]) {
       border-radius: inherit;
       pointer-events: none;
       box-shadow: 0 0 0 ${width} var(--picker-edge), var(--_picker-shadow);
-      transition: box-shadow var(--picker-duration);
+      transition: box-shadow var(--picker-duration) var(--ui-ease-feedback);
     }
     &[data-slot="native-select-wrapper"]::after { inset: ${width}; border-radius: var(--ui-picker-radius); }
   }`
@@ -472,12 +525,15 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     background: var(--picker-fill) padding-box;
     transition-property: background-color, border, color;
     transition-duration: var(--picker-duration);
+    transition-timing-function: var(--ui-ease-feedback);
     &:hover { background-color: var(--picker-fill); }
     &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: none; }`
         : `
     border: ${width} solid ${frame.borderColor};
     background: ${frame.background};
-    transition: border-color var(--ui-feedback-duration), background-color var(--ui-feedback-duration);
+    transition-property: border-color, background-color;
+    transition-duration: var(--ui-feedback-duration);
+    transition-timing-function: var(--ui-ease-feedback);
     &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: ${frame.shadow}; }
     &:hover:not(:disabled) { background-color: ${frame.hoverBackground}; }`
     }
@@ -566,11 +622,13 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     ${
       motion.mode === "animate"
         ? `
-    transition: none;
-    &[data-open] { animation: enter ${motion.duration}; --tw-enter-opacity: 0; --tw-enter-scale: .98; }
-    &[data-closed] { animation: exit ${motion.duration}; --tw-exit-opacity: 0; --tw-exit-scale: .98; }`
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.ui-submenu) {
+        transition: scale ${motion.duration} var(--ui-ease-overlay), opacity ${motion.duration} var(--ui-ease-overlay);
+        &:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .98; }
+      }
+    }`
         : `
-    &:is([data-open], [data-closed]) { animation: none; }
     @media (prefers-reduced-motion: no-preference) {
       &:not(.ui-submenu) {
         transition: scale ${motion.scaleDuration} ${motion.scaleEasing}, opacity ${motion.fadeDuration} ${motion.fadeEasing};
@@ -624,9 +682,10 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
       }
       &[data-disabled] { color: ${item.disabledColor}; }
       &:not([data-variant="destructive"]) svg { color: ${item.iconColor}; }
-      &:not([data-popup-open]) > .ui-menu-arrow { color: ${item.closedArrowColor}; }
-      & .ui-menu-check { stroke-width: ${item.checkStrokeWidth}; }
-      &.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${item.checkEndSpacing}; }
+      &:not([data-popup-open]) > .ui-menu-arrow { color: ${item.arrow.color}; }
+      &[data-popup-open] > .ui-menu-arrow { color: ${item.arrow.openColor}; }
+      & .ui-menu-check { --ui-icon-stroke: ${item.check.strokeWidth}; }
+      &.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${item.check.marginEnd}; }
       &:is(:focus, [data-highlighted]):not([data-disabled], [data-variant="destructive"]) svg { color: ${item.focusIconColor}; }
       &[data-popup-open]:not(:focus) { --ui-menu-highlight: ${item.openParentHighlight}; }
       &:is(:focus, [data-highlighted], [data-popup-open], [data-open]):not([data-disabled]) {
@@ -692,5 +751,17 @@ export function translateProfile(
   }`
   // Limit the parent sheet at nested providers, regardless of insertion order.
   const body = root ? rules : `:scope${selector} {\n${rules}\n}`
-  return `@layer base {\n${base}}\n@layer components {\n@scope (${selector}) to ([data-design-system]) {\n${body}\n}\n}\n`
+  const reduced = `@media (prefers-reduced-motion: reduce) {
+    ${selector} { --ui-feedback-duration: 0ms; --ui-overlay-duration: 0ms; --ui-row-hover-duration: 0ms; }
+  }`
+  // Either the bundler or React can install its sheet first.
+  return `@layer theme, base, components, amenus, states, utilities;
+@layer amenus {
+${base}
+${reduced}
+@scope (${selector}) to ([data-design-system]) {
+${body}
+}
+}
+`
 }

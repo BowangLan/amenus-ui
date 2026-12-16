@@ -84,3 +84,9 @@ In the Dropdown menu preview the panel is 175px wide with 12px corners, 6px bott
 ## Field fill
 
 As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.
+
+## Additional Amenus adaptations
+
+Use white labels for the dark green success action and darken its fill on hover and press. For legible tinted labels, use stronger red ink in light mode and lighter red ink in dark mode. Verify solid and soft states in Button and the status label in Build monitor.
+
+For blocked fonts the optional Inter stylesheet provides a local Arial or Liberation Sans fallback at 108% size. In Linux Chromium at 13px/18px and weight 450, “Notification preferences” measured 151px with Inter, 156px with system UI and 150px with the fallback. The adjusted baseline matched Inter at 14px. Check wrapping in Notification settings while fonts load. Other platforms and non-Latin text remain unmeasured.

@@ -52,7 +52,7 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-(--ui-popup-radius) p-0",
+          "top-[min(18dvh,10rem)] max-h-[calc(82dvh-1rem)] translate-y-0 overflow-hidden rounded-(--ui-popup-radius) p-0",
           className,
         )}
         showCloseButton={showCloseButton}
@@ -68,8 +68,8 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="rounded-none! border-0 border-b border-border bg-transparent shadow-none!">
+    <div data-slot="command-input-wrapper" className="shrink-0 p-(--ui-menu-padding) pb-0">
+      <InputGroup className="rounded-none! border-0 border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) bg-transparent shadow-none!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -91,7 +91,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar in-[.ui-inline-command]:mt-1 in-[.ui-inline-command]:scroll-py-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        "no-scrollbar in-[.ui-inline-command]:mt-1 in-[.ui-inline-command]:scroll-py-0 min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
         className,
       )}
       {...props}
@@ -123,7 +123,7 @@ function CommandGroup({
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        "overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
+        "overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-(--ui-menu-item-gutter) **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -138,7 +138,10 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn("ui-menu-divider h-px bg-border", className)}
+      className={cn(
+        "ui-menu-divider h-(--ui-content-border-width) bg-(--ui-content-border)",
+        className,
+      )}
       {...props}
     />
   )

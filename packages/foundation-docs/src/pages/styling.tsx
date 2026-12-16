@@ -142,19 +142,19 @@ function extractCssExcerpt(css: string, scopeId: string): string {
   const pickedTokens = baseBlock.filter((line) => excerptTokenPattern.test(line))
   const hasRetina = css.includes("@media (min-resolution: 2dppx)")
   const scopeLine =
-    lines.find((line) => line.startsWith("@scope (")) ??
+    lines.find((line) => line.startsWith("@scope ([data-design-system")) ??
     `@scope ([data-design-system="${scopeId}"]) to ([data-design-system]) {`
 
   return [
     `/* Excerpt from translateProfile(activeProfile, { scope: "${scopeId}" }) · ${lines.length} lines total */`,
-    "@layer base {",
+    "@layer amenus {",
     `  [data-design-system="${scopeId}"] {`,
     ...pickedTokens.map((line) => `  ${line}`),
     "    /* ...remaining semantic tokens, dark overrides" +
       (hasRetina ? ", and @media (min-resolution: 2dppx) retina hairlines */" : " */"),
     "  }",
     "}",
-    "@layer components {",
+    "@layer amenus {",
     `  ${scopeLine}`,
     "    /* .ui-button, .ui-field, .ui-picker, .ui-card, .ui-action-menu, .ui-intent ramps */",
     "  }",
@@ -478,12 +478,8 @@ export function StylingPage() {
                 <InlineCode key="d1">(dark, 1x)</InlineCode>,
                 <>
                   Emits <InlineCode>light-dark(L, D)</InlineCode> automatically when both light and
-                  dark resolve to simple colors; emits a dark-scope override (
-                  <InlineCode>:root.dark</InlineCode> or{" "}
-                  <InlineCode>
-                    :is(.dark [data-design-system], [data-design-system].dark)
-                  </InlineCode>
-                  ) for complex values and non-colors.
+                  dark resolve to simple colors. Complex values follow the nearest explicit scheme
+                  boundary, including nested light and dark sections.
                 </>,
               ],
               [
@@ -648,10 +644,9 @@ export function StylingPage() {
             [
               <InlineCode key="root">&lt;DesignSystem profile={"{json}"} root&gt;</InlineCode>,
               <>
-                Emits <InlineCode>:root</InlineCode>, <InlineCode>:root.dark</InlineCode>,{" "}
-                <InlineCode>.dark</InlineCode>, and <InlineCode>.light</InlineCode>. Renders no
-                wrapper element; Base UI portals mount on <InlineCode>document.body</InlineCode> and
-                inherit <InlineCode>:root</InlineCode> tokens automatically.
+                Applies the profile to <InlineCode>:root</InlineCode> without a layout wrapper. Base
+                UI portals mount on <InlineCode>document.body</InlineCode> and inherit{" "}
+                <InlineCode>:root</InlineCode> tokens automatically.
               </>,
               "Application root when one design system governs the entire document.",
             ],
@@ -677,12 +672,9 @@ export function StylingPage() {
               Zero ancestor leakage via CSS @scope
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Every emitted <InlineCode>@layer components</InlineCode> block is wrapped in{" "}
-              <InlineCode>@scope (&lt;selector&gt;) to ([data-design-system])</InlineCode>. The
-              donut-scope lower boundary stops parent component rules right at any nested{" "}
-              <InlineCode>&lt;DesignSystem&gt;</InlineCode> wrapper — regardless of stylesheet
-              insertion order — so a scoped Linear panel inside a Neutral root never inherits
-              Neutral&apos;s card rings or button borders.
+              Runtime component rules use{" "}
+              <InlineCode>@scope (&lt;selector&gt;) to ([data-design-system])</InlineCode>. A nested
+              provider ends the parent’s component scope in either stylesheet order.
             </p>
           </div>
           <div className="grid gap-(--ui-space-detail) rounded-lg border bg-card p-(--ui-space-section)">
@@ -690,28 +682,19 @@ export function StylingPage() {
               Scoped portals via useDesignSystemPortalContainer()
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              In scoped mode, <InlineCode>&lt;DesignSystem&gt;</InlineCode> mounts a dedicated{" "}
-              <InlineCode>data-design-system-portal</InlineCode> host inside its{" "}
-              <InlineCode>[data-design-system]</InlineCode> wrapper. Base UI overlays (
-              <InlineCode>SelectContent</InlineCode>, <InlineCode>DropdownMenuContent</InlineCode>,
-              etc.) pass <InlineCode>container={"{portalContainer ?? undefined}"}</InlineCode> to
-              Base UI <InlineCode>Portal</InlineCode> so popups stay inside the scoped tree while
-              keeping default <InlineCode>document.body</InlineCode> behavior in root mode.
+              Each scoped provider creates a body-level host tagged with{" "}
+              <InlineCode>data-design-system-portal</InlineCode>. It mirrors the provider’s scope,
+              scheme and direction so transformed or clipped containers do not trap overlays. Wait
+              for the host before mounting a custom portal.
             </p>
           </div>
           <div className="grid gap-(--ui-space-detail) rounded-lg border bg-card p-(--ui-space-section)">
-            <p className="text-sm font-semibold text-foreground">
-              SSR-safe React 19 &lt;style&gt; hoisting
-            </p>
+            <p className="text-sm font-semibold text-foreground">Server-rendered profile styles</p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               <InlineCode>&lt;DesignSystem&gt;</InlineCode> memoizes{" "}
-              <InlineCode>translateProfile(profile, {`{ scope }`})</InlineCode> and renders React
-              19&apos;s native{" "}
-              <InlineCode>
-                &lt;style href=&quot;amenus-ds-&lt;hash&gt;&quot; precedence=&quot;amenus&quot;&gt;
-              </InlineCode>
-              . React hoists the sheet into <InlineCode>&lt;head&gt;</InlineCode> during SSR to
-              prevent FOUC and deduplicates identical profiles across hydration and sibling trees.
+              <InlineCode>translateProfile(profile, {`{ scope }`})</InlineCode> and renders a local{" "}
+              <InlineCode>&lt;style&gt;</InlineCode> before its children. Switching profiles
+              replaces the sheet, including when you return to a previous profile in the same scope.
             </p>
           </div>
           <div className="grid gap-(--ui-space-detail) rounded-lg border bg-card p-(--ui-space-section)">
@@ -759,8 +742,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
 // Custom overlays inherit scoped tokens & @scope rules automatically:
 export function CustomPopover({ children }: { children: React.ReactNode }) {
   const portalContainer = useDesignSystemPortalContainer()
+  if (portalContainer === null) return null
   return (
-    <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
+    <PopoverPrimitive.Portal container={portalContainer}>
       {children}
     </PopoverPrimitive.Portal>
   )
@@ -778,18 +762,11 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
           rows={[
             [
               "1",
-              <InlineCode key="base">@layer base</InlineCode>,
-              <>
-                Semantic CSS custom properties emitted by{" "}
-                <InlineCode>translateProfile()</InlineCode> (<InlineCode>--background</InlineCode>,{" "}
-                <InlineCode>--primary</InlineCode>, <InlineCode>--radius</InlineCode>,{" "}
-                <InlineCode>--ui-space-*</InlineCode>, <InlineCode>--ui-control*</InlineCode>, dark
-                &amp; 2dppx blocks) plus <InlineCode>core.css</InlineCode> base body, border, and
-                cursor defaults.
-              </>,
+              <InlineCode key="base">@layer base, components</InlineCode>,
+              "Compiled profile values, shared body styles and default component recipes.",
             ],
             [
-              "2",
+              "Build time",
               <InlineCode key="theme">@theme inline (core.css)</InlineCode>,
               <>
                 Tailwind CSS 4 build-time bridge mapping emitted custom properties to utility tokens
@@ -799,10 +776,10 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
               </>,
             ],
             [
-              "3",
-              <InlineCode key="comp">@layer components</InlineCode>,
+              "2",
+              <InlineCode key="comp">@layer amenus</InlineCode>,
               <>
-                Unified component visual rules emitted by{" "}
+                Runtime tokens and component styles emitted by{" "}
                 <InlineCode>translateProfile()</InlineCode> inside{" "}
                 <InlineCode>@scope (&lt;selector&gt;) to ([data-design-system])</InlineCode> for{" "}
                 <InlineCode>.ui-button</InlineCode>, <InlineCode>.ui-field</InlineCode>,{" "}
@@ -811,12 +788,17 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
               </>,
             ],
             [
+              "3",
+              <InlineCode key="states">@layer states</InlineCode>,
+              "Disabled surface treatments after the profile has applied its frame.",
+            ],
+            [
               "4 (highest)",
               <InlineCode key="util">@layer utilities</InlineCode>,
               <>
                 Caller Tailwind CSS 4 utility classes passed via <InlineCode>className</InlineCode>{" "}
                 and merged through <InlineCode>cn()</InlineCode>. Beats{" "}
-                <InlineCode>@layer components</InlineCode> predictably without{" "}
+                <InlineCode>@layer amenus</InlineCode> predictably without{" "}
                 <InlineCode>!important</InlineCode>.
               </>,
             ],

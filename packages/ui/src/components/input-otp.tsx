@@ -32,7 +32,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="input-otp-group"
       className={cn(
-        "flex items-center in-[.ui-otp-expanded]:min-w-0 in-[.ui-otp-expanded]:flex-1 rounded-(--ui-field-radius) has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40",
+        "flex items-center in-[.ui-otp-expanded]:min-w-0 in-[.ui-otp-expanded]:flex-1 rounded-(--ui-field-radius) has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-(color:--ui-invalid-ring)",
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ function InputOTPSlot({
       data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
-        "relative flex in-[.ui-otp-expanded]:min-h-11 in-[.ui-otp-expanded]:min-w-0 in-[.ui-otp-expanded]:flex-1 in-[.ui-otp-expanded]:text-lg in-[.ui-otp-expanded]:font-medium h-(--ui-control-lg) w-(--ui-control) bg-background tabular-nums items-center justify-center border-y border-e border-input text-sm transition-colors outline-none first:rounded-s-(--ui-field-radius) first:border-s last:rounded-e-(--ui-field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-1 data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+        "relative flex in-[.ui-otp-expanded]:min-h-11 in-[.ui-otp-expanded]:min-w-0 in-[.ui-otp-expanded]:flex-1 in-[.ui-otp-expanded]:text-lg in-[.ui-otp-expanded]:font-medium h-(--ui-control-lg) w-(--ui-control) bg-field hover:border-(--ui-field-hover) tabular-nums items-center justify-center border-y border-e border-input text-sm transition-colors outline-none first:rounded-s-(--ui-field-radius) first:border-s last:rounded-e-(--ui-field-radius) aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-(--ui-field-focus) data-[active=true]:ring-(length:--ui-field-ring) data-[active=true]:ring-(color:--ui-field-focus) data-[active=true]:aria-invalid:border-destructive",
         className,
       )}
       {...props}
@@ -63,7 +63,7 @@ function InputOTPSlot({
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+          <div className="h-4 w-px motion-safe:animate-caret-blink bg-current duration-1000" />
         </div>
       )}
     </div>

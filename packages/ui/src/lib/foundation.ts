@@ -49,7 +49,7 @@ export function pickerTriggerVariants({ size }: { size?: FieldSize } = {}) {
     size,
     surface: "picker",
     className:
-      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
+      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
   })
 }
 
@@ -85,7 +85,7 @@ export const surfaceVariants = {
 // Actions and choices share the same pointer and keyboard highlight. The
 // indicator column belongs to the row, even when the choice is unchecked.
 export const actionMenuItemVariants = cva(
-  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       indicator: { start: "ui-menu-choice-start", end: "ui-menu-choice-end" },
@@ -96,7 +96,7 @@ export const actionMenuItemVariants = cva(
 // Lists own their scroll padding. Menus put it directly on the popup.
 // Positioning and available dimensions stay with the Base UI primitive.
 export const overlayVariants = cva(
-  "text-popover-foreground ring-(length:--ui-popup-ring) ring-input motion-reduce:animate-none!",
+  "text-popover-foreground ring-(length:--ui-popup-ring) ring-overlay-border",
   {
     variants: {
       surface: {

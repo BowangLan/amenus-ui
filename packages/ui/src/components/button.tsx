@@ -9,7 +9,7 @@ import {
 } from "@amenus/ui/lib/foundation"
 
 const buttonVariants = cva(
-  "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none disabled:pointer-events-none aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       ...surfaceVariants,
@@ -54,7 +54,7 @@ function InlineButton({ className, ...props }: React.ComponentProps<"button">) {
       type="button"
       data-slot="inline-button"
       className={cn(
-        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-(length:--ui-focus-width) focus-visible:ring-ring",
         className,
       )}
       {...props}
@@ -76,7 +76,7 @@ function PickerButton({
       data-slot="picker-button"
       className={cn(
         fieldVariants({ size, surface: "entry" }),
-        "ui-field-text flex w-full min-w-0 items-center gap-(--ui-field-gap) text-start whitespace-nowrap select-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 [&>svg]:size-(--ui-field-icon) [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        "ui-field-text flex w-full min-w-0 items-center gap-(--ui-field-gap) text-start whitespace-nowrap select-none disabled:cursor-not-allowed [&>svg]:size-(--ui-field-icon) [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
         className,
       )}
       {...props}

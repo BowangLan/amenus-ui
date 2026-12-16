@@ -43,7 +43,9 @@ function AvatarFallback({
       className={cn(
         "flex size-full items-center justify-center rounded-full bg-muted text-(length:--ui-avatar-text) font-medium text-foreground leading-none group-data-[size=sm]/avatar:text-(length:--ui-avatar-text-sm) group-data-[size=lg]/avatar:text-(length:--ui-avatar-text-lg)",
         colorIndex !== undefined &&
-          ["bg-chart-1/20", "bg-chart-4/20", "bg-chart-2/20"][colorIndex % 3],
+          ["bg-(--ui-avatar-1)", "bg-(--ui-avatar-2)", "bg-(--ui-avatar-3)"][
+            ((colorIndex % 3) + 3) % 3
+          ],
         className,
       )}
       {...props}

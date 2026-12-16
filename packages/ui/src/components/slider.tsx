@@ -3,17 +3,15 @@ import { cn } from "@amenus/ui/lib/utils"
 
 function Slider({
   className,
+  getAriaLabel,
   defaultValue,
   value,
   min = 0,
   max = 100,
   ...props
-}: SliderPrimitive.Root.Props) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+}: SliderPrimitive.Root.Props & Pick<SliderPrimitive.Thumb.Props, "getAriaLabel">) {
+  const current = value ?? defaultValue
+  const count = Array.isArray(current) ? current.length : 1
 
   return (
     <SliderPrimitive.Root
@@ -36,11 +34,18 @@ function Slider({
             className="bg-(--ui-slider-range) select-none data-horizontal:h-full data-vertical:w-full"
           />
         </SliderPrimitive.Track>
-        {Array.from({ length: _values.length }, (_, index) => (
+        {Array.from({ length: count }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            className="relative block size-3.5 shrink-0 rounded-full border border-input bg-(--ui-control-thumb) shadow-control ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50"
+            index={index}
+            getAriaLabel={getAriaLabel}
+            className={(state) =>
+              cn(
+                "relative block size-3.5 shrink-0 rounded-full border border-input bg-(--ui-control-thumb) shadow-control ring-ring/50 motion-safe:transition-[color,scale] duration-(--ui-feedback-duration) select-none after:absolute after:-inset-1 pointer-coarse:after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50",
+                state.dragging && state.activeThumbIndex === index && "motion-safe:scale-110",
+              )
+            }
           />
         ))}
       </SliderPrimitive.Control>

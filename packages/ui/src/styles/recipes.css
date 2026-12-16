@@ -81,7 +81,7 @@
     }
   }
   .ui-card {
-    @apply rounded-xl bg-card text-card-foreground ring-1 ring-border;
+    @apply rounded-xl bg-card text-card-foreground ring-(length:--ui-content-border-width) ring-(color:--ui-content-border);
   }
 
   [data-slot="table-header"] th {
@@ -108,9 +108,6 @@
     @media (pointer: coarse) {
       min-height: max(var(--ui-menu-row), --spacing(9));
     }
-    &:is(label) > :is([data-slot="checkbox"], [data-slot="switch"])::after {
-      inset-block: 0;
-    }
   }
 
   .ui-item-muted {
@@ -119,7 +116,7 @@
   .ui-item:where(a[href], button, [role="button"], [role="link"]),
   .ui-steps [data-slot="trace-collapsible-trigger"],
   .ui-interactive-row {
-    transition: background-color var(--ui-row-hover-duration);
+    transition: background-color var(--ui-row-hover-duration) var(--ui-ease-feedback);
     &:not(:disabled, [aria-disabled="true"]) {
       @media (hover: hover) {
         &:hover {
@@ -170,9 +167,10 @@
     border-radius: var(--control-radius);
     font-size: var(--ui-control-text);
     transition:
-      color var(--ui-feedback-duration),
-      background-color var(--ui-feedback-duration),
-      border-color var(--ui-feedback-duration);
+      scale var(--ui-feedback-duration) var(--ui-ease-feedback),
+      color var(--ui-feedback-duration) var(--ui-ease-feedback),
+      background-color var(--ui-feedback-duration) var(--ui-ease-feedback),
+      border-color var(--ui-feedback-duration) var(--ui-ease-feedback);
 
     &:focus-visible {
       outline: var(--ui-focus-width) solid var(--ring);
@@ -244,7 +242,7 @@
 
   .ui-control-xs {
     /* A 20px control has 18px for one line between its borders. */
-    --ui-control-text: 0.75rem;
+    --ui-control-text: var(--ui-text-xs);
     --ui-field-text: var(--ui-control-text);
     --ui-picker-text: var(--ui-control-text);
     --control-size: var(--ui-control-xs);
@@ -306,12 +304,12 @@
   }
 
   /* Resolve intent locally so controls inside a warning/danger alert stay independent. */
-  :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
+  :where(.ui-button, .ui-badge, .ui-status-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
     --intent: initial;
     --intent-ink: initial;
     --on-intent: initial;
-    --intent-hover: color-mix(in oklab, var(--intent) 85%, #000);
-    --intent-pressed: color-mix(in oklab, var(--intent) 72%, #000);
+    --intent-hover: initial;
+    --intent-pressed: initial;
     --intent-tint: color-mix(in oklab, var(--intent-ink) 12%, transparent);
     --intent-highlight: color-mix(in oklab, var(--intent-ink) 20%, transparent);
     --intent-border: color-mix(in oklab, var(--intent-ink) 38%, transparent);
@@ -333,17 +331,32 @@
   .ui-success {
     --intent: var(--success-solid);
     --intent-ink: var(--success);
-    --on-intent: white;
+    --on-intent: var(--success-foreground);
+    --intent-hover: var(--success-hover);
+    --intent-pressed: var(--success-pressed);
+    --intent-tint: var(--success-tint);
+    --intent-highlight: var(--success-highlight);
+    --intent-border: var(--success-border);
   }
   .ui-warning {
     --intent: var(--warning-solid);
     --intent-ink: var(--warning);
-    --on-intent: #171000;
+    --on-intent: var(--warning-foreground);
+    --intent-hover: var(--warning-hover);
+    --intent-pressed: var(--warning-pressed);
+    --intent-tint: var(--warning-tint);
+    --intent-highlight: var(--warning-highlight);
+    --intent-border: var(--warning-border);
   }
   .ui-danger {
     --intent: var(--danger-solid);
     --intent-ink: var(--destructive);
-    --on-intent: white;
+    --on-intent: var(--danger-foreground);
+    --intent-hover: var(--danger-hover);
+    --intent-pressed: var(--danger-pressed);
+    --intent-tint: var(--danger-tint);
+    --intent-highlight: var(--danger-highlight);
+    --intent-border: var(--danger-border);
   }
 
   .ui-button,
@@ -393,9 +406,10 @@
   }
   .ui-link {
     color: var(--intent-ink, var(--ui-link));
-    text-underline-offset: 4px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
     &:is(.ui-button, a):hover {
-      text-decoration: underline;
+      text-decoration: underline currentColor;
     }
   }
 
@@ -428,8 +442,8 @@
     border-radius: var(--ui-field-radius);
     outline: none;
     transition:
-      border-color var(--ui-feedback-duration),
-      background-color var(--ui-feedback-duration);
+      border-color var(--ui-feedback-duration) var(--ui-ease-feedback),
+      background-color var(--ui-feedback-duration) var(--ui-ease-feedback);
     &:focus-visible {
       border-color: var(--ui-field-focus);
       box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-field-focus);
@@ -444,7 +458,7 @@
     &.ui-control-default {
       @apply font-medium;
     }
-    &:not(:focus-visible) {
+    &:not(:focus-visible, [aria-invalid="true"]) {
       box-shadow: var(--control-shadow);
     }
     &:hover {
@@ -467,15 +481,11 @@
         :has([popover] [data-slot="input-group-control"]:focus-visible)
       ) {
       border-color: var(--ui-field-focus);
-      box-shadow: 0 0 0 var(--ui-field-ring) color-mix(in oklab, var(--ring) 50%, transparent);
+      box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-field-focus);
     }
     &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])) {
       border-color: var(--destructive);
-      box-shadow: 0 0 0 1px
-        light-dark(
-          color-mix(in oklab, var(--destructive) 20%, transparent),
-          color-mix(in oklab, var(--destructive) 40%, transparent)
-        );
+      box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);
     }
   }
   .ui-toolbar
@@ -486,17 +496,12 @@
   }
   [data-slot="combobox-content"] > [data-slot="input-group"] {
     border-color: var(--ui-combobox-search-border);
-    background-color: color-mix(in oklab, var(--input) 30%, transparent);
-    box-shadow: none;
-    &:focus-within {
-      border-color: inherit;
-      box-shadow: none;
-    }
+    background-color: var(--ui-field);
   }
   .ui-entry {
     padding-inline: var(--ui-field-gutter);
     background-color: var(--ui-field);
-    &:hover:not(:focus-visible) {
+    &:hover:not(:focus-visible, :disabled, [aria-invalid="true"]) {
       border-color: var(--ui-field-hover);
     }
     &::placeholder {
@@ -507,8 +512,16 @@
   .ui-picker {
     &[aria-invalid="true"] {
       border-color: var(--destructive);
-      box-shadow: 0 0 0 1px color-mix(in oklab, var(--destructive) 20%, transparent);
+      box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);
     }
+  }
+  /* Keep the destructive frame when tabbing back to an invalid field. */
+  :is(.ui-entry, .ui-picker)[aria-invalid="true"]:not(
+      [data-slot="input-group-control"]
+    ):focus-visible,
+  .ui-field-group:has(> [data-slot="input-group-control"][aria-invalid="true"]:focus-visible) {
+    outline: var(--ui-focus-width) solid var(--ui-field-focus);
+    outline-offset: var(--ui-focus-offset);
   }
   .ui-field > .ui-field {
     height: 100%;
@@ -527,9 +540,16 @@
     --toolbar-control-height: initial;
   }
   .ui-field-text {
-    font-size: 1rem;
-    @media (width >= 48rem) {
-      font-size: var(--ui-field-text, var(--ui-text));
+    font-size: var(--ui-field-text, var(--ui-text));
+  }
+  @media (pointer: coarse) and (hover: none) {
+    /* Prevent touch input zoom without enlarging desktop split panes or labels. */
+    :is(input, textarea).ui-field-text:read-write {
+      font-size: max(1rem, var(--ui-field-text, var(--ui-text)));
+    }
+    input.ui-entry:read-write,
+    .ui-field-group:has(> input:read-write) {
+      min-height: 2rem;
     }
   }
   /* Align a questionnaire indicator with the first line of the choice label. */
@@ -575,6 +595,20 @@
   .ui-incoming > .ui-bubble-content {
     background-color: var(--muted);
   }
+  .ui-bubble-tinted > .ui-bubble-content {
+    color: var(--foreground);
+    background-color: color-mix(in oklab, var(--primary) 12%, var(--background));
+    &:is(button, a):hover {
+      background-color: color-mix(in oklab, var(--primary) 18%, var(--background));
+    }
+  }
+  .ui-bubble-danger > .ui-bubble-content {
+    color: var(--destructive);
+    background-color: var(--danger-tint);
+    &:is(button, a):hover {
+      background-color: var(--danger-highlight);
+    }
+  }
   .ui-composer {
     height: auto;
     & > :where(.ui-button, .ui-field):not(.ui-control-xs, .ui-control-sm, .ui-control-lg) {
@@ -591,7 +625,7 @@
     background: var(--ui-composer-surface);
     border-radius: var(--ui-composer-radius);
     padding: var(--ui-composer-gutter);
-    box-shadow: inset 0 0 0 1px var(--input);
+    box-shadow: inset 0 0 0 var(--ui-content-border-width) var(--input);
     &:focus-within {
       box-shadow: inset 0 0 0 var(--ui-focus-width) var(--ring);
     }
@@ -610,7 +644,7 @@
     border-radius: 9999px;
     gap: 6px;
     padding-inline: 8px;
-    font-size: 12px;
+    font-size: var(--ui-text-xs);
     font-weight: var(--ui-weight);
   }
   .ui-alert {
@@ -625,17 +659,29 @@
   }
   .ui-tooltip {
     padding: 6px 10px;
-    font: 500 12px/16px var(--ui-sans);
+    font: var(--ui-medium) var(--ui-text-xs) / var(--ui-text-xs-leading) var(--ui-sans);
     border-radius: var(--radius);
   }
-  .ui-dialog,
-  .ui-menu,
-  .ui-popover {
-    @apply duration-(--ui-overlay-duration) data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98;
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-backdrop,
+    .ui-dialog,
+    .ui-menu:not(.ui-submenu),
+    .ui-tooltip,
+    .ui-popover {
+      transition:
+        opacity var(--ui-overlay-duration) var(--ui-ease-overlay),
+        scale var(--ui-overlay-duration) var(--ui-ease-overlay);
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        &:not(.ui-backdrop) {
+          scale: 0.98;
+        }
+      }
+    }
   }
   .ui-menu,
   .ui-popover {
-    @apply data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2;
+    max-width: var(--available-width);
     border-radius: var(--ui-popup-radius);
   }
   .ui-popover,
@@ -669,7 +715,8 @@
       @apply py-1 text-xs font-medium text-muted-foreground;
     }
     & .ui-menu-divider {
-      @apply h-px bg-border;
+      height: var(--ui-content-border-width);
+      background-color: var(--ui-content-border);
     }
     & .ui-menu-shortcut {
       @apply ms-auto text-xs tracking-normal text-muted-foreground;
@@ -678,7 +725,10 @@
       @apply text-sm;
       isolation: isolate;
 
-      &[data-variant="destructive"] {
+      &[data-disabled] {
+        color: var(--ui-disabled-fg);
+      }
+      &[data-variant="destructive"]:not([data-disabled]) {
         color: var(--destructive);
         --ui-menu-highlight: light-dark(
           color-mix(in oklab, var(--destructive) 10%, transparent),
@@ -736,26 +786,28 @@
 
   [data-slot="sidebar-menu-button"],
   [data-slot="sidebar-menu-sub-button"] {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
+    outline: var(--ui-focus-width) solid transparent;
+    outline-offset: var(--ui-focus-offset);
     &:focus-visible {
-      box-shadow: 0 0 0 2px var(--sidebar-ring);
+      box-shadow: 0 0 0 var(--ui-focus-width) var(--sidebar-ring);
     }
   }
 
   .ui-switch {
     --_switch-track: 18px;
     --_switch-inset: 1px;
-    width: 32px;
+    --_switch-width: 32px;
+    --_switch-travel: calc(var(--_switch-width) - var(--_switch-track));
+    width: var(--_switch-width);
     height: var(--_switch-track);
     background-color: light-dark(
       var(--input),
       color-mix(in oklab, var(--foreground) 25%, transparent)
     );
-    transition: background-color var(--ui-feedback-duration);
+    transition: background-color var(--ui-feedback-duration) var(--ui-ease-feedback);
     &[data-size="sm"] {
       --_switch-track: 14px;
-      width: 24px;
+      --_switch-width: 24px;
     }
     &[data-checked] {
       background-color: var(--primary);
@@ -770,11 +822,52 @@
       aspect-ratio: 1;
       background-color: var(--ui-switch-thumb, #fff);
       box-shadow: var(--control-shadow);
-      transition: inset-inline-start var(--ui-feedback-duration);
+      transition: translate var(--ui-feedback-duration) var(--ui-ease-feedback);
     }
     &[data-checked] [data-slot="switch-thumb"] {
-      inset-inline-start: calc(100% - var(--_switch-track) + var(--_switch-inset));
+      translate: var(--_switch-travel);
+      &:dir(rtl) {
+        translate: calc(-1 * var(--_switch-travel));
+      }
       background-color: var(--ui-switch-thumb-checked, var(--ui-switch-thumb, #fff));
     }
+  }
+}
+
+/* A label already expands the target. Do not cover adjacent clickable rows. */
+:is(label.ui-compact-row, [data-slot="field-label"])
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"])::after {
+  inset: 0;
+}
+
+/* A runtime or named profile can replace the frame. Apply disabled colors
+   after either recipe, while leaving caller utilities in control. */
+@layer states {
+  /* Only the outer frame owns the disabled surface. Preserve invalid borders
+     and selected states, including checked controls within disabled rows. */
+  :is(.ui-entry, .ui-picker, .ui-button, .ui-tab):is(
+    :disabled,
+    [aria-disabled="true"],
+    [data-disabled]
+  ),
+  .ui-field-group:has(> [data-slot="input-group-control"]:disabled) {
+    color: var(--ui-disabled-fg);
+    &:not(
+      .ui-link,
+      .ui-ghost,
+      .ui-tab,
+      [data-active],
+      [aria-pressed="true"],
+      [data-slot="input-group-control"]
+    ) {
+      background-color: var(--ui-disabled-bg);
+      &:not([aria-invalid="true"], :has(> [aria-invalid="true"])) {
+        border-color: var(--ui-disabled-border);
+        box-shadow: none;
+      }
+    }
+  }
+  :is(.ui-picker:disabled, [data-slot="native-select-wrapper"]:has(> :disabled))::after {
+    box-shadow: none;
   }
 }

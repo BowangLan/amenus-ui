@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { discoverProfiles, profilesDir, generateBase, generateProfile } from "./profiles.mts"
+import { darkScope, systemScope, schemeSelectors } from "./profile-compiler.mts"
 import { checkScheme, contract, scales } from "./profile-contract.mjs"
 
 const studioRequire = createRequire(new URL("../apps/studio/package.json", import.meta.url))
@@ -19,9 +20,7 @@ const recipeRoles = new Set(
 
 function checkScope(id, css) {
   const root = postcss.parse(css, { from: join(profilesDir, id, "profile.generated.css") })
-  const scope = new RegExp(
-    `^\\[data-design-system=(?:"${id}"|'${id}'|${id})\\](?:\\.(?:dark|light))?`,
-  )
+  const scope = `[data-design-system="${id}"]`
   let overrides = 0
   const references = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]))
   function visit(parent, layer, scoped) {
@@ -34,24 +33,35 @@ function checkScope(id, css) {
         if (!node.nodes) fail(`Unsupported @${node.name}`)
         if (node.name === "layer" && !layer && ["base", "components"].includes(node.params)) {
           visit(node, node.params, false)
+        } else if (node.name === "scope") {
+          const component = !layer && node.params === `(${scope}) to ([data-design-system])`
+          const scheme = layer === "base" && [darkScope, systemScope].includes(node.params)
+          if (!component && !scheme) fail(`Invalid @scope ${node.params}`)
+          visit(node, layer, scoped)
         } else if (["media", "supports", "container"].includes(node.name)) {
           visit(node, layer, scoped)
         } else fail(`Unsupported @${node.name} ${node.params}`)
       } else if (node.type === "rule") {
         if (!layer) fail("Expected @layer base or components")
-        for (const selector of node.selectors) {
-          const prefix = scoped ? "&" : selector.match(scope)?.[0]
-          if (!prefix) fail(`Expected [data-design-system="${id}"] scope, got ${selector}`)
-          if (layer === "base") {
-            if (scoped ? !/^&\.(dark|light)$/.test(selector) : selector !== prefix)
-              fail(`Invalid token scope ${selector}`)
-          } else {
-            // Component rules can be nested, or use the scoped descendant form.
-            const tail = selector.startsWith(prefix) ? selector.slice(prefix.length) : selector
-            if (
-              (!scoped && tail && !/^[\s>]/.test(tail)) ||
-              /data-design-system|&|^[^\s>]*\s*[+~]/.test(tail)
-            )
+        if (layer === "base") {
+          const selector = parent.name === "scope" ? `:where(:scope)${scope}, ${scope}` : scope
+          let owner = parent
+          while (owner.name === "media") owner = owner.parent
+          const nested = owner.name === "layer" && owner.parent.name === "scope"
+          const allowed = nested
+            ? [
+                schemeSelectors.dark,
+                schemeSelectors.system,
+                `${schemeSelectors.light}, ${schemeSelectors.system}`,
+              ]
+            : [selector]
+          if (!allowed.includes(node.selector)) fail(`Invalid token scope ${node.selector}`)
+        } else if (!scoped) {
+          if (node.selector !== ":scope" || parent.parent?.name !== "scope")
+            fail(`Missing component scope for ${node.selector}`)
+        } else {
+          for (const selector of node.selectors) {
+            if (/data-design-system|&|^\s*[+~]/.test(selector.replace(/^&/, "")))
               fail(`Selector escapes profile scope: ${selector}`)
           }
         }
@@ -93,10 +103,40 @@ function loadProfile(profile) {
   return { id, css }
 }
 
+// Runtime profiles currently implement a subset of the public CSS contract.
+// Validate their own output in isolation so neutral defaults cannot hide bugs.
+async function runtimeProfiles(selected) {
+  const directory = new URL("../packages/ui/src/system/profiles/", import.meta.url)
+  if (!existsSync(directory)) return []
+  const { translateProfile } = await import("../packages/ui/src/system/translate.ts")
+  return readdirSync(directory)
+    .filter((name) => name.endsWith(".json") && (!selected || name === selected + ".json"))
+    .map((name) => {
+      const profile = JSON.parse(read(new URL(name, directory)))
+      const css = translateProfile(profile) + translateProfile(profile, { scope: "neutral" })
+      const emitted = new Set()
+      postcss.parse(css).walkRules(":root", (rule) => {
+        rule.each((node) => {
+          if (node.type === "decl") emitted.add(node.prop)
+        })
+      })
+      if (!emitted.has("--background")) throw new Error(`${name}: missing root tokens`)
+      const subset = Object.fromEntries(
+        Object.entries(contract).map(([type, names]) => [
+          type,
+          names.filter((token) => emitted.has(token)),
+        ]),
+      )
+      const count = Object.values(subset).flat().length
+      return { label: `runtime ${name} (${count} roles)`, id: null, css, subset }
+    })
+}
+
 async function checkProfiles() {
   const {
-    values: { profile },
-  } = parseArgs({ options: { profile: { type: "string" } } })
+    values: { profile, contrast },
+  } = parseArgs({ options: { profile: { type: "string" }, contrast: { type: "boolean" } } })
+  const Color = contrast && (await import("colorjs.io")).default
   const selected =
     profile === "neutral"
       ? []
@@ -111,7 +151,17 @@ async function checkProfiles() {
         throw new Error(`Missing contract type for ${prop} in base.generated.css`)
     })
   })
-  const sources = [{ id: null, css: "" }, ...selected.map(loadProfile)]
+  const sources = [{ id: null, css: "" }, ...selected.map(loadProfile)].map(({ id, css }) => ({
+    label: id ?? "neutral",
+    id,
+    css: base + "\n" + css,
+    subset: contract,
+  }))
+  sources.push(...(await runtimeProfiles(profile)))
+  // Render each interaction state deterministically in the browser. The same
+  // selectors retain specificity without a synthetic pointer or transition.
+  const recipes = read(join(profilesDir, "..", "recipes.css"))
+  const states = (css) => css.replaceAll(":active", "[data-contract-pressed]")
   const { chromium } = studioRequire("playwright-core")
   const browser = await chromium.launch(
     process.env.CHROME_PATH
@@ -125,13 +175,34 @@ async function checkProfiles() {
     for (const deviceScaleFactor of [1, 2]) {
       const page = await browser.newPage({ deviceScaleFactor })
       await page.route("**/*", (route) => route.abort())
-      for (const { id, css } of sources) {
+      for (const { id, label, css, subset } of sources) {
         await page.setContent("<!DOCTYPE html><body></body>")
-        await page.addStyleTag({ content: base + "\n" + css })
+        await page.addStyleTag({ content: states(css) })
         for (const scheme of ["light", "dark"]) {
-          const problems = await page.evaluate(checkScheme, { id, scheme, contract, scales })
+          const { errors: problems, samples } = await page.evaluate(checkScheme, {
+            contrast,
+            id,
+            scheme,
+            contract: subset,
+            scales,
+            recipes: states(recipes),
+          })
+          if (contrast) {
+            const rgb = (bytes) =>
+              new Color(
+                "srgb",
+                bytes.slice(0, 3).map((n) => n / 255),
+              )
+            for (const sample of samples) {
+              const { surface, ink, ratio, floor } = sample
+              const lc = rgb(surface).contrast(rgb(ink), "APCA")
+              console.log(
+                `[${label} ${scheme} ${deviceScaleFactor}x] ${sample.label}: ${ratio.toFixed(2)}:1 (floor ${floor}), Lc ${lc.toFixed(1)}`,
+              )
+            }
+          }
           for (const problem of problems)
-            errors.push(`[${id ?? "neutral"} ${scheme} ${deviceScaleFactor}x] ${problem}`)
+            errors.push(`[${label} ${scheme} ${deviceScaleFactor}x] ${problem}`)
         }
       }
       await page.close()
@@ -141,7 +212,7 @@ async function checkProfiles() {
   }
   if (errors.length) throw new Error(errors.join("\n"))
   console.log(
-    `Validated ${roles.size} roles in light and dark at 1x and 2x for ${sources.map(({ id }) => id ?? "neutral").join(", ")}`,
+    `Validated ${roles.size} roles in light and dark at 1x and 2x for ${sources.map(({ label }) => label).join(", ")}`,
   )
 }
 

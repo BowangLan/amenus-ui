@@ -124,7 +124,6 @@ export type ComponentOverrides = {
     }
     labeled?: {
       iconSize?: string
-      nonDefaultIconOffset?: string
       sizes?: {
         default?: {
           fontSize?: string
@@ -229,6 +228,9 @@ export type ComponentOverrides = {
   }
   control?: {
     sizes?: {
+      default?: {
+        fieldPaddingInline?: string
+      }
       lg?: {
         controlFontSize?: string
         controlRadius?: string
@@ -267,8 +269,10 @@ export type ComponentOverrides = {
   controlFrame?: {
     defaultStrokeWidth?: string
     iconInset?: {
+      default?: string
       lg?: string
       sm?: string
+      xs?: string
     }
     navigationStrokeWidth?: string
     plainToggleEdge?: string
@@ -284,7 +288,8 @@ export type ComponentOverrides = {
     }
   }
   field?: {
-    frame?: "inset"
+    focusHalo?: string
+    frame?: "inset" | "outer"
     restBorder?: string
     sizes?: {
       lg?: {
@@ -408,7 +413,6 @@ export type ComponentOverrides = {
     leadingIcon?: {
       endSpacing?: string
       marginInline?: string
-      strokeWeight?: string
       strokeWidth?: string
     }
     menuButton?: {
@@ -420,7 +424,6 @@ export type ComponentOverrides = {
       focusWidth?: string
       fontSize?: string
       iconAlignment?: "centerInSlot"
-      iconStrokeWidth?: string
       paddingBlock?: string
     }
   }

@@ -105,10 +105,10 @@ function QuestionnaireChoice({
     <QuestionnairePrimitive.Choice
       data-slot="questionnaire-choice"
       className={cn(
-        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-(--ui-space-row) rounded-lg border border-input bg-transparent px-(--ui-space-group) py-(--ui-space-row) text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted",
+        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-(--ui-space-row) rounded-lg border border-input bg-field px-(--ui-space-group) py-(--ui-space-row) text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive data-checked:border-primary/40 data-checked:bg-muted",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         icon &&
-          "flex-row-reverse items-center py-(--ui-space-inline) data-checked:border-ring/70 data-checked:bg-ring/5 dark:data-checked:bg-ring/10 [&>.ui-choice-indicator]:mt-0",
+          "flex-row-reverse items-center py-(--ui-space-inline) data-checked:border-ring/70 data-checked:bg-ring/5 [&>.ui-choice-indicator]:mt-0",
         className,
       )}
       {...props}
@@ -153,7 +153,7 @@ function QuestionnaireChoice({
       </QuestionnairePrimitive.ChoiceLabel>
       <QuestionnairePrimitive.ChoiceShortcut
         data-slot="questionnaire-choice-shortcut"
-        className="pointer-events-none ms-auto hidden size-5 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-md border border-input bg-background font-mono text-[0.625rem] leading-normal font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex"
+        className="pointer-events-none ms-auto hidden size-5 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-md border border-input bg-background font-mono text-micro font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex"
       />
     </QuestionnairePrimitive.Choice>
   )
@@ -182,8 +182,8 @@ function QuestionnaireInput({
         data-slot="questionnaire-input"
         className={cn(
           fieldVariants(),
-          "ui-field-text min-h-11 w-full min-w-0 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 sm:min-h-0",
-          "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",
+          "ui-field-text min-h-11 w-full min-w-0 disabled:cursor-not-allowed sm:min-h-0",
+          "placeholder:text-muted-foreground",
           className,
         )}
         {...props}

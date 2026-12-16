@@ -49,7 +49,8 @@ export function generateBase() {
 }
 
 export function generateProfile(profile: ProfileConfig) {
-  const css = compileProfile(profile)
+  const neutral: ProfileConfig = JSON.parse(readFileSync(neutralFile, "utf8"))
+  const css = compileProfile(profile, neutral.tokens.standard)
   writeStyle(join(profilesDir, profile.id, "profile.generated.css"), css)
   return css
 }
