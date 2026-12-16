@@ -235,6 +235,14 @@
     --ui-control-gutter: 8px;
     --ui-control-gap: 4px;
   }
+  /* Keep compact labels and icons in proportion on the neutral 24px button. */
+  .ui-button.ui-control-sm:not(.ui-control-icon):not(
+      [data-design-system]:not([data-design-system="neutral"]) *
+    ) {
+    --control-icon: var(--ui-icon-sm);
+    --ui-control-text: 13px;
+    --ui-control-gap: 6px;
+  }
   :where(.ui-button, .ui-toggle).ui-control-lg {
     --ui-control-gutter: 12px;
     --ui-control-text: var(--ui-text);
