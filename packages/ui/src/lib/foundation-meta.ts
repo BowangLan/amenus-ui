@@ -1,99 +1,82 @@
 import type { controlSizes, emphasis, intents, overlayVariants } from "@amenus/ui/lib/foundation"
 import type { VariantProps } from "class-variance-authority"
 
-export type LayerNumber = 1 | 2 | 3 | 4
+export type PartNumber = 1 | 2 | 3
 
-export interface SystemLayerMeta {
-  readonly number: LayerNumber
-  readonly id: "base" | "configuration" | "recipes" | "components"
+export interface SystemPartMeta {
+  readonly number: PartNumber
+  readonly id: "profile" | "translator" | "components"
   readonly title: string
-  readonly cssLayer: string
+  readonly runtimeRole: string
   readonly sourcePaths: readonly string[]
   readonly summary: string
   readonly owns: readonly string[]
   readonly whenToEdit: string
 }
 
-export const systemLayers: readonly SystemLayerMeta[] = [
+export const systemParts: readonly SystemPartMeta[] = [
   {
     number: 1,
-    id: "base",
-    title: "Neutral base & core entry",
-    cssLayer: "@layer base + @theme inline",
+    id: "profile",
+    title: "Profile JSON",
+    runtimeRole: "Pure, complete JSON (zero extends · zero CSS)",
     sourcePaths: [
-      "packages/ui/src/styles/neutral.json",
-      "packages/ui/src/styles/base.generated.css",
-      "packages/ui/src/styles/core.css",
+      "packages/ui/src/system/profiles/neutral.json",
+      "packages/ui/src/system/profiles/linear.json",
+      "packages/ui/src/system/profile.schema.json",
     ],
     summary:
-      "Defines the complete fallback token contract, Tailwind theme aliases, base document defaults, and reduced-motion rules.",
+      "A single self-contained JSON document declaring an entire design language — co-located light/dark and 1x/2x modes, profile-local defs, intra-profile links, expressions, and total discriminated-union component visuals.",
     owns: [
-      "Semantic palette tokens and surface/foreground pairs using light-dark() and color-mix()",
-      "All --ui-* geometry, typography, spacing, overlay, sidebar, and conversation roles",
-      "@theme inline utility aliases (bg-*, text-*, rounded-*, shadow-*) and base body/cursor rules",
+      "Every semantic color, intent ramp, typography scale, spacing step, radius family, shadow stack, motion timing, and control metric",
+      "Co-located adaptive values ({ light, dark }, { '1x', '2x' }), intra-profile '{path}' links, and structured expressions (mix, alpha, calc)",
+      "Total discriminated-union component visuals (button, field, picker, card, actionMenu) with zero hidden defaults or cross-profile extends",
     ],
     whenToEdit:
-      "Change Layer 1 when introducing a new contract role, adjusting neutral fallback defaults, or exposing a new Tailwind theme alias.",
+      "Edit or clone a Profile JSON (or call withTokens(profile, patch)) to design a new visual language or customize your application's brand.",
   },
   {
     number: 2,
-    id: "configuration",
-    title: "Configuration & profiles",
-    cssLayer: "@layer base + @layer components (scoped)",
+    id: "translator",
+    title: "Validator & Translator",
+    runtimeRole: "Pure JSON → @layer base + @layer components CSS",
     sourcePaths: [
-      "packages/ui/src/styles/profiles/<id>/profile.json",
-      "packages/ui/src/styles/profiles/<id>/spec.md",
-      "scripts/profile-compiler.mts",
+      "packages/ui/src/system/types.ts",
+      "packages/ui/src/system/schema.ts",
+      "packages/ui/src/system/resolve.ts",
+      "packages/ui/src/system/translate.ts",
+      "packages/ui/src/system/design-system.tsx",
     ],
     summary:
-      "Declares a complete visual language through typed JSON tokens and curated component presets compiled into scoped CSS.",
+      "A zero-dependency TypeScript schema, 4-quadrant resolver, pure translateProfile() engine, and React 19 <DesignSystem> provider that turns any valid Profile JSON into layered CSS at runtime, during SSR, or at build time.",
     owns: [
-      "Token overrides across standard, dark, retina (2dppx), and retinaDark modes",
-      "Typed component override presets (picker frames, menu motion, sidebar selection, button metrics)",
-      "Scoped activation via data-design-system on the document root or a subtree",
+      "Strict runtime validation (required keys, discriminated unions, cycle checks, unused defs, raw-CSS rejection) and Draft 2020-12 JSON Schema generation",
+      "4-quadrant resolution across (light | dark) × (1x | 2x) emitting CSS-native light-dark() and @media (min-resolution: 2dppx) rules",
+      "Root (:root) and nested @scope ([data-design-system]) emission, React 19 <style precedence='amenus'> hoisting, portal container context, and withTokens()",
     ],
     whenToEdit:
-      "Change Layer 2 when creating or tuning a named design-system profile, or override tokens on unlayered :root for application branding.",
+      "Change the Translator when adding a new profile schema field, a new component visual mode, or refining mechanical/a11y CSS invariants.",
   },
   {
     number: 3,
-    id: "recipes",
-    title: "Shared recipes & foundation helpers",
-    cssLayer: "@layer components",
-    sourcePaths: [
-      "packages/ui/src/lib/foundation.ts",
-      "packages/ui/src/styles/recipes.css",
-      "packages/ui/src/lib/utils.ts",
-    ],
-    summary:
-      "Translates component props into semantic CSS classes and binds visual geometry, intent ramps, focus rings, and interaction states to Layer 1–2 tokens.",
-    owns: [
-      "CVA helpers: controlSizes, toolbarVariants, fieldVariants, pickerTriggerVariants, surfaceVariants, joinedControlEdges, actionMenuItemVariants, overlayVariants",
-      "Purpose-based radius mapping, local intent isolation, leading-normal control typography, coarse-pointer touch floors, and row/composer/switch rules",
-      "Custom tailwind-merge configuration in cn() so text-control, text-chat, and custom shadows merge safely",
-    ],
-    whenToEdit:
-      "Change Layer 3 when a visual behavior, size alignment, state calculation, or interaction invariant should travel across multiple components.",
-  },
-  {
-    number: 4,
     id: "components",
     title: "Components & blocks",
-    cssLayer: "@layer utilities (caller overrides)",
+    runtimeRole: "Base UI + Tailwind layout & @theme inline + .ui-* hooks",
     sourcePaths: [
       "packages/ui/src/components/*.tsx",
+      "packages/ui/src/lib/foundation.ts",
       "packages/ui/src/lib/icons.ts",
       "packages/ui/src/blocks/*.tsx",
     ],
     summary:
-      "Combines React 19 and Base UI primitives with Layer 3 recipes to deliver accessible structure, keyboard behavior, slots, and composition.",
+      "React 19 and Base UI primitives paired with Tailwind layout utilities, @theme inline aliases, and .ui-*/data-slot styling hooks — completely oblivious to profile names.",
     owns: [
-      "Accessibility semantics, focus management, portals, and keyboard navigation via Base UI",
-      "Orthogonal component props (intent, variant, size, iconOnly, radiusRole, interactive, render)",
-      "data-slot styling hooks, Hugeicons wrappers, RTL DirectionProvider, and multi-component blocks",
+      "Accessibility semantics, keyboard navigation, focus management, and Base UI portals wired to useDesignSystemPortalContainer()",
+      "Orthogonal semantic props (intent, variant, size, iconOnly, radiusRole, render) translated via foundation.ts CVA helpers",
+      "Hugeicons wrappers, RTL DirectionProvider, shadcn copy-paste compatibility, and composed product blocks",
     ],
     whenToEdit:
-      "Change Layer 4 when building new UI primitives, refining DOM structure or ARIA behavior, or composing product screens.",
+      "Change Components when adding new interactive primitives, refining DOM/ARIA semantics, or composing product screens and blocks.",
   },
 ] as const
 
@@ -105,8 +88,11 @@ export type OverlaySurfaceKey = NonNullable<VariantProps<typeof overlayVariants>
 export interface IntentMeta {
   readonly id: IntentKey
   readonly className: (typeof intents)[IntentKey]
+  readonly jsonPath: `intent.${IntentKey}`
   readonly label: string
   readonly meaning: string
+  readonly solidPath: string
+  readonly inkPath: string
   readonly solidToken: string
   readonly inkToken: string
   readonly sampleLabel: string
@@ -116,9 +102,12 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "neutral",
     className: "ui-neutral",
+    jsonPath: "intent.neutral",
     label: "Neutral",
     meaning:
       "Explicitly requests neutral foreground/background ink regardless of the surrounding action theme.",
+    solidPath: "{color.foreground}",
+    inkPath: "{color.foreground}",
     solidToken: "--foreground",
     inkToken: "--foreground",
     sampleLabel: "Draft",
@@ -126,8 +115,11 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "accent",
     className: "ui-accent",
+    jsonPath: "intent.accent",
     label: "Accent",
     meaning: "Highlights a primary brand emphasis, featured item, or active focal point.",
+    solidPath: "{color.primary}",
+    inkPath: "{color.link}",
     solidToken: "--primary",
     inkToken: "--ui-link",
     sampleLabel: "Featured",
@@ -135,8 +127,11 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "success",
     className: "ui-success",
+    jsonPath: "intent.success",
     label: "Success",
     meaning: "Confirms completion, healthy status, or a positive validation outcome.",
+    solidPath: "{color.successSolid}",
+    inkPath: "{color.success}",
     solidToken: "--success-solid",
     inkToken: "--success",
     sampleLabel: "Published",
@@ -144,8 +139,11 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "warning",
     className: "ui-warning",
+    jsonPath: "intent.warning",
     label: "Warning",
     meaning: "Signals caution, pending review, or a non-blocking condition needing attention.",
+    solidPath: "{color.warningSolid}",
+    inkPath: "{color.warning}",
     solidToken: "--warning-solid",
     inkToken: "--warning",
     sampleLabel: "Needs review",
@@ -153,8 +151,11 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "danger",
     className: "ui-danger",
+    jsonPath: "intent.danger",
     label: "Danger",
     meaning: "Marks destructive actions, irreversible operations, or critical errors.",
+    solidPath: "{color.dangerSolid}",
+    inkPath: "{color.destructive}",
     solidToken: "--danger-solid",
     inkToken: "--destructive",
     sampleLabel: "Failed",
@@ -175,7 +176,8 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     className: "ui-solid",
     legacyAlias: "default",
     guidance: "Highest visual weight. Reserve for the primary command or focal status in a view.",
-    surfaceFormula: "Fill: --intent (fallback --ui-action) · Ink: --on-intent (--ui-action-fg)",
+    surfaceFormula:
+      "Fill: intent.solid (fallback color.action) · Ink: intent.onSolid (color.actionForeground)",
   },
   {
     id: "soft",
@@ -184,33 +186,36 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     guidance:
       "Tinted low-glare fill suited for secondary controls, repeated status badges, and soft danger actions.",
     surfaceFormula:
-      "Fill: 12% --intent-ink tint (fallback --secondary) · Hover: 20% tint (--control-hover)",
+      "Fill: intent.tint ({ alpha: [ink, 0.12] }, fallback color.secondary) · Hover: intent.highlight ({ alpha: [ink, 0.2] })",
   },
   {
     id: "outline",
     className: "ui-outline",
     guidance:
-      "Crisp 1px stroke without a resting fill. Ideal for secondary toolbar actions and cancel buttons.",
-    surfaceFormula: "Border: 38% --intent-ink (fallback --input) · Hover: --intent-tint (--accent)",
+      "Crisp resting stroke without a resting fill. Supports border or inset outlineFrame modes per profile.",
+    surfaceFormula:
+      "Stroke: intent.border ({ alpha: [ink, 0.38] }, fallback color.input) · Hover: intent.tint (color.accent)",
   },
   {
     id: "ghost",
     className: "ui-ghost",
     guidance:
       "Minimal chrome until hovered or pressed. Best for dense icon rows, table actions, and dismiss buttons.",
-    surfaceFormula: "Resting: transparent (--ui-ghost-fg) · Hover: --intent-tint (--accent)",
+    surfaceFormula:
+      "Resting: transparent (color.ghostForeground) · Hover: intent.tint (color.accent) + button.ghostHoverInkFallback",
   },
   {
     id: "link",
     className: "ui-link",
     guidance:
       "Inline text treatment that underlines on hover. Use an anchor element for real navigation.",
-    surfaceFormula: "Ink: --intent-ink (fallback --ui-link) · Underline offset: 4px on hover",
+    surfaceFormula: "Ink: intent.ink (fallback color.link) · Underline offset: 4px on hover",
   },
 ] as const
 
 export interface SpacingStepMeta {
   readonly id: "detail" | "tight" | "inline" | "row" | "group" | "section" | "display"
+  readonly jsonPath: `spacing.${string}`
   readonly token: `--ui-space-${string}`
   readonly neutralValue: string
   readonly spaciousValue: string
@@ -221,14 +226,16 @@ export interface SpacingStepMeta {
 export const spacingScaleMeta: readonly SpacingStepMeta[] = [
   {
     id: "detail",
+    jsonPath: "spacing.detail",
     token: "--ui-space-detail",
     neutralValue: "4px",
     spaciousValue: "6px",
     role: "Tightly coupled text pairs",
-    examples: "Card title to description, metric label to value, item title to subtitle",
+    examples: "Card title to description, metric label to value, list menu outer padding",
   },
   {
     id: "tight",
+    jsonPath: "spacing.tight",
     token: "--ui-space-tight",
     neutralValue: "6px",
     spaciousValue: "8px",
@@ -237,14 +244,16 @@ export const spacingScaleMeta: readonly SpacingStepMeta[] = [
   },
   {
     id: "inline",
+    jsonPath: "spacing.inline",
     token: "--ui-space-inline",
     neutralValue: "8px",
     spaciousValue: "10px",
     role: "Adjacent controls and labels",
-    examples: "Label to field, action button rows, table cell padding, compact row inset",
+    examples: "Label to field, action button rows, table cell padding, default list item gutter",
   },
   {
     id: "row",
+    jsonPath: "spacing.row",
     token: "--ui-space-row",
     neutralValue: "10px",
     spaciousValue: "12px",
@@ -253,6 +262,7 @@ export const spacingScaleMeta: readonly SpacingStepMeta[] = [
   },
   {
     id: "group",
+    jsonPath: "spacing.group",
     token: "--ui-space-group",
     neutralValue: "12px",
     spaciousValue: "16px",
@@ -261,14 +271,16 @@ export const spacingScaleMeta: readonly SpacingStepMeta[] = [
   },
   {
     id: "section",
+    jsonPath: "spacing.section",
     token: "--ui-space-section",
     neutralValue: "16px",
     spaciousValue: "20px",
     role: "Primary container rhythm",
-    examples: "Default card inset and gap, FieldGroup spacing, default --ui-dialog-gutter",
+    examples: "Default card inset and gap, FieldGroup spacing, default dialog gutter",
   },
   {
     id: "display",
+    jsonPath: "spacing.display",
     token: "--ui-space-display",
     neutralValue: "24px",
     spaciousValue: "28px",
@@ -280,9 +292,10 @@ export const spacingScaleMeta: readonly SpacingStepMeta[] = [
 export interface ControlSizeMeta {
   readonly id: ControlSizeKey
   readonly className: (typeof controlSizes)[ControlSizeKey]
+  readonly jsonPath: `control.heights.${ControlSizeKey}`
   readonly token: `--ui-control${string}`
   readonly neutralHeight: string
-  readonly iconToken: string
+  readonly iconPath: string
   readonly guidance: string
 }
 
@@ -290,118 +303,159 @@ export const controlSizeMeta: readonly ControlSizeMeta[] = [
   {
     id: "xs",
     className: "ui-control-xs",
+    jsonPath: "control.heights.xs",
     token: "--ui-control-xs",
     neutralHeight: "20px",
-    iconToken: "--ui-icon-sm (12px)",
+    iconPath: "control.icons.sm (12px)",
     guidance: "Inline micro-actions inside InputGroup addons, code headers, and dense chips.",
   },
   {
     id: "sm",
     className: "ui-control-sm",
+    jsonPath: "control.heights.sm",
     token: "--ui-control-sm",
     neutralHeight: "24px",
-    iconToken: "--ui-icon (14px)",
+    iconPath: "control.icons.default (14px)",
     guidance: "Compact toolbars, filter bars, table header controls, and panel utilities.",
   },
   {
     id: "default",
     className: "ui-control-default",
+    jsonPath: "control.heights.default",
     token: "--ui-control",
     neutralHeight: "28px",
-    iconToken: "--ui-icon (14px)",
+    iconPath: "control.icons.default (14px)",
     guidance: "Everyday forms, settings screens, pickers, and primary action rows.",
   },
   {
     id: "lg",
     className: "ui-control-lg",
+    jsonPath: "control.heights.lg",
     token: "--ui-control-lg",
     neutralHeight: "32px",
-    iconToken: "--ui-icon-lg (16px)",
+    iconPath: "control.icons.lg (16px)",
     guidance: "Prominent hero forms, onboarding flows, and touch-friendly primary actions.",
   },
 ] as const
 
 export interface RadiusFamilyMeta {
+  readonly jsonPath: `radius.${string}`
   readonly token: `--ui-${string}-radius` | "--radius"
-  readonly neutralDefault: string
+  readonly neutralValue: string
+  readonly linearValue: string
   readonly category: "base" | "control" | "overlay"
   readonly appliesTo: string
 }
 
 export const radiusFamilyMeta: readonly RadiusFamilyMeta[] = [
   {
+    jsonPath: "radius.base",
     token: "--radius",
-    neutralDefault: "8px",
+    neutralValue: "8px",
+    linearValue: "8px",
     category: "base",
-    appliesTo: "Root radius anchor, Alerts, Tooltips, rounded-lg, and default --ui-control-radius",
+    appliesTo:
+      "Root radius anchor, Alerts, Tooltips, rounded-lg, and default {radius.control} link target",
   },
   {
+    jsonPath: "radius.panel",
+    token: "--ui-panel-radius",
+    neutralValue: "12px",
+    linearValue: "12px",
+    category: "base",
+    appliesTo: "Panels, rounded-xl, default card ring radius, and {radius.dialog} link target",
+  },
+  {
+    jsonPath: "radius.action",
     token: "--ui-action-radius",
-    neutralDefault: "var(--ui-control-radius)",
+    neutralValue: "{radius.control} (8px)",
+    linearValue: "9999px",
     category: "control",
     appliesTo: 'Command buttons (.ui-button) and explicit Button radiusRole="action"',
   },
   {
+    jsonPath: "radius.picker",
     token: "--ui-picker-radius",
-    neutralDefault: "var(--ui-control-radius)",
+    neutralValue: "{radius.control} (8px)",
+    linearValue: "{radius.control} (8px)",
     category: "control",
     appliesTo:
       'SelectTrigger, NativeSelect, standalone ComboboxTrigger, Button radiusRole="picker"',
   },
   {
+    jsonPath: "radius.field",
     token: "--ui-field-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo: "Text Inputs, Textareas, search bars, InputGroups, and buttons inside a field group",
   },
   {
+    jsonPath: "radius.popupTrigger",
     token: "--ui-popup-trigger-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo: 'DropdownMenuTrigger, PopoverTrigger, and buttons with aria-haspopup="menu"',
   },
   {
+    jsonPath: "radius.toggle",
     token: "--ui-toggle-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo: "Toggle, ToggleGroup, and buttons carrying aria-pressed",
   },
   {
+    jsonPath: "radius.tab",
     token: "--ui-tab-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo: "Default TabsTrigger items",
   },
   {
+    jsonPath: "radius.navigation",
     token: "--ui-navigation-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo:
       "Top-level NavigationMenu links, ui-toolbar-item, Pagination, Calendar arrows, non-solid toolbar buttons",
   },
   {
+    jsonPath: "radius.buttonGroup",
     token: "--ui-button-group-radius",
-    neutralDefault: "var(--ui-picker-radius)",
+    neutralValue: "{radius.picker} (8px)",
+    linearValue: "{radius.picker} (8px)",
     category: "control",
     appliesTo: "Outer corners of joined ButtonGroup buttons and ButtonGroupText labels",
   },
   {
+    jsonPath: "radius.popup",
     token: "--ui-popup-radius",
-    neutralDefault: "var(--radius)",
+    neutralValue: "{radius.base} (8px)",
+    linearValue: "{radius.base} (8px)",
     category: "overlay",
-    appliesTo: "Popovers, DropdownMenu, ContextMenu, Menubar, Select, and Combobox popups",
+    appliesTo:
+      "Popovers, Select, and Combobox list popups (ActionMenu sets components.actionMenu.radius)",
   },
   {
+    jsonPath: "radius.menu",
     token: "--ui-menu-radius",
-    neutralDefault: "6px",
+    neutralValue: "6px",
+    linearValue: "6px",
     category: "overlay",
-    appliesTo: "Highlighted menu rows and option hover plates inside overlays",
+    appliesTo:
+      "Highlighted option plates inside list overlays (ActionMenu sets components.actionMenu.itemRadius)",
   },
   {
+    jsonPath: "radius.dialog",
     token: "--ui-dialog-radius",
-    neutralDefault: "var(--ui-panel-radius) (12px)",
+    neutralValue: "{radius.panel} (12px)",
+    linearValue: "{radius.panel} (12px)",
     category: "overlay",
-    appliesTo: "Dialog and AlertDialog containers (inherits from --ui-panel-radius / rounded-xl)",
+    appliesTo: "Dialog and AlertDialog containers",
   },
 ] as const
 
@@ -409,7 +463,7 @@ export interface OverlaySurfaceMeta {
   readonly id: OverlaySurfaceKey
   readonly classes: string
   readonly consumers: string
-  readonly tokens: string
+  readonly jsonPaths: string
   readonly notes: string
 }
 
@@ -418,24 +472,25 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     id: "menu",
     classes: "ui-menu ui-action-menu",
     consumers: "DropdownMenu, ContextMenu, Menubar",
-    tokens:
-      "--ui-menu-surface, --ui-menu-shadow, --ui-menu-filter, --ui-menu-padding, --ui-menu-width",
+    jsonPaths:
+      "components.actionMenu.{surface, shadow, padding, radius, motion, submenu, label, divider, item}",
     notes:
-      "Owns outer padding directly and wires full-bleed or inset row highlights, dividers, labels, and shortcuts.",
+      "Self-contained discriminated-union menu contract scoped strictly to .ui-action-menu so list pickers stay isolated.",
   },
   {
     id: "list",
     classes: "ui-menu",
     consumers: "SelectContent, ComboboxContent",
-    tokens: "--ui-menu-surface, --ui-menu-shadow, --ui-popup-radius, --ui-popup-ring",
+    jsonPaths:
+      "color.menuSurface, shadow.menu, radius.popup, radius.menu, spacing.detail, control.heights.default",
     notes:
-      "Shares menu elevation and motion while delegating padding and scroll behavior to the inner list.",
+      "Uses base list geometry (28px row, 4px padding in Neutral/Linear) and stays unaffected by actionMenu overrides.",
   },
   {
     id: "popover",
     classes: "ui-popover",
     consumers: "PopoverContent, HoverCardContent",
-    tokens: "--popover, --popup-shadow, --ui-popup-radius, --ui-space-row",
+    jsonPaths: "color.popover, shadow.popup, radius.popup, spacing.row",
     notes:
       "Floating panel for rich controls, pickers, or explanatory content; supports flush mode for embedded widgets.",
   },
@@ -443,9 +498,8 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     id: "dialog",
     classes: "ui-dialog",
     consumers: "DialogContent, AlertDialogContent",
-    tokens:
-      "--popover, --ui-dialog-shadow, --ui-dialog-radius, --ui-dialog-gutter, --ui-dialog-width, --ui-backdrop",
+    jsonPaths: "color.popover, shadow.dialog, radius.dialog, color.backdrop, spacing.section",
     notes:
-      "Centered modal surface paired with a backdrop scrim and independent --ui-dialog-gutter padding/gap.",
+      "Centered modal surface paired with color.backdrop scrim and section-rhythm padding/gap.",
   },
 ] as const

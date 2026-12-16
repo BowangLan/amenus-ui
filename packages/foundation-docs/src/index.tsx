@@ -23,9 +23,9 @@ export const foundationPages = [
     title: "Getting started",
     Content: GettingStartedPage,
     keywords:
-      "setup install quickstart workspace shadcn registry core.css globals.css providers tooltip toaster direction light-dark browser support",
+      "setup install quickstart workspace shadcn registry DesignSystem profile json withTokens neutral linear providers tooltip toaster direction light-dark browser support",
     summary:
-      "Install Amenus UI, wire the core stylesheet and providers, render a live form, and customize your first brand tokens.",
+      "Install Amenus UI, mount a complete Profile JSON with <DesignSystem>, render a live form, and customize your brand with withTokens().",
     sections: [
       { id: "what-is-amenus", title: "What Amenus UI is" },
       { id: "quick-start", title: "Quick start" },
@@ -35,17 +35,17 @@ export const foundationPages = [
   {
     id: "architecture",
     group: "overview" as const,
-    title: "Architecture & layers",
+    title: "Architecture",
     Content: ArchitecturePage,
     keywords:
-      "layers neutral.json profile.json foundation.ts recipes.css base ui cascade propagation trace architecture invariants",
+      "three-part model profile json translator validateProfile resolveProfile translateProfile DesignSystem base ui zero extends zero defaults discriminated unions @scope",
     summary:
-      "Understand how Layer 1 base tokens, Layer 2 configuration, Layer 3 shared recipes, and Layer 4 Base UI components cooperate.",
+      "Understand how complete Profile JSON, the zero-dependency Validator & Translator, and Base UI components work together with zero extends and zero hidden defaults.",
     sections: [
-      { id: "four-layer-model", title: "The four-layer model" },
-      { id: "trace-a-button", title: "Trace a control" },
-      { id: "why-this-scales", title: "Why this scales" },
-      { id: "layer-boundaries", title: "Where decisions live" },
+      { id: "three-part-model", title: "The three-part model" },
+      { id: "trace-a-control", title: "Trace a control" },
+      { id: "why-json-zero-defaults", title: "Why zero extends & defaults" },
+      { id: "where-decisions-live", title: "Where decisions live" },
     ],
   },
   {
@@ -54,15 +54,14 @@ export const foundationPages = [
     title: "Styling & customization",
     Content: StylingPage,
     keywords:
-      "css cascade @layer base components utilities :root brand override dark mode light-dark color-scheme retina profile.json cn tailwind-merge reduced motion cursor rtl",
+      "withTokens json customization defs intra-profile links mix alpha calc light dark 1x 2x retina DesignSystem root scoped @scope portals react 19 style @layer base components tailwind @theme inline cn motion rtl",
     summary:
-      "Learn CSS cascade precedence, unlayered brand overrides, dark mode scoping, Layer 2 profile configuration, cn() merging, reduced motion, and RTL.",
+      "Customize profiles in JSON with withTokens(), author adaptive modes, links, and expressions, scope subtrees and portals, and pair emitted CSS with Tailwind utilities.",
     sections: [
-      { id: "cascade-order", title: "CSS cascade" },
-      { id: "brand-overrides", title: "Brand overrides" },
-      { id: "dark-mode-and-scoping", title: "Dark mode & scoping" },
-      { id: "layer-2-profiles", title: "Layer 2 profile.json" },
-      { id: "cn-motion-cursor-rtl", title: "cn, motion, cursors & RTL" },
+      { id: "json-customization", title: "JSON customization" },
+      { id: "json-value-model", title: "Modes, links & expressions" },
+      { id: "scoping-and-portals", title: "Scoping, portals & SSR" },
+      { id: "cascade-and-tailwind", title: "Cascade, Tailwind & utilities" },
     ],
   },
   {
@@ -71,14 +70,14 @@ export const foundationPages = [
     title: "Color & intent",
     Content: ColorAndIntentPage,
     keywords:
-      "color palette surfaces foreground pairs intent emphasis surfaceVariants solid soft outline ghost link destructive alert badge toggle oklab color-mix chart",
+      "color palette surfaces foreground pairs intent emphasis surfaceVariants solid soft outline ghost link destructive alert badge toggle oklab mix alpha isolation",
     summary:
-      "Pair semantic surfaces with matching foregrounds and separate meaning (intent) from visual weight (emphasis) with local isolation.",
+      "Configure semantic color pairs and explicit OKLab intent ramps in Profile JSON, and separate meaning (intent) from visual weight (emphasis) with local isolation.",
     sections: [
       { id: "semantic-surfaces", title: "Semantic surfaces" },
       { id: "intent-and-emphasis", title: "Intent × Emphasis" },
-      { id: "derived-ramps-and-isolation", title: "Derived ramps & isolation" },
-      { id: "borders-interaction-charts", title: "Chrome, states & charts" },
+      { id: "expressions-and-isolation", title: "OKLab expressions & isolation" },
+      { id: "chrome-and-states", title: "Chrome & interactive states" },
     ],
   },
   {
@@ -87,11 +86,11 @@ export const foundationPages = [
     title: "Typography & spacing",
     Content: TypographyAndSpacingPage,
     keywords:
-      "typography fonts sans mono text-sm text-xs text-control text-chat leading-normal tabular-nums spacing scale --ui-space-detail section card-spacing sidebar chrome",
+      "typography fontStack fontSpec sans mono text-sm text-xs text-control leading-normal tabular-nums spacing scale detail tight inline row group section display card-spacing withTokens",
     summary:
-      "Use semantic type roles, the unitless leading-normal control invariant, and the 7-step --ui-space-* layout scale.",
+      "Define structured FontStacks, semantic type roles, the unitless leading-normal control invariant, and the 7-step spacing scale in Profile JSON.",
     sections: [
-      { id: "type-roles", title: "Typography tokens" },
+      { id: "type-roles", title: "Typography schema & roles" },
       { id: "control-line-height", title: "Control line height" },
       { id: "layout-spacing-scale", title: "7-step spacing scale" },
       { id: "structural-metrics", title: "Chrome & media sizes" },
@@ -103,14 +102,14 @@ export const foundationPages = [
     title: "Controls & geometry",
     Content: ControlsAndGeometryPage,
     keywords:
-      "controlSizes xs sm default lg toolbarVariants joinedControlEdges fieldVariants pickerTriggerVariants radiusRole action picker field popup toggle tab navigation button-group checkbox radio switch aria-invalid focus",
+      "control heights xs sm default lg radius families button field picker border inset painted reserved caret iconInset outlineFrame toolbarVariants joinedControlEdges radiusRole",
     summary:
-      "Align inputs, pickers, actions, and toggles on one height scale, assign purpose-based corners, and coordinate toolbars and joined seams.",
+      "Align inputs, pickers, and actions on one height scale, split radii by control purpose, and configure total discriminated-union modes for buttons, fields, and pickers.",
     sections: [
       { id: "control-height-scale", title: "Control height scale" },
       { id: "purpose-radius-families", title: "Purpose radius families" },
+      { id: "button-field-picker-modes", title: "Button, field & picker modes" },
       { id: "toolbars-and-joined", title: "Toolbars & joined groups" },
-      { id: "fields-pickers-choices", title: "Fields, pickers & choices" },
     ],
   },
   {
@@ -119,12 +118,12 @@ export const foundationPages = [
     title: "Surfaces, overlays & rows",
     Content: SurfacesAndOverlaysPage,
     keywords:
-      "shadows elevation popup-shadow control-shadow overlayVariants menu list popover dialog actionMenuItemVariants compact-row interactive-row item table sidebar bubble composer message-group",
+      "shadowLayer elevation card ring raised actionMenu scaleFade animate firstRow flushFirst centered divider portals DesignSystem rows sidebars bubble composer",
     summary:
-      "Coordinate floating overlays, action menus, compact touch-safe rows, interactive lists, and conversation bubbles and composers.",
+      "Configure structured ShadowLayer stacks, Card ring vs. raised frames, ActionMenu discriminated modes with scoped portals, interactive rows, and conversation surfaces.",
     sections: [
-      { id: "elevation-and-chrome", title: "Elevation & chrome" },
-      { id: "overlay-surfaces", title: "Overlay surfaces" },
+      { id: "elevation-and-cards", title: "Shadows & Card frames" },
+      { id: "action-menus-and-portals", title: "ActionMenu & scoped portals" },
       { id: "rows-and-sidebars", title: "Rows, lists & sidebars" },
       { id: "conversation-surfaces", title: "Conversation surfaces" },
     ],
@@ -135,14 +134,14 @@ export const foundationPages = [
     title: "Components, icons & authoring",
     Content: AuthoringPage,
     keywords:
-      "authoring base ui useRender render prop data-slot icons hugeicons aria-hidden custom component checklist blocks portable docs",
+      "authoring base ui render prop data-slot useDesignSystemPortalContainer schema translator types.ts icons hugeicons aria-hidden custom component checklist blocks",
     summary:
-      "Build new Layer 4 components using Base UI primitives, data-slot contracts, Hugeicons wrappers, and Layer 3 recipes.",
+      "Author Part 3 Base UI components, wire scoped portal containers, extend the Profile JSON schema and translator without hidden defaults, and use shared Hugeicons.",
     sections: [
-      { id: "layer-4-anatomy", title: "Layer 4 anatomy" },
+      { id: "component-anatomy", title: "Component anatomy" },
+      { id: "extending-schema-and-translator", title: "Extending schema & translator" },
       { id: "icons-system", title: "Shared icons" },
-      { id: "practical-recipe", title: "Author a component" },
-      { id: "authoring-checklist", title: "Review checklist" },
+      { id: "authoring-recipe-and-checklist", title: "Authoring recipe & checklist" },
     ],
   },
 ] as const

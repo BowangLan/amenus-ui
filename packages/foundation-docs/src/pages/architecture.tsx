@@ -1,9 +1,33 @@
-import { useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@amenus/ui/components/card"
 import { Input } from "@amenus/ui/components/input"
-import { systemLayers, type LayerNumber } from "@amenus/ui/lib/foundation-meta"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amenus/ui/components/select"
+import { systemParts, type PartNumber } from "@amenus/ui/lib/foundation-meta"
 import { ArrowRight, Layers, Plus } from "@amenus/ui/lib/icons"
+import {
+  assertValidProfile,
+  DesignSystem,
+  resolveProfile,
+  translateProfile,
+  type Profile,
+} from "@amenus/ui/system"
+import linearJson from "@amenus/ui/system/profiles/linear.json"
+import neutralJson from "@amenus/ui/system/profiles/neutral.json"
 import {
   Callout,
   CodeSnippet,
@@ -14,160 +38,324 @@ import {
   Subsection,
 } from "../parts"
 
-const buttonTraceSteps: readonly {
-  layer: LayerNumber
-  label: string
-  file: string
-  snippet: string
-  explanation: string
-}[] = [
-  {
-    layer: 1,
-    label: "Base contract & theme aliases",
-    file: "packages/ui/src/styles/neutral.json → base.generated.css + core.css",
-    snippet: `/* neutral.json compiled into @layer base :root */
---primary: light-dark(#18181b, #fafafa);
---primary-foreground: light-dark(#fafafa, #18181b);
---ui-action: var(--primary);
---ui-action-fg: var(--primary-foreground);
---ui-control: 28px;
---ui-control-gutter: 10px;
---ui-control-gap: 6px;
---ui-action-radius: var(--ui-control-radius);`,
-    explanation:
-      "Every semantic token has a guaranteed fallback in @layer base. core.css bridges palette, type, radius, and shadow tokens to Tailwind via @theme inline.",
-  },
-  {
-    layer: 2,
-    label: "Configuration & compiled profile",
-    file: "packages/ui/src/styles/profiles/<id>/profile.json → profile.generated.css",
-    snippet: `/* Compiled into @layer base & @layer components under [data-design-system="<id>"] */
-{
-  "tokens": {
-    "standard": {
-      "--ui-control": "30px",
-      "--ui-action-radius": "15px"
-    },
-    "retina": { "--ui-field-ring": "0.5px" }
-  },
-  "components": {
-    "button": {
-      "labeled": { "sizes": { "sm": { "iconSize": "14px", "gap": "6px" } } }
+assertValidProfile(neutralJson)
+assertValidProfile(linearJson)
+
+type TracerProfileId = "neutral" | "linear"
+
+const tracerProfiles: Record<TracerProfileId, Profile> = {
+  neutral: neutralJson,
+  linear: linearJson,
+}
+
+const part3ComponentSnippet = `// Part 3 components never read profile names or branch on themes.
+// Base UI owns behavior; foundation.ts maps semantic props to .ui-* hooks.
+
+<Card>
+  <CardHeader>
+    <CardTitle>Release target</CardTitle>
+    <CardDescription>Same JSX renders ring or raised frames.</CardDescription>
+  </CardHeader>
+  <CardContent className="grid gap-(--ui-space-inline)">
+    <Input aria-label="Release tag" defaultValue="v2.4.0" />
+    <Select defaultValue="prod">
+      <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+      {/* SelectContent portals via useDesignSystemPortalContainer() */}
+      <SelectContent>
+        <SelectItem value="prod">Production</SelectItem>
+        <SelectItem value="staging">Staging</SelectItem>
+      </SelectContent>
+    </Select>
+  </CardContent>
+  <CardFooter className="justify-end gap-(--ui-space-inline)">
+    <Button variant="outline" radiusRole="picker">Preview</Button>
+    <Button variant="solid"><Plus /> Deploy</Button>
+  </CardFooter>
+</Card>`
+
+function formatPart1Json(profile: Profile): string {
+  const excerpt: Record<string, unknown> = {
+    $schema: profile.$schema,
+    version: profile.version,
+    id: profile.id,
+    name: profile.name,
+    fonts: profile.fonts,
+  }
+
+  if (profile.defs) {
+    const pickedDefs: Record<string, unknown> = {}
+    for (const key of [
+      "thinPixel",
+      "raisedBackground",
+      "raisedBorder",
+      "raisedControl",
+      "raisedControlBorder",
+    ]) {
+      if (key in profile.defs) pickedDefs[key] = profile.defs[key]
     }
+    excerpt.defs = pickedDefs
   }
-}`,
-    explanation:
-      "Profiles override only the contract tokens they differ on, plus curated component presets. Unset roles inherit Layer 1 automatically.",
-  },
-  {
-    layer: 3,
-    label: "Shared recipes & CVA helpers",
-    file: "packages/ui/src/lib/foundation.ts + packages/ui/src/styles/recipes.css",
-    snippet: `/* foundation.ts maps variant="solid", size="default" → "ui-solid ui-control-default" */
-@layer components {
-  .ui-button {
-    --control-radius: var(--ui-action-radius);
-    height: var(--toolbar-control-height, var(--control-size));
-    padding-inline: var(--ui-control-gutter);
-    gap: var(--ui-control-gap);
-  }
-  .ui-solid {
-    color: var(--on-intent, var(--ui-action-fg));
-    background-color: var(--intent, var(--ui-action));
-  }
-}`,
-    explanation:
-      "Recipes live in @layer components so caller Tailwind utilities always win. Height, padding, focus ring, reduced-motion, and intent math are defined once.",
-  },
-  {
-    layer: 4,
-    label: "Component primitive",
-    file: "packages/ui/src/components/button.tsx",
-    snippet: `<ButtonPrimitive
-  data-slot="button"
-  className={cn(buttonVariants({ variant, intent, iconOnly, radiusRole, size, className }))}
-  {...props}
-/>`,
-    explanation:
-      "Base UI owns keyboard activation, focusable disabled semantics, and ARIA. Button never checks profile names or hardcodes colors.",
-  },
-]
 
-function LayerTracer() {
-  const [activeLayer, setActiveLayer] = useState<LayerNumber>(1)
-  const [radiusMode, setRadiusMode] = useState<"default" | "sharp" | "pill">("default")
-  const step = buttonTraceSteps.find((item) => item.layer === activeLayer) ?? buttonTraceSteps[0]!
+  excerpt.color = {
+    primary: profile.color.primary,
+    primaryHover: profile.color.primaryHover,
+    action: profile.color.action,
+  }
+  excerpt.radius = {
+    control: profile.radius.control,
+    action: profile.radius.action,
+    picker: profile.radius.picker,
+  }
+  excerpt.components = {
+    card: { frame: profile.components.card.frame },
+    picker: {
+      frame: profile.components.picker.frame,
+      caret: profile.components.picker.caret,
+    },
+  }
 
-  const radiusStyle =
-    radiusMode === "sharp"
-      ? ({ "--ui-action-radius": "2px", "--ui-field-radius": "2px" } as React.CSSProperties)
-      : radiusMode === "pill"
-        ? ({ "--ui-action-radius": "9999px", "--ui-field-radius": "9999px" } as React.CSSProperties)
-        : undefined
+  return JSON.stringify(excerpt, null, 2)
+}
+
+function extractCssLine(css: string, needle: string): string | null {
+  const line = css
+    .split("\n")
+    .map((entry) => entry.trim())
+    .find((entry) => entry.includes(needle))
+  return line ?? null
+}
+
+function extractCssBlock(css: string, headerNeedle: string): string[] {
+  const lines = css.split("\n")
+  const start = lines.findIndex((entry) => entry.trim().startsWith(headerNeedle))
+  if (start === -1) return []
+  const block: string[] = []
+  let depth = 0
+  for (let i = start; i < lines.length; i++) {
+    const trimmed = lines[i]!.trim()
+    if (!trimmed) continue
+    block.push(trimmed)
+    for (const ch of trimmed) {
+      if (ch === "{") depth++
+      else if (ch === "}") depth--
+    }
+    if (depth <= 0) break
+  }
+  return block
+}
+
+function formatPart2Output(profile: Profile, css: string): string {
+  const resolved = resolveProfile(profile, false)
+  const light1x = resolved.light["1x"]
+  const dark1x = resolved.dark["1x"]
+  const light2x = resolved.light["2x"]
+
+  const cardStroke1x =
+    light1x.components.card.frame.mode === "raised"
+      ? light1x.components.card.frame.strokeWidth
+      : light1x.components.card.frame.ringWidth
+  const cardStroke2x =
+    light2x.components.card.frame.mode === "raised"
+      ? light2x.components.card.frame.strokeWidth
+      : light2x.components.card.frame.ringWidth
+
+  const baseVars = [
+    extractCssLine(css, "--primary:"),
+    extractCssLine(css, "--primary-hover:"),
+    extractCssLine(css, "--ui-action-radius:"),
+    extractCssLine(css, "--ui-picker-radius:"),
+  ].filter((line): line is string => line !== null)
+
+  const hasRetinaMedia = css.includes("@media (min-resolution: 2dppx)")
+  const scopeHeader =
+    extractCssLine(css, '@scope ([data-design-system="docs-arch-tracer"])') ??
+    '@scope ([data-design-system="docs-arch-tracer"]) to ([data-design-system]) {'
+  const cardBlock = extractCssBlock(css, ".ui-card {")
+  const formattedCardBlock = cardBlock.length
+    ? cardBlock.map((line, index) =>
+        index === 0 || index === cardBlock.length - 1 ? `      ${line}` : `        ${line}`,
+      )
+    : ["      .ui-card { /* card.frame visual rules */ }"]
+
+  return [
+    `/* 1. resolveProfile(${profile.id}) — 4-quadrant evaluation */`,
+    `// light 1x primary:       ${light1x.color.primary}`,
+    `// dark  1x primary:       ${dark1x.color.primary}`,
+    `// light 1x action radius: ${light1x.radius.action}`,
+    `// card.frame.mode:        ${light1x.components.card.frame.mode} (1x: ${cardStroke1x} · 2x: ${cardStroke2x})`,
+    `// picker.frame.mode:      ${light1x.components.picker.frame.mode} · caret: ${light1x.components.picker.caret.layout}`,
+    "",
+    `/* 2. translateProfile(${profile.id}, { scope: "docs-arch-tracer" }) — live CSS excerpt */`,
+    "@layer base {",
+    '  [data-design-system="docs-arch-tracer"] {',
+    ...baseVars.map((line) => `    ${line}`),
+    "  }",
+    hasRetinaMedia
+      ? "  @media (min-resolution: 2dppx) { /* emits 2x hairline overrides only where 2x != 1x */ }"
+      : "  /* No @media (min-resolution: 2dppx) needed: 1x and 2x quadrants are identical */",
+    "}",
+    "@layer components {",
+    `  ${scopeHeader}`,
+    '    :scope[data-design-system="docs-arch-tracer"] {',
+    ...formattedCardBlock,
+    "    }",
+    "  }",
+    "}",
+  ].join("\n")
+}
+
+function ThreePartTracer() {
+  const tagId = useId()
+  const envId = useId()
+  const [profileId, setProfileId] = useState<TracerProfileId>("neutral")
+  const [activePart, setActivePart] = useState<PartNumber>(1)
+  const [env, setEnv] = useState<string>("prod")
+
+  const activeProfile = tracerProfiles[profileId]
+
+  const liveTranslation = useMemo(() => {
+    const css = translateProfile(activeProfile, { scope: "docs-arch-tracer", validate: false })
+    const part1 = formatPart1Json(activeProfile)
+    const part2 = formatPart2Output(activeProfile, css)
+    const sizeKb = (css.length / 1024).toFixed(1)
+    const lineCount = css.split("\n").length
+    return { part1, part2, sizeKb, lineCount }
+  }, [activeProfile])
+
+  const activePartMeta = systemParts.find((item) => item.number === activePart) ?? systemParts[0]!
+
+  const snippetByPart: Record<PartNumber, { title: string; file: string; code: string }> = {
+    1: {
+      title: `Part 1 · ${activeProfile.id}.json (live excerpt)`,
+      file: `packages/ui/src/system/profiles/${activeProfile.id}.json`,
+      code: liveTranslation.part1,
+    },
+    2: {
+      title: `Part 2 · resolveProfile() + translateProfile() (${liveTranslation.sizeKb} KB · ${liveTranslation.lineCount} lines)`,
+      file: "packages/ui/src/system/{schema,resolve,translate,design-system}.ts",
+      code: liveTranslation.part2,
+    },
+    3: {
+      title: "Part 3 · Profile-agnostic Base UI + .ui-* hooks",
+      file: "packages/ui/src/components/{button,input,select,card}.tsx",
+      code: part3ComponentSnippet,
+    },
+  }
+
+  const currentSnippet = snippetByPart[activePart]
 
   return (
     <div className="grid w-full gap-(--ui-space-section)">
       <div className="flex flex-wrap items-center justify-between gap-(--ui-space-inline)">
-        <div
-          role="tablist"
-          aria-label="Trace button through layers"
-          className="flex flex-wrap gap-1"
-        >
-          {buttonTraceSteps.map((item) => (
+        <div role="tablist" aria-label="Inspect architecture part" className="flex flex-wrap gap-1">
+          {systemParts.map((part) => (
             <Button
-              key={item.layer}
+              key={part.number}
+              id={`arch-tab-${part.number}`}
+              type="button"
               role="tab"
               size="sm"
-              aria-selected={activeLayer === item.layer}
-              variant={activeLayer === item.layer ? "solid" : "outline"}
-              onClick={() => setActiveLayer(item.layer)}
+              aria-selected={activePart === part.number}
+              aria-controls={`arch-panel-${part.number}`}
+              variant={activePart === part.number ? "solid" : "outline"}
+              onClick={() => setActivePart(part.number)}
             >
-              Layer {item.layer}
+              Part {part.number} · {part.title}
             </Button>
           ))}
         </div>
-        <div
-          role="group"
-          aria-label="Simulate Layer 2 radius override"
-          className="flex items-center gap-1"
-        >
-          {(["default", "sharp", "pill"] as const).map((mode) => (
+
+        <fieldset className="m-0 flex items-center gap-1 border-0 p-0">
+          <legend className="sr-only">Active preview profile</legend>
+          {(["neutral", "linear"] as const).map((id) => (
             <Button
-              key={mode}
+              key={id}
+              type="button"
               size="xs"
-              variant={radiusMode === mode ? "soft" : "ghost"}
-              aria-pressed={radiusMode === mode}
-              onClick={() => setRadiusMode(mode)}
+              variant={profileId === id ? "soft" : "ghost"}
+              aria-pressed={profileId === id}
+              onClick={() => setProfileId(id)}
             >
-              {mode}
+              {tracerProfiles[id].name}
             </Button>
           ))}
-        </div>
+        </fieldset>
       </div>
+
+      <DesignSystem
+        profile={activeProfile}
+        scopeId="docs-arch-tracer"
+        className="grid w-full place-items-center rounded-lg border bg-background p-(--ui-space-section) text-foreground"
+      >
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Release target</CardTitle>
+            <CardDescription>
+              Card ({activeProfile.components.card.frame.mode}), Input (
+              {activeProfile.components.field.frame.mode}), Select (
+              {activeProfile.components.picker.frame.mode}), and Button inside{" "}
+              <InlineCode>scopeId=&quot;docs-arch-tracer&quot;</InlineCode>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-(--ui-space-inline) sm:grid-cols-2">
+            <div className="grid gap-(--ui-space-detail)">
+              <label htmlFor={tagId} className="text-xs font-medium text-muted-foreground">
+                Release tag
+              </label>
+              <Input id={tagId} defaultValue="v2.4.0" />
+            </div>
+            <div className="grid gap-(--ui-space-detail)">
+              <label htmlFor={envId} className="text-xs font-medium text-muted-foreground">
+                Environment
+              </label>
+              <Select
+                value={env}
+                onValueChange={(next) => {
+                  if (next) setEnv(next)
+                }}
+              >
+                <SelectTrigger id={envId} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="prod">Production</SelectItem>
+                  <SelectItem value="staging">Staging</SelectItem>
+                  <SelectItem value="preview">Preview</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+          <CardFooter className="mt-(--ui-space-group) justify-between">
+            <output className="font-mono text-xs text-muted-foreground">
+              {activeProfile.id} · {liveTranslation.sizeKb} KB CSS
+            </output>
+            <div className="flex items-center gap-(--ui-space-inline)">
+              <Button type="button" variant="outline" radiusRole="picker">
+                Preview
+              </Button>
+              <Button type="button" variant="solid">
+                <Plus />
+                Deploy
+              </Button>
+            </div>
+          </CardFooter>
+        </Card>
+      </DesignSystem>
 
       <div
-        style={radiusStyle}
-        className="flex flex-wrap items-center justify-center gap-(--ui-space-inline) rounded-lg border bg-background p-(--ui-space-section)"
+        id={`arch-panel-${activePart}`}
+        role="tabpanel"
+        aria-labelledby={`arch-tab-${activePart}`}
+        className="grid gap-(--ui-space-inline)"
       >
-        <Input className="w-48" aria-label="Project title" defaultValue="Design system" />
-        <Button variant="solid">
-          <Plus />
-          Create project
-        </Button>
-        <Button variant="outline" radiusRole="picker">
-          Picker role
-        </Button>
-      </div>
-
-      <div role="tabpanel" className="grid gap-(--ui-space-inline)">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-foreground">
-            Layer {step.layer} · {step.label}
+            Part {activePartMeta.number} · {activePartMeta.title}
           </p>
-          <InlineCode>{step.file}</InlineCode>
+          <InlineCode>{currentSnippet.file}</InlineCode>
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">{step.explanation}</p>
-        <CodeSnippet title={`Layer ${step.layer} resolution`} code={step.snippet} />
+        <p className="text-xs leading-relaxed text-muted-foreground">{activePartMeta.summary}</p>
+        <CodeSnippet title={currentSnippet.title} code={currentSnippet.code} />
       </div>
     </div>
   )
@@ -177,49 +365,61 @@ export function ArchitecturePage() {
   return (
     <>
       <Section
-        id="four-layer-model"
-        title="The four-layer model"
-        description="Read top-down to predict every surface a shared change will reach. Read bottom-up to debug a single rendered pixel."
+        id="three-part-model"
+        title="The three-part model"
+        description="Amenus UI replaces multi-layer CSS overrides with three clean parts: complete Profile JSON, a zero-dependency Validator & Translator, and profile-agnostic Base UI components."
       >
         <p className="text-muted-foreground">
-          Design decisions in Amenus UI follow a strict one-way dependency flow. Lower layers never
-          import from higher layers, and components never branch on theme names.
+          Data flows strictly one way from{" "}
+          <strong className="font-medium text-foreground">Part 1 (Profile JSON)</strong> through{" "}
+          <strong className="font-medium text-foreground">
+            Part 2 (Validator &amp; Translator)
+          </strong>{" "}
+          to <strong className="font-medium text-foreground">Part 3 (Components)</strong>. Tailwind
+          CSS stays focused on layout utilities (<InlineCode>grid</InlineCode>,{" "}
+          <InlineCode>flex</InlineCode>, <InlineCode>gap-(--ui-space-*)</InlineCode>) and{" "}
+          <InlineCode>@theme inline</InlineCode> token aliases, while the Translator owns 100% of
+          visual styling with zero hidden defaults.
         </p>
 
         <div className="grid gap-(--ui-space-inline)">
-          {systemLayers.map((layer, index) => (
-            <div key={layer.id} className="grid gap-(--ui-space-inline)">
+          {systemParts.map((part, index) => (
+            <div key={part.id} className="grid gap-(--ui-space-inline)">
               <div className="grid gap-(--ui-space-inline) rounded-lg border bg-card p-(--ui-space-section)">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-(--ui-space-inline)">
                     <span className="grid size-6 place-items-center rounded-md bg-primary font-mono text-xs font-semibold text-primary-foreground">
-                      {layer.number}
+                      {part.number}
                     </span>
-                    <h3 className="text-sm font-semibold text-foreground">{layer.title}</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{part.title}</h3>
                   </div>
                   <Badge variant="soft" intent="neutral">
-                    {layer.cssLayer}
+                    {part.runtimeRole}
                   </Badge>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{layer.summary}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{part.summary}</p>
                 <ul className="grid list-disc gap-1 ps-4 text-xs text-muted-foreground">
-                  {layer.owns.map((item) => (
+                  {part.owns.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
                 <div className="flex flex-wrap items-center gap-(--ui-space-tight) pt-1">
-                  {layer.sourcePaths.map((path) => (
+                  {part.sourcePaths.map((path) => (
                     <InlineCode key={path}>{path}</InlineCode>
                   ))}
                 </div>
               </div>
-              {index < systemLayers.length - 1 && (
+              {index < systemParts.length - 1 && (
                 <div
                   aria-hidden="true"
                   className="flex items-center justify-center gap-1 text-xs text-muted-foreground"
                 >
                   <ArrowRight className="size-3.5 rotate-90" />
-                  <span>propagates to Layer {layer.number + 1}</span>
+                  <span>
+                    {part.number === 1
+                      ? "validated & resolved by Part 2"
+                      : "emits @layer base + @layer components for Part 3"}
+                  </span>
                 </div>
               )}
             </div>
@@ -228,140 +428,190 @@ export function ArchitecturePage() {
       </Section>
 
       <Section
-        id="trace-a-button"
-        title="Trace a control across all four layers"
-        description="Step through Layer 1 to Layer 4 to see how a single solid Button resolves its fill, height, corners, and keyboard behavior — then toggle the Layer 2 radius override above the preview."
+        id="trace-a-control"
+        title="Trace a control"
+        description="Toggle between Neutral and Linear while stepping across Parts 1, 2, and 3 to inspect the exact Profile JSON, live translateProfile() output, and unchanged Base UI JSX."
       >
         <Example
-          title="Interactive 4-layer trace"
-          caption="Notice how switching the radius override updates Input and the solid Button while leaving Picker role bound to --ui-picker-radius."
+          title="3-Part Live Tracer"
+          caption="Notice how Neutral uses bordered pickers and ring cards while Linear switches to painted pickers, reserved carets, raised cards, hairline 2x strokes, and pill action buttons — without altering a single line of JSX."
           align="stretch"
         >
-          <LayerTracer />
+          <ThreePartTracer />
         </Example>
       </Section>
 
       <Section
-        id="why-this-scales"
-        title="Why one component tree can express distinct design systems"
-        description="Naive theme systems expose one color and one corner radius. Real product design systems diverge on geometry, sub-pixel chrome, motion, and control roles."
+        id="why-json-zero-defaults"
+        title="Why zero extends & defaults"
+        description="Four architectural pillars let one component tree faithfully recreate mature product systems like Linear without fallback CSS or hidden overrides."
       >
         <div className="grid grid-cols-1 gap-(--ui-space-inline) @lg:grid-cols-2">
-          <div className="grid gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
-            <p className="text-sm font-semibold text-foreground">1. Purpose-split geometry</p>
+          <div className="grid content-start gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
+            <p className="text-sm font-semibold text-foreground">1. Total discriminated unions</p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Command buttons, value pickers, text inputs, popup triggers, toggles, tabs, nav links,
-              and joined groups each read their own <InlineCode>--ui-*-radius</InlineCode> role.
-              Simple themes only set <InlineCode>--radius</InlineCode>; high-craft systems can pair
-              pill buttons with sharp inputs and softly rounded popups.
+              Every structural visual choice is a required discriminated union —{" "}
+              <InlineCode>picker.frame</InlineCode> (<InlineCode>border</InlineCode> |{" "}
+              <InlineCode>painted</InlineCode>), <InlineCode>field.frame</InlineCode> (
+              <InlineCode>border</InlineCode> | <InlineCode>inset</InlineCode>),{" "}
+              <InlineCode>card.frame</InlineCode> (<InlineCode>ring</InlineCode> |{" "}
+              <InlineCode>raised</InlineCode>), and <InlineCode>actionMenu.motion</InlineCode> (
+              <InlineCode>animate</InlineCode> | <InlineCode>scaleFade</InlineCode>). Omitting a
+              field is a schema error rather than a silent fallback to hidden CSS.
             </p>
           </div>
-          <div className="grid gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
+          <div className="grid content-start gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
             <p className="text-sm font-semibold text-foreground">
-              2. Tokens + typed structural presets
+              2. Zero extends &amp; nested @scope isolation
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              CSS variables alone cannot express a painted picker frame, a layered sidebar selection
-              plate, or a scale-fade menu exit. Layer 2 profiles combine 4-mode token maps (
-              <InlineCode>standard</InlineCode>, <InlineCode>dark</InlineCode>,{" "}
-              <InlineCode>retina</InlineCode>, <InlineCode>retinaDark</InlineCode>) with
-              compiler-checked <InlineCode>components</InlineCode> presets that reject raw CSS
-              hacks.
-            </p>
-          </div>
-          <div className="grid gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
-            <p className="text-sm font-semibold text-foreground">3. Orthogonal control axes</p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Intent (meaning), emphasis (visual weight), density (height), and corner role are
-              independent props. Omitting <InlineCode>intent</InlineCode> delegates to{" "}
-              <InlineCode>--ui-action</InlineCode> and resets locally on nested controls.
+              <InlineCode>neutral.json</InlineCode> and <InlineCode>linear.json</InlineCode> are
+              equal peers implementing the exact same schema, so editing Neutral can never break
+              Linear. The Translator wraps component rules in{" "}
+              <InlineCode>@scope (...) to ([data-design-system])</InlineCode>, stopping ancestor
+              styles cleanly at any nested <InlineCode>&lt;DesignSystem&gt;</InlineCode> boundary
+              regardless of stylesheet insertion order.
             </p>
           </div>
-          <div className="grid gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
-            <p className="text-sm font-semibold text-foreground">4. Guaranteed cascade isolation</p>
+          <div className="grid content-start gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
+            <p className="text-sm font-semibold text-foreground">
+              3. 4-quadrant modes &amp; profile-local defs
+            </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Base and profile tokens sit in <InlineCode>@layer base</InlineCode>; recipes and
-              profile presets sit in <InlineCode>@layer components</InlineCode>. Tailwind utilities
-              in JSX always override recipes cleanly, and unlayered <InlineCode>:root</InlineCode>{" "}
-              brand tokens always override profiles without <InlineCode>!important</InlineCode>.
+              Every adaptive token co-locates its{" "}
+              <InlineCode>(light | dark) × (1x | 2x)</InlineCode> variants right where it is
+              declared, emitting native <InlineCode>light-dark()</InlineCode> and{" "}
+              <InlineCode>@media (min-resolution: 2dppx)</InlineCode> rules once per profile.
+              Optional top-level <InlineCode>defs</InlineCode> store private primitives like{" "}
+              <InlineCode>thinPixel</InlineCode> or <InlineCode>raisedBorder</InlineCode> without
+              polluting public CSS variables.
+            </p>
+          </div>
+          <div className="grid content-start gap-(--ui-space-detail) rounded-lg border p-(--ui-space-section)">
+            <p className="text-sm font-semibold text-foreground">
+              4. Pure-JSON links &amp; structured expressions
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Intra-profile <InlineCode>&#123;path&#125;</InlineCode> links (such as{" "}
+              <InlineCode>&quot;&#123;color.primary&#125;&quot;</InlineCode> or{" "}
+              <InlineCode>&quot;&#123;defs.thinPixel&#125;&quot;</InlineCode>) and closed AST
+              expressions (<InlineCode>mix</InlineCode>, <InlineCode>alpha</InlineCode>,{" "}
+              <InlineCode>calc</InlineCode>) resolve per quadrant into native{" "}
+              <InlineCode>color-mix(in oklab, ...)</InlineCode> and <InlineCode>calc()</InlineCode>{" "}
+              — keeping profiles 100% pure JSON with zero embedded CSS syntax.
             </p>
           </div>
         </div>
       </Section>
 
       <Section
-        id="layer-boundaries"
-        title="Where each decision belongs"
-        description="Use this checklist when deciding whether a change belongs in Layer 1, Layer 2, Layer 3, Layer 4, or your application code."
+        id="where-decisions-live"
+        title="Where decisions live"
+        description="Use this ownership matrix to decide whether a change belongs in a Profile JSON, the Translator, a Base UI component, or your application code."
       >
         <ReferenceTable
           headers={["Need", "Belongs in", "Mechanism"]}
           rows={[
             [
-              "Introduce a new semantic token or Tailwind alias",
-              "Layer 1",
+              "Author a new visual language or clone a product UI",
+              "Part 1 · Profile JSON",
               <>
-                Add to <InlineCode>neutral.json</InlineCode> (and contract) and alias in{" "}
-                <InlineCode>core.css</InlineCode> <InlineCode>@theme inline</InlineCode>.
+                Create a complete, standalone <InlineCode>*.json</InlineCode> implementing{" "}
+                <InlineCode>Profile</InlineCode> with{" "}
+                <InlineCode>$schema: &quot;../profile.schema.json&quot;</InlineCode> (zero{" "}
+                <InlineCode>extends</InlineCode>).
               </>,
             ],
             [
-              "Re-skin the entire app for a brand or product identity",
-              "Layer 2",
+              "Customize brand colors, radii, or spacing in an app",
+              "Part 1 · App JSON",
               <>
-                Author a <InlineCode>profile.json</InlineCode> or declare unlayered{" "}
-                <InlineCode>:root</InlineCode> overrides in your app CSS.
+                Patch an existing profile with <InlineCode>withTokens(neutral, ...)</InlineCode> and
+                mount it in{" "}
+                <InlineCode>&lt;DesignSystem profile=&#123;...&#125; root&gt;</InlineCode>.
               </>,
             ],
             [
-              "Align a new control's height, focus ring, or intent ramp",
-              "Layer 3",
+              "Add a schema token, discriminated mode, or CSS rule",
+              "Part 2 · Translator",
               <>
-                Reuse <InlineCode>foundation.ts</InlineCode> CVA helpers and{" "}
-                <InlineCode>recipes.css</InlineCode> rules in{" "}
-                <InlineCode>@layer components</InlineCode>.
+                Update <InlineCode>types.ts</InlineCode>, <InlineCode>schema.ts</InlineCode>, and{" "}
+                <InlineCode>translate.ts</InlineCode>, regenerate{" "}
+                <InlineCode>profile.schema.json</InlineCode>, and populate the field in all
+                profiles.
               </>,
             ],
             [
-              "Add keyboard navigation, portals, or ARIA structure",
-              "Layer 4",
+              "Add keyboard navigation, ARIA roles, or portals",
+              "Part 3 · Components",
               <>
                 Wrap a Base UI primitive in <InlineCode>packages/ui/src/components/</InlineCode>{" "}
-                with <InlineCode>data-slot</InlineCode> and <InlineCode>cn()</InlineCode>.
+                with <InlineCode>data-slot</InlineCode>, <InlineCode>foundation.ts</InlineCode> CVA
+                helpers, and <InlineCode>useDesignSystemPortalContainer()</InlineCode>.
               </>,
             ],
             [
-              "Arrange components into a product screen or workflow",
+              "Assemble components into a screen or product flow",
               "Blocks / App",
               <>
-                Compose Layer 4 primitives with <InlineCode>--ui-space-*</InlineCode> layout gaps
-                and responsive grid/flex utilities — avoid restyling component internals.
+                Compose Part 3 primitives with Tailwind layout utilities (
+                <InlineCode>grid</InlineCode>, <InlineCode>flex</InlineCode>,{" "}
+                <InlineCode>gap-(--ui-space-*)</InlineCode>) and{" "}
+                <InlineCode>@theme inline</InlineCode> classes — never branch on profile names.
               </>,
             ],
           ]}
         />
 
-        <Subsection title="Automated architecture invariants">
-          <Callout title="Enforced by scripts/check-architecture.mjs">
+        <Subsection title="Automated validation invariants">
+          <Callout title="Enforced by validateProfile() and Draft 2020-12 profile.schema.json">
             <p>
-              The repository validates four structural rules automatically: (1){" "}
-              <InlineCode>cn()</InlineCode> merges custom <InlineCode>text-chat</InlineCode>,{" "}
-              <InlineCode>text-control</InlineCode>, and <InlineCode>shadow-*</InlineCode> utilities
-              without stripping text or shadow colors; (2) profiles stay strictly inside{" "}
-              <InlineCode>@layer base</InlineCode> / <InlineCode>@layer components</InlineCode> and
-              never touch bare <InlineCode>:root</InlineCode> or <InlineCode>.dark</InlineCode>; (3)
-              shared components forbid hardcoded Tailwind palette classes like{" "}
-              <InlineCode>bg-blue-500</InlineCode>; and (4) composed blocks use{" "}
-              <InlineCode>--ui-space-*</InlineCode> roles instead of raw numeric gaps or component
-              chrome overrides.
+              With zero external runtime dependencies, <InlineCode>validateProfile()</InlineCode>{" "}
+              (and <InlineCode>assertValidProfile()</InlineCode>) verifies every profile against the
+              same grammar exported by <InlineCode>generateJsonSchema()</InlineCode> into{" "}
+              <InlineCode>packages/ui/src/system/profile.schema.json</InlineCode> (Draft 2020-12):
             </p>
+            <ul className="grid list-disc gap-1 ps-4 text-xs">
+              <li>
+                <strong className="font-medium text-foreground">
+                  Required keys &amp; closed schema:
+                </strong>{" "}
+                every required field must be present, and unknown keys anywhere outside{" "}
+                <InlineCode>defs</InlineCode> fail validation.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">
+                  Total discriminated unions &amp; adaptive pairs:
+                </strong>{" "}
+                union tags (<InlineCode>mode</InlineCode>, <InlineCode>layout</InlineCode>,{" "}
+                <InlineCode>alignment</InlineCode>) enforce branch-specific fields, and partial{" "}
+                <InlineCode>&#123; light &#125;</InlineCode> or{" "}
+                <InlineCode>&#123; &quot;1x&quot; &#125;</InlineCode> objects are rejected.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">
+                  Link resolution, cycle detection &amp; unused defs:
+                </strong>{" "}
+                every <InlineCode>&#123;path&#125;</InlineCode> link must target a real path without
+                cycles, and every key in <InlineCode>defs</InlineCode> must be referenced at least
+                once.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Raw CSS syntax rejection:</strong>{" "}
+                string leaves forbid <InlineCode>--*</InlineCode>, <InlineCode>var(</InlineCode>,{" "}
+                <InlineCode>light-dark(</InlineCode>, <InlineCode>color-mix(</InlineCode>,{" "}
+                <InlineCode>calc(</InlineCode>, <InlineCode>url(</InlineCode>, braces, semicolons,
+                comments, and <InlineCode>!important</InlineCode>.
+              </li>
+            </ul>
           </Callout>
         </Subsection>
 
         <div className="flex items-center gap-(--ui-space-inline) text-xs text-muted-foreground">
           <Layers className="size-4 shrink-0" />
           <span>
-            Next: see how CSS cascade layers, dark mode, scoped themes, and brand overrides work in{" "}
+            Next: see how <InlineCode>withTokens()</InlineCode>, adaptive modes, expressions, and
+            scoped portals work in detail in{" "}
             <strong className="font-medium text-foreground">Styling &amp; customization</strong>.
           </span>
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import {
@@ -12,6 +12,9 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
 import { spacingScaleMeta } from "@amenus/ui/lib/foundation-meta"
+import { assertValidProfile, DesignSystem, withTokens, type Profile } from "@amenus/ui/system"
+import linearJson from "@amenus/ui/system/profiles/linear.json"
+import neutralJson from "@amenus/ui/system/profiles/neutral.json"
 import {
   Callout,
   CodeSnippet,
@@ -22,49 +25,177 @@ import {
   Subsection,
 } from "../parts"
 
+assertValidProfile(neutralJson)
+assertValidProfile(linearJson)
+
+const neutralProfile: Profile = neutralJson
+const linearProfile: Profile = linearJson
+
+const spaciousSpacing = {
+  detail: "6px",
+  tight: "8px",
+  inline: "10px",
+  row: "12px",
+  group: "16px",
+  section: "20px",
+  display: "28px",
+} as const
+
+const typographySchemaSnippet = `{
+  "fonts": ["inter"],
+  "typography": {
+    "sans": ["Inter Variable", "SF Pro Display", "-apple-system", "sans-serif"],
+    "mono": ["Berkeley Mono", "SFMono-Regular", "Menlo", "monospace"],
+    "textXs": { "size": "0.75rem", "lineHeight": "1rem" },
+    "textSm": { "size": "0.8125rem", "lineHeight": "1.125rem" },
+    "body": { "size": "{typography.textSm.size}", "lineHeight": "{typography.textSm.lineHeight}" },
+    "weights": { "normal": 450, "medium": 500, "semibold": 550 },
+    "controlText": "12px",
+    "readingWidth": "68ch"
+  },
+  "components": {
+    "actionMenu": {
+      "label": {
+        "font": { "weight": 500, "size": "12px", "lineHeight": "normal", "family": "{typography.sans}" }
+      }
+    }
+  }
+}`
+
+function TypographyProfileComparison() {
+  const columns = [
+    {
+      scopeId: "docs-type-neutral",
+      profile: neutralProfile,
+      file: "neutral.json",
+      fontsNote: "fonts: [] · system stacks",
+      summary: "textSm 14/20px · weights 400/500/600 · controlText 14px",
+    },
+    {
+      scopeId: "docs-type-linear",
+      profile: linearProfile,
+      file: "linear.json",
+      fontsNote: 'fonts: ["inter"] · Inter Variable',
+      summary: "textSm 13/18px · weights 450/500/550 · controlText 12px",
+    },
+  ] as const
+
+  return (
+    <Example
+      title="Live Neutral vs. Linear typography"
+      caption="Both columns render identical JSX inside separate <DesignSystem> scopes. FontStack quoting, text-sm/text-control sizing, and optical weights propagate from each profile's pure JSON."
+      align="stretch"
+      code={typographySchemaSnippet}
+    >
+      <div className="grid gap-(--ui-space-section) @lg:grid-cols-2">
+        {columns.map((col) => (
+          <DesignSystem
+            key={col.scopeId}
+            profile={col.profile}
+            scopeId={col.scopeId}
+            className="grid gap-(--ui-space-group) rounded-lg border bg-background p-(--ui-space-section) text-foreground"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-(--ui-space-tight) border-b pb-(--ui-space-inline)">
+              <span className="font-mono text-xs font-medium text-foreground">{col.file}</span>
+              <Badge variant="outline" intent="neutral">
+                {col.fontsNote}
+              </Badge>
+            </div>
+
+            <div className="grid gap-(--ui-space-inline)">
+              <p className="text-base font-semibold tracking-tight text-foreground">
+                Workspace access
+              </p>
+              <p className="text-sm text-foreground">
+                Anyone in the engineering team can deploy previews and inspect logs.
+              </p>
+              <div className="flex flex-wrap items-center gap-(--ui-space-inline)">
+                <span className="text-control font-medium text-foreground">
+                  Control label (text-control)
+                </span>
+                <Button size="default" variant="outline">
+                  Deploy preview
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                Last deployed 4 minutes ago · 1,248 requests
+              </p>
+              <p className="font-mono text-xs text-muted-foreground">env_prod_019f4a</p>
+            </div>
+
+            <p className="border-t pt-(--ui-space-inline) font-mono text-[11px] text-muted-foreground">
+              {col.summary}
+            </p>
+          </DesignSystem>
+        ))}
+      </div>
+    </Example>
+  )
+}
+
 function SpacingScalePlayground() {
   const [scale, setScale] = useState<"compact" | "spacious">("compact")
 
-  const styleOverride: React.CSSProperties | undefined =
+  const spacingProfile = useMemo(
+    () =>
+      scale === "spacious"
+        ? withTokens(neutralProfile, { spacing: spaciousSpacing })
+        : neutralProfile,
+    [scale],
+  )
+
+  const code = `import { DesignSystem, withTokens } from "@amenus/ui/system"
+import neutral from "@amenus/ui/system/profiles/neutral.json"
+
+const spacingProfile = ${
     scale === "spacious"
-      ? ({
-          "--ui-space-detail": "6px",
-          "--ui-space-tight": "8px",
-          "--ui-space-inline": "10px",
-          "--ui-space-row": "12px",
-          "--ui-space-group": "16px",
-          "--ui-space-section": "20px",
-          "--ui-space-display": "28px",
-        } as React.CSSProperties)
-      : undefined
+      ? `withTokens(neutral, {
+  spacing: {
+    detail: "6px",
+    tight: "8px",
+    inline: "10px",
+    row: "12px",
+    group: "16px",
+    section: "20px",
+    display: "28px",
+  },
+})`
+      : "neutral"
+  }
+
+export function BillingCardDemo() {
+  return (
+    <DesignSystem profile={spacingProfile} scopeId="docs-spacing-demo">
+      <Card>
+        <CardHeader>
+          <CardTitle>Default card</CardTitle>
+          <CardDescription>Card inset and FieldGroup gap follow spacing.section.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="alert-email">Recipient email</FieldLabel>
+              <Input id="alert-email" defaultValue="ops@example.com" />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter className="justify-end">
+          <Button variant="outline">Cancel</Button>
+          <Button variant="solid">Save rule</Button>
+        </CardFooter>
+      </Card>
+    </DesignSystem>
+  )
+}`
 
   return (
     <Example
       title="Live spacing scale propagation"
-      caption="Toggle between Compact (neutral defaults) and Spacious to see Card inset (--card-spacing), FieldGroup gaps, and action spacing scale while control heights remain fixed."
+      caption="Switches between neutral.json and withTokens(neutral, { spacing }) inside <DesignSystem scopeId='docs-spacing-demo'>. Card inset, Card size='sm', and FieldGroup scale while control heights and Tailwind's --spacing stay fixed."
       align="stretch"
-      code={`/* Layout spacing lives on dedicated --ui-space-* roles.
-   Tailwind's global --spacing, icon sizes, and control heights stay untouched. */
-<Card>
-  <CardHeader>
-    <CardTitle>Billing alerts</CardTitle>
-    <CardDescription>Notifies workspace owners when usage crosses 80%.</CardDescription>
-  </CardHeader>
-  <CardContent>
-    <FieldGroup>
-      <Field>
-        <FieldLabel htmlFor="alert-email">Recipient email</FieldLabel>
-        <Input id="alert-email" defaultValue="ops@example.com" />
-      </Field>
-    </FieldGroup>
-  </CardContent>
-  <CardFooter className="justify-end gap-(--ui-space-inline)">
-    <Button variant="outline">Cancel</Button>
-    <Button variant="solid">Save rule</Button>
-  </CardFooter>
-</Card>`}
+      code={code}
       toolbar={
-        <div role="group" aria-label="Spacing density" className="flex gap-1">
+        <div className="flex gap-1">
           <Button
             size="xs"
             variant={scale === "compact" ? "solid" : "outline"}
@@ -79,18 +210,22 @@ function SpacingScalePlayground() {
             aria-pressed={scale === "spacious"}
             onClick={() => setScale("spacious")}
           >
-            Spacious
+            Spacious (withTokens)
           </Button>
         </div>
       }
     >
-      <div style={styleOverride} className="grid gap-(--ui-space-section) @lg:grid-cols-2">
+      <DesignSystem
+        profile={spacingProfile}
+        scopeId="docs-spacing-demo"
+        className="grid gap-(--ui-space-section) rounded-lg bg-background p-(--ui-space-section) text-foreground @lg:grid-cols-2"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Default card</CardTitle>
             <CardDescription>
-              Uses <InlineCode>--ui-space-section</InlineCode> (
-              {scale === "compact" ? "16px" : "20px"}) for <InlineCode>--card-spacing</InlineCode>.
+              Uses <InlineCode>spacing.section</InlineCode> ({scale === "compact" ? "16px" : "20px"}
+              ) for <InlineCode>--card-spacing</InlineCode> and <InlineCode>FieldGroup</InlineCode>.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -111,8 +246,9 @@ function SpacingScalePlayground() {
           <CardHeader>
             <CardTitle>Small card (size=&quot;sm&quot;)</CardTitle>
             <CardDescription>
-              Steps down to <InlineCode>--ui-space-group</InlineCode> (
-              {scale === "compact" ? "12px" : "16px"}) automatically.
+              Steps down to <InlineCode>spacing.group</InlineCode> (
+              {scale === "compact" ? "12px" : "16px"}) automatically while buttons and inputs stay
+              28px tall.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-(--ui-space-detail)">
@@ -128,7 +264,7 @@ function SpacingScalePlayground() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </DesignSystem>
     </Example>
   )
 }
@@ -138,97 +274,83 @@ export function TypographyAndSpacingPage() {
     <>
       <Section
         id="type-roles"
-        title="Typography tokens & font roles"
-        description="Layer 1 binds font families, semantic type sizes, line heights, and weights to Tailwind utilities via @theme inline."
+        title="Typography schema & roles"
+        description="Every Profile JSON declares structured FontStacks, semantic size/leading pairs, optical weights, and FontSpecs — translated to CSS custom properties that Tailwind consumes via @theme inline."
       >
         <p className="text-muted-foreground">
-          The body defaults to <InlineCode>font-sans</InlineCode>,{" "}
-          <InlineCode>--ui-body-text</InlineCode> (14px), and{" "}
-          <InlineCode>--ui-body-leading</InlineCode> (20px) with antialiasing. Fonts are always
-          opt-in: neutral falls back to crisp system sans and monospace stacks unless you import a
-          font stylesheet from <InlineCode>@amenus/ui/fonts/</InlineCode> or provide your own.
+          In Part 1 (<InlineCode>Profile</InlineCode> JSON),{" "}
+          <InlineCode>typography.sans</InlineCode> and <InlineCode>typography.mono</InlineCode> are{" "}
+          <InlineCode>FontStack</InlineCode> arrays rather than raw CSS strings. Part 2&apos;s
+          resolver (<InlineCode>resolve.ts</InlineCode>) automatically quotes multi-word family
+          names such as <InlineCode>&quot;Inter Variable&quot;</InlineCode> or{" "}
+          <InlineCode>&quot;Segoe UI&quot;</InlineCode> while leaving generic keywords like{" "}
+          <InlineCode>system-ui</InlineCode> and <InlineCode>sans-serif</InlineCode> unquoted. Fonts
+          stay opt-in via the top-level <InlineCode>fonts</InlineCode> list (
+          <InlineCode>[]</InlineCode> in Neutral, <InlineCode>[&quot;inter&quot;]</InlineCode> in
+          Linear).
         </p>
 
-        <div className="divide-y rounded-lg border">
-          {[
-            {
-              sample: "Workspace access",
-              cls: "text-base font-semibold tracking-tight",
-              note: "Section or card heading",
-            },
-            {
-              sample: "Anyone in the engineering team can deploy previews.",
-              cls: "text-sm",
-              note: "--ui-text (14px) / --ui-leading (20px)",
-            },
-            {
-              sample: "Action & picker control label",
-              cls: "text-control font-medium",
-              note: "--ui-control-text (14px) / leading-normal (1.5)",
-            },
-            {
-              sample: "Conversation message copy with generous line height.",
-              cls: "text-chat",
-              note: "--ui-chat-text (14px) / --ui-chat-leading (20px)",
-            },
-            {
-              sample: "Last deployed 4 minutes ago · 1,248 requests",
-              cls: "text-xs text-muted-foreground tabular-nums",
-              note: "--ui-text-xs (12px) / --ui-text-xs-leading (16px)",
-            },
-            {
-              sample: "env_prod_019f4a",
-              cls: "font-mono text-xs",
-              note: "--ui-mono",
-            },
-          ].map((row) => (
-            <div
-              key={row.note}
-              className="grid gap-1 px-(--ui-space-section) py-(--ui-space-group) @md:grid-cols-[1fr_auto] @md:items-baseline @md:gap-x-4"
-            >
-              <span className={row.cls}>{row.sample}</span>
-              <span className="font-mono text-xs text-muted-foreground">{row.note}</span>
-            </div>
-          ))}
-        </div>
+        <p className="text-muted-foreground">
+          Component-level typographic slots such as{" "}
+          <InlineCode>components.actionMenu.label.font</InlineCode> and{" "}
+          <InlineCode>components.actionMenu.item.font</InlineCode> use{" "}
+          <InlineCode>FontSpec</InlineCode> (
+          <InlineCode>{"{ weight, size, lineHeight, family }"}</InlineCode>), which resolves into a
+          CSS <InlineCode>font</InlineCode> shorthand while still allowing intra-profile links like{" "}
+          <InlineCode>&quot;&#123;typography.sans&#125;&quot;</InlineCode> and{" "}
+          <InlineCode>&quot;&#123;typography.weights.normal&#125;&quot;</InlineCode>.
+        </p>
+
+        <TypographyProfileComparison />
 
         <ReferenceTable
-          headers={["Layer 1 token", "Tailwind utility", "Neutral default & purpose"]}
+          headers={["JSON path", "Tailwind / CSS bridge", "Neutral vs. Linear"]}
           rows={[
             [
-              <InlineCode key="sans">--ui-sans / --ui-mono</InlineCode>,
-              <InlineCode key="f-u">font-sans / font-mono</InlineCode>,
-              "System UI sans-serif and monospace stacks. Override or pair with @amenus/ui/fonts/*.",
+              <InlineCode key="sans">typography.&#123;sans, mono&#125;</InlineCode>,
+              <InlineCode key="sans-u">font-sans / font-mono (--ui-sans, --ui-mono)</InlineCode>,
+              "FontStack arrays with automatic multi-word quoting. Neutral uses system sans/mono; Linear uses Inter Variable & Berkeley Mono.",
             ],
             [
-              <InlineCode key="sm">--ui-text / --ui-leading</InlineCode>,
-              <InlineCode key="sm-u">text-sm</InlineCode>,
-              "0.875rem / 1.25rem (14px / 20px). Primary UI copy and default body baseline.",
+              <InlineCode key="sm">typography.textSm</InlineCode>,
+              <InlineCode key="sm-u">text-sm (--ui-text / --ui-leading)</InlineCode>,
+              "Neutral: 0.875rem / 1.25rem (14/20px). Linear: 0.8125rem / 1.125rem (13/18px).",
             ],
             [
-              <InlineCode key="xs">--ui-text-xs / --ui-text-xs-leading</InlineCode>,
-              <InlineCode key="xs-u">text-xs</InlineCode>,
-              "0.75rem / 1rem (12px / 16px). Captions, timestamps, descriptions, and metadata.",
+              <InlineCode key="xs">typography.textXs</InlineCode>,
+              <InlineCode key="xs-u">text-xs (--ui-text-xs / --ui-text-xs-leading)</InlineCode>,
+              "Neutral & Linear: 0.75rem / 1rem (12/16px) for captions, timestamps, and metadata.",
             ],
             [
-              <InlineCode key="ctrl">--ui-control-text</InlineCode>,
-              <InlineCode key="ctrl-u">text-control</InlineCode>,
-              "14px with --leading-normal. Action, toggle, tab, and picker label size.",
+              <InlineCode key="body">typography.body</InlineCode>,
+              <InlineCode key="body-u">--ui-body-text / --ui-body-leading</InlineCode>,
+              "Links to {typography.textSm.size} and {typography.textSm.lineHeight} on root body and scoped <DesignSystem> containers.",
             ],
             [
-              <InlineCode key="chat">--ui-chat-text / --ui-chat-leading</InlineCode>,
-              <InlineCode key="chat-u">text-chat</InlineCode>,
-              "14px / 20px. Conversation bubbles and composer text, independent of controls.",
+              <InlineCode key="wt">
+                typography.weights.&#123;normal, medium, semibold&#125;
+              </InlineCode>,
+              <InlineCode key="wt-u">
+                font-normal / font-medium / font-semibold (--ui-weight, --ui-medium, --ui-semibold)
+              </InlineCode>,
+              "Neutral: 400 / 500 / 600. Linear: 450 / 500 / 550 for variable-font optical balance.",
             ],
             [
-              <InlineCode key="wt">--ui-weight / --ui-medium / --ui-semibold</InlineCode>,
-              <InlineCode key="wt-u">font-normal / medium / semibold</InlineCode>,
-              "400 / 500 / 600. Lets a profile tune optical weight globally.",
+              <InlineCode key="ctrl">typography.controlText</InlineCode>,
+              <InlineCode key="ctrl-u">text-control (--ui-control-text)</InlineCode>,
+              "Neutral: 14px. Linear: 12px. Paired with unitless leading-normal on buttons, toggles, and pickers.",
             ],
             [
-              <InlineCode key="read">--ui-reading-width</InlineCode>,
+              <InlineCode key="read">typography.readingWidth</InlineCode>,
               <InlineCode key="read-u">max-w-(--ui-reading-width)</InlineCode>,
-              "68ch. Comfortable line measure for long-form prose and documentation.",
+              "Neutral & Linear: 68ch comfortable line measure for prose and documentation.",
+            ],
+            [
+              <InlineCode key="spec">
+                components.actionMenu.&#123;label, item&#125;.font
+              </InlineCode>,
+              <InlineCode key="spec-u">FontSpec → CSS font shorthand</InlineCode>,
+              "Neutral: 500 0.75rem/1.5 label, 400 0.875rem/1.5 item. Linear: 500 12px/normal label, 450 0.8125rem/normal item.",
             ],
           ]}
         />
@@ -236,48 +358,59 @@ export function TypographyAndSpacingPage() {
 
       <Section
         id="control-line-height"
-        title="The leading-normal control invariant"
-        description="Layer 3 enforces unitless 1.5 line height on every control surface — including nested labels, shortcuts, and badges."
+        title="Control line height"
+        description="Unitless leading-normal (1.5) is a mechanical invariant owned by the static bridge — not a profile aesthetic knob."
       >
         <p className="text-muted-foreground">
-          Fixed pixel line heights break optical centering when profiles change font size or wrap
-          long labels on narrow screens. <InlineCode>recipes.css</InlineCode> applies{" "}
+          Fixed pixel line heights break optical centering and clip ascenders or descenders whenever
+          a profile lowers <InlineCode>typography.controlText</InlineCode> (such as Neutral&apos;s{" "}
+          <InlineCode>14px</InlineCode> to Linear&apos;s <InlineCode>12px</InlineCode>), changes{" "}
+          <InlineCode>control.heights.*</InlineCode>, or wraps multi-word labels on narrow
+          viewports. Because preventing clipping is a structural accessibility guarantee rather than
+          a brand preference, <InlineCode>recipes.css</InlineCode> applies{" "}
           <InlineCode>@apply leading-normal</InlineCode> across <InlineCode>.ui-button</InlineCode>,{" "}
-          <InlineCode>.ui-field</InlineCode>, <InlineCode>.ui-item</InlineCode>,{" "}
-          <InlineCode>.ui-badge</InlineCode>, <InlineCode>.ui-menu-item</InlineCode>,{" "}
-          <InlineCode>.ui-compact-row</InlineCode>, sidebar rows, and form labels — while leaving
-          prose and conversation text (<InlineCode>text-chat</InlineCode>) independent.
+          <InlineCode>.ui-field</InlineCode>, <InlineCode>.ui-field-text</InlineCode>,{" "}
+          <InlineCode>.ui-item</InlineCode>, <InlineCode>.ui-badge</InlineCode>,{" "}
+          <InlineCode>.ui-menu</InlineCode>, <InlineCode>.ui-menu-item</InlineCode>,{" "}
+          <InlineCode>.ui-compact-row</InlineCode>, sidebar rows, and form labels — and all nested
+          text inside them — while leaving prose (<InlineCode>typography.body</InlineCode>) and
+          conversation copy (<InlineCode>text-chat</InlineCode>) on their own explicit leading
+          tokens.
         </p>
 
-        <Callout title="Use tabular figures for live numbers">
+        <Callout title="Pair numeric metrics with tabular-nums">
           <p>
-            Apply <InlineCode>tabular-nums</InlineCode> whenever numbers update or align vertically
-            (counts in <InlineCode>Badge</InlineCode>, <InlineCode>CardMetrics</InlineCode>,{" "}
-            <InlineCode>CardMeta</InlineCode>, table cells, and numeric{" "}
-            <InlineCode>InputGroupInput</InlineCode> fields).
+            Apply Tailwind&apos;s <InlineCode>tabular-nums</InlineCode> utility whenever numbers
+            update live or align vertically — counts in <InlineCode>Badge</InlineCode>,{" "}
+            <InlineCode>CardMetrics</InlineCode>, <InlineCode>CardMeta</InlineCode>, table cells,
+            and numeric <InlineCode>InputGroupInput</InlineCode> fields — so digit width changes
+            never shift adjacent controls.
           </p>
         </Callout>
       </Section>
 
       <Section
         id="layout-spacing-scale"
-        title="The 7-step layout spacing scale"
-        description="Choose spacing by the semantic relationship between elements rather than arbitrary pixel numbers."
+        title="7-step spacing scale"
+        description="Choose spacing by the semantic relationship between elements. All seven spacing.* paths emit --ui-space-* variables without touching Tailwind's global --spacing grid."
       >
         <p className="text-muted-foreground">
           Amenus separates{" "}
           <strong className="font-medium text-foreground">composition spacing</strong> (
-          <InlineCode>--ui-space-*</InlineCode>) from control geometry (heights, control gutters,
-          icon sizes, and touch minimums) and from Tailwind&apos;s global{" "}
-          <InlineCode>--spacing</InlineCode>. Changing the layout scale breathes new rhythm into
-          cards, forms, dialogs, and blocks without distorting buttons or inputs.
+          <InlineCode>spacing.detail</InlineCode> through <InlineCode>spacing.display</InlineCode> →{" "}
+          <InlineCode>--ui-space-*</InlineCode>) from measured control geometry (
+          <InlineCode>control.heights.*</InlineCode>, <InlineCode>control.icons.*</InlineCode>) and
+          from Tailwind&apos;s global <InlineCode>--spacing</InlineCode>. Adjusting{" "}
+          <InlineCode>spacing</InlineCode> via <InlineCode>withTokens()</InlineCode> changes the
+          breathing room of cards, forms, dialogs, and blocks while leaving button and input heights
+          intact.
         </p>
 
         <div className="divide-y rounded-lg border">
           {spacingScaleMeta.map((step) => (
             <div
               key={step.id}
-              className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-(--ui-space-group) gap-y-1 px-(--ui-space-section) py-(--ui-space-row) @lg:grid-cols-[4.5rem_12.5rem_4.5rem_minmax(0,1fr)]"
+              className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-(--ui-space-group) gap-y-1 px-(--ui-space-section) py-(--ui-space-row) @lg:grid-cols-[4.5rem_11.5rem_5.5rem_minmax(0,1fr)]"
             >
               <div
                 aria-hidden="true"
@@ -287,7 +420,12 @@ export function TypographyAndSpacingPage() {
                 <span className="h-5 w-1.5 rounded-xs bg-foreground" />
                 <span className="h-5 w-1.5 rounded-xs bg-foreground" />
               </div>
-              <code className="font-mono text-xs font-medium text-foreground">{step.token}</code>
+              <div className="grid gap-0.5">
+                <code className="font-mono text-xs font-medium text-foreground">
+                  {step.jsonPath}
+                </code>
+                <code className="font-mono text-[11px] text-muted-foreground">{step.token}</code>
+              </div>
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
                 {step.neutralValue} → {step.spaciousValue}
               </span>
@@ -299,19 +437,32 @@ export function TypographyAndSpacingPage() {
           ))}
         </div>
 
+        <ReferenceTable
+          headers={["JSON path", "CSS variable (neutral → spacious)", "Semantic role & examples"]}
+          rows={spacingScaleMeta.map((step) => [
+            <InlineCode key={step.id}>{step.jsonPath}</InlineCode>,
+            <span key={`${step.id}-tok`} className="font-mono text-xs tabular-nums">
+              {step.token} ({step.neutralValue} → {step.spaciousValue})
+            </span>,
+            <span key={`${step.id}-role`}>
+              <strong className="font-medium text-foreground">{step.role}</strong> — {step.examples}
+            </span>,
+          ])}
+        />
+
         <SpacingScalePlayground />
 
         <CodeSnippet
-          title="Composing layouts with spacing roles"
-          code={`{/* Stack related form sections with --ui-space-section */}
+          title="Composing layouts with emitted --ui-space-* roles"
+          code={`{/* Stack related form sections with spacing.section */}
 <div className="grid gap-(--ui-space-section)">
-  {/* Pair a heading and its description with --ui-space-detail */}
+  {/* Pair a heading and its description with spacing.detail */}
   <header className="grid gap-(--ui-space-detail)">
     <h3 className="text-sm font-semibold">Team notifications</h3>
     <p className="text-xs text-muted-foreground">Choose where deploy summaries are sent.</p>
   </header>
 
-  {/* Align adjacent actions with --ui-space-inline */}
+  {/* Align adjacent actions with spacing.inline */}
   <div className="flex flex-wrap gap-(--ui-space-inline)">
     <Button variant="outline">Discard</Button>
     <Button variant="solid">Save changes</Button>
@@ -322,61 +473,96 @@ export function TypographyAndSpacingPage() {
 
       <Section
         id="structural-metrics"
-        title="Structural chrome & component dimensions"
-        description="Dedicated Layer 1 dimensions keep rows, toolbars, sidebars, avatars, badges, and keycaps proportional across profiles."
+        title="Chrome & media sizes"
+        description="Layout rhythm (spacing.*) stays strictly separate from measured control metrics in Profile JSON and fixed chrome/media conventions."
       >
-        <Subsection title="Layout & navigation chrome">
+        <p className="text-muted-foreground">
+          When a product switches from dense to spacious layout rhythm, buttons, pickers, menu rows,
+          avatars, and sidebar rails must keep predictable hit targets and optical proportions.
+          Amenus splits structural sizing into two clear groups: measured interactive metrics owned
+          by each Profile JSON, and structural chrome conventions kept in the static bridge.
+        </p>
+
+        <Subsection title="Measured control & component metrics (Profile JSON)">
           <ReferenceTable
-            headers={["Token", "Neutral default", "Used by"]}
+            headers={["JSON path", "Neutral / Linear", "Governs"]}
             rows={[
-              [<InlineCode key="rh">--ui-row-height</InlineCode>, "44px", "Default Item rows."],
               [
-                <InlineCode key="sh">--ui-section-height</InlineCode>,
-                "36px",
-                "Small Item rows and section headers.",
+                <InlineCode key="ch">control.heights.&#123;xs, sm, default, lg&#125;</InlineCode>,
+                "20 / 24 / 28 / 32px (both)",
+                "Shared height scale (--ui-control-*) across Button, Input, Select, NativeSelect, Toggle, and Tabs.",
               ],
               [
-                <InlineCode key="th">--ui-toolbar-height</InlineCode>,
-                "44px",
-                "Full toolbar/header bar height including vertical padding.",
+                <InlineCode key="cg">control.&#123;gutter, gap&#125;</InlineCode>,
+                "10px / 6px (both)",
+                "Default horizontal padding (--ui-control-gutter) and icon-to-label gap (--ui-control-gap).",
               ],
               [
-                <InlineCode key="sw">--ui-sidebar-width</InlineCode>,
-                "244px",
-                "Expanded Sidebar width.",
+                <InlineCode key="ci">control.icons.&#123;sm, default, lg&#125;</InlineCode>,
+                "12 / 14 / 16px (both)",
+                "Direct-child SVG icon dimensions (--ui-icon-sm, --ui-icon, --ui-icon-lg).",
               ],
               [
-                <InlineCode key="sr">--ui-sidebar-row / --ui-sidebar-gap</InlineCode>,
-                "28px / 1px",
-                "SidebarMenuButton height and gap between adjacent items.",
+                <InlineCode key="cf">
+                  components.field.&#123;gutter, gap, textSize, iconSize, focusRingWidth&#125;
+                </InlineCode>,
+                "12px / 6px / textSm / 14px / 1px",
+                "Entry field internal geometry plus per-size overrides in components.field.sizes.*.",
               ],
               [
-                <InlineCode key="dg">--ui-dialog-width / --ui-dialog-gutter</InlineCode>,
-                "384px / --ui-space-section",
-                "Dialog max-width and independent modal inset/gap.",
+                <InlineCode key="cp">
+                  components.picker.&#123;gutter, gap, textSize, caretWidth&#125;
+                </InlineCode>,
+                "10px / 8px / textSm / 10px",
+                "SelectTrigger and NativeSelect internal spacing and reserved caret lane width.",
+              ],
+              [
+                <InlineCode key="cm">
+                  components.actionMenu.&#123;rowHeight, itemGutter, itemGap, iconSize,
+                  minWidth&#125;
+                </InlineCode>,
+                "Neutral: 28 / 8 / 8 / 14 / 175px · Linear: 32 / 14 / 8 / 16 / 175px",
+                "Action menu row density, icon/indicator sizing, and min/max popup bounds.",
               ],
             ]}
           />
         </Subsection>
 
-        <Subsection title="Media & micro-element sizes">
+        <Subsection title="Sidebar, row & media conventions (static bridge)">
           <ReferenceTable
-            headers={["Token", "Neutral default", "Used by"]}
+            headers={["CSS custom property", "Default", "Used by"]}
             rows={[
+              [
+                <InlineCode key="rh">--ui-row-height / --ui-section-height</InlineCode>,
+                "44px / 36px",
+                "Default Item rows vs. compact Item rows and section headers.",
+              ],
+              [
+                <InlineCode key="th">--ui-toolbar-height</InlineCode>,
+                "44px",
+                "Full application toolbar and header bar height including vertical padding.",
+              ],
+              [
+                <InlineCode key="sw">
+                  --ui-sidebar-width / --ui-sidebar-row / --ui-sidebar-gap
+                </InlineCode>,
+                "244px / 28px / 1px",
+                "Expanded Sidebar rail width, SidebarMenuButton height, and vertical row gap.",
+              ],
+              [
+                <InlineCode key="dg">--ui-dialog-width / --ui-dialog-gutter</InlineCode>,
+                "384px / --ui-space-section",
+                "Dialog max-width and modal inset/gap (paired with radius.dialog and shadow.dialog).",
+              ],
               [
                 <InlineCode key="av">--ui-avatar-sm / --ui-avatar / --ui-avatar-lg</InlineCode>,
                 "18px / 24px / 32px",
-                "Paired with --ui-avatar-text-sm (9px), --ui-avatar-text (11px), --ui-avatar-text-lg (--ui-text), --ui-avatar-overlap (6px), and --ui-avatar-ring (2px).",
+                "Avatar circles paired with --ui-avatar-text-* (9 / 11px / --ui-text), overlap (6px), and ring (2px).",
               ],
               [
-                <InlineCode key="bd">--ui-badge / --ui-badge-icon</InlineCode>,
-                "24px / 14px",
-                "Badge pill height and leading/trailing icon size.",
-              ],
-              [
-                <InlineCode key="ky">--ui-key</InlineCode>,
-                "18px",
-                "Kbd keycap height and minimum square width.",
+                <InlineCode key="bd">--ui-badge / --ui-badge-icon / --ui-key</InlineCode>,
+                "24px / 14px / 18px",
+                "Badge pill height, badge icon size, and Kbd keycap square minimum.",
               ],
             ]}
           />
