@@ -46,29 +46,9 @@
           "target": "styles/amenus/globals.css"
         },
         {
-          "path": "packages/ui/src/styles/profiles/linear.css",
+          "path": "packages/ui/src/styles/profiles.generated.css",
           "type": "registry:file",
-          "target": "styles/amenus/profiles/linear.css"
-        },
-        {
-          "path": "packages/ui/src/styles/profiles/chatgpt.css",
-          "type": "registry:file",
-          "target": "styles/amenus/profiles/chatgpt.css"
-        },
-        {
-          "path": "packages/ui/src/styles/profiles/notion.css",
-          "type": "registry:file",
-          "target": "styles/amenus/profiles/notion.css"
-        },
-        {
-          "path": "packages/ui/src/styles/profiles/luma.css",
-          "type": "registry:file",
-          "target": "styles/amenus/profiles/luma.css"
-        },
-        {
-          "path": "packages/ui/src/styles/profiles/cult.css",
-          "type": "registry:file",
-          "target": "styles/amenus/profiles/cult.css"
+          "target": "styles/amenus/profiles.generated.css"
         }
       ]
     },

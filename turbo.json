@@ -7,6 +7,8 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/registry.json",
+        "$TURBO_ROOT$/scripts/profiles.mts",
+        "$TURBO_ROOT$/scripts/build-registry.mjs",
         "$TURBO_ROOT$/packages/ui/src/**"
       ],
       "outputs": ["dist/**"]

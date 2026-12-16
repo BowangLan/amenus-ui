@@ -1,13 +1,12 @@
-import assert from "node:assert/strict"
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { discoverProfiles, profilesDir } from "./profiles.mts"
+import { readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { basename, join } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { cn } from "../packages/ui/src/lib/utils.ts"
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url))
 const stylesDir = join(rootDir, "packages/ui/src/styles")
-const profilesDir = join(stylesDir, "profiles")
 const componentsDir = join(rootDir, "packages/ui/src/components")
 
 const webRequire = createRequire(join(rootDir, "apps/web/package.json"))
@@ -106,26 +105,23 @@ function getAncestorInfo(node) {
 }
 
 function checkLayerIsolation() {
-  // 2a. core.css and globals.css must not import @fontsource-variable/inter
+  // 2a. Shared CSS must leave fonts opt-in
   for (const filename of ["core.css", "globals.css"]) {
     const filePath = join(stylesDir, filename)
     const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
     root.walkAtRules("import", (atRule) => {
-      if (/@fontsource-variable\/inter/.test(atRule.params)) {
+      if (/@fontsource|fonts\//.test(atRule.params)) {
         fail(
           "layer-isolation",
-          `${filename}:${atRule.source?.start?.line ?? "?"} imports @fontsource-variable/inter (fonts must stay opt-in in fonts/inter.css)`,
+          `${filename}:${atRule.source?.start?.line ?? "?"} imports a font (fonts must stay opt-in)`,
         )
       }
     })
   }
 
   // 2b. Profiles AST rules
-  const profileFiles = readdirSync(profilesDir)
-    .filter((name) => name.endsWith(".css"))
-    .sort()
-
-  for (const filename of profileFiles) {
+  for (const { id } of discoverProfiles()) {
+    const filename = `${id}/profile.css`
     const filePath = join(profilesDir, filename)
     const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
 
@@ -220,43 +216,6 @@ function checkComponentBypasses() {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Check 4: Profile-Test Parity Check
-// ---------------------------------------------------------------------------
-function checkProfileTestParity() {
-  const designSystemsPath = join(rootDir, "apps/web/src/components/showcase/design-systems.ts")
-  const designSystemsSrc = readFileSync(designSystemsPath, "utf8")
-  const systemsMatch = designSystemsSrc.match(/export\s+const\s+systems\s*=\s*\{([^}]+)\}/)
-  assert.ok(systemsMatch, "Could not locate `export const systems = { ... }` in design-systems.ts")
-
-  const profileIds = [...systemsMatch[1].matchAll(/\b([a-z0-9-]+)\s*:/g)].map((m) => m[1])
-  assert.ok(profileIds.length > 0, "No profile IDs found in design-systems.ts")
-
-  const geometryPath = join(rootDir, "apps/web/tests/catalog-geometry.mjs")
-  const geometrySrc = readFileSync(geometryPath, "utf8")
-  const sizesMatch = geometrySrc.match(/const\s+sizes\s*=\s*\{([\s\S]*?)\n\}/)
-  assert.ok(sizesMatch, "Could not locate `const sizes = { ... }` in catalog-geometry.mjs")
-  const testedProfiles = new Set(
-    [...sizesMatch[1].matchAll(/^\s*([a-z0-9-]+)\s*:/gm)].map((m) => m[1]),
-  )
-
-  for (const id of profileIds) {
-    const profileFile = join(profilesDir, `${id}.css`)
-    if (!existsSync(profileFile)) {
-      fail(
-        "profile-parity",
-        `Profile "${id}" is missing stylesheet packages/ui/src/styles/profiles/${basename(profileFile)}`,
-      )
-    }
-    if (!testedProfiles.has(id)) {
-      fail(
-        "profile-parity",
-        `Profile "${id}" is missing from sizes matrix in apps/web/tests/catalog-geometry.mjs`,
-      )
-    }
-  }
-}
-
 // Blocks compose components. Keep control geometry and interaction states in
 // the primitives so a profile or pointer change reaches every use of a role.
 function checkBlockStyles() {
@@ -288,7 +247,6 @@ checkBlockStyles()
 checkCnMerge()
 checkLayerIsolation()
 checkComponentBypasses()
-checkProfileTestParity()
 
 if (failures.length > 0) {
   console.error(

@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "path": "/",
+      "source": "nav [data-sidebar-archive-list] .sidebar-item:is([role=\"button\"], [role=\"group\"])",
+      "catalog": "[data-slot=\"sidebar-menu-button\"]",
+      "count": 5
+    }
+  ]
+}

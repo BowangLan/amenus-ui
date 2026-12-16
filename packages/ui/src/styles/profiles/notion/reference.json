@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "path": "/",
+      "source": "nav a[role=\"treeitem\"]",
+      "catalog": "[data-slot=\"sidebar-menu-button\"]",
+      "count": 5
+    },
+    {
+      "path": "/components/table",
+      "source": ".notion-table-view-header-row, .notion-table-view-row",
+      "catalog": "[data-slot=\"table-row\"]",
+      "count": 4
+    }
+  ]
+}

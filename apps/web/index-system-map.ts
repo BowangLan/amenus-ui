@@ -1,5 +1,5 @@
 import { previewSources } from "./index-previews.ts"
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { parse, type Container, type Rule } from "postcss"
 import type { Plugin } from "vite"
@@ -13,7 +13,7 @@ import {
   pickerTriggerVariants,
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
-import { systems } from "./src/components/showcase/design-systems.ts"
+import { discoverProfiles } from "../../scripts/profiles.mts"
 
 type Properties = Record<string, string>
 type Recipes = Record<string, string[]>
@@ -239,13 +239,13 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     })
   })
 
-  // 2. Parse unified profile stylesheets (optional for custom profiles).
-  for (const system of Object.keys(systems)) {
+  // 2. Parse every installed profile.
+  const systems = discoverProfiles().map(({ id }) => id)
+  for (const system of systems) {
     profiles[system] = {}
     values[system] = {}
     darkValues[system] = {}
-    const relPath = `styles/profiles/${system}.css`
-    if (!existsSync(root + relPath)) continue
+    const relPath = `styles/profiles/${system}/profile.css`
     const profileSheet = parse(read(relPath))
     profileSheets.set(system, profileSheet)
     profileSheet.walkAtRules("layer", (layer) => {
@@ -418,7 +418,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const scoped: Recipes = {}
     const refinements: Recipes = {}
     const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
-    for (const system of Object.keys(systems)) {
+    for (const system of systems) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
         const groups = rule.groups.filter((group) => group.every((hook) => keys.has(hook)))

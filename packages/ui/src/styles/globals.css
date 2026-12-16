@@ -1,6 +1,2 @@
 @import "./core.css";
-@import "./profiles/linear.css";
-@import "./profiles/chatgpt.css";
-@import "./profiles/notion.css";
-@import "./profiles/luma.css";
-@import "./profiles/cult.css";
+@import "./profiles.generated.css";

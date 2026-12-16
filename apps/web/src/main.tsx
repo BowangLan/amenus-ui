@@ -9,7 +9,7 @@ restoreDesignSystem()
 // Deep links from an impact review should not overwrite the saved catalog preference.
 const params = new URLSearchParams(location.search)
 const profile = params.get("profile")
-if (profile && (profile === "neutral" || Object.hasOwn(systems, profile))) {
+if (profile && Object.hasOwn(systems, profile)) {
   document.documentElement.dataset.designSystem = profile
 }
 const scheme = params.get("scheme")

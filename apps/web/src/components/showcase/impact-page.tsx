@@ -6,14 +6,13 @@ import { SidebarProvider } from "@amenus/ui/components/sidebar"
 import { Input } from "@amenus/ui/components/input"
 import data from "virtual:system-map"
 import { impactUrl, inventory, createImpactGraph } from "../../lib/impact"
-import { systems } from "./design-systems"
+import { systems as profiles } from "./design-systems"
 import { ComponentExamples } from "./component-detail-page"
 import { blocks } from "./blocks"
 import { ALL_ITEMS } from "./index"
 import { ImpactEditor } from "./impact-editor"
 import "./impact.css"
 
-const profiles = { ...systems, neutral: "Neutral base" }
 const groups = Object.entries(inventory(data)).map(([label, names]) => ({
   label,
   names: [...names].sort(),
@@ -120,8 +119,8 @@ export default function ImpactPage({
 }) {
   const params = new URLSearchParams(search)
   const root = document.documentElement
-  const requested = params.get("profile") ?? root.dataset.designSystem ?? "linear"
-  const profile = Object.hasOwn(profiles, requested) ? requested : "linear"
+  const requested = params.get("profile") ?? root.dataset.designSystem ?? "neutral"
+  const profile = Object.hasOwn(profiles, requested) ? requested : "neutral"
   const dark = params.has("scheme")
     ? params.get("scheme") === "dark"
     : root.classList.contains("dark")

@@ -393,8 +393,10 @@
     font-size: var(--ui-picker-text, var(--ui-text));
     line-height: var(--ui-leading);
     background-color: var(--secondary);
-    &.ui-control-default {
+    &:is(.ui-control-xs, .ui-control-default) {
       line-height: var(--ui-control-leading);
+    }
+    &.ui-control-default {
       @apply font-medium;
     }
     &:not(:focus-visible) {

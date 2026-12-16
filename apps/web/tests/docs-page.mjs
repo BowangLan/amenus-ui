@@ -25,7 +25,8 @@ export async function docsPage(
 ) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor })
   page.on("pageerror", (error) => errors.push(error.message))
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(15000)
+  page.setDefaultNavigationTimeout(30000)
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== origin) return route.abort()

@@ -6,7 +6,7 @@
     "dev": "pnpm registry:build && turbo dev",
     "dev:scan": "pnpm registry:build && pnpm --filter @amenus/docs dev:scan",
     "build": "pnpm registry:build && turbo build",
-    "registry:build": "shadcn build registry.json --output apps/web/public/r",
+    "registry:build": "node scripts/build-registry.mjs",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -15,7 +15,10 @@
     "impact": "node --experimental-strip-types apps/web/impact.mjs",
     "test:systems": "pnpm --filter @amenus/docs test:systems",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "check": "pnpm check:architecture && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
+    "prepare": "node scripts/prepare-styles.mjs",
+    "check:profiles": "node scripts/check-profiles.mjs",
+    "compare:profile": "node apps/web/compare-profile.mjs",
+    "check": "pnpm check:architecture && pnpm check:profiles && pnpm test:systems && pnpm lint && pnpm format:check && pnpm typecheck && pnpm run doctor"
   },
   "devDependencies": {
     "oxfmt": "0.80.0",

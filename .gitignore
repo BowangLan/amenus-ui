@@ -13,3 +13,6 @@ coverage/
 
 # Local visual review captures
 /apps/web/dist-impact/
+
+# Discovered profile imports
+/packages/ui/src/styles/profiles.generated.css

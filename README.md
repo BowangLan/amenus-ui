@@ -2,17 +2,21 @@
 
 A pnpm and Turborepo workspace for a shadcn component library using Base UI and source registry. The Vite app in `apps/web` previews components from `@amenus/ui` in `packages/ui`.
 
+**The profile specification documents design intent. The profile configuration implements it. The design system guarantees its correct propagation.**
+
+The [design system guide](docs/design-systems.md) explains how components consume roles. Use the [profile specification](docs/profile-spec.md) to record decisions, the [cloning workflow](docs/profile-cloning.md) to adapt a reference, and the [roadmap](docs/roadmap.md#design-system-profiles) to find each profile’s sources and review criteria.
+
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 
 The homepage shows interactive **Blocks**. Search by block or component name, then open **Source** to see the example, copy its TSX and visit its component previews. The sidebar lists individual components by category.
 
-Open **Impact** at [`/impact`](http://localhost:3000/impact) to trace a token, role, recipe or helper to live components and blocks. Run `pnpm impact --ui-check` for the same paths in the terminal. The [visual review workflow](docs/design-systems.md#review-downstream-impact) covers before-and-after screenshots.
+Open **Impact** at [`/impact`](http://localhost:3000/impact) to trace a token, role, recipe or helper to live components and blocks. Run `pnpm impact --ui-check` for the same paths in the terminal. The [visual review workflow](docs/impact.md) covers before-and-after screenshots.
 
 To add a block, default-export a React component from `packages/ui/src/blocks/<id>.tsx` and import its primitives from `@amenus/ui/components/<name>`. The docs discover its preview and source automatically. Set its gallery position in [blocks.ts](apps/web/src/components/showcase/blocks.ts) and add a roadmap entry. The block checks in `pnpm test:systems` verify the gallery, source views and coverage of every shared component.
 
 Keep presentation in the shared components. Blocks use `className` for layout, including grid tracks, gaps, alignment and available space. Use component props for density, emphasis and state. For example, `<Item size="compact">` and `<Label variant="row">` share the same row height and touch behavior. Keep content-specific rendering such as chart shapes or an illustration in its block. Run `pnpm check:architecture` to catch common styling overrides.
 
-Use the **Design system** picker to choose Linear, ChatGPT, Notion, Luma, or Cult UI in the catalog. The [design system guide](docs/design-systems.md) covers component roles, adding a profile, and browser checks.
+Use the **Design system** picker to preview a profile in either scheme. Run `pnpm check:profiles` to validate the profile packages and `pnpm test:systems` to check how their configuration reaches components and blocks.
 
 ## Develop
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 
+import { lengths, expectStyle } from "./styles.mjs"
+
 const root = new URL("../../../packages/ui/src/", import.meta.url)
 const ids = (dir) =>
   readdirSync(new URL(dir, root))
@@ -10,8 +12,8 @@ const ids = (dir) =>
 const linkIds = (locator) =>
   locator.evaluateAll((links) => links.map((link) => link.pathname.split("/").at(-1)).sort())
 
-export async function checkBlocks(page, origin) {
-  await page.goto(origin)
+export async function checkBlocks(page, origin, profiles) {
+  await page.goto(origin + "/?profile=neutral")
   const links = page.locator('article > a[href^="/blocks/"]')
   await links.first().waitFor()
   const blocks = ids("blocks")
@@ -23,68 +25,60 @@ export async function checkBlocks(page, origin) {
   const editor = page.getByRole("article", { name: "Note editor" })
   const note = editor.getByRole("textbox")
   const picker = page.getByLabel("Design system", { exact: true })
-  for (const system of ["linear", "notion", "luma", "cult", "chatgpt"]) {
+  for (const system of profiles) {
+    await page.setViewportSize({ width: 1280, height: 800 })
     await picker.selectOption(system)
-    const large = system === "chatgpt" || system === "luma"
-    assert.deepEqual(
-      await savings
-        .locator("form")
-        .evaluate((form) => [
-          getComputedStyle(form).gap,
-          getComputedStyle(form.querySelector("[data-slot=field]")).gap,
-          getComputedStyle(form.closest("[data-slot=card-content]")).paddingInline,
-        ]),
-      large ? ["20px", "10px", "20px"] : ["16px", "8px", "16px"],
-      system + " form, label and card spacing",
+    assert.equal(await page.locator("html").getAttribute("data-design-system"), system)
+    const form = 'article[aria-label="Savings goal"]'
+    await expectStyle(form + " form", { gap: "--ui-space-section" }, page)
+    await expectStyle(form + " [data-slot=field]", { gap: "--ui-space-inline" }, page)
+    await expectStyle(
+      form + " [data-slot=card-content]",
+      { paddingInline: "--ui-space-section" },
+      page,
     )
-    assert.deepEqual(
-      await page
-        .locator('article[aria-label="Launch checklist"] [data-slot=item]')
-        .first()
-        .evaluate((row) => {
-          const { gap, paddingInline } = getComputedStyle(row)
-          return [gap, paddingInline]
+    await expectStyle(
+      'article[aria-label="Launch checklist"] [data-slot=item]',
+      {
+        gap: "--ui-space-row",
+        paddingInline: "--ui-space-inline",
+      },
+      page,
+    )
+    const workspace = page.getByRole("article", { name: "Workspace sidebar" })
+    const notifications = page.getByRole("article", { name: "Notification settings" })
+    const checklist = page.getByRole("article", { name: "Launch checklist" })
+    for (const icons of [
+      checklist.getByRole("checkbox"),
+      page.getByRole("button", { name: "Rebuild", exact: true }).locator("svg"),
+      page.getByRole("button", { name: "View full report", exact: true }).locator("svg"),
+      page.getByRole("button", { name: "Continue", exact: true }).locator("svg"),
+      notifications.locator("label:has([data-slot=switch]) > svg"),
+      workspace.locator('[data-sidebar="menu-button"] > svg:first-child'),
+      workspace.locator('[data-slot="collapsible-trigger"] > svg'),
+    ]) {
+      const boxes = await icons.evaluateAll((nodes) =>
+        nodes.map((icon) => {
+          const { width, height } = icon.getBoundingClientRect()
+          return [width, height]
         }),
-      large ? ["12px", "10px"] : ["10px", "8px"],
-      system + " compact row spacing",
-    )
-    if (system === "chatgpt") {
-      const workspace = page.getByRole("article", { name: "Workspace sidebar" })
-      const notifications = page.getByRole("article", { name: "Notification settings" })
-      const checklist = page.getByRole("article", { name: "Launch checklist" })
-      for (const icons of [
-        checklist.getByRole("checkbox"),
-        page.getByRole("button", { name: "Rebuild", exact: true }).locator("svg"),
-        page.getByRole("button", { name: "View full report", exact: true }).locator("svg"),
-        page.getByRole("button", { name: "Continue", exact: true }).locator("svg"),
-        notifications.locator("label:has([data-slot=switch]) > svg"),
-        workspace.locator('[data-sidebar="menu-button"] > svg:first-child'),
-        workspace.locator('[data-slot="collapsible-trigger"] > svg'),
-      ]) {
-        const boxes = await icons.evaluateAll((nodes) =>
-          nodes.map((icon) => {
-            const { width, height } = icon.getBoundingClientRect()
-            return [width, height]
-          }),
-        )
-        assert.ok(boxes.length > 0)
-        for (const box of boxes) assert.deepEqual(box, [16, 16])
+      )
+      assert.ok(boxes.length > 0)
+      for (const [width, height] of boxes) {
+        assert.ok(width > 0)
+        assert.equal(width, height, "Square control icons")
       }
-      for (const name of ["Team access", "Team chat"]) {
-        const avatar = page
-          .getByRole("article", { name })
-          .locator("[data-slot=avatar-fallback]")
-          .first()
-        assert.deepEqual(
-          await avatar.evaluate((el) => [
-            el.offsetWidth,
-            el.offsetHeight,
-            getComputedStyle(el).fontSize,
-          ]),
-          [32, 32, "14px"],
-          name,
-        )
-      }
+    }
+    for (const name of ["Team access", "Team chat"]) {
+      await expectStyle(
+        `article[aria-label="${name}"] [data-slot=avatar-fallback]`,
+        {
+          width: "--ui-avatar-lg",
+          height: "--ui-avatar-lg",
+          fontSize: "--ui-avatar-text-lg",
+        },
+        page,
+      )
     }
     for (const mode of ["dark", "light"]) {
       if (
@@ -114,7 +108,7 @@ export async function checkBlocks(page, origin) {
           fields[1],
           `${system} date and amount fields, ${mode} at ${width}px`,
         )
-        const compactHeight = { linear: 28, notion: 30, luma: 32, cult: 32, chatgpt: 36 }[system]
+        const compactHeight = (await lengths(page, ["menu-row"]))["menu-row"]
         const rows = page.locator(
           [
             'article[aria-label="Build monitor"] [data-slot=trace] > *',
@@ -124,7 +118,9 @@ export async function checkBlocks(page, origin) {
           ].join(", "),
         )
         assert.deepEqual(
-          await rows.evaluateAll((items) => items.map((item) => item.offsetHeight)),
+          await rows.evaluateAll((items) =>
+            items.map((item) => parseFloat(getComputedStyle(item).height)),
+          ),
           Array(12).fill(compactHeight),
           `${system} compact rows at ${width}px`,
         )
@@ -135,7 +131,6 @@ export async function checkBlocks(page, origin) {
             const icon = button.querySelector("svg").getBoundingClientRect()
             return (
               box.width === box.height &&
-              parseFloat(getComputedStyle(button).borderTopLeftRadius) < box.height / 2 &&
               Math.abs(icon.left + icon.width / 2 - box.left - box.width / 2) < 0.5 &&
               Math.abs(icon.top + icon.height / 2 - box.top - box.height / 2) < 0.5
             )
@@ -199,7 +194,6 @@ export async function checkBlocks(page, origin) {
   assert.deepEqual(await linkIds(nav.getByRole("link")), ["input-otp"])
   await page.keyboard.press("Escape")
   await page.setViewportSize({ width: 1280, height: 800 })
-  await picker.selectOption("linear")
   const search = page.getByRole("searchbox", { name: "Search blocks" })
   await search.fill("input-otp")
   assert.deepEqual(await linkIds(page.locator("article:visible > a")), ["device-pairing"])

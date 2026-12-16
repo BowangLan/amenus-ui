@@ -2,7 +2,6 @@
 /* Issues › Assigned. The saved row highlight is the theme's bgBaseHover.
    The panel and its dividers use bgBorderFaintThin paired with thinPixel. */
 @layer base {
-  :root:where(:not([data-design-system])),
   [data-design-system="linear"] {
     --background: #f9f9fa;
     --background-hover: lch(94.44% 0.5 282);
@@ -83,7 +82,6 @@
     --sidebar-ring: var(--ring);
   }
 
-  :root:where(:not([data-design-system])).dark,
   [data-design-system="linear"].dark {
     --background: lch(5.52% 0.4 272);
     --background-hover: lch(9.345% 0.85 272);
@@ -152,7 +150,6 @@
 /* Linear increases contrast when the edge shrinks to half a CSS pixel. */
 @media (min-resolution: 2dppx) {
   @layer base {
-    :root:where(:not([data-design-system])),
     [data-design-system="linear"] {
       --thin-pixel: 0.5px;
       --raised-border: lch(91.9% 0 282);
@@ -162,7 +159,6 @@
       --border-faint-thin: lch(89.84% 0 282);
     }
 
-    :root:where(:not([data-design-system])).dark,
     [data-design-system="linear"].dark {
       --raised-border: lch(20.505% 2.38 272);
       --raised-control-border: lch(100% 0 0 / 14.9%);
@@ -176,7 +172,6 @@
 
 /* 2. Component roles */
 @layer base {
-  :root:where(:not([data-design-system])),
   [data-design-system="linear"] {
     --radius: 8px;
 
@@ -349,7 +344,7 @@
 
 /* 3. Profile refinements */
 @layer components {
-  :is(:root:where(:not([data-design-system])), [data-design-system="linear"]) {
+  [data-design-system="linear"] {
     :where(.ui-button, .ui-toggle):is(.ui-control-sm, .ui-control-lg):not(.ui-control-icon) {
       &:has([data-icon="inline-start"]) {
         padding-inline-start: 8px;

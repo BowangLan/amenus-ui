@@ -186,11 +186,11 @@ interface MapProps {
 
 export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: MapProps) {
   const [system, setSystem] = useState(
-    () => document.documentElement.dataset.designSystem ?? "linear",
+    () => document.documentElement.dataset.designSystem ?? "neutral",
   )
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState({ id: item.id, recipe: "", role: "", token: "" })
-  const catalog = catalogs[system] ?? Object.values(catalogs)[0]!
+  const catalog = catalogs[system] ?? catalogs.neutral!
   const component = catalog.find((entry) => entry.id === item.id)!
   const { profile, branches } = component
   const current = selection.id === item.id ? selection : null
@@ -418,8 +418,8 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
               </p>
             ))}
           <small>
-            {systems[system as keyof typeof systems]} · {dark ? "Dark" : "Light"} · Includes
-            variants and states. Values use the document root.
+            {systems[system]} · {dark ? "Dark" : "Light"} · Includes variants and states. Values use
+            the document root.
           </small>
         </div>
         <div>

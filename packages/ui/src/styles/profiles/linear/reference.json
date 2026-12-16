@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "path": "/components/tabs",
+      "source": "main [data-list-row]",
+      "catalog": "[data-slot=\"tabs-content\"]:visible > *",
+      "count": 2
+    }
+  ]
+}

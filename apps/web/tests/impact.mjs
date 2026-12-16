@@ -1,19 +1,31 @@
 import assert from "node:assert/strict"
+import { randomUUID } from "node:crypto"
 import { indexSources } from "../index-system-map.ts"
 import { traceImpact, impactUrl, inventory } from "../src/lib/impact.ts"
 
-export async function checkImpact(page, origin) {
+export async function checkImpact(page, origin, profiles) {
   const data = indexSources()
-  const trace = (name, profile = "linear") => traceImpact(data, name, profile, true)
+  const trace = (name, profile = "neutral") => traceImpact(data, name, profile, true)
   const path = (items, id) => items.find((entry) => entry.id === id)?.path
   assert.deepEqual(Object.keys(data.impact.previews).sort(), Object.keys(data.components).sort())
-  assert.deepEqual(path(trace("--solid", "chatgpt").components, "button"), [
-    "--solid",
-    "--ui-action",
-    ".ui-solid",
-    "button",
-  ])
-  assert.equal(trace("--solid").components.length, 0)
+  assert.deepEqual(Object.keys(data.impact.values).sort(), [...profiles].sort())
+  for (const profile of profiles) {
+    for (const dark of [false, true]) {
+      const action = traceImpact(data, "--ui-action", profile, dark)
+      assert.deepEqual(path(action.components, "button"), ["--ui-action", ".ui-solid", "button"])
+      for (const ref of action.declared.match(/--[\w-]+/g) ?? []) {
+        assert.deepEqual(path(action.sources, ref), [ref, "--ui-action"])
+        assert.ok(traceImpact(data, ref, profile, dark).dependencies.includes("--ui-action"))
+      }
+      const overrides = {
+        ...data.impact.retina[profile],
+        ...(dark && data.impact.retinaDark[profile]),
+      }
+      for (const [name, value] of Object.entries(overrides)) {
+        assert.equal(traceImpact(data, name, profile, dark, 2).declared, value)
+      }
+    }
+  }
   assert.deepEqual(path(trace("--ui-space-section").blocks, "savings-goal"), [
     "--ui-space-section",
     "savings-goal",
@@ -37,11 +49,11 @@ export async function checkImpact(page, origin) {
   assert.equal(trace("--ui-reading-width").blocks.length, 0)
   assert.equal(trace(".ui-toolbar").docs.length, 2)
   assert.equal(trace("--ui-body-text").blocks.length, Object.keys(data.impact.blocks).length)
-  assert(!path(trace("--tag-brand", "luma").components, "button"))
-  assert(trace("--primary").dependencies.includes("--ui-action"))
-  assert(!trace("--primary", "chatgpt").dependencies.includes("--ui-action"))
-  assert.equal(trace("--thin-pixel").declared, "1px")
-  assert.equal(traceImpact(data, "--thin-pixel", "linear", false, 2).declared, "0.5px")
+  assert.deepEqual(path(trace("--primary").components, "button"), [
+    "--primary",
+    ".ui-accent",
+    "button",
+  ])
   const role = trace("--ui-control-radius")
   assert.deepEqual(path(role.sources, "--radius"), ["--radius", "--ui-control-radius"])
   assert.deepEqual(path(role.derived, "--ui-button-group-radius"), [
@@ -49,11 +61,24 @@ export async function checkImpact(page, origin) {
     "--ui-picker-radius",
     "--ui-button-group-radius",
   ])
-  assert.deepEqual(path(trace("--ui-menu-highlight-inset").sources, "--ui-menu-gutter"), [
-    "--ui-menu-gutter",
-    "--ui-menu-highlight-inset",
+  // A limited configuration can redirect a role and add a scoped alias.
+  const unknown = "test-" + randomUUID()
+  const custom = structuredClone(data)
+  custom.impact.values[unknown] = { "--ui-action": "var(--custom-action)" }
+  custom.impact.scopedValues[unknown] = { "--custom-highlight": ["var(--ui-menu-item-gutter)"] }
+  const customTrace = (name) => traceImpact(custom, name, unknown, false)
+  assert(!customTrace("--primary").dependencies.includes("--ui-action"))
+  assert.deepEqual(path(customTrace("--custom-action").components, "button"), [
+    "--custom-action",
+    "--ui-action",
+    ".ui-solid",
+    "button",
   ])
-  const url = impactUrl("--ui-sidebar-gap", "chatgpt", false)
+  assert.deepEqual(path(customTrace("--custom-highlight").sources, "--ui-menu-item-gutter"), [
+    "--ui-menu-item-gutter",
+    "--custom-highlight",
+  ])
+  const url = impactUrl("--ui-sidebar-gap", profiles.at(-1), false)
   await page.goto(origin + url)
   const nav = page.getByRole("navigation", { name: "Design system items" })
   await nav.waitFor()
@@ -75,7 +100,7 @@ export async function checkImpact(page, origin) {
   await page.reload()
   await nav.waitFor()
   assert.equal(await page.locator("html").getAttribute("data-design-system"), "neutral")
-  await page.goto(origin + impactUrl("--ui-space-section", "linear", false))
+  await page.goto(origin + impactUrl("--ui-space-section", "neutral", false))
   const results = page.locator("[data-impact-view]")
   const detail = page.getByRole("region", { name: "Item detail" })
   const heading = detail.getByRole("heading", { name: "--ui-space-section", exact: true })
@@ -94,10 +119,11 @@ export async function checkImpact(page, origin) {
     page
       .locator('[data-impact-preview="savings-goal"] form')
       .evaluate((el) => getComputedStyle(el).gap)
+  const initialGap = await gap()
   await length.fill("27")
   assert.equal(await gap(), "27px")
   await detail.getByRole("button", { name: "Reset", exact: true }).first().click()
-  assert.equal(await gap(), "16px")
+  assert.equal(await gap(), initialGap)
   const city = page.locator('[data-impact-preview="city-picker"] input')
   await city.click()
   await city.press("ArrowDown")
@@ -124,7 +150,7 @@ export async function checkImpact(page, origin) {
     await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--ui-space-section").trim(),
     ),
-    "16px",
+    initialGap,
   )
   await detail.getByRole("button", { name: /^Values ·/ }).click()
   await results

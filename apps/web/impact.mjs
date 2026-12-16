@@ -6,7 +6,7 @@ const args = process.argv.slice(2)
 const item = args.shift()
 if (!item || item === "--help") {
   console.log(`pnpm impact list [filter]
-pnpm impact <item|all> [--profile linear|chatgpt|notion|luma|cult|neutral] [--scheme light|dark] [--json]
+pnpm impact <item|all> [--profile <id>|neutral] [--scheme light|dark] [--json]
   [--capture <name> [--compare <previous>] [--width 1440] [--scale 1|2]]
 
 Use exact names, e.g. --ui-check, --primary, .ui-button, controlSizes, input.

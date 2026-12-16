@@ -1,13 +1,10 @@
-export const systems = {
-  linear: "Linear",
-  chatgpt: "ChatGPT",
-  notion: "Notion",
-  luma: "Luma",
-  cult: "Cult UI",
-}
+import profiles from "virtual:profiles"
+
+export const systems: Record<string, string> = { neutral: "Neutral base", ...profiles }
 const storageKey = "amenus.designSystem"
 
 export function restoreDesignSystem() {
+  document.documentElement.dataset.designSystem = "neutral"
   try {
     const saved = localStorage.getItem(storageKey)
     if (saved && Object.hasOwn(systems, saved))
