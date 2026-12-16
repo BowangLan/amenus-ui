@@ -233,7 +233,7 @@
     --ui-cursor: default;
 
     /* Field boundaries and selection controls */
-    --ui-field: var(--card);
+    --ui-field: color-mix(in oklab, var(--input) 30%, transparent);
     --ui-field-radius: var(--ui-picker-radius);
     --ui-field-gutter: 12px;
     --ui-field-gap: 6px;

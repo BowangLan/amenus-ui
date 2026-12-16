@@ -130,7 +130,7 @@
     --ui-focus-width: 2px;
     --ui-focus-offset: 2px;
     --ui-cursor: pointer;
-    --ui-field: var(--card);
+    --ui-field: color-mix(in oklab, var(--input) 30%, transparent);
     --ui-field-gutter: var(--ui-control-gutter);
     --ui-picker-gap: var(--ui-control-gap);
     --ui-field-ring: 1px;

@@ -46,3 +46,7 @@ Derive `--ui-check`, menu icons and indicators from 16px `--ui-item-icon`. Match
 - Menus use 10px padding, 16px corners and 8px backdrop blur. Menu rows have a 36px minimum, 6px 10px padding, 6px gap and 12px radius. Divider margins are 8px. Dialogs use a 450px width, 20px padding and gap and 16px corners. Tooltips use 14px/18px type and a 16px radius.
 - Use 16px choice marks, 2px checkbox corners, 6px radio and questionnaire dots and a 10px radio gap. The switch is 32×19px with a 13px thumb inset 3px.
 - Badges are 22px tall with 2px corners, 6px insets and a 4px gap. Avatar diameter/initials pairs are 20/10, 24/11 and 32/14px to fit two initials and presence. Check the largest size in Team access and Team chat.
+
+## Field fill
+
+As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.

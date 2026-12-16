@@ -34,3 +34,7 @@ Use large spacing to accommodate the taller control scale. Expect a 20px form ga
 
 - Sidebar links are 32px high at 33px intervals. Menus use 32px rows with 4px corners, 8px start padding, 8px gap and 4px block margins on dividers. Dialogs are 384px wide with 20px padding and gap. Tooltips use 12px/16px type and 8px corners.
 - Check 24px pill badges with 6px gaps and 8px insets. Avatar diameter/initials pairs are 18/9, 24/11 and 32/14px. Choice marks are 16px with 3px checkbox corners, 6px radio and questionnaire dots and 8px between radio choices.
+
+## Field fill
+
+As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.

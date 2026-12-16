@@ -153,7 +153,7 @@
     --ui-cursor: pointer;
 
     /* --input paints its own 1px edge; focus changes the stroke, not a ring. */
-    --ui-field: var(--card);
+    --ui-field: color-mix(in oklab, var(--input) 30%, transparent);
     --ui-field-gutter: var(--ui-control-gutter);
     --ui-field-gap: var(--ui-control-gap);
     --ui-field-ring: 0px;

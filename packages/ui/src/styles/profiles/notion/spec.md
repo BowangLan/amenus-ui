@@ -56,3 +56,7 @@ The archive’s linked `UISpacePermissionGroupToken` bundle supplies the desktop
 
 - Menu options and actions are 30px high with 6px corners, 8px start padding and an 8px gap. Dividers have 4px block margins. Dialogs are 384px wide with 12px corners and 16px padding and gap. Tooltips use 12px/16px type with 6px corners.
 - Badges use 4px corners, 6px insets and a 4px gap. Avatar diameter/initials pairs are 20/10, 24/11 and 32/14px. Use 16px choice marks, 3px checkbox corners, 6px radio and questionnaire dots and 8px between radio choices.
+
+## Field fill
+
+As an Amenus adaptation, mix 30% `--input` with 70% transparent for `--ui-field`. Check that the input and grouped amount in Savings goal share the same fill in both schemes.

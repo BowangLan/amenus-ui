@@ -132,6 +132,7 @@
     --ui-cursor: pointer;
 
     /* Field boundaries and selection controls */
+    --ui-field: color-mix(in oklab, var(--input) 30%, transparent);
     --ui-field-radius: var(--ui-control-radius);
     --ui-field-gutter: 12px;
     --ui-field-gap: 8px;
