@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { DirectionProvider } from "@amenus/ui/components/direction"
 import { Separator } from "@amenus/ui/components/separator"
@@ -7,7 +8,7 @@ import { toolbarVariants } from "@amenus/ui/lib/foundation"
 
 import { ArrowLeft, ArrowRight } from "@amenus/ui/lib/icons"
 import { PREVIEW_SURFACES } from "./showcase-card"
-import { ALL_ITEMS, type ShowcaseItem } from "./index"
+import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
 type SurfacePreset = keyof typeof PREVIEW_SURFACES
@@ -57,6 +58,7 @@ export function ComponentDetailPage({ item, onSelectComponent }: ComponentDetail
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <code className="text-muted-foreground text-xs">{item.id}</code>
+          <Badge variant="outline">{getCategoryLabel(item.category)}</Badge>
           {isPublished ? (
             <StatusBadge tone="success">Published</StatusBadge>
           ) : (

@@ -36,13 +36,7 @@ import {
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 import { SystemPicker } from "./system-picker"
-import {
-  ALL_ITEMS,
-  CATEGORIES,
-  getCategoryLabel,
-  type CategoryId,
-  type ShowcaseItem,
-} from "./index"
+import { ALL_ITEMS, CATEGORIES, type CategoryId, type ShowcaseItem } from "./index"
 import { ComponentDetailPage } from "./component-detail-page"
 import { BlockGallery, BlockDetail } from "./block-gallery"
 import type { Block } from "./blocks"
@@ -222,39 +216,32 @@ function CatalogBreadcrumb({
 }) {
   const detail = item ?? block
   return (
-    <Breadcrumb
-      className={
-        detail
-          ? "me-auto min-w-0 @max-3xl:order-last @max-3xl:w-full @max-3xl:px-2"
-          : "me-auto min-w-0"
-      }
-    >
-      <BreadcrumbList className="flex-nowrap">
+    <Breadcrumb className="me-auto min-w-0 flex-1 @max-3xl:order-1 @max-3xl:basis-full @max-3xl:px-2">
+      <BreadcrumbList className="min-h-(--ui-control) flex-nowrap">
+        <BreadcrumbItem className="shrink-0">
+          <BreadcrumbLink
+            href="/"
+            onClick={onLink}
+            aria-label={detail ? "Back to blocks" : "Amenus UI home"}
+            title="Amenus UI home"
+            className="inline-flex min-h-(--ui-control) items-center"
+          >
+            <Layers size={15} />
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
         {detail && (
           <>
             <BreadcrumbItem className="shrink-0">
-              <BreadcrumbLink
-                href="/"
-                onClick={onLink}
-                aria-label="Back to blocks"
-                title="Back to blocks"
-                className="inline-flex min-h-(--ui-control) items-center gap-1.5"
-              >
-                <Layers size={15} />
-                {!item && "Blocks"}
-              </BreadcrumbLink>
+              {item ? (
+                "Components"
+              ) : (
+                <BreadcrumbLink href="/" onClick={onLink}>
+                  Blocks
+                </BreadcrumbLink>
+              )}
             </BreadcrumbItem>
             <BreadcrumbSeparator />
-          </>
-        )}
-        {item && (
-          <>
-            <BreadcrumbItem>Components</BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem className="hidden shrink-0 @lg:inline-flex">
-              {getCategoryLabel(item.category)}
-            </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden @lg:block" />
           </>
         )}
         <BreadcrumbItem className="min-w-0">
@@ -306,10 +293,10 @@ export function CatalogPage({
                 "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5",
             })}
           >
-            <SidebarTrigger className={detail ? "@max-3xl:me-auto" : undefined} />
+            <SidebarTrigger className="@max-3xl:me-auto" />
             <CatalogBreadcrumb item={item} block={block} onLink={onLink} />
             {!detail && (
-              <InputGroup className="order-last w-full sm:order-none sm:w-44 lg:w-56">
+              <InputGroup className="order-last w-full @3xl:order-none @3xl:w-44 @5xl:w-56">
                 <InputGroupInput
                   type="search"
                   className="leading-normal"
