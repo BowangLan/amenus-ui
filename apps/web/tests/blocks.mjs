@@ -25,7 +25,7 @@ export async function checkRebuild(page) {
     },
     page,
   )
-  await expectStyle(button + " svg", { width: "--ui-icon-sm", height: "--ui-icon-sm" }, page)
+  await expectStyle(button + " svg", { width: "--control-icon", height: "--control-icon" }, page)
 }
 
 export async function checkBlocks(page, origin, profiles) {

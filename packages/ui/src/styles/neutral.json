@@ -205,10 +205,15 @@
     "button": {
       "labeled": {
         "sizes": {
-          "sm": {
+          "xs": {
             "iconSize": "var(--ui-icon-sm)",
+            "fontSize": "12px",
+            "gap": "4px"
+          },
+          "sm": {
+            "iconSize": "var(--ui-icon)",
             "fontSize": "13px",
-            "gap": "6px"
+            "gap": "5px"
           }
         }
       }
