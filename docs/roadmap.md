@@ -28,6 +28,7 @@ Each draft links to its own specification, including the original sources, desig
 - [ ] [Notion](../packages/ui/src/styles/profiles/notion/spec.md) — **In progress**. [Source archive](../packages/ui/src/styles/profiles/notion/spec.md#sources-and-scope).
 - [ ] [Luma](../packages/ui/src/styles/profiles/luma/spec.md) — **In progress**. [Source pages](../packages/ui/src/styles/profiles/luma/spec.md#sources-and-scope).
 - [ ] [Cult UI](../packages/ui/src/styles/profiles/cult/spec.md) — **In progress**. [Source pages](../packages/ui/src/styles/profiles/cult/spec.md#sources-and-scope).
+- [ ] [Framer](../packages/ui/src/styles/profiles/framer/spec.md) — **In progress**. [Project dashboard and editor archives](../packages/ui/src/styles/profiles/framer/spec.md#sources-and-scope).
 
 ## Components
 

@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "path": "/",
+      "source": ".projects .lvg2btf",
+      "catalog": "[data-slot='sidebar-menu-button']",
+      "count": 3
+    }
+  ]
+}
