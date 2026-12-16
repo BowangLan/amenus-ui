@@ -24,6 +24,7 @@ Each draft links to its own specification, including the original sources, desig
 
 - [ ] [Linear](../packages/ui/src/styles/profiles/linear/spec.md) — **In progress**. [Source archives](../packages/ui/src/styles/profiles/linear/spec.md#sources-and-scope).
 - [ ] [ChatGPT](../packages/ui/src/styles/profiles/chatgpt/spec.md) — **In progress**. [Source archive and screenshot](../packages/ui/src/styles/profiles/chatgpt/spec.md#sources-and-scope).
+- [ ] [Cursor](../packages/ui/src/styles/profiles/cursor/spec.md) — **In progress**. [Desktop chat screenshot](../packages/ui/src/styles/profiles/cursor/spec.md#sources-and-scope).
 - [ ] [Notion](../packages/ui/src/styles/profiles/notion/spec.md) — **In progress**. [Source archive](../packages/ui/src/styles/profiles/notion/spec.md#sources-and-scope).
 - [ ] [Luma](../packages/ui/src/styles/profiles/luma/spec.md) — **In progress**. [Source pages](../packages/ui/src/styles/profiles/luma/spec.md#sources-and-scope).
 - [ ] [Cult UI](../packages/ui/src/styles/profiles/cult/spec.md) — **In progress**. [Source pages](../packages/ui/src/styles/profiles/cult/spec.md#sources-and-scope).
