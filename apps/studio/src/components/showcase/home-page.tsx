@@ -8,6 +8,7 @@ import {
   Layers,
   Moon,
   Network,
+  Palette,
   Workflow,
   Search,
   Sun,
@@ -437,6 +438,15 @@ export function CatalogPage({
                 </InputGroupAddon>
               </InputGroup>
             )}
+            <Link
+              to="/playground"
+              aria-label="Playground"
+              title="Playground"
+              className={buttonVariants({ variant: "ghost", className: "max-sm:px-1" })}
+            >
+              <Palette />
+              <span className="hidden xl:inline">Playground</span>
+            </Link>
             <Link
               to={"/impact?scheme=" + (dark ? "dark" : "light")}
               className={buttonVariants({ variant: "ghost" })}

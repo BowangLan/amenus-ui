@@ -12,6 +12,10 @@ import { ensureProfileAssets, systems } from "./components/showcase/design-syste
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
 
+const playgroundRouteView = preloadable(
+  () => import("./pages/playground/page"),
+  <p className="p-4">Loading playground…</p>,
+)
 export const impactRouteView = preloadable(
   () => import("./components/showcase/impact-page"),
   <p className="p-4">Loading impact…</p>,
@@ -26,6 +30,7 @@ export const systemMapRouteView = preloadable(
 )
 
 export function preloadRoute(pathname: string): Promise<void> {
+  if (/^\/playground\/?$/.test(pathname)) return playgroundRouteView.preload()
   if (/^\/json-parity\/?$/.test(pathname)) return jsonParityRouteView.preload()
   if (/^\/impact(?:\/[^/]+)?\/?$/.test(pathname)) return impactRouteView.preload()
   if (/^\/system-map(?:\/[^/]+)?\/?$/.test(pathname)) return systemMapRouteView.preload()
@@ -191,6 +196,10 @@ export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
           <Route
             path="/json-parity"
             element={<jsonParityRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}
+          />
+          <Route
+            path="/playground"
+            element={<playgroundRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}
           />
           <Route path="/impact" element={<ImpactRoute />} />
           <Route path="/impact/:item" element={<ImpactRoute />} />

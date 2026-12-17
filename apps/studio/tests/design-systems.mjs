@@ -1,6 +1,7 @@
 import { verificationBuild } from "./verification-build.mjs"
 import { checkButtonStates } from "./button-states.mjs"
 import { checkImpact } from "./impact.mjs"
+import { checkPlayground } from "./playground.mjs"
 import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
@@ -668,6 +669,7 @@ const suites = {
   map: checkSystemMap,
   blocks: checkBlocks,
   impact: checkImpact,
+  playground: checkPlayground,
   overrides: checkOverrides,
 }
 const requested = args.filter((arg) => arg !== "--all-profiles")

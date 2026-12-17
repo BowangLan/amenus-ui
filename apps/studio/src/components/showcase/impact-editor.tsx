@@ -32,7 +32,15 @@ function valueType(name: string, value: string) {
 
 // Convert CSS colors once on open. During a drag the picker owns its color,
 // so live previews never write a rounded value back into the active control.
-function ColorPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function ColorPicker({
+  label = "Pick color",
+  value,
+  onChange,
+}: {
+  label?: string
+  value: string
+  onChange: (value: string) => void
+}) {
   const swatch = useRef<HTMLCanvasElement>(null)
   const [color, setColor] = useState("#000000ff")
   function openPicker(open: boolean) {
@@ -47,7 +55,7 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (value: str
   }
   return (
     <Popover onOpenChange={openPicker}>
-      <PopoverTrigger aria-label="Pick color" className="impact-swatch">
+      <PopoverTrigger aria-label={label} className="impact-swatch">
         <canvas hidden ref={swatch} width={1} height={1} style={{ color: value }} />
         <span style={{ backgroundColor: value }} />
       </PopoverTrigger>

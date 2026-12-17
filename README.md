@@ -12,6 +12,8 @@ Start with the [foundation guides](http://localhost:3000/foundation/getting-star
 
 The homepage shows interactive **Blocks**. Search by block or component name, then open **Source** to see the example, copy its TSX and visit its component previews. The sidebar lists individual components by category.
 
+Open the [Playground](http://localhost:3000/playground) to edit tokens while previewing blocks or a single component. Edits apply across Studio in the current tab and survive reloads. Each profile has separate light and dark edits. Use **Edited** to review changes, **Copy CSS** to export the current overrides, or **Reset** to clear them. Profile source files stay unchanged.
+
 Open **Impact** at [`/impact`](http://localhost:3000/impact) to trace a token, role, recipe or helper to live components and blocks. Run `pnpm impact --ui-check` for the same paths in the terminal. The [visual review workflow](docs/impact.md) covers before-and-after screenshots.
 
 To add a block, default-export a React component from `packages/ui/src/blocks/<id>.tsx` and import its primitives from `@amenus/ui/components/<name>`. Studio discovers its preview and source automatically. Set its gallery position in [blocks.ts](apps/studio/src/components/showcase/blocks.ts) and add a roadmap entry. The block checks in `pnpm test:systems` verify the gallery, source views and coverage of every shared component.

@@ -73,7 +73,8 @@ export default defineConfig(({ command, mode }) => {
             name: "amenus-ssr-stubs",
             resolveId(source) {
               if (source === "virtual:profiles") return "\0virtual:profiles"
-              if (source.endsWith("/impact-page")) return "\0ssr-lazy-stub"
+              if (source.endsWith("/impact-page") || source.endsWith("/pages/playground/page"))
+                return "\0ssr-lazy-stub"
             },
             load(source) {
               if (source === "\0virtual:profiles") {

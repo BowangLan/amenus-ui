@@ -13,19 +13,22 @@ export function inventory(data: SystemMap) {
   }
 }
 
-// Reverse the source references once per profile. Breadth-first traversal gives
-// one short explanation per consumer, even for cyclic aliases and imports.
-export function createImpactGraph(data: SystemMap, profile: string, dark: boolean, scale = 1) {
-  const { values, darkValues, themeValues, globalRefs, recipes, helpers, blocks, docs, previews } =
-    data.impact
-  const properties = {
-    ...themeValues,
+export function profileTokens(data: SystemMap, profile: string, dark: boolean, scale: number) {
+  const { values, darkValues } = data.impact
+  return {
     ...values.neutral,
     ...values[profile],
     ...(dark && darkValues[profile]),
     ...(scale >= 2 && data.impact.retina[profile]),
     ...(scale >= 2 && dark && data.impact.retinaDark[profile]),
   }
+}
+
+// Reverse the source references once per profile. Breadth-first traversal gives
+// one short explanation per consumer, even for cyclic aliases and imports.
+export function createImpactGraph(data: SystemMap, profile: string, dark: boolean, scale = 1) {
+  const { themeValues, globalRefs, recipes, helpers, blocks, docs, previews } = data.impact
+  const properties = { ...themeValues, ...profileTokens(data, profile, dark, scale) }
   // A scoped role can have several declarations depending on the variant.
   const scoped: Record<string, string[]> = {}
   for (const system of new Set([profile, "neutral"])) {

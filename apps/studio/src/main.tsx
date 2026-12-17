@@ -9,9 +9,11 @@ import {
   restoreDesignSystem,
   systems,
 } from "./components/showcase/design-systems"
+import { restorePlayground } from "./pages/playground/drafts"
 import "./index.css"
 
 restoreDesignSystem()
+restorePlayground()
 // Deep links from an impact review should not overwrite the saved catalog preference.
 const params = new URLSearchParams(location.search)
 const profile = params.get("profile")

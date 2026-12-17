@@ -1,0 +1,100 @@
+.pg-workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.pg-workspace[data-collapsed="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 700px) {
+  .pg-workspace[data-collapsed="false"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 45%) minmax(0, 1fr);
+  }
+}
+/* Keep the inspector readable even while foreground, font and sizing tokens change.
+   Swatches still inherit the live custom properties. */
+.pg-editor {
+  --line: light-dark(#e4e4e7, #303034);
+  --hover: light-dark(#f4f4f5, #27272a);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  background: light-dark(white, #111113);
+  color: light-dark(#18181b, #fafafa);
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pg-editor > div,
+.pg-field {
+  border-color: var(--line);
+}
+.pg-editor :is(input:not([type="range"]), select, .pg-edits) {
+  border: 1px solid var(--line);
+  padding: 0 9px;
+  height: 34px;
+  border-radius: 7px;
+}
+.pg-editor :is(input, button, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.pg-editor :is(button, select, input[type="range"]) {
+  cursor: pointer;
+}
+.pg-editor input[type="range"] {
+  accent-color: currentColor;
+}
+.pg-editor input[type="search"] {
+  width: 100%;
+  padding-left: 32px;
+}
+.pg-editor input[type="text"] {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.pg-editor input[aria-invalid="true"],
+.pg-field small {
+  color: light-dark(#b91c1c, #fca5a5);
+}
+.pg-editor :is(button:hover, button[aria-pressed="true"]) {
+  background: var(--hover);
+}
+.pg-field {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pg-field label {
+  font-weight: 500;
+}
+.pg-revert {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  padding: 7px;
+  border-radius: 5px;
+}
+.pg-field .impact-swatch {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.pg-field .impact-swatch span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #80808033;
+}
