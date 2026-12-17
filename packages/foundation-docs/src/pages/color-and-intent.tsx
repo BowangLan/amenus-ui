@@ -140,7 +140,7 @@ const intentRampFields = [
     field: "border",
     cssVar: "--intent-border",
     formula: '{ alpha: ["{intent.<name>.ink}", 0.38] }',
-    usage: "Resting border or inset stroke for .ui-outline controls and Alert frames.",
+    usage: "Border for outlines, Alert frames, and soft success, warning, and danger surfaces.",
   },
 ] as const
 
@@ -185,7 +185,7 @@ const chromeTokens = [
     jsonPath: "color.controlBorder",
     cssVar: "--ui-control-border",
     tailwind: "border-(--ui-control-border)",
-    role: "Resting border color for .ui-button.ui-soft (links to {color.input} by default).",
+    role: "Border for soft buttons and badges with automatic, neutral, or accent intent.",
   },
   {
     jsonPath: "color.field",
@@ -589,7 +589,7 @@ export function ColorAndIntentPage() {
           />
         </Subsection>
 
-        <Callout title="Omitted intent, legacy aliases & components.button.softDanger*">
+        <Callout title="Omitted intent and legacy aliases">
           <p>
             Omitting <InlineCode>intent</InlineCode> delegates to{" "}
             <InlineCode>color.action</InlineCode>, <InlineCode>color.actionForeground</InlineCode>,{" "}
@@ -608,14 +608,9 @@ export function ColorAndIntentPage() {
             <InlineCode>variant=&quot;soft&quot; intent=&quot;danger&quot;</InlineCode>.
           </p>
           <p>
-            Soft danger buttons are governed explicitly in Profile JSON by{" "}
-            <InlineCode>components.button.softDanger.borderColor</InlineCode>,{" "}
-            <InlineCode>components.button.softDanger.shadow</InlineCode>, and{" "}
-            <InlineCode>components.button.softDanger.backgroundClip</InlineCode> — with zero hidden
-            CSS overrides — so every profile declares whether soft danger controls drop their border
-            and shadow (<InlineCode>&quot;transparent&quot;</InlineCode> /{" "}
-            <InlineCode>&quot;none&quot;</InlineCode> /{" "}
-            <InlineCode>&quot;border-box&quot;</InlineCode>) or keep chrome.
+            Soft success, warning, and danger buttons and badges use{" "}
+            <InlineCode>--intent-border</InlineCode>. Other soft surfaces use{" "}
+            <InlineCode>--ui-control-border</InlineCode>.
           </p>
         </Callout>
       </Section>

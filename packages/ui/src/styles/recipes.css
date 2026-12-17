@@ -388,13 +388,14 @@
     border-color: var(--ui-control-border);
     background-color: var(--intent-tint, var(--secondary));
     color: var(--intent-ink, var(--secondary-foreground));
+    &:is(.ui-success, .ui-warning, .ui-danger) {
+      border-color: var(--intent-border);
+    }
     &:is(.ui-button, a):is(:hover, [aria-expanded="true"]) {
       background-color: var(--intent-highlight, var(--control-hover));
     }
   }
   .ui-button.ui-soft.ui-danger {
-    border-color: transparent;
-    background-clip: border-box;
     box-shadow: none;
   }
   .ui-ghost {

@@ -269,6 +269,17 @@ async function checkRoutes(page, origin, profiles, routes) {
             borderRadius: "--ui-picker-radius",
           })
           assert.equal(await stage.locator("table").count(), 8)
+          const intents = stage.getByRole("radiogroup", { name: "Intent" })
+          for (const intent of ["neutral", "accent", "success", "warning", "danger", "Automatic"]) {
+            await intents.getByText(intent, { exact: true }).click()
+            const semantic = ["success", "warning", "danger"].includes(intent)
+            await check('[aria-label="Add (soft, default)"]', {
+              borderTopColor: semantic ? "--intent-border" : "--ui-control-border",
+            })
+            await check('[aria-label="Add (destructive, default)"]', {
+              borderTopColor: "--intent-border",
+            })
+          }
           for (const size of Object.keys(heights)) {
             const buttons = stage.locator(`table .ui-button.ui-control-${size}`)
             assert.equal(await buttons.count(), 24)

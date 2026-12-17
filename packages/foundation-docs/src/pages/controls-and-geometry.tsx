@@ -566,8 +566,7 @@ function ComponentModesPlayground() {
 
         <div className="grid gap-(--ui-space-inline) border-t pt-(--ui-space-group)">
           <span className="text-xs font-medium text-muted-foreground">
-            Button modes (outlineFrame: {outlineFrameMode} · iconInset: {iconInsetMode} ·
-            softDanger)
+            Button modes (outlineFrame: {outlineFrameMode} · iconInset: {iconInsetMode})
           </span>
           <div className="flex flex-wrap items-center gap-(--ui-space-inline)">
             <Button variant="outline" size="sm">
@@ -851,13 +850,6 @@ export function ControlsAndGeometryPage() {
                 </InlineCode>,
                 <InlineCode key="sz-m">gutter, gap, fontSize, radius, labeledIconSize</InlineCode>,
                 "Per-size button metrics. Labeled gap, fontSize, labeledIconSize, and asymmetric iconInset stay scoped to .ui-button.ui-control-<size>:not(.ui-control-icon) so icon-only square buttons keep their base centered geometry.",
-              ],
-              [
-                <InlineCode key="sd">components.button.softDanger*</InlineCode>,
-                <InlineCode key="sd-m">
-                  softDanger.borderColor, softDanger.shadow, softDanger.backgroundClip
-                </InlineCode>,
-                "Dedicated .ui-button.ui-soft.ui-danger contract (transparent border, no shadow, border-box clip in Neutral & Linear) so tinted destructive pills stay crisp on light and dark surfaces.",
               ],
             ]}
           />
