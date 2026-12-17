@@ -104,39 +104,49 @@ function extractCvaVariants(sf: ts.SourceFile): Map<string, VariantMap> {
         for (const prop of configArg.properties) {
           if (!ts.isPropertyAssignment(prop)) continue
           const key = propKeyName(prop.name, sf)
-          if (key === "variants" && ts.isObjectLiteralExpression(prop.initializer)) {
-            for (const vProp of prop.initializer.properties) {
-              if (ts.isSpreadAssignment(vProp)) {
-                const spreadName = vProp.expression.getText(sf)
-                const known = KNOWN_FOUNDATION_VARIANTS[spreadName]
-                if (known) {
-                  for (const [k, vals] of Object.entries(known)) {
-                    variants[k] = { values: [...vals] }
-                  }
-                }
-              } else if (ts.isPropertyAssignment(vProp)) {
-                const vName = propKeyName(vProp.name, sf)
-                if (ts.isObjectLiteralExpression(vProp.initializer)) {
-                  const vals: string[] = []
-                  for (const opt of vProp.initializer.properties) {
-                    if (ts.isSpreadAssignment(opt)) {
-                      const spreadText = opt.expression.getText(sf)
-                      const knownVals = KNOWN_FOUNDATION_VALUE_MAPS[spreadText]
-                      if (knownVals) vals.push(...knownVals)
-                    } else if (
-                      ts.isPropertyAssignment(opt) ||
-                      ts.isShorthandPropertyAssignment(opt)
-                    ) {
-                      vals.push(propKeyName(opt.name, sf))
+          if (key === "variants") {
+            if (ts.isObjectLiteralExpression(prop.initializer)) {
+              for (const vProp of prop.initializer.properties) {
+                if (ts.isSpreadAssignment(vProp)) {
+                  const spreadName = vProp.expression.getText(sf)
+                  const known = KNOWN_FOUNDATION_VARIANTS[spreadName]
+                  if (known) {
+                    for (const [k, vals] of Object.entries(known)) {
+                      variants[k] = { values: [...vals] }
                     }
                   }
-                  variants[vName] = { values: [...new Set(vals)] }
-                } else {
-                  const refText = vProp.initializer.getText(sf)
-                  const knownVals = KNOWN_FOUNDATION_VALUE_MAPS[refText]
-                  if (knownVals) {
-                    variants[vName] = { values: [...knownVals] }
+                } else if (ts.isPropertyAssignment(vProp)) {
+                  const vName = propKeyName(vProp.name, sf)
+                  if (ts.isObjectLiteralExpression(vProp.initializer)) {
+                    const vals: string[] = []
+                    for (const opt of vProp.initializer.properties) {
+                      if (ts.isSpreadAssignment(opt)) {
+                        const spreadText = opt.expression.getText(sf)
+                        const knownVals = KNOWN_FOUNDATION_VALUE_MAPS[spreadText]
+                        if (knownVals) vals.push(...knownVals)
+                      } else if (
+                        ts.isPropertyAssignment(opt) ||
+                        ts.isShorthandPropertyAssignment(opt)
+                      ) {
+                        vals.push(propKeyName(opt.name, sf))
+                      }
+                    }
+                    variants[vName] = { values: [...new Set(vals)] }
+                  } else {
+                    const refText = vProp.initializer.getText(sf)
+                    const knownVals = KNOWN_FOUNDATION_VALUE_MAPS[refText]
+                    if (knownVals) {
+                      variants[vName] = { values: [...knownVals] }
+                    }
                   }
+                }
+              }
+            } else {
+              const refName = prop.initializer.getText(sf)
+              const known = KNOWN_FOUNDATION_VARIANTS[refName]
+              if (known) {
+                for (const [k, vals] of Object.entries(known)) {
+                  variants[k] = { values: [...vals] }
                 }
               }
             }
