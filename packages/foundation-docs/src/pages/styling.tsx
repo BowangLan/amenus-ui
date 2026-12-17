@@ -75,7 +75,7 @@ const brandPresets = {
         selected: { alpha: ["{color.primary}", 0.12] },
       },
       radius: {
-        base: "8px",
+        control: "8px",
         action: "9999px",
       },
       control: {
@@ -91,7 +91,7 @@ const brandPresets = {
     ring: "{color.primary}",
     selected: { alpha: ["{color.primary}", 0.12] },
   },
-  radius: { base: "8px", action: "9999px" },
+  radius: { control: "8px", action: "9999px" },
   control: { heights: { default: "30px" } },
 }`,
   },
@@ -107,7 +107,7 @@ const brandPresets = {
         selected: { alpha: ["{color.primary}", 0.12] },
       },
       radius: {
-        base: "4px",
+        control: "4px",
         action: "4px",
       },
       control: {
@@ -123,7 +123,7 @@ const brandPresets = {
     ring: "{color.primary}",
     selected: { alpha: ["{color.primary}", 0.12] },
   },
-  radius: { base: "4px", action: "4px" },
+  radius: { control: "4px", action: "4px" },
   control: { heights: { default: "26px" } },
 }`,
   },

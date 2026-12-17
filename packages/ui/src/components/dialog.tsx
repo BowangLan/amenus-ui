@@ -61,7 +61,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           overlayVariants({ surface: "dialog" }),
-          "fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) has-[>[data-slot=dialog-close]]:[&>[data-slot=dialog-header]]:pe-(--ui-control) text-sm outline-none sm:max-w-(--ui-dialog-width)",
+          "fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-space-section) has-[>[data-slot=dialog-close]]:[&>[data-slot=dialog-header]]:pe-(--ui-control) text-sm outline-none sm:max-w-(--ui-dialog-width)",
           className,
         )}
         {...props}
@@ -73,7 +73,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-[calc(var(--ui-dialog-gutter)-4px)] end-[calc(var(--ui-dialog-gutter)-4px)]"
+                className="absolute top-[calc(var(--ui-space-section)-4px)] end-[calc(var(--ui-space-section)-4px)]"
                 size="icon-sm"
               />
             }
@@ -109,7 +109,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) sm:flex-row sm:justify-end",
+        "-mx-(--ui-space-section) -mb-(--ui-space-section) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-space-section) py-(--ui-space-group) sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

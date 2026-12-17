@@ -54,7 +54,7 @@ function AlertDialogContent({
         data-size={size}
         className={cn(
           overlayVariants({ surface: "dialog" }),
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] -translate-x-1/2 -translate-y-1/2 gap-(--ui-dialog-gutter) outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-(--ui-dialog-width)",
+          "group/alert-dialog-content fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] -translate-x-1/2 -translate-y-1/2 gap-(--ui-space-section) outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-(--ui-dialog-width)",
           className,
         )}
         {...props}
@@ -81,7 +81,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "-mx-(--ui-dialog-gutter) -mb-(--ui-dialog-gutter) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-dialog-gutter) py-(--ui-space-group) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
+        "-mx-(--ui-space-section) -mb-(--ui-space-section) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-space-section) py-(--ui-space-group) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

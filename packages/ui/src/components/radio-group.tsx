@@ -6,7 +6,7 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
     <RadioGroupPrimitive
       data-slot="radio-group"
-      className={cn("grid w-full gap-(--ui-radio-gap)", className)}
+      className={cn("grid w-full gap-(--ui-space-inline)", className)}
       {...props}
     />
   )

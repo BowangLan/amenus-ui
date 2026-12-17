@@ -29,7 +29,7 @@ export function withTokens(profile: Profile, overrides: DeepPartial<Profile>): P
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (ch) => "-" + ch.toLowerCase())
 const palette = new Set(
-  "background foreground card cardForeground popover popoverForeground primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover selected icon".split(
+  "background foreground card popover primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover selected icon".split(
     " ",
   ),
 )
@@ -46,22 +46,145 @@ const intentNames = {
 } as const
 const stackShadow = (value: string) => (value === "none" ? "0 0 transparent" : value)
 const shadowList = (value: string) => (value === "none" ? "" : ", " + value)
+const mixColor = (a: string, b: string, pct: number) => `color-mix(in oklab, ${a} ${pct}%, ${b})`
+const alphaColor = (a: string, pct: number) => `color-mix(in oklab, ${a} ${pct}%, transparent)`
+
+// Light onSolid text requires darkening solid fills on hover/press; dark text requires lightening.
+function solidHoverTarget(onSolid: string): "#000" | "#fff" {
+  const s = onSolid.trim().toLowerCase()
+  if (s === "white") return "#000"
+  if (s === "black") return "#fff"
+  const hex = s.match(/^#([\da-f]{3}|[\da-f]{6})$/)?.[1]
+  if (hex) {
+    const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex
+    const r = parseInt(full.slice(0, 2), 16)
+    const g = parseInt(full.slice(2, 4), 16)
+    const b = parseInt(full.slice(4, 6), 16)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 128 ? "#000" : "#fff"
+  }
+  return "#000"
+}
+
+interface DerivedIntent {
+  readonly solid: string
+  readonly ink: string
+  readonly onSolid: string
+  readonly hover: string
+  readonly pressed: string
+  readonly tint: string
+  readonly highlight: string
+  readonly border: string
+}
+
+function deriveIntents(t: ResolvedTokens, scheme: "light" | "dark") {
+  const tintPct = scheme === "dark" ? 15 : 10
+  const highlightPct = scheme === "dark" ? 22 : 16
+  const borderPct = scheme === "dark" ? 40 : 35
+  const status = (name: "success" | "warning" | "danger"): DerivedIntent => {
+    const { solid, ink, onSolid } = t.intent[name]
+    const target = solidHoverTarget(onSolid)
+    return {
+      solid,
+      ink,
+      onSolid,
+      hover: mixColor(solid, target, 92),
+      pressed: mixColor(solid, target, 84),
+      tint: alphaColor(ink, tintPct),
+      highlight: alphaColor(ink, highlightPct),
+      border: alphaColor(ink, borderPct),
+    }
+  }
+  return {
+    neutral: {
+      solid: t.color.foreground,
+      ink: t.color.foreground,
+      onSolid: t.color.background,
+      hover: mixColor(t.color.foreground, t.color.background, 85),
+      pressed: mixColor(t.color.foreground, t.color.background, 72),
+      tint: alphaColor(t.color.foreground, 12),
+      highlight: alphaColor(t.color.foreground, 20),
+      border: alphaColor(t.color.foreground, 38),
+    },
+    accent: {
+      solid: t.color.primary,
+      ink: t.color.link,
+      onSolid: t.color.primaryForeground,
+      hover: t.color.primaryHover,
+      pressed: t.color.primaryActive,
+      tint: alphaColor(t.color.link, 12),
+      highlight: alphaColor(t.color.link, 20),
+      border: alphaColor(t.color.link, 38),
+    },
+    success: status("success"),
+    warning: status("warning"),
+    danger: status("danger"),
+  }
+}
 
 // Keep public layout aliases separate from private component values. A single
 // set of selectors consumes these variables in all four quadrants.
-function tokens(t: ResolvedTokens) {
+function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
   const {
     typography: font,
     control,
     radius,
     shadow,
+    motion,
+    interaction,
     components: { field, picker, actionMenu: menu, card, overlay, choice, table },
   } = t
+  const intents = deriveIntents(t, scheme)
+  const secondaryRadius = radius.secondaryControls === "action" ? radius.action : radius.control
+  const menuRadius = menu.surface.mode === "custom" ? menu.surface.radius : radius.popup
+  const menuShadow = menu.surface.mode === "custom" ? menu.surface.shadow : shadow.popup
+  const fieldHover =
+    field.frame.mode === "border" ? field.frame.hoverBorderColor : field.frame.hoverColor
+  const fieldFocus =
+    field.frame.mode === "border" ? field.frame.focusBorderColor : field.frame.focusColor
+
   const values: Record<string, string> = {
-    "_picker-radius": radius.picker,
-    radius: radius.base,
+    // Derived surface foregrounds & action/placeholder aliases
+    "card-foreground": t.color.foreground,
+    "popover-foreground": t.color.foreground,
+    destructive: intents.danger.ink,
+    "danger-solid": intents.danger.solid,
+    success: intents.success.ink,
+    "success-solid": intents.success.solid,
+    warning: intents.warning.ink,
+    "warning-solid": intents.warning.solid,
+    "ui-action": t.color.primary,
+    "ui-action-hover": t.color.primaryHover,
+    "ui-action-active": t.color.primaryActive,
+    "ui-action-fg": t.color.primaryForeground,
+    "ui-field-hover": fieldHover,
+    "ui-field-focus": fieldFocus,
+    "ui-placeholder": t.color.mutedForeground,
+    "ui-menu-surface": t.color.popover,
+    "ui-selection-bg": alphaColor(t.color.primary, 20),
+    "ui-disabled-bg": alphaColor(t.color.muted, 65),
+    "ui-disabled-fg": alphaColor(t.color.foreground, 45),
+    "ui-disabled-border": alphaColor(t.color.input, 70),
+    "ui-invalid-ring": alphaColor(intents.danger.ink, scheme === "dark" ? 40 : 20),
+
+    // Enforced radius hierarchy
+    radius: radius.control,
     "ui-radius-sm": radius.sm,
-    "ui-radius-md": radius.md,
+    "ui-radius-md": `max(0px, calc(${radius.control} - 2px))`,
+    "ui-panel-radius": radius.panel,
+    "ui-dialog-radius": radius.panel,
+    "ui-control-radius": radius.control,
+    "ui-action-radius": radius.action,
+    "ui-picker-radius": radius.control,
+    "ui-field-radius": radius.control,
+    "ui-popup-trigger-radius": secondaryRadius,
+    "ui-toggle-radius": secondaryRadius,
+    "ui-tab-radius": secondaryRadius,
+    "ui-navigation-radius": secondaryRadius,
+    "ui-button-group-radius": secondaryRadius,
+    "ui-popup-radius": radius.popup,
+    "ui-menu-radius": `max(2px, calc(${radius.popup} - ${t.spacing.detail}))`,
+
+    // Typography
     "ui-sans": font.sans,
     "ui-mono": font.mono,
     "ui-text-xs": font.textXs.size,
@@ -73,76 +196,92 @@ function tokens(t: ResolvedTokens) {
     "ui-weight": font.weights.normal,
     "ui-medium": font.weights.medium,
     "ui-semibold": font.weights.semibold,
-    "ui-reading-width": font.readingWidth,
+    "ui-reading-width": "68ch",
     "ui-control-text": font.controlText,
+    "_control-text": font.controlText,
+
+    // Controls, fields & pickers
     "ui-control-gutter": control.gutter,
     "ui-control-gap": control.gap,
+    "_control-gutter": control.gutter,
+    "_control-gap": control.gap,
     "ui-icon": control.icons.default,
-    "ui-icon-stroke": control.iconStroke,
+    "ui-icon-stroke": "1.5",
     "ui-icon-sm": control.icons.sm,
     "ui-icon-lg": control.icons.lg,
     "ui-field-gutter": field.gutter,
-    "ui-field-gap": field.gap,
-    "ui-field-text": field.textSize,
-    "ui-field-icon": field.iconSize,
+    "_field-gutter": field.gutter,
+    "ui-field-gap": control.gap,
+    "ui-field-text": font.textSm.size,
+    "ui-field-icon": control.icons.default,
     "ui-field-ring": field.focusRingWidth,
-    "ui-picker-gutter": picker.gutter,
+    "ui-picker-gutter": control.gutter,
     "ui-picker-gap": picker.gap,
-    "ui-picker-text": picker.textSize,
-    "ui-picker-caret-width": picker.caretWidth,
+    "_picker-gap": picker.gap,
+    "ui-picker-text": font.textSm.size,
+    "ui-picker-caret-width": picker.caret.layout === "reserved" ? picker.caret.width : "10px",
+
+    // Elevation & motion
     "control-shadow": shadow.control,
     "popup-shadow": shadow.popup,
-    "ui-menu-shadow": shadow.menu,
-    "ui-dialog-shadow": shadow.dialog,
-    "ui-tooltip-shadow": shadow.tooltip,
+    "ui-menu-shadow": shadow.popup,
+    "ui-dialog-shadow": shadow.popup,
+    "ui-tooltip-shadow": shadow.popup,
+    "ui-overlay-duration": "100ms",
+    "ui-ease-overlay": "cubic-bezier(0.22, 1, 0.36, 1)",
+
+    // Menus, overlays, choices & tables
     "ui-menu-filter": menu.filter,
-    "ui-menu-width": menu.minWidth,
+    "ui-menu-width": "175px",
     "ui-menu-row": control.heights.default,
     "ui-menu-icon": control.icons.default,
     "ui-menu-indicator": control.icons.default,
     "ui-menu-item-gutter": t.spacing.inline,
     "ui-menu-item-gap": t.spacing.inline,
     "ui-menu-padding": t.spacing.detail,
-    "ui-menu-divider-margin": menu.divider.margin,
+    "ui-menu-divider-margin": menu.divider.layout === "line" ? menu.divider.margin : "0px",
     "ui-popup-ring": overlay.popupRing,
-    "ui-overlay-border": overlay.border,
+    "ui-overlay-border": t.color.input,
     "ui-dialog-width": overlay.dialogWidth,
-    "ui-dialog-gutter": overlay.dialogGutter,
     "ui-choice-border": choice.border,
     "ui-choice-hover": choice.hover,
-    "ui-radio-selected": choice.radioSelected,
-    "ui-radio-mark": choice.radioMark,
-    "ui-radio": choice.radio,
+    "ui-radio-selected": t.color.primary,
+    "ui-radio-mark": t.color.primaryForeground,
+    "ui-radio": choice.size,
     "ui-radio-indicator": choice.radioIndicator,
-    "ui-radio-gap": choice.radioGap,
-    "ui-check": choice.check,
+    "ui-check": choice.size,
     "ui-check-radius": choice.checkRadius,
     "ui-row-height": table.rowHeight,
     "ui-section-height": table.sectionHeight,
+
+    // Private composed rules
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,
-    "_list-shadow": stackShadow(shadow.menu),
-    "_menu-shadow": stackShadow(menu.shadow),
+    "_menu-padding": menu.highlightInset === "0px" ? menu.gutter : `${menu.gutter} 0`,
+    "_menu-item-radius": `max(2px, calc(${menuRadius} - ${menu.gutter}))`,
+    "_list-shadow": stackShadow(shadow.popup),
+    "_menu-shadow": stackShadow(menuShadow),
     "_submenu-shadow": stackShadow(menu.submenu.shadow),
+    "_menu-label-font": `${font.weights.medium} ${font.textXs.size}/1.5 ${font.sans}`,
+    "_menu-item-font": `${font.weights.normal} ${font.textSm.size}/1.5 ${font.sans}`,
   }
+
   for (const [key, value] of Object.entries(t.color))
     values[palette.has(key) ? kebab(key) : "ui-" + kebab(key).replace(/-foreground$/, "-fg")] =
       value
   for (const name of ["success", "warning", "danger"] as const) {
-    const ramp = t.intent[name]
+    const ramp = intents[name]
     values[name + "-foreground"] = ramp.onSolid
     for (const key of ["hover", "pressed", "tint", "highlight", "border"] as const)
       values[name + "-" + key] = ramp[key]
   }
-  for (const [key, value] of Object.entries(radius))
-    if (!["sm", "md", "base"].includes(key)) values["ui-" + kebab(key) + "-radius"] = value
   for (const [key, value] of Object.entries(t.spacing)) values["ui-space-" + key] = value
-  for (const [key, value] of Object.entries({ ...t.motion, ...t.interaction }))
+  for (const [key, value] of Object.entries({ ...motion, ...interaction }))
     values["ui-" + kebab(key)] = value
   for (const size of sizes)
     values["ui-control" + (size === "default" ? "" : "-" + size)] = control.heights[size]
   if (card.frame.mode === "ring")
     values["_card-ring"] =
-      `0 0 0 ${card.frame.ringWidth} ${card.frame.ringColor}${shadowList(card.frame.shadow)}`
+      `0 0 0 ${card.frame.ringWidth} ${t.color.border}${shadowList(card.frame.shadow)}`
   if (picker.frame.mode === "painted") values["_picker-shadow"] = stackShadow(picker.frame.shadow)
 
   function bind<T>(node: T, path: string): T {
@@ -153,7 +292,7 @@ function tokens(t: ResolvedTokens) {
     return Object.fromEntries(
       Object.entries(node as object).map(([key, value]) => [
         key,
-        ["mode", "layout", "alignment"].includes(key)
+        ["mode", "layout", "alignment", "secondaryControls"].includes(key)
           ? value
           : bind(value, path + "-" + kebab(key)),
       ]),
@@ -163,7 +302,7 @@ function tokens(t: ResolvedTokens) {
   return {
     values,
     components: bind({ button, field, picker, card, actionMenu }, "_ui"),
-    intent: bind(t.intent, "_intent"),
+    intent: bind(intents, "_intent"),
   }
 }
 
@@ -250,7 +389,7 @@ function baseRules(
   )
 }
 
-function controls({ components: { button, field, picker }, intent }: Tokens) {
+function controls({ components: { button }, intent }: Tokens) {
   const ramps = Object.entries(intent)
     .map(
       ([name, ramp]) => `.ui-${name} {
@@ -260,41 +399,85 @@ function controls({ components: { button, field, picker }, intent }: Tokens) {
   }`,
     )
     .join("\n")
+
+  const sizeMetrics = {
+    xs: {
+      gutter: "max(4px, calc(var(--_control-gutter) - 4px))",
+      gap: "max(4px, calc(var(--_control-gap) - 2px))",
+      fontSize: "var(--ui-text-xs)",
+      labeledIcon: "var(--ui-icon-sm)",
+      fieldGutter: "var(--_field-gutter)",
+      fieldText: "var(--ui-text-xs)",
+      pickerGutter: "var(--_control-gutter)",
+      pickerGap: "var(--_picker-gap)",
+      pickerText: "var(--ui-text-xs)",
+    },
+    sm: {
+      gutter: "max(6px, calc(var(--_control-gutter) - 2px))",
+      gap: "max(4px, calc(var(--_control-gap) - 1px))",
+      fontSize: "min(var(--_control-text), 13px)",
+      labeledIcon: "var(--ui-icon)",
+      fieldGutter: "var(--_field-gutter)",
+      fieldText: "var(--ui-text)",
+      pickerGutter: "var(--_control-gutter)",
+      pickerGap: "var(--_picker-gap)",
+      pickerText: "var(--ui-text)",
+    },
+    default: {
+      gutter: "var(--_control-gutter)",
+      gap: "var(--_control-gap)",
+      fontSize: "var(--_control-text)",
+      labeledIcon: "var(--ui-icon)",
+      fieldGutter: "var(--_control-gutter)",
+      fieldText: "var(--ui-text)",
+      pickerGutter: "var(--_control-gutter)",
+      pickerGap: "var(--_control-gap)",
+      pickerText: "var(--_control-text)",
+    },
+    lg: {
+      gutter: "calc(var(--_control-gutter) + 2px)",
+      gap: "var(--_control-gap)",
+      fontSize: "var(--ui-text)",
+      labeledIcon: "var(--ui-icon-lg)",
+      fieldGutter: "var(--_field-gutter)",
+      fieldText: "var(--ui-text)",
+      pickerGutter: "var(--_control-gutter)",
+      pickerGap: "var(--_picker-gap)",
+      pickerText: "var(--ui-text)",
+    },
+  } as const
+
   const metrics = sizes
     .map((size) => {
-      const b = button.sizes[size],
-        f = field.sizes[size]
+      const m = sizeMetrics[size]
       const inset =
-        button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? b.gutter) : b.gutter
+        button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? m.gutter) : m.gutter
       return `
   .ui-control-${size} {
     --control-size: var(--ui-control${size === "default" ? "" : "-" + size});
     --control-icon: var(--ui-icon${size === "xs" ? "-sm" : size === "lg" ? "-lg" : ""});
   }
   .ui-button.ui-control-${size} {
-    --ui-control-gutter: ${b.gutter};
-    --ui-action-radius: ${b.radius};
+    --ui-control-gutter: ${m.gutter};
     &:not(.ui-control-icon) {
-      --ui-control-gap: ${b.gap};
-      --ui-control-text: ${b.fontSize};
-      --control-icon: ${b.labeledIconSize};
+      --ui-control-gap: ${m.gap};
+      --ui-control-text: ${m.fontSize};
+      --control-icon: ${m.labeledIcon};
       &:has(> [data-icon="inline-start"]) { padding-inline-start: ${inset}; }
       &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
     }
   }
   :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size} {
-    --ui-field-radius: ${size === "sm" ? picker.compactFieldRadius : f.radius};
-    --ui-field-gutter: ${f.gutter};
-    --ui-field-gap: ${f.gap};
-    --ui-field-text: ${f.textSize};
-    --ui-field-icon: ${f.iconSize};
-    --ui-picker-radius: ${size === "sm" ? picker.compactRadius : "var(--_picker-radius)"};
-    --ui-picker-gutter: ${size === "default" ? "var(--ui-control-gutter)" : picker.gutter};
-    --ui-picker-gap: ${size === "default" ? "var(--ui-control-gap)" : picker.gap};
-    --ui-picker-text: ${size === "default" ? "var(--ui-control-text)" : size === "xs" ? f.textSize : picker.textSize};
+    --ui-field-gutter: ${m.fieldGutter};
+    --ui-field-gap: var(--_control-gap);
+    --ui-field-text: ${m.fieldText};
+    --ui-picker-gutter: ${m.pickerGutter};
+    --ui-picker-gap: ${m.pickerGap};
+    --ui-picker-text: ${m.pickerText};
   }`
     })
     .join("\n")
+
   return `
   :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
     ${Object.values(intentNames)
@@ -343,14 +526,11 @@ function buttonRules(b: Tokens["components"]["button"]) {
     &:not(.ui-control-icon) { padding-inline: var(--ui-control-gutter); }
     &:focus-visible { outline: var(--ui-focus-width) solid var(--ring); outline-offset: var(--ui-focus-offset); }
     & svg:where(:not([class*="size-"])) { width: var(--control-icon); height: var(--control-icon); }
-    &:not(.ui-outline) { border-width: ${b.nonOutlineBorderWidth}; }
-    &.ui-control-default { border-width: ${b.defaultBorderWidth}; }
-    &:is(.ui-solid, .ui-soft) { background-clip: ${b.filledBackgroundClip}; }
+    &:is(.ui-solid, .ui-soft) { background-clip: padding-box; }
     &.ui-solid {
       color: var(--on-intent, var(--ui-action-fg));
       background-color: var(--intent, var(--ui-action));
-      box-shadow: ${b.solidShadow};
-      &:not(.ui-neutral, .ui-danger, .ui-success, .ui-warning) { box-shadow: ${b.solidAccentShadow}; }
+      box-shadow: var(--control-shadow);
       &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-hover, var(--ui-action-hover)); }
       &:active { background-color: var(--intent-pressed, var(--ui-action-active)); }
     }
@@ -358,12 +538,12 @@ function buttonRules(b: Tokens["components"]["button"]) {
       border-color: var(--ui-control-border);
       background-color: var(--intent-tint, var(--secondary));
       color: var(--intent-ink, var(--secondary-foreground));
-      box-shadow: ${b.softShadow};
+      box-shadow: var(--control-shadow);
       &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-highlight, var(--control-hover)); }
       &.ui-danger {
-        border-color: ${b.softDanger.borderColor};
-        background-clip: ${b.softDanger.backgroundClip};
-        box-shadow: ${b.softDanger.shadow};
+        border-color: transparent;
+        background-clip: border-box;
+        box-shadow: none;
       }
     }
     &.ui-outline {
@@ -379,7 +559,7 @@ function buttonRules(b: Tokens["components"]["button"]) {
     }
     &.ui-ghost {
       color: var(--intent-ink, var(--ui-ghost-fg));
-      &:is(:hover, [aria-expanded="true"]) { color: var(--intent-ink, ${b.ghostHoverInkFallback}); }
+      &:is(:hover, [aria-expanded="true"]) { color: var(--intent-ink, var(--accent-foreground)); }
     }
     &:is(.ui-ghost, .ui-outline):is(:hover, [aria-expanded="true"]) { background-color: var(--intent-tint, var(--accent)); }
     &.ui-link {
@@ -392,22 +572,22 @@ function buttonRules(b: Tokens["components"]["button"]) {
   `
 }
 
-function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["components"]) {
+function fieldRules({ field: { frame: f }, picker }: Tokens["components"]) {
   const focus =
     f.mode === "border"
-      ? `border-color: ${f.focusBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusRingColor};`
+      ? `border-color: ${f.focusBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};`
       : `box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.focusColor};`
   const invalid =
     f.mode === "border"
-      ? `border-color: ${f.invalidBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.invalidRingColor};`
-      : `box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.invalidColor};`
+      ? `border-color: var(--destructive); box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);`
+      : `box-shadow: inset 0 0 0 ${f.strokeWidth} var(--destructive);`
   const pickerFocus =
     picker.frame.mode === "painted" && f.mode === "border"
-      ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusRingColor};`
+      ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};`
       : focus
   const pickerInvalid =
     picker.frame.mode === "painted" && f.mode === "border"
-      ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.invalidRingColor};`
+      ? `box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);`
       : invalid
   return `
   .ui-field-text { font-size: var(--ui-field-text, var(--ui-text)); }
@@ -433,14 +613,12 @@ function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["compone
     ${
       f.mode === "border"
         ? `
-    border: ${f.borderWidth} solid ${f.borderColor};
+    border: ${f.borderWidth} solid var(--input);
     box-shadow: none;
-    &.ui-control-default { border-width: ${f.defaultBorderWidth}; }
-    &:not(:hover, :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) { border-color: ${restBorder}; }
     &:hover:not(:disabled, :has(:disabled), :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) { border-color: ${f.hoverBorderColor}; }`
         : `
     border: 0 solid transparent;
-    box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.restColor};
+    box-shadow: inset 0 0 0 ${f.strokeWidth} var(--input);
     &:where(:hover:not(:disabled, :has(:disabled))) { box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.hoverColor}; }`
     }
   }
@@ -457,7 +635,7 @@ function fieldRules({ field: { frame: f, restBorder }, picker }: Tokens["compone
     outline-offset: var(--ui-focus-offset);
   }
   .ui-toolbar .ui-field:not([aria-invalid="true"], :has([aria-invalid="true"])):is(:focus-visible, :has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible))) {
-    ${f.mode === "border" ? `box-shadow: inset 0 0 0 var(--ui-field-ring) ${f.focusRingColor};` : focus}
+    ${f.mode === "border" ? `box-shadow: inset 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};` : focus}
   }
   `
 }
@@ -467,6 +645,7 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     layout = p.largeLayout,
     caret = p.caret
   const width = frame.mode === "painted" ? frame.strokeWidth : frame.borderWidth
+  const foreground = frame.mode === "painted" ? frame.foreground : "var(--foreground)"
   return `
   :is(.ui-picker, [data-slot="native-select-wrapper"]).ui-control-lg:not(.ui-toolbar *) {
     ${
@@ -487,11 +666,11 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     position: relative;
     --picker-fill: ${frame.background};
     --picker-edge: ${frame.strokeColor};
-    --picker-duration: ${frame.duration};
+    --picker-duration: var(--ui-feedback-duration);
     &:is(:hover, :active):not(:disabled, :has(> :disabled)) {
-      --picker-fill: ${frame.hover.background};
-      --picker-edge: ${frame.hover.strokeColor};
-      --picker-duration: ${frame.hover.duration};
+      --picker-fill: ${frame.hoverBackground};
+      --picker-edge: ${frame.hoverStrokeColor};
+      --picker-duration: ${frame.hoverDuration};
     }
     &::after {
       content: "";
@@ -512,12 +691,10 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     padding-inline: var(--ui-picker-gutter);
     gap: var(--ui-picker-gap);
     font-size: var(--ui-picker-text);
-    color: ${frame.foreground};
-    text-rendering: ${p.textRendering};
-    &.ui-control-default { font-weight: ${p.defaultFontWeight}; }
-    &:not(.ui-control-default) { font-weight: ${p.nonDefaultFontWeight}; }
-    &:is(.ui-control-sm, .ui-control-lg) { padding-block: ${p.alternatePaddingBlock}; }
-    &[data-placeholder] { --muted-foreground: ${p.placeholderColor}; color: ${p.placeholderColor}; }
+    color: ${foreground};
+    &.ui-control-default { font-weight: var(--ui-medium); }
+    &:not(.ui-control-default) { font-weight: var(--ui-weight); }
+    &[data-placeholder] { --muted-foreground: var(--ui-placeholder); color: var(--ui-placeholder); }
     ${
       frame.mode === "painted"
         ? `
@@ -529,12 +706,12 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     &:hover { background-color: var(--picker-fill); }
     &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: none; }`
         : `
-    border: ${width} solid ${frame.borderColor};
+    border: ${width} solid var(--input);
     background: ${frame.background};
     transition-property: border-color, background-color;
     transition-duration: var(--ui-feedback-duration);
     transition-timing-function: var(--ui-ease-feedback);
-    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: ${frame.shadow}; }
+    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: var(--control-shadow); }
     &:hover:not(:disabled) { background-color: ${frame.hoverBackground}; }`
     }
     ${
@@ -561,19 +738,22 @@ function pickerRules(p: Tokens["components"]["picker"]) {
   }
   `
 }
+
 function cardRules({ frame }: Tokens["components"]["card"]) {
   return `
   .ui-card {
-    background-color: ${frame.background};
-    color: ${frame.foreground};
-    border-radius: ${frame.radius};
+    border-radius: var(--ui-panel-radius);
     ${
       frame.mode === "ring"
         ? `
+    background-color: var(--card);
+    color: var(--card-foreground);
     outline: none;
     outline-offset: 0;
     box-shadow: var(--_card-ring);`
         : `
+    background-color: ${frame.background};
+    color: ${frame.foreground};
     outline: ${frame.strokeWidth} solid ${frame.strokeColor};
     outline-offset: calc(-1 * ${frame.strokeWidth});
     box-shadow: ${frame.shadow};`
@@ -582,7 +762,23 @@ function cardRules({ frame }: Tokens["components"]["card"]) {
 }
 
 function menuRules(m: Tokens["components"]["actionMenu"]) {
-  const { item, divider, label, motion, submenu } = m
+  const { surface, divider, label, motion, submenu } = m
+  const custom = surface.mode === "custom"
+  const bg = custom ? surface.background : "var(--popover)"
+  const fg = custom ? surface.foreground : "var(--popover-foreground)"
+  const focusFg = custom ? surface.focusForeground : "var(--accent-foreground)"
+  const mutedFg = custom ? surface.mutedForeground : "var(--muted-foreground)"
+  const highlight = custom ? surface.highlight : "var(--accent)"
+  const openParentHighlight = custom ? surface.openParentHighlight : highlight
+  const iconColor = custom ? surface.iconColor : "currentColor"
+  const focusIconColor = custom ? surface.focusIconColor : "currentColor"
+  const arrowColor = custom ? surface.arrowColor : "currentColor"
+  const strokeWidth = custom ? surface.strokeWidth : "0px"
+  const strokeColor = custom ? surface.strokeColor : "var(--input)"
+  const radius = custom ? surface.radius : "var(--ui-popup-radius)"
+  const shadow = custom ? surface.shadow : "var(--popup-shadow)"
+  const dividerStroke = custom ? surface.strokeWidth : "var(--ui-content-border-width)"
+
   return `
   .ui-menu {
     border-radius: var(--ui-popup-radius);
@@ -592,39 +788,41 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     box-shadow: var(--tw-ring-shadow, 0 0 transparent), var(--tw-shadow);
   }
   .ui-action-menu {
-    --ui-menu-surface: ${m.surface};
-    --ui-menu-shadow: ${m.shadow};
     --tw-shadow: var(--_menu-shadow);
-    --ui-menu-highlight: ${m.highlight};
+    --ui-menu-highlight: ${highlight};
     --ui-menu-highlight-inset: ${m.highlightInset};
     --ui-menu-gutter: ${m.gutter};
     --ui-menu-row: ${m.rowHeight};
     --ui-menu-icon: ${m.iconSize};
-    --ui-menu-indicator: ${m.indicatorSize};
+    --ui-menu-indicator: ${m.iconSize};
     --ui-menu-item-gutter: ${m.itemGutter};
-    --ui-menu-item-gap: ${m.itemGap};
-    --ui-menu-padding: ${m.padding};
-    --ui-menu-divider-margin: ${m.divider.margin};
-    --ui-popup-radius: ${m.radius};
-    --ui-popup-ring: ${m.ringWidth};
-    --ui-menu-radius: ${m.itemRadius};
-    --popover-foreground: ${m.foreground};
-    --accent-foreground: ${m.focusForeground};
-    --muted-foreground: ${m.mutedForeground};
-    border: ${m.strokeWidth} solid ${m.strokeColor};
+    --ui-menu-item-gap: var(--ui-space-inline);
+    --ui-menu-padding: var(--_menu-padding);
+    --ui-menu-divider-margin: ${divider.layout === "line" ? divider.margin : "0px"};
+    --ui-menu-radius: var(--_menu-item-radius);
+    ${
+      custom
+        ? `--ui-menu-surface: ${bg};
+    --ui-menu-shadow: ${shadow};
+    --ui-popup-radius: ${radius};
+    --ui-popup-ring: 0px;
+    --popover-foreground: ${fg};
+    --accent-foreground: ${focusFg};
+    --muted-foreground: ${mutedFg};`
+        : ""
+    }
+    border: ${strokeWidth} solid ${strokeColor};
     width: ${m.width};
-    min-width: min(${m.minWidth}, var(--available-width, 100vw));
+    min-width: min(var(--ui-menu-width), var(--available-width, 100vw));
     max-width: min(var(--_menu-max), var(--available-width, 100vw));
-    scroll-padding-block: ${m.scrollPaddingBlock};
-    scrollbar-width: ${m.scrollbarWidth};
-    padding: ${m.padding};
-    color: ${m.foreground};
+    padding: var(--_menu-padding);
+    color: ${fg};
     ${
       motion.mode === "animate"
         ? `
     @media (prefers-reduced-motion: no-preference) {
       &:not(.ui-submenu) {
-        transition: scale ${motion.duration} var(--ui-ease-overlay), opacity ${motion.duration} var(--ui-ease-overlay);
+        transition: scale var(--ui-overlay-duration) var(--ui-ease-overlay), opacity var(--ui-overlay-duration) var(--ui-ease-overlay);
         &:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .98; }
       }
     }`
@@ -641,7 +839,7 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
       --ui-menu-shadow: ${submenu.shadow};
       --tw-shadow: var(--_submenu-shadow);
       position: relative;
-      &.ui-align-submenu[data-align="start"] { top: ${submenu.alignment === "firstRow" ? `calc(-1 * (var(--ui-menu-gutter) + ${m.strokeWidth}))` : "auto"}; }
+      &.ui-align-submenu[data-align="start"] { top: ${submenu.alignment === "firstRow" ? `calc(-1 * (var(--ui-menu-gutter) + ${strokeWidth}))` : "auto"}; }
       &.ui-join-submenu[data-side="right"] { right: ${submenu.overlap}; }
       &.ui-join-submenu[data-side="left"] { left: ${submenu.overlap}; }
     }
@@ -649,19 +847,19 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     & .ui-menu-label {
       height: ${label.height};
       padding: ${label.paddingBlock} var(--ui-menu-item-gutter);
-      font: ${label.font};
+      font: var(--_menu-label-font);
       color: var(--muted-foreground);
     }
     & .ui-menu-divider {
-      height: ${divider.height};
-      margin: ${divider.margin};
+      height: ${divider.layout === "line" ? "1px" : divider.height};
+      margin: var(--ui-menu-divider-margin);
       ${
         divider.layout === "line"
           ? `padding-top: 0; background: ${divider.color};`
           : `
       padding-top: ${divider.inset};
       background: transparent;
-      &::after { content: ""; display: block; border-bottom: ${m.strokeWidth} solid ${divider.strokeColor}; }`
+      &::after { content: ""; display: block; border-bottom: ${dividerStroke} solid ${divider.strokeColor}; }`
       }
     }
     & .ui-menu-shortcut {
@@ -672,22 +870,17 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     }
     & .ui-menu-item {
       isolation: isolate;
-      font: ${item.font};
-      white-space: ${item.whiteSpace};
-      padding-block: ${item.paddingBlock};
-      &:not(.ui-menu-choice-end) { padding-inline-end: ${item.paddingEnd}; }
+      font: var(--_menu-item-font);
+      padding-block: ${m.itemPaddingBlock};
       &[data-variant="destructive"] {
-        color: ${item.destructiveColor};
-        --ui-menu-highlight: ${item.destructiveHighlight};
+        color: var(--destructive);
+        --ui-menu-highlight: var(--danger-tint);
       }
-      &[data-disabled] { color: ${item.disabledColor}; }
-      &:not([data-variant="destructive"]) svg { color: ${item.iconColor}; }
-      &:not([data-popup-open]) > .ui-menu-arrow { color: ${item.arrow.color}; }
-      &[data-popup-open] > .ui-menu-arrow { color: ${item.arrow.openColor}; }
-      & .ui-menu-check { --ui-icon-stroke: ${item.check.strokeWidth}; }
-      &.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${item.check.marginEnd}; }
-      &:is(:focus, [data-highlighted]):not([data-disabled], [data-variant="destructive"]) svg { color: ${item.focusIconColor}; }
-      &[data-popup-open]:not(:focus) { --ui-menu-highlight: ${item.openParentHighlight}; }
+      &:not([data-variant="destructive"]) svg { color: ${iconColor}; }
+      &:not([data-popup-open]) > .ui-menu-arrow { color: ${arrowColor}; }
+      &[data-popup-open] > .ui-menu-arrow { color: ${iconColor}; }
+      &:is(:focus, [data-highlighted]):not([data-disabled], [data-variant="destructive"]) svg { color: ${focusIconColor}; }
+      &[data-popup-open]:not(:focus) { --ui-menu-highlight: ${openParentHighlight}; }
       &:is(:focus, [data-highlighted], [data-popup-open], [data-open]):not([data-disabled]) {
         &:not([data-variant="destructive"]) { color: var(--accent-foreground); }
         &::before {
@@ -725,14 +918,14 @@ export function translateProfile(
   const escaped = scope.replace(/[^\w-]/gu, (ch) => "\\" + ch.codePointAt(0)!.toString(16) + " ")
   const selector = root ? ":root" : `[data-design-system="${escaped}"]`
   const { light, dark } = resolveProfile(profile, validate)
-  const one = tokens(light["1x"])
+  const one = tokens(light["1x"], "light")
   const base = baseRules(
     selector,
     root,
     one,
-    tokens(dark["1x"]),
-    tokens(light["2x"]),
-    tokens(dark["2x"]),
+    tokens(dark["1x"], "dark"),
+    tokens(light["2x"], "light"),
+    tokens(dark["2x"], "dark"),
   )
   const c = one.components
   const rules =

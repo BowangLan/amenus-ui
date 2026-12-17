@@ -1,18 +1,21 @@
 import { assertValidProfile } from "#system/schema"
-import type { Profile, FontSpec, ShadowLayer } from "./types.js"
+import type { Profile, ShadowLayer } from "./types.js"
 
 type Resolved<T> = T extends
   | string
   | number
   | readonly unknown[]
-  | FontSpec
   | { light: unknown }
   | { "1x": unknown }
   | { mix: unknown }
   | { alpha: unknown }
   | { calc: unknown }
   ? string
-  : { readonly [K in keyof T]: K extends "mode" | "layout" | "alignment" ? T[K] : Resolved<T[K]> }
+  : {
+      readonly [K in keyof T]: K extends "mode" | "layout" | "alignment" | "secondaryControls"
+        ? T[K]
+        : Resolved<T[K]>
+    }
 export type ResolvedTokens = Resolved<
   Omit<Profile, "$schema" | "version" | "name" | "fonts" | "id" | "defs">
 >
@@ -59,19 +62,16 @@ function quadrant(profile: Profile, scheme: "light" | "dark", dpi: "1x" | "2x"):
       const pct = Number((Number(args.at(-1)) * 100).toFixed(12))
       return `color-mix(in oklab, ${css(args[0])} ${pct}%, ${"mix" in node ? css(args[1]) : "transparent"})`
     }
-    if ("calc" in node) {
-      const expression = node.calc as Record<string, unknown>
-      const operand = (x: unknown) => css(x).replace(/^calc\(/, "(")
-      return `calc(${operand(expression.left)} ${expression.op} ${operand(expression.right)})`
-    }
-    return `${css(node.weight)} ${css(node.size)}/${css(node.lineHeight)} ${css(node.family)}`
+    const expression = node.calc as Record<string, unknown>
+    const operand = (x: unknown) => css(x).replace(/^calc\(/, "(")
+    return `calc(${operand(expression.left)} ${expression.op} ${operand(expression.right)})`
   }
   function walk(value: unknown): unknown {
     if (
       !value ||
       typeof value !== "object" ||
       Array.isArray(value) ||
-      ["light", "1x", "mix", "alpha", "calc", "family"].some((key) => Object.hasOwn(value, key))
+      ["light", "1x", "mix", "alpha", "calc"].some((key) => Object.hasOwn(value, key))
     )
       return css(value)
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]))

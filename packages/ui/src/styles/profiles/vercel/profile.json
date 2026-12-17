@@ -38,7 +38,9 @@
     }
   },
   "components": {
-    "button": { "nonOutlineBorderWidth": "0px" },
+    "button": {
+      "nonOutlineBorderWidth": "0px"
+    },
     "field": {
       "frame": "outer",
       "strokeWidth": "1px",
@@ -46,8 +48,14 @@
     },
     "control": {
       "sizes": {
-        "default": { "fieldPaddingInline": "12px" },
-        "sm": { "paddingInline": "12px", "fieldPaddingInline": "12px", "fontSize": "14px" },
+        "default": {
+          "fieldPaddingInline": "12px"
+        },
+        "sm": {
+          "paddingInline": "12px",
+          "fieldPaddingInline": "12px",
+          "fontSize": "14px"
+        },
         "lg": {
           "paddingInline": "20px",
           "fieldPaddingInline": "12px",
@@ -57,6 +65,12 @@
         }
       }
     },
-    "controlFrame": { "iconInset": { "sm": "6px", "default": "10px", "lg": "14px" } }
+    "controlFrame": {
+      "iconInset": {
+        "sm": "6px",
+        "default": "10px",
+        "lg": "14px"
+      }
+    }
   }
 }

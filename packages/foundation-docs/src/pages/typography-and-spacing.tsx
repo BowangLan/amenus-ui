@@ -275,7 +275,7 @@ export function TypographyAndSpacingPage() {
       <Section
         id="type-roles"
         title="Typography schema & roles"
-        description="Every Profile JSON declares structured FontStacks, semantic size/leading pairs, optical weights, and FontSpecs — translated to CSS custom properties that Tailwind consumes via @theme inline."
+        description="Every Profile JSON declares structured FontStacks, semantic size/leading pairs, and optical weights — translated to CSS custom properties that Tailwind consumes via @theme inline."
       >
         <p className="text-muted-foreground">
           In Part 1 (<InlineCode>Profile</InlineCode> JSON),{" "}
@@ -291,14 +291,11 @@ export function TypographyAndSpacingPage() {
         </p>
 
         <p className="text-muted-foreground">
-          Component-level typographic slots such as{" "}
-          <InlineCode>components.actionMenu.label.font</InlineCode> and{" "}
-          <InlineCode>components.actionMenu.item.font</InlineCode> use{" "}
-          <InlineCode>FontSpec</InlineCode> (
-          <InlineCode>{"{ weight, size, lineHeight, family }"}</InlineCode>), which resolves into a
-          CSS <InlineCode>font</InlineCode> shorthand while still allowing intra-profile links like{" "}
-          <InlineCode>&quot;&#123;typography.sans&#125;&quot;</InlineCode> and{" "}
-          <InlineCode>&quot;&#123;typography.weights.normal&#125;&quot;</InlineCode>.
+          Menu label and item typography derive automatically from{" "}
+          <InlineCode>typography.sans</InlineCode>, <InlineCode>typography.textXs</InlineCode>,{" "}
+          <InlineCode>typography.textSm</InlineCode>, and{" "}
+          <InlineCode>typography.weights</InlineCode> with unitless <InlineCode>1.5</InlineCode>{" "}
+          line height so menus always stay aligned with the profile&apos;s type scale.
         </p>
 
         <TypographyProfileComparison />
@@ -341,16 +338,14 @@ export function TypographyAndSpacingPage() {
               "Neutral: 14px. Linear: 12px. Paired with unitless leading-normal on buttons, toggles, and pickers.",
             ],
             [
-              <InlineCode key="read">typography.readingWidth</InlineCode>,
+              <InlineCode key="read">68ch (derived)</InlineCode>,
               <InlineCode key="read-u">max-w-(--ui-reading-width)</InlineCode>,
-              "Neutral & Linear: 68ch comfortable line measure for prose and documentation.",
+              "Fixed 68ch comfortable line measure emitted consistently across profiles.",
             ],
             [
-              <InlineCode key="spec">
-                components.actionMenu.&#123;label, item&#125;.font
-              </InlineCode>,
-              <InlineCode key="spec-u">FontSpec → CSS font shorthand</InlineCode>,
-              "Neutral: 500 0.75rem/1.5 label, 400 0.875rem/1.5 item. Linear: 500 12px/normal label, 450 0.8125rem/normal item.",
+              <InlineCode key="spec">actionMenu label &amp; item (derived)</InlineCode>,
+              <InlineCode key="spec-u">typography.* → CSS font shorthand</InlineCode>,
+              "Derived from weights.{medium,normal}, textXs/textSm, and sans with unitless 1.5 leading.",
             ],
           ]}
         />
@@ -550,7 +545,7 @@ export function TypographyAndSpacingPage() {
                 "Expanded Sidebar rail width, SidebarMenuButton height, and vertical row gap.",
               ],
               [
-                <InlineCode key="dg">--ui-dialog-width / --ui-dialog-gutter</InlineCode>,
+                <InlineCode key="dg">--ui-dialog-width / --ui-space-section</InlineCode>,
                 "384px / --ui-space-section",
                 "Dialog max-width and modal inset/gap (paired with radius.dialog and shadow.dialog).",
               ],

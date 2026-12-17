@@ -85,10 +85,7 @@ const shadow = ref("ShadowValue")
 const numberValue = ref("NumberValue")
 const duration = ref("DurationValue")
 const insets = adaptive(either(pattern(`(?:${length})(?: +(?:${length})){0,3}`), link))
-const font = ref("FontSpec")
 const stack = ref("FontStack")
-const clip = choice("border-box", "padding-box")
-const sizes = (name: string) => object(fields("xs sm default lg", ref(name)))
 const typeSize = object({ size: dim, lineHeight: dim })
 const dimensions = (names: string) => fields(names, dim)
 const colors = (names: string) => fields(names, color)
@@ -128,21 +125,9 @@ const definitions: Record<string, Rule> = {
   ShadowScalar: either(choice("none"), list(ref("ShadowLayer")), link),
   ShadowValue: adaptive(ref("ShadowScalar")),
   FontStack: either(list(text), link),
-  FontSpec: object({
-    weight: ref("NumberScalar"),
-    size: ref("DimensionScalar"),
-    lineHeight: either(choice("normal"), pattern(length + "|" + decimal), numeric, link),
-    family: stack,
-  }),
-  IntentDefinition: object(colors("solid ink onSolid hover pressed tint highlight border")),
-  ButtonSizeMetrics: object(dimensions("gutter gap fontSize radius labeledIconSize")),
-  FieldSizeMetrics: object(dimensions("radius gutter gap textSize iconSize")),
+  IntentDefinition: object(colors("solid ink onSolid")),
   ButtonConfig: object({
-    ...dimensions("defaultBorderWidth borderWidth nonOutlineBorderWidth"),
-    filledBackgroundClip: clip,
-    softDanger: object({ borderColor: color, shadow, backgroundClip: clip }),
-    ...fields("solidShadow solidAccentShadow softShadow", shadow),
-    ...colors("ghostHoverInkFallback"),
+    borderWidth: dim,
     outlineFrame: either(
       object({ mode: choice("border") }),
       object({ mode: choice("inset"), strokeWidth: dim, strokeFallback: color }),
@@ -151,36 +136,25 @@ const definitions: Record<string, Rule> = {
       object({ mode: choice("uniform") }),
       object({ mode: choice("asymmetric"), ...dimensions("xs sm default lg") }, ["xs", "default"]),
     ),
-    sizes: sizes("ButtonSizeMetrics"),
   }),
   FieldConfig: object({
-    ...dimensions("gutter gap textSize iconSize focusRingWidth"),
-    restBorder: color,
+    gutter: dim,
+    focusRingWidth: dim,
     frame: either(
       object({
         mode: choice("border"),
         borderWidth: dim,
-        defaultBorderWidth: dim,
-        ...colors(
-          "borderColor hoverBorderColor focusBorderColor focusRingColor invalidBorderColor invalidRingColor",
-        ),
+        ...colors("hoverBorderColor focusBorderColor"),
       }),
       object({
         mode: choice("inset"),
         strokeWidth: dim,
-        ...colors("restColor hoverColor focusColor invalidColor"),
+        ...colors("hoverColor focusColor"),
       }),
     ),
-    sizes: sizes("FieldSizeMetrics"),
   }),
   PickerConfig: object({
-    ...dimensions(
-      "gutter gap textSize caretWidth alternatePaddingBlock compactRadius compactFieldRadius",
-    ),
-    defaultFontWeight: numberValue,
-    nonDefaultFontWeight: numberValue,
-    textRendering: choice("auto", "optimizeLegibility", "optimizeSpeed", "geometricPrecision"),
-    placeholderColor: color,
+    gap: dim,
     largeLayout: either(
       object({ mode: choice("standard") }),
       object({ mode: choice("inset"), margin: dim }),
@@ -188,17 +162,15 @@ const definitions: Record<string, Rule> = {
     frame: either(
       object({
         mode: choice("border"),
-        ...colors("background hoverBackground foreground borderColor"),
+        ...colors("background hoverBackground"),
         borderWidth: dim,
-        shadow,
       }),
       object({
         mode: choice("painted"),
-        ...colors("background foreground strokeColor"),
+        ...colors("background foreground strokeColor hoverBackground hoverStrokeColor"),
         strokeWidth: dim,
         shadow,
-        duration,
-        hover: object({ background: color, strokeColor: color, duration }),
+        hoverDuration: duration,
       }),
     ),
     caret: either(
@@ -210,18 +182,13 @@ const definitions: Record<string, Rule> = {
     frame: either(
       object({
         mode: choice("ring"),
-        background: color,
-        foreground: color,
-        radius: dim,
         ringWidth: dim,
-        ringColor: color,
         shadow,
       }),
       object({
         mode: choice("raised"),
         background: color,
         foreground: color,
-        radius: dim,
         strokeWidth: dim,
         strokeColor: color,
         shadow,
@@ -229,11 +196,6 @@ const definitions: Record<string, Rule> = {
     ),
   }),
   ActionMenuConfig: object({
-    ...colors("surface highlight strokeColor foreground focusForeground mutedForeground"),
-    ...dimensions(
-      "highlightInset gutter radius ringWidth strokeWidth width minWidth maxWidth scrollPaddingBlock rowHeight itemRadius iconSize indicatorSize itemGutter itemGap",
-    ),
-    shadow,
     filter: adaptive(
       either(
         choice("none"),
@@ -243,10 +205,23 @@ const definitions: Record<string, Rule> = {
         link,
       ),
     ),
-    padding: ref("InsetValue"),
-    scrollbarWidth: choice("auto", "thin", "none"),
+    ...dimensions(
+      "gutter highlightInset rowHeight iconSize itemGutter itemPaddingBlock width maxWidth",
+    ),
+    surface: either(
+      object({ mode: choice("popover") }),
+      object({
+        mode: choice("custom"),
+        ...colors(
+          "background strokeColor foreground focusForeground mutedForeground highlight openParentHighlight iconColor focusIconColor arrowColor",
+        ),
+        shadow,
+        strokeWidth: dim,
+        radius: dim,
+      }),
+    ),
     motion: either(
-      object({ mode: choice("animate"), duration }),
+      object({ mode: choice("animate") }),
       object({
         mode: choice("scaleFade"),
         scaleDuration: duration,
@@ -262,35 +237,23 @@ const definitions: Record<string, Rule> = {
       layout: choice("standard", "flushFirst"),
       height: dim,
       paddingBlock: dim,
-      font,
     }),
     divider: either(
-      object({ layout: choice("line"), height: dim, color, margin: ref("InsetValue") }),
+      object({ layout: choice("line"), color, margin: ref("InsetValue") }),
       object({
         layout: choice("centered"),
         height: dim,
         inset: dim,
         strokeColor: color,
-        margin: ref("InsetValue"),
       }),
     ),
-    item: object({
-      paddingBlock: dim,
-      paddingEnd: dim,
-      font,
-      whiteSpace: choice("normal", "nowrap"),
-      ...colors(
-        "disabledColor iconColor focusIconColor openParentHighlight destructiveColor destructiveHighlight",
-      ),
-      arrow: object(colors("color openColor")),
-      check: object({ strokeWidth: numberValue, marginEnd: dim }),
-    }),
   }),
   Definition: either(text, link, numeric, { type: "boolean" }, list(ref("Definition"), 0), {
     type: "object",
     additionalProperties: ref("Definition"),
   }),
 }
+
 const profileRule = object(
   {
     $schema: text,
@@ -301,10 +264,10 @@ const profileRule = object(
     defs: { type: "object", additionalProperties: ref("Definition") },
     color: object(
       colors(
-        "background foreground card cardForeground popover popoverForeground primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover selected icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover selectionBg disabledBg disabledFg disabledBorder",
+        "background foreground card popover primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover selected icon controlBorder ghostForeground link field backdrop tooltip tooltipForeground contentBorder rowHover",
       ),
     ),
-    intent: object(fields("neutral accent success warning danger", ref("IntentDefinition"))),
+    intent: object(fields("success warning danger", ref("IntentDefinition"))),
     typography: object({
       sans: stack,
       mono: stack,
@@ -313,18 +276,16 @@ const profileRule = object(
       body: typeSize,
       weights: object(fields("normal medium semibold", numberValue)),
       controlText: dim,
-      readingWidth: dim,
     }),
     spacing: object(dimensions("detail tight inline row group section display")),
-    radius: object(
-      dimensions(
-        "sm md base panel control action picker field popupTrigger toggle tab navigation buttonGroup popup menu dialog",
-      ),
-    ),
-    shadow: object(fields("control popup menu dialog tooltip", shadow)),
+    radius: object({
+      ...dimensions("sm control action panel popup"),
+      secondaryControls: choice("control", "action"),
+    }),
+    shadow: object(fields("control popup", shadow)),
     motion: object({
-      ...fields("feedbackDuration overlayDuration rowHoverDuration", duration),
-      ...fields("easeFeedback easeOverlay", ref("EasingValue")),
+      ...fields("feedbackDuration rowHoverDuration", duration),
+      easeFeedback: ref("EasingValue"),
     }),
     interaction: object({
       cursor: adaptive(either(choice("auto", "default", "pointer"), link)),
@@ -334,7 +295,6 @@ const profileRule = object(
       heights: object(dimensions("xs sm default lg")),
       gutter: dim,
       gap: dim,
-      iconStroke: numberValue,
       icons: object(dimensions("sm default lg")),
     }),
     components: object({
@@ -343,10 +303,10 @@ const profileRule = object(
       picker: ref("PickerConfig"),
       card: ref("CardConfig"),
       actionMenu: ref("ActionMenuConfig"),
-      overlay: object({ border: color, ...dimensions("popupRing dialogWidth dialogGutter") }),
+      overlay: object(dimensions("popupRing dialogWidth")),
       choice: object({
-        ...colors("border hover radioSelected radioMark"),
-        ...dimensions("radio radioIndicator radioGap check checkRadius"),
+        ...colors("border hover"),
+        ...dimensions("size radioIndicator checkRadius"),
       }),
       table: object(dimensions("rowHeight sectionHeight")),
     }),

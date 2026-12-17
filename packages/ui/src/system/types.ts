@@ -52,13 +52,6 @@ export type ShadowLayer = {
 export type ShadowScalar = "none" | readonly ShadowLayer[] | Ref
 export type ShadowValue = Adaptive<ShadowScalar>
 
-export type FontSpec = {
-  readonly weight: NumberScalar
-  readonly size: DimensionScalar
-  readonly lineHeight: string | number | Ref
-  readonly family: FontStack
-}
-
 export interface Profile {
   readonly $schema?: string
   readonly version: 1
@@ -68,13 +61,14 @@ export interface Profile {
   readonly defs?: Readonly<Record<string, unknown>>
 
   readonly color: {
-    // Surfaces & foregrounds (Tailwind @theme inline contract)
+    // Surfaces & foregrounds (Tailwind @theme inline contract).
+    // cardForeground & popoverForeground follow foreground; action* follow primary*;
+    // placeholder follows mutedForeground; status colors derive from intent.*;
+    // selectionBg & disabled* derive from primary/muted/foreground/input.
     readonly background: ColorValue
     readonly foreground: ColorValue
     readonly card: ColorValue
-    readonly cardForeground: ColorValue
     readonly popover: ColorValue
-    readonly popoverForeground: ColorValue
     readonly primary: ColorValue
     readonly primaryForeground: ColorValue
     readonly primaryHover: ColorValue
@@ -86,14 +80,6 @@ export interface Profile {
     readonly accent: ColorValue
     readonly accentForeground: ColorValue
 
-    // Semantic status colors
-    readonly destructive: ColorValue
-    readonly dangerSolid: ColorValue
-    readonly success: ColorValue
-    readonly successSolid: ColorValue
-    readonly warning: ColorValue
-    readonly warningSolid: ColorValue
-
     // Chrome & interaction
     readonly border: ColorValue
     readonly input: ColorValue
@@ -102,31 +88,19 @@ export interface Profile {
     readonly selected: ColorValue
     readonly icon: ColorValue
     readonly controlBorder: ColorValue
-    readonly action: ColorValue
-    readonly actionHover: ColorValue
-    readonly actionActive: ColorValue
-    readonly actionForeground: ColorValue
     readonly ghostForeground: ColorValue
     readonly link: ColorValue
     readonly field: ColorValue
-    readonly fieldHover: ColorValue
-    readonly fieldFocus: ColorValue
-    readonly placeholder: ColorValue
     readonly backdrop: ColorValue
-    readonly menuSurface: ColorValue
     readonly tooltip: ColorValue
     readonly tooltipForeground: ColorValue
     readonly contentBorder: ColorValue
     readonly rowHover: ColorValue
-    readonly selectionBg: ColorValue
-    readonly disabledBg: ColorValue
-    readonly disabledFg: ColorValue
-    readonly disabledBorder: ColorValue
   }
 
+  // neutral & accent intents derive from color.{foreground,background,primary*,link}.
+  // hover, pressed, tint, highlight & border ramps derive deterministically.
   readonly intent: {
-    readonly neutral: IntentDefinition
-    readonly accent: IntentDefinition
     readonly success: IntentDefinition
     readonly warning: IntentDefinition
     readonly danger: IntentDefinition
@@ -144,7 +118,6 @@ export interface Profile {
       readonly semibold: NumberValue
     }
     readonly controlText: DimensionValue
-    readonly readingWidth: DimensionValue
   }
 
   readonly spacing: {
@@ -157,39 +130,29 @@ export interface Profile {
     readonly display: DimensionValue
   }
 
+  // Enforces geometric corner consistency across controls and surfaces.
+  // md derives from control; picker & field follow control; dialog follows panel;
+  // menu inner radius derives concentrically from popup - spacing.detail.
   readonly radius: {
     readonly sm: DimensionValue
-    readonly md: DimensionValue
-    readonly base: DimensionValue // --radius
-    readonly panel: DimensionValue // --ui-panel-radius
-    readonly control: DimensionValue // --ui-control-radius
-    readonly action: DimensionValue // --ui-action-radius
-    readonly picker: DimensionValue // --ui-picker-radius
-    readonly field: DimensionValue // --ui-field-radius
-    readonly popupTrigger: DimensionValue // --ui-popup-trigger-radius
-    readonly toggle: DimensionValue // --ui-toggle-radius
-    readonly tab: DimensionValue // --ui-tab-radius
-    readonly navigation: DimensionValue // --ui-navigation-radius
-    readonly buttonGroup: DimensionValue // --ui-button-group-radius
-    readonly popup: DimensionValue // --ui-popup-radius
-    readonly menu: DimensionValue // --ui-menu-radius
-    readonly dialog: DimensionValue // --ui-dialog-radius
+    readonly control: DimensionValue
+    readonly action: DimensionValue
+    readonly secondaryControls: "control" | "action"
+    readonly panel: DimensionValue
+    readonly popup: DimensionValue
   }
 
+  // menu, dialog & tooltip shadows derive from popup.
   readonly shadow: {
     readonly control: ShadowValue
     readonly popup: ShadowValue
-    readonly menu: ShadowValue
-    readonly dialog: ShadowValue
-    readonly tooltip: ShadowValue
   }
 
+  // overlayDuration & easeOverlay are system defaults for consistent overlay timing.
   readonly motion: {
     readonly feedbackDuration: DurationValue
-    readonly overlayDuration: DurationValue
     readonly rowHoverDuration: DurationValue
     readonly easeFeedback: Adaptive<string>
-    readonly easeOverlay: Adaptive<string>
   }
 
   readonly interaction: {
@@ -208,7 +171,6 @@ export interface Profile {
     }
     readonly gutter: DimensionValue
     readonly gap: DimensionValue
-    readonly iconStroke: NumberValue
     readonly icons: {
       readonly sm: DimensionValue
       readonly default: DimensionValue
@@ -223,20 +185,14 @@ export interface Profile {
     readonly card: CardConfig
     readonly actionMenu: ActionMenuConfig
     readonly overlay: {
-      readonly border: ColorValue
       readonly popupRing: DimensionValue
       readonly dialogWidth: DimensionValue
-      readonly dialogGutter: DimensionValue
     }
     readonly choice: {
       readonly border: ColorValue
       readonly hover: ColorValue
-      readonly radioSelected: ColorValue
-      readonly radioMark: ColorValue
-      readonly radio: DimensionValue
+      readonly size: DimensionValue
       readonly radioIndicator: DimensionValue
-      readonly radioGap: DimensionValue
-      readonly check: DimensionValue
       readonly checkRadius: DimensionValue
     }
     readonly table: {
@@ -250,35 +206,10 @@ export interface IntentDefinition {
   readonly solid: ColorValue
   readonly ink: ColorValue
   readonly onSolid: ColorValue
-  readonly hover: ColorValue
-  readonly pressed: ColorValue
-  readonly tint: ColorValue
-  readonly highlight: ColorValue
-  readonly border: ColorValue
-}
-
-export interface ButtonSizeMetrics {
-  readonly gutter: DimensionValue
-  readonly gap: DimensionValue
-  readonly fontSize: DimensionValue
-  readonly radius: DimensionValue
-  readonly labeledIconSize: DimensionValue
 }
 
 export interface ButtonConfig {
-  readonly defaultBorderWidth: DimensionValue
   readonly borderWidth: DimensionValue
-  readonly nonOutlineBorderWidth: DimensionValue
-  readonly filledBackgroundClip: "padding-box" | "border-box"
-  readonly solidShadow: ShadowValue
-  readonly solidAccentShadow: ShadowValue
-  readonly softShadow: ShadowValue
-  readonly softDanger: {
-    readonly borderColor: ColorValue
-    readonly shadow: ShadowValue
-    readonly backgroundClip: "padding-box" | "border-box"
-  }
-  readonly ghostHoverInkFallback: ColorValue
   readonly outlineFrame:
     | { readonly mode: "border" }
     | {
@@ -295,69 +226,28 @@ export interface ButtonConfig {
         readonly default?: DimensionValue
         readonly lg: DimensionValue
       }
-  readonly sizes: {
-    readonly xs: ButtonSizeMetrics
-    readonly sm: ButtonSizeMetrics
-    readonly default: ButtonSizeMetrics
-    readonly lg: ButtonSizeMetrics
-  }
-}
-
-export interface FieldSizeMetrics {
-  readonly radius: DimensionValue
-  readonly gutter: DimensionValue
-  readonly gap: DimensionValue
-  readonly textSize: DimensionValue
-  readonly iconSize: DimensionValue
 }
 
 export interface FieldConfig {
   readonly gutter: DimensionValue
-  readonly gap: DimensionValue
-  readonly textSize: DimensionValue
-  readonly iconSize: DimensionValue
   readonly focusRingWidth: DimensionValue
-  readonly restBorder: ColorValue
   readonly frame:
     | {
         readonly mode: "border"
         readonly borderWidth: DimensionValue
-        readonly defaultBorderWidth: DimensionValue
-        readonly borderColor: ColorValue
         readonly hoverBorderColor: ColorValue
         readonly focusBorderColor: ColorValue
-        readonly focusRingColor: ColorValue
-        readonly invalidBorderColor: ColorValue
-        readonly invalidRingColor: ColorValue
       }
     | {
         readonly mode: "inset"
         readonly strokeWidth: DimensionValue
-        readonly restColor: ColorValue
         readonly hoverColor: ColorValue
         readonly focusColor: ColorValue
-        readonly invalidColor: ColorValue
       }
-  readonly sizes: {
-    readonly xs: FieldSizeMetrics
-    readonly sm: FieldSizeMetrics
-    readonly default: FieldSizeMetrics
-    readonly lg: FieldSizeMetrics
-  }
 }
 
 export interface PickerConfig {
-  readonly gutter: DimensionValue
   readonly gap: DimensionValue
-  readonly textSize: DimensionValue
-  readonly caretWidth: DimensionValue
-  readonly defaultFontWeight: NumberValue
-  readonly nonDefaultFontWeight: NumberValue
-  readonly alternatePaddingBlock: DimensionValue
-  readonly textRendering: "auto" | "optimizeLegibility" | "optimizeSpeed" | "geometricPrecision"
-  readonly placeholderColor: ColorValue
-  readonly compactRadius: DimensionValue
-  readonly compactFieldRadius: DimensionValue
   readonly largeLayout:
     | { readonly mode: "standard" }
     | { readonly mode: "inset"; readonly margin: DimensionValue }
@@ -366,10 +256,7 @@ export interface PickerConfig {
         readonly mode: "border"
         readonly background: ColorValue
         readonly hoverBackground: ColorValue
-        readonly foreground: ColorValue
-        readonly borderColor: ColorValue
         readonly borderWidth: DimensionValue
-        readonly shadow: ShadowValue
       }
     | {
         readonly mode: "painted"
@@ -378,12 +265,9 @@ export interface PickerConfig {
         readonly strokeColor: ColorValue
         readonly strokeWidth: DimensionValue
         readonly shadow: ShadowValue
-        readonly duration: DurationValue
-        readonly hover: {
-          readonly background: ColorValue
-          readonly strokeColor: ColorValue
-          readonly duration: DurationValue
-        }
+        readonly hoverBackground: ColorValue
+        readonly hoverStrokeColor: ColorValue
+        readonly hoverDuration: DurationValue
       }
   readonly caret:
     | { readonly layout: "inline"; readonly color: ColorValue }
@@ -394,18 +278,13 @@ export interface CardConfig {
   readonly frame:
     | {
         readonly mode: "ring"
-        readonly background: ColorValue
-        readonly foreground: ColorValue
-        readonly radius: DimensionValue
         readonly ringWidth: DimensionValue
-        readonly ringColor: ColorValue
         readonly shadow: ShadowValue
       }
     | {
         readonly mode: "raised"
         readonly background: ColorValue
         readonly foreground: ColorValue
-        readonly radius: DimensionValue
         readonly strokeWidth: DimensionValue
         readonly strokeColor: ColorValue
         readonly shadow: ShadowValue
@@ -413,33 +292,35 @@ export interface CardConfig {
 }
 
 export interface ActionMenuConfig {
-  readonly surface: ColorValue
-  readonly shadow: ShadowValue
   readonly filter: Adaptive<string>
-  readonly highlight: ColorValue
-  readonly highlightInset: DimensionValue
   readonly gutter: DimensionValue
-  readonly padding: Adaptive<string>
-  readonly radius: DimensionValue
-  readonly ringWidth: DimensionValue
-  readonly strokeWidth: DimensionValue
-  readonly strokeColor: ColorValue
-  readonly width: DimensionValue
-  readonly minWidth: DimensionValue
-  readonly maxWidth: DimensionValue
-  readonly scrollPaddingBlock: DimensionValue
-  readonly scrollbarWidth: "auto" | "thin" | "none"
-  readonly foreground: ColorValue
-  readonly focusForeground: ColorValue
-  readonly mutedForeground: ColorValue
+  readonly highlightInset: DimensionValue
   readonly rowHeight: DimensionValue
-  readonly itemRadius: DimensionValue
   readonly iconSize: DimensionValue
-  readonly indicatorSize: DimensionValue
   readonly itemGutter: DimensionValue
-  readonly itemGap: DimensionValue
+  readonly itemPaddingBlock: DimensionValue
+  readonly width: DimensionValue
+  readonly maxWidth: DimensionValue
+  readonly surface:
+    | { readonly mode: "popover" }
+    | {
+        readonly mode: "custom"
+        readonly background: ColorValue
+        readonly shadow: ShadowValue
+        readonly strokeWidth: DimensionValue
+        readonly strokeColor: ColorValue
+        readonly radius: DimensionValue
+        readonly foreground: ColorValue
+        readonly focusForeground: ColorValue
+        readonly mutedForeground: ColorValue
+        readonly highlight: ColorValue
+        readonly openParentHighlight: ColorValue
+        readonly iconColor: ColorValue
+        readonly focusIconColor: ColorValue
+        readonly arrowColor: ColorValue
+      }
   readonly motion:
-    | { readonly mode: "animate"; readonly duration: DurationValue }
+    | { readonly mode: "animate" }
     | {
         readonly mode: "scaleFade"
         readonly scaleDuration: DurationValue
@@ -449,34 +330,19 @@ export interface ActionMenuConfig {
         readonly endpointScale: NumberValue
         readonly exitDuration: DurationValue
       }
-  readonly submenu:
-    | {
-        readonly alignment: "default"
-        readonly shadow: ShadowValue
-        readonly overlap: DimensionValue
-      }
-    | {
-        readonly alignment: "firstRow"
-        readonly shadow: ShadowValue
-        readonly overlap: DimensionValue
-      }
-  readonly label:
-    | {
-        readonly layout: "standard"
-        readonly height: DimensionValue
-        readonly paddingBlock: DimensionValue
-        readonly font: FontSpec
-      }
-    | {
-        readonly layout: "flushFirst"
-        readonly height: DimensionValue
-        readonly paddingBlock: DimensionValue
-        readonly font: FontSpec
-      }
+  readonly submenu: {
+    readonly alignment: "default" | "firstRow"
+    readonly shadow: ShadowValue
+    readonly overlap: DimensionValue
+  }
+  readonly label: {
+    readonly layout: "standard" | "flushFirst"
+    readonly height: DimensionValue
+    readonly paddingBlock: DimensionValue
+  }
   readonly divider:
     | {
         readonly layout: "line"
-        readonly height: DimensionValue
         readonly color: ColorValue
         readonly margin: Adaptive<string>
       }
@@ -485,22 +351,7 @@ export interface ActionMenuConfig {
         readonly height: DimensionValue
         readonly inset: DimensionValue
         readonly strokeColor: ColorValue
-        readonly margin: Adaptive<string>
       }
-  readonly item: {
-    readonly paddingBlock: DimensionValue
-    readonly paddingEnd: DimensionValue
-    readonly font: FontSpec
-    readonly whiteSpace: "normal" | "nowrap"
-    readonly disabledColor: ColorValue
-    readonly iconColor: ColorValue
-    readonly focusIconColor: ColorValue
-    readonly arrow: { readonly color: ColorValue; readonly openColor: ColorValue }
-    readonly check: { readonly strokeWidth: NumberValue; readonly marginEnd: DimensionValue }
-    readonly openParentHighlight: ColorValue
-    readonly destructiveColor: ColorValue
-    readonly destructiveHighlight: ColorValue
-  }
 }
 
 export interface TranslateOptions {

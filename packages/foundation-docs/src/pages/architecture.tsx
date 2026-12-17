@@ -99,12 +99,12 @@ function formatPart1Json(profile: Profile): string {
   excerpt.color = {
     primary: profile.color.primary,
     primaryHover: profile.color.primaryHover,
-    action: profile.color.action,
+    ring: profile.color.ring,
   }
   excerpt.radius = {
     control: profile.radius.control,
     action: profile.radius.action,
-    picker: profile.radius.picker,
+    secondaryControls: profile.radius.secondaryControls,
   }
   excerpt.components = {
     card: { frame: profile.components.card.frame },

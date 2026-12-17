@@ -693,7 +693,7 @@
   }
   .ui-dialog {
     border-radius: var(--ui-dialog-radius);
-    padding: var(--ui-dialog-gutter);
+    padding: var(--ui-space-section);
     @apply shadow-dialog;
   }
   .ui-menu {

@@ -13,7 +13,6 @@ const { parse } = createRequire(
 const read = (url) => JSON.parse(readFileSync(url, "utf8"))
 const repeat = (keys, value) => Object.fromEntries(keys.split(" ").map((k) => [k, value]))
 const sizes = (value) => repeat("xs sm default lg", value)
-const font = { weight: 450, size: "14px", lineHeight: 1.5, family: "{typography.sans}" }
 const fixture = {
   version: 1,
   id: "test",
@@ -25,24 +24,24 @@ const fixture = {
   },
   color: {
     ...repeat(
-      "background foreground card cardForeground popover popoverForeground primaryForeground primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground destructive dangerSolid success successSolid warning warningSolid border input ring controlHover icon controlBorder action actionHover actionActive actionForeground ghostForeground link field fieldHover fieldFocus placeholder backdrop menuSurface tooltip tooltipForeground contentBorder rowHover selectionBg disabledBg disabledFg disabledBorder",
+      "background foreground card popover primaryForeground primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover icon controlBorder ghostForeground link field backdrop tooltip tooltipForeground contentBorder rowHover",
       "#fff",
     ),
     primary: { light: "#abc", dark: "#def" },
     primaryHover: { mix: ["{color.primary}", "#fff", 0.88] },
     selected: { alpha: ["{color.primary}", 0.12] },
   },
-  intent: repeat(
-    "neutral accent success warning danger",
-    repeat("solid ink onSolid hover pressed tint highlight border", "{color.primary}"),
-  ),
+  intent: {
+    success: { solid: "{color.primary}", ink: "{color.primary}", onSolid: "#001609" },
+    warning: { solid: "{color.primary}", ink: "{color.primary}", onSolid: "#171000" },
+    danger: { solid: "{color.primary}", ink: "{color.primary}", onSolid: "white" },
+  },
   typography: {
     sans: ["Example Sans", "sans-serif"],
     mono: ["monospace"],
     ...repeat("textXs textSm body", { size: "12px", lineHeight: "16px" }),
     weights: { normal: 400, medium: 500, semibold: 600 },
     controlText: "12px",
-    readingWidth: "68ch",
   },
   spacing: {
     ...repeat("detail tight inline row group section", "4px"),
@@ -54,12 +53,12 @@ const fixture = {
       },
     },
   },
-  radius: repeat(
-    "sm md base panel control action picker field popupTrigger toggle tab navigation buttonGroup popup menu dialog",
-    "8px",
-  ),
+  radius: {
+    ...repeat("sm control action panel popup", "8px"),
+    secondaryControls: "control",
+  },
   shadow: {
-    ...repeat("popup menu dialog tooltip", "none"),
+    popup: "none",
     control: [
       {
         inset: true,
@@ -72,9 +71,8 @@ const fixture = {
     ],
   },
   motion: {
-    ...repeat("feedbackDuration overlayDuration rowHoverDuration", "150ms"),
+    ...repeat("feedbackDuration rowHoverDuration", "150ms"),
     easeFeedback: "ease-out",
-    easeOverlay: "cubic-bezier(0.22, 1, 0.36, 1)",
   },
   interaction: {
     cursor: "pointer",
@@ -84,98 +82,60 @@ const fixture = {
   },
   control: {
     heights: sizes("28px"),
-    iconStroke: 1.5,
     icons: repeat("sm default lg", "16px"),
     gutter: "8px",
     gap: "4px",
   },
   components: {
-    overlay: { border: "{color.input}", ...repeat("popupRing dialogWidth dialogGutter", "4px") },
+    overlay: { popupRing: "1px", dialogWidth: "384px" },
     choice: {
-      ...repeat("border hover radioSelected radioMark", "red"),
-      ...repeat("radio radioIndicator radioGap check checkRadius", "8px"),
+      ...repeat("border hover", "red"),
+      ...repeat("size radioIndicator checkRadius", "8px"),
     },
     table: { rowHeight: "44px", sectionHeight: "36px" },
     button: {
-      ...repeat("defaultBorderWidth borderWidth nonOutlineBorderWidth", "1px"),
-      filledBackgroundClip: "padding-box",
-      softDanger: { borderColor: "red", shadow: "none", backgroundClip: "border-box" },
-      ...repeat("solidShadow solidAccentShadow softShadow", "none"),
-      ghostHoverInkFallback: "blue",
+      borderWidth: "1px",
       outlineFrame: { mode: "border" },
       iconInset: { mode: "uniform" },
-      sizes: sizes(repeat("gutter gap fontSize radius labeledIconSize", "8px")),
     },
     field: {
-      ...repeat("gutter gap textSize iconSize focusRingWidth", "4px"),
-      restBorder: "gray",
+      gutter: "8px",
+      focusRingWidth: "1px",
       frame: {
         mode: "inset",
         strokeWidth: "{defs.pixel}",
-        ...repeat("restColor hoverColor focusColor invalidColor", "red"),
+        ...repeat("hoverColor focusColor", "red"),
       },
-      sizes: sizes(repeat("radius gutter gap textSize iconSize", "4px")),
     },
     picker: {
-      ...repeat(
-        "gutter gap textSize caretWidth alternatePaddingBlock compactRadius compactFieldRadius",
-        "4px",
-      ),
-      defaultFontWeight: 500,
-      nonDefaultFontWeight: 400,
-      textRendering: "auto",
-      placeholderColor: "gray",
+      gap: "8px",
       largeLayout: { mode: "standard" },
       frame: {
         mode: "border",
         background: "white",
         hoverBackground: "gray",
-        foreground: "black",
-        borderColor: "black",
         borderWidth: "1px",
-        shadow: "none",
       },
       caret: { layout: "inline", color: "black" },
     },
     card: {
       frame: {
         mode: "ring",
-        background: "white",
-        foreground: "black",
-        radius: "8px",
         ringWidth: "1px",
-        ringColor: "gray",
         shadow: "none",
       },
     },
     actionMenu: {
+      filter: "none",
       ...repeat(
-        "surface highlight strokeColor foreground focusForeground mutedForeground",
-        "white",
-      ),
-      ...repeat(
-        "highlightInset gutter padding radius ringWidth strokeWidth width minWidth maxWidth scrollPaddingBlock rowHeight itemRadius iconSize indicatorSize itemGutter itemGap",
+        "gutter highlightInset rowHeight iconSize itemGutter itemPaddingBlock width maxWidth",
         "8px",
       ),
-      shadow: "none",
-      filter: "none",
-      scrollbarWidth: "auto",
-      motion: { mode: "animate", duration: "150ms" },
+      surface: { mode: "popover" },
+      motion: { mode: "animate" },
       submenu: { alignment: "default", shadow: "none", overlap: "0px" },
-      label: { layout: "standard", height: "auto", paddingBlock: "4px", font },
-      divider: { layout: "line", height: "1px", color: "gray", margin: "4px" },
-      item: {
-        paddingBlock: "4px",
-        paddingEnd: "8px",
-        font,
-        whiteSpace: "nowrap",
-        arrow: { color: "black", openColor: "white" },
-        check: { strokeWidth: 2, marginEnd: "2px" },
-        ...repeat(
-          "disabledColor iconColor focusIconColor openParentHighlight destructiveColor destructiveHighlight",
-          "black",
-        ),
-      },
+      label: { layout: "standard", height: "auto", paddingBlock: "4px" },
+      divider: { layout: "line", color: "gray", margin: "4px" },
     },
   },
 }
@@ -185,31 +145,32 @@ test("complete profile and checked-in editor schema", () => {
 })
 for (const [description, change] of Object.entries({
   missing: (p) => delete p.color.card,
-  unknown: (p) => (p.components.field.sizes.lg.extra = true),
+  unknown: (p) => (p.components.field.extra = true),
   unused: (p) => (p.defs.extra = "red"),
   dangling: (p) => (p.color.card = "{color.missing}"),
   inherited: (p) => (p.color.card = "{color.constructor}"),
   cycle: (p) => (p.color.card = { alpha: ["{color.card}", 0.5] }),
   indirect: (p) => (p.defs.pixel = "{defs.border}"),
-  mixed: (p) => (p.components.field.frame.borderColor = "red"),
+  mixed: (p) => (p.components.field.frame.hoverBorderColor = "red"),
   layout: (p) => (p.components.picker.caret.layout = "reserved"),
   alignment: (p) => (p.components.actionMenu.submenu.alignment = "bad"),
+  secondaryControls: (p) => (p.radius.secondaryControls = "panel"),
   partialScheme: (p) => (p.color.card = { light: "white" }),
   partialDpi: (p) => (p.radius.sm = { "1x": "1px" }),
   weight: (p) => (p.color.card = { mix: ["red", "black", 1.1] }),
   alpha: (p) => (p.color.card = { alpha: ["red", -1] }),
   operator: (p) => (p.spacing.display.calc.op = "%"),
-  colorPointsToLength: (p) => (p.color.primary = "{radius.base}"),
+  colorPointsToLength: (p) => (p.color.primary = "{radius.control}"),
   colorPointsToCursor: (p) => (p.color.primary = "{interaction.cursor}"),
   colorFromDef: (p) => (p.color.primary = "{defs.border}"),
   colorIsLength: (p) => (p.color.primary = "12px"),
-  colorInShadow: (p) => (p.shadow.control[0].color = "{radius.base}"),
+  colorInShadow: (p) => (p.shadow.control[0].color = "{radius.control}"),
   dimensionIsDuration: (p) => (p.spacing.row = "{motion.feedbackDuration}"),
   invalidAdaptiveBranch: (p) => (p.color.primary.dark = { "1x": "#000", "2x": "1px" }),
   colorAsNumber: (p) => (p.typography.weights.normal = "{color.primary}"),
   durationIsColor: (p) => (p.motion.feedbackDuration = "{color.primary}"),
   badTimingFunction: (p) => (p.motion.easeFeedback = "cubic-bezier(1.2, 0, 0.5, 1)"),
-  timingFunctionList: (p) => (p.motion.easeOverlay = "ease, linear"),
+  timingFunctionList: (p) => (p.motion.easeFeedback = "ease, linear"),
   wrongTarget: (p) => (p.color.card = "{components}"),
   badShadow: (p) => (p.shadow.control[0].inset = 1),
   badDef: (p) => (p.defs.pixel = { light: "1px" }),
@@ -236,7 +197,7 @@ for (const [description, change] of Object.entries({
     assert.throws(() => translateProfile(input), TypeError)
   })
 }
-test("quadrants resolve links, expressions, stacks, fonts and shadows", () => {
+test("quadrants resolve links, expressions, stacks and shadows", () => {
   const r = resolveProfile(fixture)
   for (const [scheme, dpi, width] of [
     ["light", "1x", "1px"],
@@ -253,7 +214,7 @@ test("quadrants resolve links, expressions, stacks, fonts and shadows", () => {
       `inset 0 0 2px ${width} color-mix(in oklab, ${primary} 12%, transparent)`,
     )
     assert.equal(q.spacing.display, "calc((28px / 2) + 8px)")
-    assert.equal(q.components.actionMenu.item.font, '450 14px/1.5 "Example Sans", sans-serif')
+    assert.equal(q.typography.sans, '"Example Sans", sans-serif')
   }
 })
 test("immutable override replaces expressions, arrays, adaptive and tagged branches", () => {
@@ -268,7 +229,6 @@ test("immutable override replaces expressions, arrays, adaptive and tagged branc
           height: "4px",
           inset: "2px",
           strokeColor: "red",
-          margin: "0px",
         },
       },
       button: { outlineFrame: { mode: "inset", strokeWidth: "1px", strokeFallback: "red" } },
@@ -287,16 +247,23 @@ test("reports source and target for a cross-category reference", () => {
   input.color.primary = "{defs.border}"
   assert.match(validateProfile(input).errors[0].path, /color.primary.*defs.border.*defs.pixel/)
 })
-test("JSON overrides propagate through public links and component slots", () => {
+test("JSON overrides propagate through derived intents, radii and component slots", () => {
   const profile = withTokens(fixture, {
     color: { primary: "#123456", input: "#123456" },
+    radius: { action: "9999px", secondaryControls: "action" },
     motion: { easeFeedback: "linear" },
-    components: { choice: { radioSelected: "{color.primary}" }, table: { rowHeight: "51px" } },
+    components: { choice: { size: "16px" }, table: { rowHeight: "51px" } },
   })
   const css = translateProfile(profile)
   assert.match(css, /--_intent-success-solid: #123456;/)
+  assert.match(css, /--success-hover: color-mix\(in oklab, #123456 92%, #fff\);/)
+  assert.match(css, /--danger-hover: color-mix\(in oklab, #123456 92%, #000\);/)
+  assert.match(css, /--ui-toggle-radius: 9999px;/)
+  assert.match(css, /--ui-tab-radius: 9999px;/)
   assert.match(css, /--ui-overlay-border: #123456;/)
   assert.match(css, /--ui-radio-selected: #123456;/)
+  assert.match(css, /--ui-radio: 16px;/)
+  assert.match(css, /--ui-check: 16px;/)
   assert.match(css, /--ui-row-height: 51px;/)
   assert.match(css, /--ui-ease-feedback: linear;/)
   assert.match(css, /--ui-ease-overlay: cubic-bezier/)
@@ -314,13 +281,15 @@ function checkCss(profile) {
       ["theme, base, components, amenus, states, utilities", "amenus"],
     )
     assert.doesNotMatch(css, /undefined|\{defs\.|--defs-/)
+    // Guard against CSS custom property self-cycles (--foo: var(--foo)).
+    assert.doesNotMatch(css, /(--[\w-]+)\s*:\s*var\(\s*\1\s*\)/)
     for (const hook of [
       "ui-card",
       "ui-button",
       "ui-entry",
       "ui-picker",
       "ui-action-menu",
-      "ui-menu-check",
+      "ui-menu-item",
     ])
       assert.ok(css.includes("." + hook))
   }
@@ -378,6 +347,8 @@ for (const id of ["neutral", "linear"]) {
           css,
           /\.ui-button\.ui-control-sm\s*\{\s*--ui-control-gutter:[^}]*&:not\(\.ui-control-icon\)\s*\{\s*--ui-control-gap:/,
         )
+        // Concentric inner menu radius derives from popup - detail (8px - 4px = 4px).
+        assert.match(css, /--ui-menu-radius: max\(2px, calc\(8px - 4px\)\);/)
       }
     })
 }

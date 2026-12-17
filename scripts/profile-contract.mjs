@@ -78,7 +78,6 @@ export const contract = {
     "--ui-slider-range",
     "--ui-switch-thumb",
     "--ui-switch-thumb-checked",
-    "--ui-control-thumb",
     "--ui-scrollbar",
     "--ui-scrollbar-hover",
     "--ui-scrollbar-active",
@@ -125,13 +124,11 @@ export const contract = {
     "--ui-picker-gutter",
     "--ui-picker-gap",
     "--ui-field-ring",
-    "--ui-radio-gap",
     "--ui-check-radius",
     "--ui-alert-gap",
     "--ui-avatar-overlap",
     "--ui-avatar-ring",
     "--ui-panel-radius",
-    "--ui-dialog-gutter",
     "--ui-dialog-radius",
     "--ui-popup-radius",
     "--ui-popup-ring",
@@ -436,7 +433,7 @@ export function checkScheme({ id, scheme, contract, scales, recipes, contrast })
     if (surface !== "--background") paint(values.get("--background"))
     checkPair(`${foreground} on ${surface}`, values.get(surface), values.get(foreground), minimum)
   }
-  for (const name of ["--ui-switch-thumb", "--ui-switch-thumb-checked", "--ui-control-thumb"]) {
+  for (const name of ["--ui-switch-thumb", "--ui-switch-thumb-checked"]) {
     if (!values.has(name)) continue
     ctx.clearRect(0, 0, 1, 1)
     paint(values.get(name))

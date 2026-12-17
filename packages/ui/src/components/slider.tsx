@@ -42,7 +42,7 @@ function Slider({
             getAriaLabel={getAriaLabel}
             className={(state) =>
               cn(
-                "relative block size-3.5 shrink-0 rounded-full border border-input bg-(--ui-control-thumb) shadow-control ring-ring/50 motion-safe:transition-[color,scale] duration-(--ui-feedback-duration) select-none after:absolute after:-inset-1 pointer-coarse:after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50",
+                "relative block size-3.5 shrink-0 rounded-full border border-input bg-(--ui-switch-thumb) shadow-control ring-ring/50 motion-safe:transition-[color,scale] duration-(--ui-feedback-duration) select-none after:absolute after:-inset-1 pointer-coarse:after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50",
                 state.dragging && state.activeThumbIndex === index && "motion-safe:scale-110",
               )
             }

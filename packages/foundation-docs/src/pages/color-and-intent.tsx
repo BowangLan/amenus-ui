@@ -622,30 +622,28 @@ export function ColorAndIntentPage() {
 
       <Section
         id="expressions-and-isolation"
-        title="OKLab expressions & local intent isolation"
-        description="Every intent ramp is declared explicitly in Profile JSON using OKLab { mix } and { alpha } expressions — zero hidden CSS formulas — and resets locally at every control boundary."
+        title="Derived intent ramps & local intent isolation"
+        description="Status intents declare solid, ink, and onSolid in Profile JSON; neutral, accent, hover, pressed, tint, highlight, and border ramps derive deterministically so every control stays consistent."
       >
         <p className="text-muted-foreground">
-          Under the three-part pure-JSON architecture, the Translator never invents secret hover or
-          tint formulas in CSS. Instead, each of the five intents in{" "}
-          <InlineCode>profile.intent</InlineCode> declares all eight states explicitly using links
-          and OKLab <InlineCode>{`{ mix }`}</InlineCode> / <InlineCode>{`{ alpha }`}</InlineCode>{" "}
-          expressions. Changing an intent ramp in JSON changes the emitted CSS deterministically
-          across light and dark modes.
+          Each status intent in <InlineCode>profile.intent</InlineCode> (
+          <InlineCode>success</InlineCode>, <InlineCode>warning</InlineCode>,{" "}
+          <InlineCode>danger</InlineCode>) declares its three core tones (
+          <InlineCode>solid</InlineCode>, <InlineCode>ink</InlineCode>,{" "}
+          <InlineCode>onSolid</InlineCode>). The Translator derives <InlineCode>neutral</InlineCode>{" "}
+          and <InlineCode>accent</InlineCode> from the core palette and computes uniform OKLab{" "}
+          <InlineCode>hover</InlineCode>, <InlineCode>pressed</InlineCode>,{" "}
+          <InlineCode>tint</InlineCode>, <InlineCode>highlight</InlineCode>, and{" "}
+          <InlineCode>border</InlineCode> ramps deterministically across light and dark modes.
         </p>
 
         <CodeSnippet
-          title="Explicit OKLab intent ramp in Profile JSON (neutral.json excerpt)"
+          title="Minimal status intent definition in Profile JSON (neutral.json excerpt)"
           code={`"intent": {
   "danger": {
-    "solid": "{color.dangerSolid}",
-    "ink": "{color.destructive}",
-    "onSolid": "white",
-    "hover":     { "mix":   ["{intent.danger.solid}", "#000", 0.85] },
-    "pressed":   { "mix":   ["{intent.danger.solid}", "#000", 0.72] },
-    "tint":      { "alpha": ["{intent.danger.ink}", 0.12] },
-    "highlight": { "alpha": ["{intent.danger.ink}", 0.2] },
-    "border":    { "alpha": ["{intent.danger.ink}", 0.38] }
+    "solid": "#dc2626",
+    "ink": { "light": "#b71d1d", "dark": "#ff9191" },
+    "onSolid": "white"
   }
 }
 
@@ -711,15 +709,13 @@ export function ColorAndIntentPage() {
 
         <Callout title="Action, ghost & link ink roles">
           <p>
-            Six additional <InlineCode>profile.color.*</InlineCode> tokens wire default button and
-            link text when <InlineCode>intent</InlineCode> is omitted:{" "}
-            <InlineCode>color.action</InlineCode> (<InlineCode>--ui-action</InlineCode>),{" "}
-            <InlineCode>color.actionHover</InlineCode> (<InlineCode>--ui-action-hover</InlineCode>),{" "}
-            <InlineCode>color.actionActive</InlineCode> (<InlineCode>--ui-action-active</InlineCode>
-            ), <InlineCode>color.actionForeground</InlineCode> (
-            <InlineCode>--ui-action-fg</InlineCode>), <InlineCode>color.ghostForeground</InlineCode>{" "}
-            (<InlineCode>--ui-ghost-fg</InlineCode>), and <InlineCode>color.link</InlineCode> (
-            <InlineCode>--ui-link</InlineCode>).
+            Default solid actions derive <InlineCode>--ui-action</InlineCode>,{" "}
+            <InlineCode>--ui-action-hover</InlineCode>, <InlineCode>--ui-action-active</InlineCode>,
+            and <InlineCode>--ui-action-fg</InlineCode> directly from{" "}
+            <InlineCode>color.primary*</InlineCode> so brand buttons stay consistent.{" "}
+            <InlineCode>color.ghostForeground</InlineCode> (<InlineCode>--ui-ghost-fg</InlineCode>)
+            and <InlineCode>color.link</InlineCode> (<InlineCode>--ui-link</InlineCode>) control
+            quiet button and link ink when <InlineCode>intent</InlineCode> is omitted.
           </p>
         </Callout>
       </Section>

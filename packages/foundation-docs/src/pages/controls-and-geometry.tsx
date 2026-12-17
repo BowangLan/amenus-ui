@@ -63,42 +63,32 @@ const radiusPresets: readonly {
   {
     id: "neutral",
     label: "Neutral uniform 8px",
-    summary: "Every control family resolves through {radius.control} → {radius.base} (8px).",
+    summary: "Every control family resolves through radius.control (8px).",
     patch: null,
   },
   {
     id: "linear-pill",
     label: "Linear pill actions",
-    summary: "radius.action becomes 9999px while fields, pickers, and toggles stay 8px.",
+    summary: "radius.action becomes 9999px while fields, pickers, and secondary controls stay 8px.",
     patch: { radius: { action: "9999px" } },
   },
   {
     id: "sharp",
     label: "Sharp 2px fields & pickers",
     summary:
-      "radius.picker: 2px cascades to field, popupTrigger, toggle, tab, navigation, and buttonGroup via intra-profile links.",
-    patch: { radius: { action: "8px", picker: "2px" } },
+      "radius.control: 2px cascades to field, picker, popupTrigger, toggle, tab, navigation, and buttonGroup.",
+    patch: { radius: { action: "8px", control: "2px" } },
   },
   {
     id: "full-pill",
     label: "Full pill",
-    summary: "Both radius.action and radius.picker resolve to 9999px across every control family.",
-    patch: { radius: { action: "9999px", picker: "9999px" } },
+    summary: "Both radius.action and radius.control resolve to 9999px across every control family.",
+    patch: { radius: { action: "9999px", control: "9999px", secondaryControls: "action" } },
   },
 ]
 
 const linearPickerContract: PickerConfig = {
-  gutter: "{control.gutter}",
   gap: "8px",
-  textSize: "{typography.textSm.size}",
-  caretWidth: "10px",
-  defaultFontWeight: "{typography.weights.medium}",
-  nonDefaultFontWeight: "{typography.weights.normal}",
-  alternatePaddingBlock: "1px",
-  textRendering: "optimizeLegibility",
-  placeholderColor: "{color.mutedForeground}",
-  compactRadius: "6px",
-  compactFieldRadius: "6px",
   largeLayout: {
     mode: "inset",
     margin: "1px",
@@ -125,22 +115,19 @@ const linearPickerContract: PickerConfig = {
       ],
       dark: [{ x: "0", y: "0.5px", blur: "1px", spread: "1px", color: "lch(0% 0 0 / 30%)" }],
     },
-    duration: "{motion.feedbackDuration}",
-    hover: {
-      background: {
-        light: "lch(95.886% 0 282)",
-        dark: "lch(22.202% 1.975 272)",
-      },
-      strokeColor: {
-        light: { "1x": "lch(0% 0 0 / 14.7%)", "2x": "lch(0% 0 0 / 14.7%)" },
-        dark: { "1x": "lch(100% 0 0 / 12.4%)", "2x": "lch(100% 0 0 / 24.8%)" },
-      },
-      duration: "0s",
+    hoverBackground: {
+      light: "lch(95.886% 0 282)",
+      dark: "lch(22.202% 1.975 272)",
     },
+    hoverStrokeColor: {
+      light: { "1x": "lch(0% 0 0 / 14.7%)", "2x": "lch(0% 0 0 / 14.7%)" },
+      dark: { "1x": "lch(100% 0 0 / 12.4%)", "2x": "lch(100% 0 0 / 24.8%)" },
+    },
+    hoverDuration: "0s",
   },
   caret: {
     layout: "reserved",
-    width: "{components.picker.caretWidth}",
+    width: "10px",
     color: "{color.mutedForeground}",
   },
 }
@@ -380,10 +367,8 @@ function ComponentModesPlayground() {
               ? {
                   mode: "inset",
                   strokeWidth: "2px",
-                  restColor: "{color.input}",
-                  hoverColor: "{color.fieldHover}",
-                  focusColor: "{color.fieldFocus}",
-                  invalidColor: "{color.destructive}",
+                  hoverColor: { alpha: ["{color.foreground}", 0.25] },
+                  focusColor: "{color.ring}",
                 }
               : neutralProfile.components.field.frame,
         },
@@ -415,21 +400,14 @@ function ComponentModesPlayground() {
           ? `{
         mode: "inset",
         strokeWidth: "2px",
-        restColor: "{color.input}",
-        hoverColor: "{color.fieldHover}",
-        focusColor: "{color.fieldFocus}",
-        invalidColor: "{color.destructive}",
+        hoverColor: { alpha: ["{color.foreground}", 0.25] },
+        focusColor: "{color.ring}",
       }`
           : `{
         mode: "border",
         borderWidth: "1px",
-        defaultBorderWidth: "1px",
-        borderColor: "{color.input}",
-        hoverBorderColor: "{color.fieldHover}",
-        focusBorderColor: "{color.fieldFocus}",
-        focusRingColor: "{color.fieldFocus}",
-        invalidBorderColor: "{color.destructive}",
-        invalidRingColor: { alpha: ["{color.destructive}", 0.2] },
+        hoverBorderColor: { alpha: ["{color.foreground}", 0.25] },
+        focusBorderColor: "{color.ring}",
       }`
       },
     },

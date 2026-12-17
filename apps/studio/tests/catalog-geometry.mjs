@@ -368,7 +368,7 @@ async function checkRoutes(page, origin, profiles, routes) {
           await stage.locator("button").first().click()
           await check(".ui-dialog:visible", {
             width: "--ui-dialog-width",
-            padding: "--ui-dialog-gutter",
+            padding: "--ui-space-section",
             gap: section,
             borderRadius: "--ui-dialog-radius",
           })
@@ -436,7 +436,7 @@ async function checkRoutes(page, origin, profiles, routes) {
           })
         }
         if (id === "radio-group") {
-          await check("[role=radiogroup]", { gap: "--ui-radio-gap" })
+          await check("[role=radiogroup]", { gap: "--ui-space-inline" })
           await check("[role=radio]", { height: "--ui-radio" })
           await check("[data-slot=radio-group-indicator] > span", {
             height: "--ui-radio-indicator",
