@@ -8,6 +8,7 @@
     "dev:scan": "vite --mode scan",
     "build": "vite build",
     "test:systems": "node --experimental-strip-types tests/design-systems.mjs",
+    "test:perf": "node --experimental-strip-types tests/perf-first-paint.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

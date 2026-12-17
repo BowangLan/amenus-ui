@@ -1,25 +1,64 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { foundationPages } from "@amenus/foundation-docs"
+import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { foundationPageMeta } from "@amenus/foundation-docs/meta"
 import { Toaster } from "@amenus/ui/components/toast"
 import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
-import { CatalogPage } from "./components/showcase/home-page"
+import { preloadable } from "./lib/preloadable"
+import { CatalogPage, preloadCatalogRoute } from "./components/showcase/home-page"
 import { blocks } from "./components/showcase/blocks"
-import { getItemById } from "./components/showcase/index"
+import { getCatalogItemById } from "./components/showcase/catalog-meta"
 
-const ImpactPage = lazy(() => import("./components/showcase/impact-page"))
-const JsonParityPage = lazy(() => import("./components/showcase/json-parity-page"))
-const SystemMapPage = lazy(() => import("./components/showcase/system-map-page"))
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
+
+const impactRouteView = preloadable(
+  () => import("./components/showcase/impact-page"),
+  <p className="p-4">Loading impact…</p>,
+)
+const jsonParityRouteView = preloadable(
+  () => import("./components/showcase/json-parity-page"),
+  <p className="p-4">Loading JSON comparison…</p>,
+)
+const systemMapRouteView = preloadable(
+  () => import("./components/showcase/system-map-page"),
+  <p className="p-4">Loading system map…</p>,
+)
+
+export function preloadRoute(pathname: string): Promise<void> {
+  if (/^\/json-parity\/?$/.test(pathname)) return jsonParityRouteView.preload()
+  if (/^\/impact(?:\/[^/]+)?\/?$/.test(pathname)) return impactRouteView.preload()
+  if (/^\/system-map(?:\/[^/]+)?\/?$/.test(pathname)) return systemMapRouteView.preload()
+  return preloadCatalogRoute(pathname)
+}
 
 function getComponentIdFromPath(pathname: string): string | null {
   const match = /^\/components\/([^/]+)\/?$/.exec(pathname)
   return match?.[1] ? decodeURIComponent(match[1]) : null
 }
 
-export function App() {
-  const [route, setRoute] = useState(() => location.pathname + location.search)
+export interface AppProps {
+  initialPath?: string
+  initialDark?: boolean
+  initialSystem?: string
+}
+
+export function App({ initialPath, initialDark, initialSystem = "neutral" }: AppProps = {}) {
+  const [route, setRoute] = useState(
+    () =>
+      initialPath ?? (typeof location !== "undefined" ? location.pathname + location.search : "/"),
+  )
   const [pathname = "/", search] = route.split("?")
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"))
+  const [dark, setDark] = useState(() =>
+    initialDark !== undefined
+      ? initialDark
+      : typeof document !== "undefined"
+        ? document.documentElement.classList.contains("dark")
+        : true,
+  )
+
+  useIsomorphicLayoutEffect(() => {
+    const domDark = document.documentElement.classList.contains("dark")
+    setDark((prev) => (prev === domDark ? prev : domDark))
+  }, [])
 
   useEffect(() => {
     const onPopState = () => setRoute(location.pathname + location.search)
@@ -44,7 +83,7 @@ export function App() {
   }, [])
 
   const selectedId = getComponentIdFromPath(pathname)
-  const selectedItem = selectedId ? getItemById(selectedId) : undefined
+  const selectedItem = selectedId ? getCatalogItemById(selectedId) : undefined
 
   const foundationRoute = /^\/foundation(?:\/([^/]+))?\/?$/.exec(pathname)
   const impactRoute = /^\/impact(?:\/([^/]+))?\/?$/.exec(pathname)
@@ -53,39 +92,38 @@ export function App() {
     <TooltipProvider>
       <Toaster>
         {/^\/json-parity\/?$/.test(pathname) ? (
-          <Suspense fallback={<p className="p-4">Loading JSON comparison…</p>}>
-            <JsonParityPage dark={dark} onToggleTheme={toggleTheme} navigate={navigate} />
-          </Suspense>
+          <jsonParityRouteView.Component
+            dark={dark}
+            onToggleTheme={toggleTheme}
+            navigate={navigate}
+          />
         ) : impactRoute ? (
-          <Suspense fallback={<p className="p-4">Loading impact…</p>}>
-            <ImpactPage
-              navigate={navigate}
-              search={search}
-              item={decodeURIComponent(impactRoute[1] ?? "--ui-space-section")}
-            />
-          </Suspense>
+          <impactRouteView.Component
+            navigate={navigate}
+            search={search}
+            item={decodeURIComponent(impactRoute[1] ?? "--ui-space-section")}
+          />
         ) : mapRoute ? (
-          <Suspense fallback={<p className="p-4">Loading system map…</p>}>
-            <SystemMapPage
-              item={getItemById(mapRoute[1] ?? "") ?? getItemById("button")!}
-              dark={dark}
-              onToggleTheme={toggleTheme}
-              navigate={navigate}
-            />
-          </Suspense>
+          <systemMapRouteView.Component
+            componentId={mapRoute[1] ?? "button"}
+            dark={dark}
+            onToggleTheme={toggleTheme}
+            navigate={navigate}
+          />
         ) : (
           <CatalogPage
             item={selectedItem}
             guide={
               foundationRoute
-                ? foundationPages.find(
-                    ({ id }) => id === (foundationRoute[1] ?? foundationPages[0].id),
+                ? foundationPageMeta.find(
+                    ({ id }) => id === (foundationRoute[1] ?? foundationPageMeta[0].id),
                   )
                 : undefined
             }
             block={blocks.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
             onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
             dark={dark}
+            initialSystem={initialSystem}
             onToggleTheme={toggleTheme}
             navigate={navigate}
           />

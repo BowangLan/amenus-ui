@@ -15,7 +15,12 @@ import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import { impactUrl } from "../../lib/impact"
 import data from "virtual:system-map"
-import { ALL_ITEMS, getCategoryLabel, getItemById, type ShowcaseItem } from "./index"
+import {
+  CATALOG_ITEMS,
+  getCategoryLabel,
+  getCatalogItemById,
+  type CatalogItemMeta,
+} from "./catalog-meta"
 import { SystemPicker } from "./system-picker"
 import { systems } from "./design-systems"
 import "./system-map.css"
@@ -50,7 +55,7 @@ function resolve(refs: string[], profile: Record<string, string>) {
 
 function buildCatalog(system: string) {
   const profile = { ...data.base, ...data.profiles[system] }
-  return ALL_ITEMS.map((item) => {
+  return CATALOG_ITEMS.map((item) => {
     const source = data.components[item.id]!
     const recipes = { ...source.recipes }
     const scoped = source.overrides[system]
@@ -178,13 +183,14 @@ function Property({ name, value }: { name: string; value: string }) {
 }
 
 interface MapProps {
-  item: ShowcaseItem
+  componentId: string
   dark: boolean
   onToggleTheme: () => void
   navigate: (path: string) => void
 }
 
-export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: MapProps) {
+export default function SystemMapPage({ componentId, dark, onToggleTheme, navigate }: MapProps) {
+  const item: CatalogItemMeta = getCatalogItemById(componentId) ?? getCatalogItemById("button")!
   const [system, setSystem] = useState(
     () => document.documentElement.dataset.designSystem ?? "neutral",
   )
@@ -234,7 +240,7 @@ export default function SystemMapPage({ item, dark, onToggleTheme, navigate }: M
           )
         }
       >
-        {getItemById(id)?.title}
+        {getCatalogItemById(id)?.title}
       </button>
     ))
   }

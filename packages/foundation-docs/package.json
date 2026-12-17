@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.tsx",
+    "./meta": "./src/meta.ts",
     "./source.css": "./source.css"
   },
   "scripts": {

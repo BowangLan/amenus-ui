@@ -47,6 +47,8 @@ export function buildKey() {
     "package.json",
     "tsconfig.json",
     "vite.config.ts",
+    "ssr-plugin.ts",
+    "index-catalog-meta.ts",
     "index-previews.ts",
     "index-component-meta.ts",
     "index-system-map.ts",

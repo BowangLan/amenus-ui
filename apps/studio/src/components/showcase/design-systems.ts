@@ -1,7 +1,18 @@
-import profiles from "virtual:profiles"
+import profiles, { loadProfileFonts } from "virtual:profiles"
 
 export const systems: Record<string, string> = { neutral: "Neutral base", ...profiles }
 const storageKey = "amenus.designSystem"
+
+function ensureFullStylesheet() {
+  if (typeof document === "undefined") return
+  const link = document.getElementById("studio-full-css") as HTMLLinkElement | null
+  if (link && link.media !== "all") link.media = "all"
+}
+
+export function ensureProfileAssets(system: string) {
+  if (system !== "neutral") ensureFullStylesheet()
+  loadProfileFonts(system)
+}
 
 export function restoreDesignSystem() {
   document.documentElement.dataset.designSystem = "neutral"
@@ -12,9 +23,11 @@ export function restoreDesignSystem() {
   } catch {
     // Storage can be unavailable in embedded previews.
   }
+  ensureProfileAssets(document.documentElement.dataset.designSystem ?? "neutral")
 }
 
 export function applyDesignSystem(system: string) {
+  ensureProfileAssets(system)
   document.documentElement.dataset.designSystem = system
   try {
     localStorage.setItem(storageKey, system)

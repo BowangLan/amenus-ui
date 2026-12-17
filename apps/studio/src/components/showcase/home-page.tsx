@@ -37,17 +37,36 @@ import {
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 import {
-  FoundationArticle,
   foundationGroups,
-  foundationPages,
+  foundationPageMeta,
   type FoundationGroupId,
-  type FoundationPage,
-} from "@amenus/foundation-docs"
+  type FoundationPageMeta,
+} from "@amenus/foundation-docs/meta"
+import { preloadable } from "../../lib/preloadable"
 import { SystemPicker } from "./system-picker"
-import { ALL_ITEMS, CATEGORIES, type CategoryId, type ShowcaseItem } from "./index"
-import { ComponentDetailPage } from "./component-detail-page"
-import { BlockGallery, BlockDetail } from "./block-gallery"
+import { CATALOG_ITEMS, CATEGORIES, type CatalogItemMeta, type CategoryId } from "./catalog-meta"
+import { BlockGallery } from "./block-gallery"
 import type { Block } from "./blocks"
+
+const componentDetailRoute = preloadable(
+  () => import("./component-detail-route"),
+  <p className="p-4 text-sm text-muted-foreground">Loading component…</p>,
+)
+const blockDetailRoute = preloadable(
+  () => import("./block-detail"),
+  <p className="p-4 text-sm text-muted-foreground">Loading block…</p>,
+)
+const guideDetailRoute = preloadable(
+  () => import("./guide-detail"),
+  <p className="p-4 text-sm text-muted-foreground">Loading guide…</p>,
+)
+
+export const preloadCatalogRoute = (pathname: string) => {
+  if (/^\/components\/[^/]+\/?$/.test(pathname)) return componentDetailRoute.preload()
+  if (/^\/blocks\/[^/]+\/?$/.test(pathname)) return blockDetailRoute.preload()
+  if (/^\/foundation(?:\/[^/]+)?\/?$/.test(pathname)) return guideDetailRoute.preload()
+  return Promise.resolve()
+}
 
 const filters = [
   { id: "all", label: "All", Icon: null },
@@ -59,68 +78,8 @@ function revealCurrentLink(link: HTMLAnchorElement | null) {
   link?.scrollIntoView({ block: "nearest" })
 }
 
-function guidePath(page: FoundationPage) {
+function guidePath(page: FoundationPageMeta) {
   return "/foundation/" + page.id
-}
-
-const guideResources: Record<
-  FoundationPage["id"],
-  { href: string; label: string; external?: boolean }
-> = {
-  "getting-started": { href: "/r/registry.json", label: "View registry", external: true },
-  architecture: { href: "/system-map/button", label: "Inspect Button in System map" },
-  styling: { href: "/impact/--ui-action-radius", label: "Trace action corners in Impact" },
-  "color-and-intent": { href: "/components/badge", label: "Explore Badge" },
-  "typography-and-spacing": {
-    href: "/impact/--ui-space-section",
-    label: "Trace section spacing in Impact",
-  },
-  "controls-and-geometry": { href: "/components/input", label: "Explore Input" },
-  "surfaces-and-overlays": { href: "/components/dropdown-menu", label: "Explore Dropdown Menu" },
-  authoring: { href: "/blocks/savings-goal", label: "Inspect Savings goal block" },
-}
-
-function GuideDetail({
-  guide,
-  onLink,
-}: {
-  guide: FoundationPage
-  onLink: MouseEventHandler<HTMLAnchorElement>
-}) {
-  const resource = guideResources[guide.id]
-  const index = foundationPages.indexOf(guide)
-  const prev = index > 0 ? foundationPages[index - 1] : undefined
-  const next = foundationPages[index + 1]
-  return (
-    <>
-      <FoundationArticle page={guide} />
-      <nav aria-label="Continue reading" className="mx-auto max-w-3xl px-5 pb-12 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
-          <div className="flex flex-wrap items-center gap-4">
-            {prev && (
-              <a className="font-medium hover:underline" href={guidePath(prev)} onClick={onLink}>
-                ← {prev.title}
-              </a>
-            )}
-            <a
-              className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              href={resource.href}
-              onClick={resource.external ? undefined : onLink}
-            >
-              {resource.label}
-            </a>
-          </div>
-          <a
-            className="font-medium hover:underline"
-            href={next ? guidePath(next) : "/"}
-            onClick={onLink}
-          >
-            {next ? "Next · " + next.title : "Explore blocks"} →
-          </a>
-        </div>
-      </nav>
-    </>
-  )
 }
 
 function CatalogSidebar({
@@ -129,7 +88,7 @@ function CatalogSidebar({
   onLink,
 }: {
   currentId?: string
-  guide?: FoundationPage
+  guide?: FoundationPageMeta
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const { setOpenMobile } = useSidebar()
@@ -152,7 +111,7 @@ function CatalogSidebar({
   const guideSections = foundationGroups
     .map((group) => ({
       ...group,
-      pages: foundationPages.filter(
+      pages: foundationPageMeta.filter(
         (page) =>
           page.group === group.id &&
           ["foundation guides", group.label, page.title, page.id, page.summary, page.keywords].some(
@@ -163,7 +122,7 @@ function CatalogSidebar({
     .filter((section) => section.pages.length > 0)
   const sections = CATEGORIES.map((category) => ({
     ...category,
-    items: ALL_ITEMS.filter(
+    items: CATALOG_ITEMS.filter(
       (item) =>
         item.category === category.id &&
         (status === "all" || (item.status ?? "in-progress") === status) &&
@@ -217,8 +176,9 @@ function CatalogSidebar({
             >
               {Icon ? <Icon /> : <span>{label}</span>}
               {
-                ALL_ITEMS.filter((item) => id === "all" || (item.status ?? "in-progress") === id)
-                  .length
+                CATALOG_ITEMS.filter(
+                  (item) => id === "all" || (item.status ?? "in-progress") === id,
+                ).length
               }
             </Button>
           ))}
@@ -245,11 +205,11 @@ function CatalogSidebar({
                       {group.pages.map((page) => (
                         <SidebarMenuItem key={page.id}>
                           <SidebarMenuButton
-                            isActive={guide === page}
+                            isActive={guide?.id === page.id}
                             render={
                               <a
-                                ref={guide === page ? revealCurrentLink : undefined}
-                                aria-current={guide === page ? "page" : undefined}
+                                ref={guide?.id === page.id ? revealCurrentLink : undefined}
+                                aria-current={guide?.id === page.id ? "page" : undefined}
                                 href={guidePath(page)}
                                 onClick={followLink}
                               />
@@ -341,9 +301,9 @@ function CatalogBreadcrumb({
   guide,
   onLink,
 }: {
-  item?: ShowcaseItem
+  item?: CatalogItemMeta
   block?: Block
-  guide?: FoundationPage
+  guide?: FoundationPageMeta
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const detail = item ?? block ?? guide
@@ -391,11 +351,12 @@ function CatalogBreadcrumb({
 }
 
 interface CatalogPageProps {
-  item?: ShowcaseItem
+  item?: CatalogItemMeta
   block?: Block
-  guide?: FoundationPage
+  guide?: FoundationPageMeta
   onMap: () => void
   dark: boolean
+  initialSystem?: string
   onToggleTheme: () => void
   navigate: (path: string) => void
 }
@@ -406,6 +367,7 @@ export function CatalogPage({
   guide,
   onMap,
   dark,
+  initialSystem = "neutral",
   onToggleTheme,
   navigate,
 }: CatalogPageProps) {
@@ -461,7 +423,7 @@ export function CatalogPage({
               <Network />
               <span className="hidden sm:inline">System map</span>
             </Button>
-            <SystemPicker />
+            <SystemPicker initialSystem={initialSystem} />
             <Button
               variant="ghost"
               iconOnly
@@ -477,15 +439,15 @@ export function CatalogPage({
           className="@container min-h-0 flex-1 overflow-y-auto"
         >
           {guide ? (
-            <GuideDetail guide={guide} onLink={onLink} />
+            <guideDetailRoute.Component guideId={guide.id} onLink={onLink} />
           ) : item ? (
-            <ComponentDetailPage
-              item={item}
+            <componentDetailRoute.Component
+              componentId={item.id}
               onSelectComponent={(id) => navigate(`/components/${id}`)}
               onLink={onLink}
             />
           ) : block ? (
-            <BlockDetail onLink={onLink} block={block} />
+            <blockDetailRoute.Component onLink={onLink} block={block} />
           ) : (
             <BlockGallery
               returnLink={returnLink}
