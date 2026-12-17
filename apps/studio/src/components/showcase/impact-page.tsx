@@ -1,4 +1,5 @@
-import { memo, useLayoutEffect, useState, type MouseEventHandler } from "react"
+import { memo, useLayoutEffect, useState } from "react"
+import { Link } from "react-router"
 import { ArrowLeft, ArrowUpRight, Moon, Sun } from "@amenus/ui/lib/icons"
 import { Button, buttonVariants } from "@amenus/ui/components/button"
 import { NativeSelect, NativeSelectOption } from "@amenus/ui/components/native-select"
@@ -24,7 +25,6 @@ const docs = [
 type Graph = ReturnType<typeof createImpactGraph>
 type Result = ReturnType<Graph["trace"]>
 type Navigate = (path: string, replace?: boolean) => void
-type Follow = MouseEventHandler<HTMLAnchorElement>
 type View = "blocks" | "components" | "values"
 
 // The virtual module loads once. Reuse its indexes across item changes,
@@ -41,17 +41,7 @@ function graphFor(profile: string, dark: boolean) {
   return graph
 }
 
-function ItemNavigation({
-  item,
-  profile,
-  dark,
-  follow,
-}: {
-  item: string
-  profile: string
-  dark: boolean
-  follow: Follow
-}) {
+function ItemNavigation({ item, profile, dark }: { item: string; profile: string; dark: boolean }) {
   const [query, setQuery] = useState("")
   const term = query.toLowerCase().trim()
   const filtered = groups
@@ -76,13 +66,12 @@ function ItemNavigation({
       </div>
       <div className="overflow-y-auto px-2 pb-4 [overflow-anchor:none]">
         {!term && (
-          <a
-            href={impactUrl("all", profile, dark)}
-            onClick={follow}
+          <Link
+            to={impactUrl("all", profile, dark)}
             className="block px-2 py-1 font-medium hover:underline"
           >
             All previews
-          </a>
+          </Link>
         )}
         {filtered.map(({ label, names }) => (
           <section key={label}>
@@ -90,15 +79,14 @@ function ItemNavigation({
               {label} · {names.length}
             </h2>
             {names.map((name) => (
-              <a
+              <Link
                 key={name}
-                href={impactUrl(name, profile, dark)}
-                onClick={follow}
+                to={impactUrl(name, profile, dark)}
                 aria-current={name === item ? "page" : undefined}
                 className="block rounded-md px-2 py-1 font-mono text-xs wrap-anywhere hover:bg-muted aria-current:bg-selected"
               >
                 {name}
-              </a>
+              </Link>
             ))}
           </section>
         ))}
@@ -140,23 +128,16 @@ export default function ImpactPage({
     document.documentElement.classList.toggle("dark", dark)
     navigate(impactUrl(item, profile, dark, view), true)
   }, [item, profile, dark, view, navigate])
-  const follow: Follow = (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0)
-      return
-    event.preventDefault()
-    const link = event.currentTarget
-    if (link.pathname !== location.pathname) navigate(link.pathname + link.search)
-  }
   return (
     <main className="fixed inset-0 flex h-dvh flex-col overflow-hidden">
       <header className="ui-content-divider flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
-        <a
-          href={"/?profile=" + profile + "&scheme=" + result.scheme}
+        <Link
+          to={"/?profile=" + profile + "&scheme=" + result.scheme}
           aria-label="Back to blocks"
           className={buttonVariants({ variant: "ghost", iconOnly: true })}
         >
           <ArrowLeft />
-        </a>
+        </Link>
         <h1 className="mr-auto font-semibold">Impact</h1>
         <NativeSelect
           aria-label="Design system"
@@ -179,13 +160,12 @@ export default function ImpactPage({
         </Button>
       </header>
       <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[17rem_minmax(0,1fr)] md:grid-rows-1">
-        <ItemNavigation item={item} profile={profile} dark={dark} follow={follow} />
+        <ItemNavigation item={item} profile={profile} dark={dark} />
         <ImpactDetailPage
           key={item + ":" + profile + ":" + result.scheme}
           graph={graph}
           result={result}
           view={view}
-          follow={follow}
           chooseView={(next) => navigate(impactUrl(item, profile, dark, next), true)}
         />
       </div>
@@ -206,13 +186,11 @@ function ImpactDetailPage({
   graph,
   result,
   view,
-  follow,
   chooseView,
 }: {
   graph: Graph
   result: Result
   view: View
-  follow: Follow
   chooseView: (view: View) => void
 }) {
   const { item, profile, scheme, sources, derived } = result
@@ -285,9 +263,9 @@ function ImpactDetailPage({
                 <span>{label}</span>
                 {entries.length ? (
                   <>
-                    <a className="truncate" href={url(entries[0]!.id)} onClick={follow}>
+                    <Link className="truncate" to={url(entries[0]!.id)}>
                       {entries[0]!.id}
-                    </a>
+                    </Link>
                     {entries.length > 1 && (
                       <button
                         aria-label={"Show all " + entries.length + " · " + label}
@@ -323,14 +301,14 @@ function ImpactDetailPage({
             {result.docs.map(({ id }) => {
               const doc = docs.find((entry) => entry.id === id)!
               return (
-                <a
+                <Link
                   key={id}
                   className="inline-flex items-center gap-1 underline underline-offset-2"
-                  href={doc.href + settings}
+                  to={doc.href + settings}
                 >
                   {doc.title}
                   <ArrowUpRight size={13} />
-                </a>
+                </Link>
               )
             })}
           </div>
@@ -358,7 +336,7 @@ function ImpactDetailPage({
                 {entries.map(({ id, path }) => {
                   const value = resolve(id)
                   return (
-                    <a className="impact-value" key={id} href={url(id)} onClick={follow}>
+                    <Link className="impact-value" key={id} to={url(id)}>
                       <strong>{id}</strong>
                       <span>
                         {value && CSS.supports("color", value) && (
@@ -367,7 +345,7 @@ function ImpactDetailPage({
                         {value || "Scoped"}
                       </span>
                       <small>{path.join(" → ")}</small>
-                    </a>
+                    </Link>
                   )
                 })}
               </section>
@@ -377,14 +355,13 @@ function ImpactDetailPage({
                 <h3 className="mb-2 font-medium">Recipes and helpers · {styles.length}</h3>
                 <div className="flex flex-wrap gap-2">
                   {styles.map((name) => (
-                    <a
+                    <Link
                       className="rounded-md border px-2 py-1 font-mono text-xs wrap-anywhere hover:bg-muted"
                       key={name}
-                      href={url(name)}
-                      onClick={follow}
+                      to={url(name)}
                     >
                       {name}
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </section>
@@ -426,13 +403,13 @@ const ImpactExamples = memo(function ImpactExamples({
           .map((example) => (
             <article key={example.id} aria-label={example.title} className="min-w-0 pt-4">
               <div className="px-4">
-                <a
+                <Link
                   className="inline-flex items-center gap-1 font-semibold hover:underline"
-                  href={"/" + view + "/" + example.id + settings}
+                  to={"/" + view + "/" + example.id + settings}
                 >
                   {example.title}
                   <ArrowUpRight size={14} />
-                </a>
+                </Link>
                 <code className="mt-1 block text-xs wrap-anywhere text-muted-foreground">
                   {matches.get(example.id)!.join(" → ")}
                 </code>

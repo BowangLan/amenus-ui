@@ -1,11 +1,5 @@
-import {
-  createElement,
-  useEffect,
-  useState,
-  type ComponentType,
-  type MouseEventHandler,
-  type ReactNode,
-} from "react"
+import { createElement, use, useEffect, useState, type ComponentType, type ReactNode } from "react"
+import { Link } from "react-router"
 import { FileCode2, WrapText } from "@amenus/ui/lib/icons"
 import {
   CodeBlock,
@@ -25,84 +19,39 @@ import {
   loadBlockSource,
 } from "./block-loaders"
 
-export default function BlockDetail({
+function BlockDetailContent({
   block,
-  onLink,
+  Preview,
+  source,
 }: {
   block: BlockMetaItem
-  onLink: MouseEventHandler<HTMLAnchorElement>
+  Preview: ComponentType
+  source: string
 }) {
   const [wrap, setWrap] = useState(false)
-  const syncPreview = getLoadedBlockPreview(block.id)
-  const syncSource = getLoadedBlockSource(block.id)
-
-  const [loadedPreview, setLoadedPreview] = useState<{
-    id: string
-    Preview: ComponentType
-  } | null>(() => (syncPreview ? { id: block.id, Preview: syncPreview } : null))
-
-  const [loadedSource, setLoadedSource] = useState<{
-    id: string
-    code: string
-    lines: ReactNode[] | null
-  } | null>(() =>
-    syncSource !== undefined ? { id: block.id, code: syncSource, lines: null } : null,
-  )
+  const [highlighted, setHighlighted] = useState<{ id: string; lines: ReactNode[] } | null>(null)
 
   useEffect(() => {
-    if (syncPreview) return
     let ignore = false
-    void loadBlockPreview(block.id)
-      .then((Preview) => {
-        if (!ignore) setLoadedPreview({ id: block.id, Preview })
+    void import("@amenus/ui/lib/highlighter")
+      .then(({ highlightCode }) => highlightCode(source, "tsx"))
+      .then((lines) => {
+        if (!ignore && lines) setHighlighted({ id: block.id, lines })
       })
       .catch(() => {
-        /* Preview load failed; keep source and component links usable. */
+        /* Plain text stays available if the grammar cannot load. */
       })
     return () => {
       ignore = true
     }
-  }, [block.id, syncPreview])
+  }, [block.id, source])
 
-  useEffect(() => {
-    let ignore = false
-    loadBlockSource(block.id)
-      .then((code) => {
-        if (ignore) return
-        setLoadedSource((prev) =>
-          prev?.id === block.id && prev.code === code ? prev : { id: block.id, code, lines: null },
-        )
-        return import("@amenus/ui/lib/highlighter")
-          .then(({ highlightCode }) => highlightCode(code, "tsx"))
-          .then((result) => {
-            if (!ignore) setLoadedSource({ id: block.id, code, lines: result })
-          })
-          .catch(() => {
-            /* Plain text stays available if the grammar cannot load. */
-          })
-      })
-      .catch(() => {
-        /* Source load failed; keep preview and component links usable. */
-      })
-    return () => {
-      ignore = true
-    }
-  }, [block.id])
-
-  const Preview = syncPreview ?? (loadedPreview?.id === block.id ? loadedPreview.Preview : null)
-  const source = loadedSource?.id === block.id ? loadedSource.code : (syncSource ?? null)
-  const lines = loadedSource?.id === block.id ? loadedSource.lines : null
+  const lines = highlighted?.id === block.id ? highlighted.lines : null
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 p-4 lg:p-6 @min-[52rem]:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)]">
       <div className="grid min-w-0 grid-cols-1 gap-6">
-        {Preview ? (
-          createElement(Preview)
-        ) : (
-          <div className="min-h-64 rounded-xl border bg-card/50 p-4 text-sm text-muted-foreground">
-            Loading preview…
-          </div>
-        )}
+        {createElement(Preview)}
         <nav aria-label="Components used">
           <h2 className="mb-3 text-sm font-semibold">
             Components used{" "}
@@ -112,14 +61,13 @@ export default function BlockDetail({
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {block.components.map((item) => (
-              <a
+              <Link
                 key={item.id}
                 className="rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-ring"
-                onClick={onLink}
-                href={"/components/" + item.id}
+                to={"/components/" + item.id}
               >
                 {item.title}
-              </a>
+              </Link>
             ))}
           </div>
         </nav>
@@ -141,19 +89,30 @@ export default function BlockDetail({
             >
               <WrapText />
             </Toggle>
-            <CodeBlockCopyButton value={source ?? ""} title="Copy source" size="icon-sm" />
+            <CodeBlockCopyButton value={source} title="Copy source" size="icon-sm" />
           </CodeBlockActions>
         </CodeBlockHeader>
         <CodeBlockContent lineNumbers wrap={wrap} className="max-h-[75svh] overscroll-contain">
-          {source !== null ? (
-            (lines ?? source.split("\n")).map((line, i) => (
-              <CodeBlockLine key={i}>{line}</CodeBlockLine>
-            ))
-          ) : (
-            <span className="block px-3 py-2 text-muted-foreground">Loading source…</span>
-          )}
+          {(lines ?? source.split("\n")).map((line, i) => (
+            <CodeBlockLine key={i}>{line}</CodeBlockLine>
+          ))}
         </CodeBlockContent>
       </CodeBlock>
     </div>
   )
+}
+
+function SuspendedBlockDetail({ block }: { block: BlockMetaItem }) {
+  const Preview = use(loadBlockPreview(block.id))
+  const source = use(loadBlockSource(block.id))
+  return <BlockDetailContent block={block} Preview={Preview} source={source} />
+}
+
+export default function BlockDetail({ block }: { block: BlockMetaItem }) {
+  const syncPreview = getLoadedBlockPreview(block.id)
+  const syncSource = getLoadedBlockSource(block.id)
+  if (syncPreview && syncSource !== undefined) {
+    return <BlockDetailContent block={block} Preview={syncPreview} source={syncSource} />
+  }
+  return <SuspendedBlockDetail block={block} />
 }

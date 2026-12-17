@@ -1,4 +1,5 @@
-import { useState, type MouseEventHandler } from "react"
+import { useState } from "react"
+import { Link } from "react-router"
 import { ArrowLeft, ArrowRight, Network } from "@amenus/ui/lib/icons"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
@@ -42,15 +43,9 @@ interface ComponentDetailPageProps {
   item: ShowcaseItem
   guide?: ComponentGuide
   onSelectComponent: (id: string) => void
-  onLink?: MouseEventHandler<HTMLAnchorElement>
 }
 
-export function ComponentDetailPage({
-  item,
-  guide,
-  onSelectComponent,
-  onLink,
-}: ComponentDetailPageProps) {
+export function ComponentDetailPage({ item, guide, onSelectComponent }: ComponentDetailPageProps) {
   const [viewport, setViewport] = useState<ViewportPreset>("full")
   const [surface, setSurface] = useState<SurfacePreset>("plain")
   const [padding, setPadding] = useState<PaddingPreset>("comfortable")
@@ -70,10 +65,6 @@ export function ComponentDetailPage({
     b.components.some((c) => c.id === item.id),
   ).length
   const hasRelated = usedInBlockCount > 0 || (meta?.componentDeps.length ?? 0) > 0
-
-  const handleLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    onLink?.(event)
-  }
 
   const jumpLinks = [
     { id: "stage", label: "Stage" },
@@ -140,14 +131,13 @@ export function ComponentDetailPage({
               {pkg}
             </Badge>
           ))}
-          <a
-            href={`/system-map/${item.id}`}
-            onClick={handleLink}
+          <Link
+            to={`/system-map/${item.id}`}
             className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium text-muted-foreground hover:bg-control-hover hover:text-foreground"
           >
             <Network className="size-3.5" />
             System map
-          </a>
+          </Link>
         </div>
 
         {meta && (
@@ -291,13 +281,13 @@ export function ComponentDetailPage({
 
       {guide && <UseCasesSection useCases={guide.useCases} />}
 
-      {meta && <AnatomySection meta={meta} onLink={handleLink} />}
+      {meta && <AnatomySection meta={meta} />}
 
       {meta && <ApiPropsSection meta={meta} />}
 
-      {meta && <TokensSpecSection componentId={item.id} meta={meta} onLink={handleLink} />}
+      {meta && <TokensSpecSection componentId={item.id} meta={meta} />}
 
-      {meta && <RelatedSection componentId={item.id} meta={meta} onLink={handleLink} />}
+      {meta && <RelatedSection componentId={item.id} meta={meta} />}
 
       <nav
         aria-label="Component pagination"

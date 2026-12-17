@@ -17,7 +17,15 @@ export function preloadable<P extends object>(
   }
 
   function Component(props: P) {
-    if (Preloaded && !mountedLazy) return <Preloaded {...props} />
+    // Always wrap in <Suspense> so SSR emits <!--$-->...<!--/$--> boundaries
+    // matching client React 19 selective hydration.
+    if (Preloaded && !mountedLazy) {
+      return (
+        <Suspense fallback={fallback}>
+          <Preloaded {...props} />
+        </Suspense>
+      )
+    }
     mountedLazy = true
     return (
       <Suspense fallback={fallback}>

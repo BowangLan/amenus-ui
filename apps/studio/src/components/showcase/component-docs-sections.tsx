@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type MouseEventHandler, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Link } from "react-router"
 import {
   ArrowUpRight,
   Boxes,
@@ -211,13 +212,7 @@ export function UseCasesSection({ useCases }: { useCases: ComponentUseCase[] }) 
   )
 }
 
-export function AnatomySection({
-  meta,
-  onLink,
-}: {
-  meta: ComponentMeta
-  onLink: MouseEventHandler<HTMLAnchorElement>
-}) {
+export function AnatomySection({ meta }: { meta: ComponentMeta }) {
   const { system, dark } = useDesignSystemState()
   const componentParts = meta.parts.filter((p) => p.kind === "component")
   if (!componentParts.length) return null
@@ -274,14 +269,13 @@ export function AnatomySection({
                   {part.hooks.length ? (
                     <div className="flex flex-wrap gap-1">
                       {part.hooks.map((hook) => (
-                        <a
+                        <Link
                           key={hook}
-                          href={impactUrl(hook, system, dark)}
-                          onClick={onLink}
+                          to={impactUrl(hook, system, dark)}
                           className="inline-flex items-center gap-0.5 rounded-sm border bg-muted/40 px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:bg-control-hover"
                         >
                           {hook}
-                        </a>
+                        </Link>
                       ))}
                     </div>
                   ) : (
@@ -421,11 +415,9 @@ export function ApiPropsSection({ meta }: { meta: ComponentMeta }) {
 export function TokensSpecSection({
   componentId,
   meta,
-  onLink,
 }: {
   componentId: string
   meta: ComponentMeta
-  onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const { system, dark, mounted } = useDesignSystemState()
   const [filter, setFilter] = useState<"all" | "roles" | "tokens">("all")
@@ -535,9 +527,7 @@ export function TokensSpecSection({
             size="xs"
             variant="outline"
             nativeButton={false}
-            render={
-              <a href={`/system-map/${componentId}`} onClick={onLink} aria-label="System map" />
-            }
+            render={<Link to={`/system-map/${componentId}`} aria-label="System map" />}
           >
             <Network /> System map
           </Button>
@@ -554,15 +544,14 @@ export function TokensSpecSection({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {recipes.map((recipe) => (
-                  <a
+                  <Link
                     key={recipe}
-                    href={impactUrl(recipe, system, dark)}
-                    onClick={onLink}
+                    to={impactUrl(recipe, system, dark)}
                     className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground hover:bg-control-hover"
                   >
                     {recipe}
                     <ArrowUpRight className="size-3 text-muted-foreground" />
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -576,15 +565,14 @@ export function TokensSpecSection({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {meta.foundationHelpers.map((helper) => (
-                  <a
+                  <Link
                     key={helper}
-                    href={impactUrl(helper, system, dark)}
-                    onClick={onLink}
+                    to={impactUrl(helper, system, dark)}
                     className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground hover:bg-control-hover"
                   >
                     {helper}
                     <ArrowUpRight className="size-3 text-muted-foreground" />
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -596,14 +584,13 @@ export function TokensSpecSection({
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border bg-muted/30 px-3.5 py-2.5 text-xs">
           <span className="font-medium text-foreground">{systemLabel} profile refinements:</span>
           {scopedOverrides.map((ref) => (
-            <a
+            <Link
               key={ref}
-              href={impactUrl(ref, system, dark)}
-              onClick={onLink}
+              to={impactUrl(ref, system, dark)}
               className="rounded-sm border bg-background px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:bg-control-hover"
             >
               {ref}
-            </a>
+            </Link>
           ))}
         </div>
       )}
@@ -650,14 +637,13 @@ export function TokensSpecSection({
                 {liveRows.map((row) => (
                   <tr key={row.name} className="align-middle hover:bg-muted/20">
                     <td className="px-3.5 py-2 font-mono font-medium whitespace-nowrap">
-                      <a
-                        href={impactUrl(row.name, system, dark)}
-                        onClick={onLink}
+                      <Link
+                        to={impactUrl(row.name, system, dark)}
                         className="inline-flex items-center gap-1 text-foreground hover:underline"
                       >
                         {row.name}
                         <ArrowUpRight className="size-3 text-muted-foreground" />
-                      </a>
+                      </Link>
                     </td>
                     <td className="px-3.5 py-2 whitespace-nowrap text-muted-foreground">
                       {row.layer}
@@ -696,11 +682,9 @@ export function TokensSpecSection({
 export function RelatedSection({
   componentId,
   meta,
-  onLink,
 }: {
   componentId: string
   meta: ComponentMeta
-  onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const usedInBlocks = useMemo(
     () => BLOCKS_META.filter((b) => b.components.some((c) => c.id === componentId)),
@@ -737,15 +721,14 @@ export function RelatedSection({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {usedInBlocks.map((block) => (
-                <a
+                <Link
                   key={block.id}
-                  href={`/blocks/${block.id}`}
-                  onClick={onLink}
+                  to={`/blocks/${block.id}`}
                   className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-control-hover"
                 >
                   {block.title}
                   <ArrowUpRight className="size-3 text-muted-foreground" />
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -758,15 +741,14 @@ export function RelatedSection({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {deps.map((dep) => (
-                <a
+                <Link
                   key={dep.id}
-                  href={`/components/${dep.id}`}
-                  onClick={onLink}
+                  to={`/components/${dep.id}`}
                   className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-control-hover"
                 >
                   {dep.title}
                   <ArrowUpRight className="size-3 text-muted-foreground" />
-                </a>
+                </Link>
               ))}
             </div>
           </div>

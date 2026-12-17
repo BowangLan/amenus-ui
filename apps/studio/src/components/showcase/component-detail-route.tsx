@@ -1,50 +1,53 @@
-import { useEffect, useState, type MouseEventHandler } from "react"
-import { getCatalogItemById } from "./catalog-meta"
+import { use } from "react"
+import { getCatalogItemById, type CategoryId } from "./catalog-meta"
 import { getLoadedCategoryItem, loadCategoryBundle } from "./category-loaders"
 import { ComponentDetailPage } from "./component-detail-page"
-import type { ComponentGuide } from "./guides/types"
-import type { ShowcaseItem } from "./showcase-card"
+
+function SuspendedComponentDetail({
+  category,
+  componentId,
+  onSelectComponent,
+}: {
+  category: CategoryId
+  componentId: string
+  onSelectComponent: (id: string) => void
+}) {
+  const bundle = use(loadCategoryBundle(category))
+  const item = bundle.items.find((entry) => entry.id === componentId)
+  if (!item) return null
+  return (
+    <ComponentDetailPage
+      item={item}
+      guide={bundle.guides[componentId]}
+      onSelectComponent={onSelectComponent}
+    />
+  )
+}
 
 export default function ComponentDetailRoute({
   componentId,
   onSelectComponent,
-  onLink,
 }: {
   componentId: string
   onSelectComponent: (id: string) => void
-  onLink?: MouseEventHandler<HTMLAnchorElement>
 }) {
   const meta = getCatalogItemById(componentId)
-  const category = meta?.category
-  const syncData = category ? getLoadedCategoryItem(category, componentId) : undefined
-  const [loaded, setLoaded] = useState<{
-    id: string
-    item: ShowcaseItem
-    guide?: ComponentGuide
-  } | null>(() => (syncData ? { id: componentId, ...syncData } : null))
-
-  useEffect(() => {
-    if (!category || syncData) return
-    let ignore = false
-    void loadCategoryBundle(category).then((bundle) => {
-      if (ignore) return
-      const item = bundle.items.find((entry) => entry.id === componentId)
-      if (item) setLoaded({ id: componentId, item, guide: bundle.guides[componentId] })
-    })
-    return () => {
-      ignore = true
-    }
-  }, [category, componentId, syncData])
-
-  const current = syncData ?? (loaded?.id === componentId ? loaded : undefined)
-  if (!current) return <p className="p-4 text-sm text-muted-foreground">Loading component…</p>
-
+  if (!meta) return null
+  const syncData = getLoadedCategoryItem(meta.category, componentId)
+  if (syncData) {
+    return (
+      <ComponentDetailPage
+        item={syncData.item}
+        guide={syncData.guide}
+        onSelectComponent={onSelectComponent}
+      />
+    )
+  }
   return (
-    <ComponentDetailPage
-      item={current.item}
-      guide={current.guide}
+    <SuspendedComponentDetail
+      category={meta.category}
+      componentId={componentId}
       onSelectComponent={onSelectComponent}
-      onLink={onLink}
     />
   )
 }

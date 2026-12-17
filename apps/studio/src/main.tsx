@@ -1,5 +1,6 @@
 import { startTransition, StrictMode } from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
+import { BrowserRouter } from "react-router"
 
 import { App, preloadRoute } from "./app"
 import { markPreHydrationScroll } from "./lib/pre-hydration-scroll"
@@ -43,6 +44,10 @@ const canHydrate =
 if (canHydrate) {
   const ssrDark = root.dataset.ssrDark !== "0"
   const ssrSystem = root.dataset.ssrSystem || "neutral"
+  // Start fetching the active route chunk in parallel, but DO NOT block router/sidebar
+  // hydration on it: React 19 selective hydration hydrates <BrowserRouter>, sidebar <Link>s,
+  // and header controls immediately while keeping the SSR route content visible in <Suspense>.
+  void preloadRoute(normalizedPath)
   const mount = () => {
     const scroller = root.querySelector<HTMLElement>(".overflow-y-auto")
     markPreHydrationScroll(Boolean(scroller && scroller.scrollTop > 0))
@@ -50,20 +55,14 @@ if (canHydrate) {
       hydrateRoot(
         root,
         <StrictMode>
-          <App
-            initialPath={location.pathname + location.search}
-            initialDark={ssrDark}
-            initialSystem={ssrSystem}
-          />
+          <BrowserRouter>
+            <App initialDark={ssrDark} initialSystem={ssrSystem} />
+          </BrowserRouter>
         </StrictMode>,
       )
     })
   }
-  // Load only the single route module needed for this SSR page before hydrating, then yield
-  // one frame so the browser presents the already-rendered SSR frame smoothly.
-  void preloadRoute(normalizedPath).then(() => {
-    requestAnimationFrame(() => setTimeout(mount, 0))
-  })
+  requestAnimationFrame(() => setTimeout(mount, 0))
 } else {
   const mountClient = () => {
     delete document.documentElement.dataset.ssrSkip
@@ -71,7 +70,9 @@ if (canHydrate) {
     root.innerHTML = ""
     createRoot(root).render(
       <StrictMode>
-        <App />
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
       </StrictMode>,
     )
   }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Route, Routes, useLocation, useNavigate, useNavigationType, useParams } from "react-router"
 import { foundationPageMeta } from "@amenus/foundation-docs/meta"
 import { Toaster } from "@amenus/ui/components/toast"
 import { TooltipProvider } from "@amenus/ui/components/tooltip"
@@ -7,6 +8,7 @@ import { preloadable } from "./lib/preloadable"
 import { CatalogPage, preloadCatalogRoute } from "./components/showcase/home-page"
 import { BLOCKS_META } from "./components/showcase/block-meta"
 import { getCatalogItemById } from "./components/showcase/catalog-meta"
+import { ensureProfileAssets, systems } from "./components/showcase/design-systems"
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
 
@@ -35,18 +37,107 @@ function getComponentIdFromPath(pathname: string): string | null {
   return match?.[1] ? decodeURIComponent(match[1]) : null
 }
 
+function ImpactRoute() {
+  const { item } = useParams()
+  const location = useLocation()
+  const routerNavigate = useNavigate()
+  const navigate = useCallback(
+    (nextPath: string, replace = false) => {
+      if (location.pathname + location.search === nextPath) return
+      void routerNavigate(nextPath, { replace })
+    },
+    [location.pathname, location.search, routerNavigate],
+  )
+  return (
+    <impactRouteView.Component
+      navigate={navigate}
+      search={location.search.replace(/^\?/, "")}
+      item={item ? decodeURIComponent(item) : "--ui-space-section"}
+    />
+  )
+}
+
+function SystemMapRoute({
+  dark,
+  initialSystem,
+  onToggleTheme,
+}: {
+  dark: boolean
+  initialSystem: string
+  onToggleTheme: () => void
+}) {
+  const { id } = useParams()
+  const location = useLocation()
+  const routerNavigate = useNavigate()
+  const navigate = useCallback(
+    (nextPath: string, replace = false) => {
+      if (location.pathname + location.search === nextPath) return
+      void routerNavigate(nextPath, { replace })
+    },
+    [location.pathname, location.search, routerNavigate],
+  )
+  return (
+    <systemMapRouteView.Component
+      componentId={id ? decodeURIComponent(id) : "button"}
+      dark={dark}
+      initialSystem={initialSystem}
+      onToggleTheme={onToggleTheme}
+      navigate={navigate}
+    />
+  )
+}
+
+function CatalogRoute({
+  dark,
+  initialSystem,
+  onToggleTheme,
+}: {
+  dark: boolean
+  initialSystem: string
+  onToggleTheme: () => void
+}) {
+  const location = useLocation()
+  const routerNavigate = useNavigate()
+  const pathname = location.pathname
+  const selectedId = getComponentIdFromPath(pathname)
+  const selectedItem = selectedId ? getCatalogItemById(selectedId) : undefined
+  const foundationRoute = /^\/foundation(?:\/([^/]+))?\/?$/.exec(pathname)
+  const guide = foundationRoute
+    ? foundationPageMeta.find(({ id }) => id === (foundationRoute[1] ?? foundationPageMeta[0].id))
+    : undefined
+  const block = BLOCKS_META.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)
+  const navigate = useCallback(
+    (nextPath: string, replace = false) => {
+      if (location.pathname + location.search === nextPath) return
+      void routerNavigate(nextPath, { replace })
+    },
+    [location.pathname, location.search, routerNavigate],
+  )
+
+  return (
+    <CatalogPage
+      item={selectedItem}
+      guide={guide}
+      block={block}
+      onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
+      onPrefetchMap={() => void systemMapRouteView.preload()}
+      dark={dark}
+      initialSystem={initialSystem}
+      onToggleTheme={onToggleTheme}
+      navigate={navigate}
+    />
+  )
+}
+
 export interface AppProps {
-  initialPath?: string
   initialDark?: boolean
   initialSystem?: string
 }
 
-export function App({ initialPath, initialDark, initialSystem = "neutral" }: AppProps = {}) {
-  const [route, setRoute] = useState(
-    () =>
-      initialPath ?? (typeof location !== "undefined" ? location.pathname + location.search : "/"),
-  )
-  const [pathname = "/", search] = route.split("?")
+export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const prevPathRef = useRef(location.pathname)
   const [dark, setDark] = useState(() =>
     initialDark !== undefined
       ? initialDark
@@ -60,19 +151,30 @@ export function App({ initialPath, initialDark, initialSystem = "neutral" }: App
     setDark((prev) => (prev === domDark ? prev : domDark))
   }, [])
 
+  // Sync URL ?profile= and ?scheme= params on SPA navigations (e.g. from Impact links).
   useEffect(() => {
-    const onPopState = () => setRoute(location.pathname + location.search)
-    window.addEventListener("popstate", onPopState)
-    return () => window.removeEventListener("popstate", onPopState)
-  }, [])
+    const params = new URLSearchParams(location.search)
+    const profile = params.get("profile")
+    if (profile && Object.hasOwn(systems, profile)) {
+      ensureProfileAssets(profile)
+      document.documentElement.dataset.designSystem = profile
+    }
+    const scheme = params.get("scheme")
+    if (scheme === "light" || scheme === "dark") {
+      const nextDark = scheme === "dark"
+      document.documentElement.classList.toggle("dark", nextDark)
+      queueMicrotask(() => setDark((prev) => (prev === nextDark ? prev : nextDark)))
+    }
+  }, [location.search])
 
-  const navigate = useCallback((nextPath: string, replace = false) => {
-    if (location.pathname + location.search === nextPath) return
-    if (replace) history.replaceState(null, "", nextPath)
-    else history.pushState(null, "", nextPath)
-    setRoute(nextPath)
-    if (!replace && !nextPath.startsWith("/impact")) window.scrollTo({ top: 0 })
-  }, [])
+  // Scroll to top on forward SPA navigations (skip Impact and POP history restores).
+  useEffect(() => {
+    if (prevPathRef.current === location.pathname) return
+    prevPathRef.current = location.pathname
+    if (navigationType === "PUSH" && !location.pathname.startsWith("/impact")) {
+      window.scrollTo({ top: 0 })
+    }
+  }, [location.pathname, navigationType])
 
   const toggleTheme = useCallback(() => {
     setDark((prev) => {
@@ -82,54 +184,43 @@ export function App({ initialPath, initialDark, initialSystem = "neutral" }: App
     })
   }, [])
 
-  const selectedId = getComponentIdFromPath(pathname)
-  const selectedItem = selectedId ? getCatalogItemById(selectedId) : undefined
-
-  const foundationRoute = /^\/foundation(?:\/([^/]+))?\/?$/.exec(pathname)
-  const impactRoute = /^\/impact(?:\/([^/]+))?\/?$/.exec(pathname)
-  const mapRoute = /^\/system-map(?:\/([^/]+))?\/?$/.exec(pathname)
   return (
     <TooltipProvider>
       <Toaster>
-        {/^\/json-parity\/?$/.test(pathname) ? (
-          <jsonParityRouteView.Component
-            dark={dark}
-            onToggleTheme={toggleTheme}
-            navigate={navigate}
+        <Routes>
+          <Route
+            path="/json-parity"
+            element={<jsonParityRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}
           />
-        ) : impactRoute ? (
-          <impactRouteView.Component
-            navigate={navigate}
-            search={search}
-            item={decodeURIComponent(impactRoute[1] ?? "--ui-space-section")}
-          />
-        ) : mapRoute ? (
-          <systemMapRouteView.Component
-            componentId={mapRoute[1] ?? "button"}
-            dark={dark}
-            initialSystem={initialSystem}
-            onToggleTheme={toggleTheme}
-            navigate={navigate}
-          />
-        ) : (
-          <CatalogPage
-            item={selectedItem}
-            guide={
-              foundationRoute
-                ? foundationPageMeta.find(
-                    ({ id }) => id === (foundationRoute[1] ?? foundationPageMeta[0].id),
-                  )
-                : undefined
+          <Route path="/impact" element={<ImpactRoute />} />
+          <Route path="/impact/:item" element={<ImpactRoute />} />
+          <Route
+            path="/system-map"
+            element={
+              <SystemMapRoute
+                dark={dark}
+                initialSystem={initialSystem}
+                onToggleTheme={toggleTheme}
+              />
             }
-            block={BLOCKS_META.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
-            onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
-            onPrefetchMap={() => void systemMapRouteView.preload()}
-            dark={dark}
-            initialSystem={initialSystem}
-            onToggleTheme={toggleTheme}
-            navigate={navigate}
           />
-        )}
+          <Route
+            path="/system-map/:id"
+            element={
+              <SystemMapRoute
+                dark={dark}
+                initialSystem={initialSystem}
+                onToggleTheme={toggleTheme}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <CatalogRoute dark={dark} initialSystem={initialSystem} onToggleTheme={toggleTheme} />
+            }
+          />
+        </Routes>
       </Toaster>
     </TooltipProvider>
   )

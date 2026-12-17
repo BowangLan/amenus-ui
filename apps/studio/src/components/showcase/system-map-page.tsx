@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import { Link } from "react-router"
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -430,13 +431,13 @@ export default function SystemMapPage({
                   all.indexOf(name) === i,
               )
               .map((name) => (
-                <a
+                <Link
                   key={name}
                   className="underline underline-offset-2"
-                  href={impactUrl(name, system, dark)}
+                  to={impactUrl(name, system, dark)}
                 >
                   {name}
-                </a>
+                </Link>
               ))}
           </nav>
           <p>

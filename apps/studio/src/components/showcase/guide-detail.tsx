@@ -1,4 +1,5 @@
-import { useEffect, useState, type ComponentType, type MouseEventHandler } from "react"
+import { use, type ComponentType } from "react"
+import { Link } from "react-router"
 import { FoundationArticle } from "@amenus/foundation-docs/article"
 import { foundationPageMeta, type FoundationPageId } from "@amenus/foundation-docs/meta"
 import { getLoadedGuidePage, loadGuidePage } from "./guide-loaders"
@@ -24,32 +25,15 @@ const guideResources: Record<
   authoring: { href: "/blocks/savings-goal", label: "Inspect Savings goal block" },
 }
 
-export default function GuideDetail({
+function GuideDetailView({
   guideId,
-  onLink,
+  Content,
 }: {
   guideId: FoundationPageId
-  onLink: MouseEventHandler<HTMLAnchorElement>
+  Content: ComponentType
 }) {
   const index = foundationPageMeta.findIndex(({ id }) => id === guideId)
   const guide = index >= 0 ? foundationPageMeta[index]! : foundationPageMeta[0]!
-  const syncContent = getLoadedGuidePage(guide.id)
-  const [loaded, setLoaded] = useState<{ id: FoundationPageId; Content: ComponentType } | null>(
-    () => (syncContent ? { id: guide.id, Content: syncContent } : null),
-  )
-
-  useEffect(() => {
-    if (syncContent) return
-    let ignore = false
-    void loadGuidePage(guide.id).then((Content) => {
-      if (!ignore) setLoaded({ id: guide.id, Content })
-    })
-    return () => {
-      ignore = true
-    }
-  }, [guide.id, syncContent])
-
-  const Content = syncContent ?? (loaded?.id === guide.id ? loaded.Content : undefined)
   const resource = guideResources[guide.id]
   const prev = index > 0 ? foundationPageMeta[index - 1] : undefined
   const next = index >= 0 ? foundationPageMeta[index + 1] : undefined
@@ -60,27 +44,42 @@ export default function GuideDetail({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
           <div className="flex flex-wrap items-center gap-4">
             {prev && (
-              <a className="font-medium hover:underline" href={guidePath(prev.id)} onClick={onLink}>
+              <Link className="font-medium hover:underline" to={guidePath(prev.id)}>
                 ← {prev.title}
-              </a>
+              </Link>
             )}
-            <a
-              className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              href={resource.href}
-              onClick={resource.external ? undefined : onLink}
-            >
-              {resource.label}
-            </a>
+            {resource.external ? (
+              <a
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                href={resource.href}
+              >
+                {resource.label}
+              </a>
+            ) : (
+              <Link
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                to={resource.href}
+              >
+                {resource.label}
+              </Link>
+            )}
           </div>
-          <a
-            className="font-medium hover:underline"
-            href={next ? guidePath(next.id) : "/"}
-            onClick={onLink}
-          >
+          <Link className="font-medium hover:underline" to={next ? guidePath(next.id) : "/"}>
             {next ? "Next · " + next.title : "Explore blocks"} →
-          </a>
+          </Link>
         </div>
       </nav>
     </>
   )
+}
+
+function SuspendedGuideDetail({ guideId }: { guideId: FoundationPageId }) {
+  const Content = use(loadGuidePage(guideId))
+  return <GuideDetailView guideId={guideId} Content={Content} />
+}
+
+export default function GuideDetail({ guideId }: { guideId: FoundationPageId }) {
+  const syncContent = getLoadedGuidePage(guideId)
+  if (syncContent) return <GuideDetailView guideId={guideId} Content={syncContent} />
+  return <SuspendedGuideDetail guideId={guideId} />
 }

@@ -1,5 +1,6 @@
 import { StrictMode, type ComponentType } from "react"
 import { renderToString } from "react-dom/server"
+import { StaticRouter } from "react-router"
 import { foundationPageMeta, foundationPages } from "@amenus/foundation-docs"
 
 import { App, jsonParityRouteView, systemMapRouteView } from "./app"
@@ -145,7 +146,9 @@ export function renderRoute({
   const normalized = normalizePathname(pathname)
   const html = renderToString(
     <StrictMode>
-      <App initialPath={normalized + search} initialDark={dark} initialSystem={system} />
+      <StaticRouter location={normalized + search}>
+        <App initialDark={dark} initialSystem={system} />
+      </StaticRouter>
     </StrictMode>,
   )
   const usedClasses = new Set<string>()

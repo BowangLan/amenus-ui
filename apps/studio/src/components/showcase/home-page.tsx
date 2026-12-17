@@ -1,4 +1,5 @@
-import { useRef, useState, type MouseEventHandler } from "react"
+import { useRef, useState } from "react"
+import { Link } from "react-router"
 import {
   CircleCheck as CheckCircle2,
   ChevronDown,
@@ -126,20 +127,9 @@ function guidePath(page: FoundationPageMeta) {
   return "/foundation/" + page.id
 }
 
-function CatalogSidebar({
-  currentId,
-  guide,
-  onLink,
-}: {
-  currentId?: string
-  guide?: FoundationPageMeta
-  onLink: MouseEventHandler<HTMLAnchorElement>
-}) {
+function CatalogSidebar({ currentId, guide }: { currentId?: string; guide?: FoundationPageMeta }) {
   const { setOpenMobile } = useSidebar()
-  const followLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    onLink(event)
-    if (event.defaultPrevented) setOpenMobile(false)
-  }
+  const closeMobile = () => setOpenMobile(false)
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<(typeof filters)[number]["id"]>("all")
   const [collapsed, setCollapsed] = useState<Set<CategoryId | FoundationGroupId>>(new Set())
@@ -178,16 +168,16 @@ function CatalogSidebar({
   return (
     <Sidebar variant="inset">
       <SidebarHeader>
-        <a
-          href="/"
-          onClick={followLink}
+        <Link
+          to="/"
+          onClick={closeMobile}
           className="flex h-(--ui-control) items-center gap-1.5 px-[5px] font-semibold tracking-[-0.1px]"
         >
           <span className="grid size-5 place-items-center rounded-md bg-primary text-primary-foreground">
             <Layers size={14} />
           </span>
           Amenus UI
-        </a>
+        </Link>
         <InputGroup>
           <InputGroupInput
             type="search"
@@ -251,11 +241,11 @@ function CatalogSidebar({
                           <SidebarMenuButton
                             isActive={guide?.id === page.id}
                             render={
-                              <a
+                              <Link
                                 ref={guide?.id === page.id ? revealCurrentLink : undefined}
                                 aria-current={guide?.id === page.id ? "page" : undefined}
-                                href={guidePath(page)}
-                                onClick={followLink}
+                                to={guidePath(page)}
+                                onClick={closeMobile}
                                 onPointerEnter={() => prefetchCatalogPath(guidePath(page))}
                                 onFocus={() => prefetchCatalogPath(guidePath(page))}
                               />
@@ -298,15 +288,15 @@ function CatalogSidebar({
                           <SidebarMenuButton
                             isActive={current}
                             render={
-                              <a
+                              <Link
                                 ref={current ? revealCurrentLink : undefined}
                                 aria-current={current ? "page" : undefined}
-                                href={"/components/" + item.id}
+                                to={"/components/" + item.id}
                                 aria-label={item.title}
                                 title={
                                   item.title + " · " + (published ? "Published" : "In progress")
                                 }
-                                onClick={followLink}
+                                onClick={closeMobile}
                                 onPointerEnter={() => prefetchCatalogPath("/components/" + item.id)}
                                 onFocus={() => prefetchCatalogPath("/components/" + item.id)}
                               />
@@ -347,12 +337,10 @@ function CatalogBreadcrumb({
   item,
   block,
   guide,
-  onLink,
 }: {
   item?: CatalogItemMeta
   block?: BlockMetaItem
   guide?: FoundationPageMeta
-  onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const detail = item ?? block ?? guide
   const Title = guide || item ? "div" : "h1"
@@ -361,8 +349,7 @@ function CatalogBreadcrumb({
       <BreadcrumbList className="min-h-(--ui-control) flex-nowrap">
         <BreadcrumbItem className="shrink-0">
           <BreadcrumbLink
-            href="/"
-            onClick={onLink}
+            render={<Link to="/" />}
             aria-label={detail ? "Back to blocks" : "Amenus UI home"}
             title="Amenus UI home"
             className="inline-flex min-h-(--ui-control) items-center"
@@ -380,9 +367,7 @@ function CatalogBreadcrumb({
               ) : item ? (
                 "Components"
               ) : (
-                <BreadcrumbLink href="/" onClick={onLink}>
-                  Blocks
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link to="/" />}>Blocks</BreadcrumbLink>
               )}
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -424,17 +409,9 @@ export function CatalogPage({
   const detail = item ?? block ?? guide
   const [query, setQuery] = useState("")
   const returnLink = useRef<string | null>(null)
-  const onLink: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
-      return
-    event.preventDefault()
-    if (event.currentTarget.pathname.startsWith("/blocks/"))
-      returnLink.current = event.currentTarget.pathname
-    navigate(event.currentTarget.pathname)
-  }
   return (
     <SidebarProvider className="h-svh">
-      <CatalogSidebar guide={guide} currentId={item?.id} onLink={onLink} />
+      <CatalogSidebar guide={guide} currentId={item?.id} />
       <SidebarInset className="min-w-0 overflow-hidden">
         <header className="@container shrink-0">
           <div
@@ -444,7 +421,7 @@ export function CatalogPage({
             })}
           >
             <SidebarTrigger className="@max-3xl:me-auto" />
-            <CatalogBreadcrumb guide={guide} item={item} block={block} onLink={onLink} />
+            <CatalogBreadcrumb guide={guide} item={item} block={block} />
             {!detail && (
               <InputGroup className="order-last w-full @3xl:order-none @3xl:w-44 @5xl:w-56">
                 <InputGroupInput
@@ -460,15 +437,15 @@ export function CatalogPage({
                 </InputGroupAddon>
               </InputGroup>
             )}
-            <a
-              href={"/impact?scheme=" + (dark ? "dark" : "light")}
+            <Link
+              to={"/impact?scheme=" + (dark ? "dark" : "light")}
               className={buttonVariants({ variant: "ghost" })}
               aria-label="Impact"
               title="Impact"
             >
               <Workflow />
               <span className="hidden lg:inline">Impact</span>
-            </a>
+            </Link>
             <Button
               variant="ghost"
               onClick={onMap}
@@ -496,19 +473,20 @@ export function CatalogPage({
           className="@container min-h-0 flex-1 overflow-y-auto"
         >
           {guide ? (
-            <guideDetailRoute.Component guideId={guide.id} onLink={onLink} />
+            <guideDetailRoute.Component guideId={guide.id} />
           ) : item ? (
             <componentDetailRoute.Component
               componentId={item.id}
               onSelectComponent={(id) => navigate(`/components/${id}`)}
-              onLink={onLink}
             />
           ) : block ? (
-            <blockDetailRoute.Component onLink={onLink} block={block} />
+            <blockDetailRoute.Component block={block} />
           ) : (
             <blockGalleryRoute.Component
               returnLink={returnLink}
-              onLink={onLink}
+              onSelectBlock={(href) => {
+                returnLink.current = href
+              }}
               query={query}
               onClear={() => setQuery("")}
             />

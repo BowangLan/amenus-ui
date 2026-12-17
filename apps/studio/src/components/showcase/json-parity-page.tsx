@@ -1,4 +1,5 @@
 import { useMemo, useState, type RefCallback } from "react"
+import { Link as RouterLink } from "react-router"
 import { Button } from "@amenus/ui/components/button"
 import {
   Card,
@@ -245,9 +246,9 @@ function Examples({ title, popupRef }: PopupProps & { title: string }) {
   )
 }
 
-type PageProps = { dark: boolean; onToggleTheme: () => void; navigate: (path: string) => void }
+type PageProps = { dark: boolean; onToggleTheme: () => void }
 
-export default function JsonParityPage({ dark, onToggleTheme, navigate }: PageProps) {
+export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
   const [id, setId] = useState<keyof typeof profiles>("neutral")
   const [branded, setBranded] = useState(false)
   const scope = `json-${id}${branded ? "-teal" : ""}`
@@ -283,18 +284,10 @@ export default function JsonParityPage({ dark, onToggleTheme, navigate }: PagePr
   return (
     <main className="mx-auto max-w-screen-2xl space-y-5 p-3 sm:p-6">
       <header className="flex flex-wrap items-center gap-4">
-        <a
-          href="/"
-          className="inline-flex items-center gap-1 hover:underline"
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-            event.preventDefault()
-            navigate("/")
-          }}
-        >
+        <RouterLink to="/" className="inline-flex items-center gap-1 hover:underline">
           <ArrowLeft size={16} />
           Catalog
-        </a>
+        </RouterLink>
         <h1 className="me-auto text-xl font-semibold">JSON profile parity</h1>
         <label className="flex items-center gap-2">
           Profile
