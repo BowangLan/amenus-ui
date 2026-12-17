@@ -23,16 +23,17 @@ import {
 import systemMapData from "virtual:system-map"
 import type { ComponentMeta, ComponentPartInfo } from "../../../index-component-meta"
 import { impactUrl } from "../../lib/impact"
-import { blocks } from "./blocks"
+import { BLOCKS_META } from "./block-meta"
+import { getCatalogItemById } from "./catalog-meta"
 import { systems } from "./design-systems"
-import { getItemById } from "./index"
-import type { ComponentUseCase } from "./guides"
+import type { ComponentUseCase } from "./guides/types"
 
 function useDesignSystemState() {
-  const [state, setState] = useState(() => ({
-    system: document.documentElement.dataset.designSystem || "neutral",
-    dark: document.documentElement.classList.contains("dark"),
-  }))
+  const [state, setState] = useState({
+    system: "neutral",
+    dark: true,
+    mounted: false,
+  })
 
   useEffect(() => {
     const root = document.documentElement
@@ -40,7 +41,9 @@ function useDesignSystemState() {
       setState({
         system: root.dataset.designSystem || "neutral",
         dark: root.classList.contains("dark"),
+        mounted: true,
       })
+    sync()
     const observer = new MutationObserver(sync)
     observer.observe(root, {
       attributes: true,
@@ -424,7 +427,7 @@ export function TokensSpecSection({
   meta: ComponentMeta
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
-  const { system, dark } = useDesignSystemState()
+  const { system, dark, mounted } = useDesignSystemState()
   const [filter, setFilter] = useState<"all" | "roles" | "tokens">("all")
 
   const source = systemMapData.components[componentId]
@@ -482,7 +485,8 @@ export function TokensSpecSection({
   }, [source, system])
 
   const liveRows = useMemo(() => {
-    const computed = getComputedStyle(document.documentElement)
+    const computed =
+      mounted && typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null
     const activeValues: Record<string, string> = {
       ...systemMapData.impact.values.neutral,
       ...systemMapData.impact.values[system],
@@ -502,7 +506,7 @@ export function TokensSpecSection({
 
     return list.map(({ name, layer }) => {
       const declared = activeValues[name] ?? systemMapData.base[name] ?? "—"
-      const resolved = computed.getPropertyValue(name).trim() || declared
+      const resolved = computed?.getPropertyValue(name).trim() || declared
       return {
         name,
         layer,
@@ -511,7 +515,7 @@ export function TokensSpecSection({
         isColor: isColorValue(resolved) || isColorValue(declared),
       }
     })
-  }, [roles, tokens, filter, system, dark])
+  }, [roles, tokens, filter, system, dark, mounted])
 
   const systemLabel =
     system === "neutral" ? "Neutral" : (systems[system as keyof typeof systems] ?? system)
@@ -699,13 +703,13 @@ export function RelatedSection({
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
   const usedInBlocks = useMemo(
-    () => blocks.filter((b) => b.components.some((c) => c.id === componentId)),
+    () => BLOCKS_META.filter((b) => b.components.some((c) => c.id === componentId)),
     [componentId],
   )
   const deps = useMemo(
     () =>
       meta.componentDeps
-        .map((id) => getItemById(id))
+        .map((id) => getCatalogItemById(id))
         .filter((item): item is NonNullable<typeof item> => Boolean(item)),
     [meta.componentDeps],
   )

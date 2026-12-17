@@ -9,7 +9,8 @@ import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 import componentMetaMap from "virtual:component-meta"
 
-import { blocks } from "./blocks"
+import { BLOCKS_META } from "./block-meta"
+import { CATALOG_ITEMS, getCategoryLabel } from "./catalog-meta"
 import {
   AnatomySection,
   ApiPropsSection,
@@ -17,9 +18,8 @@ import {
   TokensSpecSection,
   UseCasesSection,
 } from "./component-docs-sections"
-import { getComponentGuide } from "./guides"
-import { ALL_ITEMS, getCategoryLabel, type ShowcaseItem } from "./index"
-import { PREVIEW_SURFACES } from "./showcase-card"
+import type { ComponentGuide } from "./guides/types"
+import { PREVIEW_SURFACES, type ShowcaseItem } from "./showcase-card"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
 type SurfacePreset = keyof typeof PREVIEW_SURFACES
@@ -40,28 +40,35 @@ const PADDING_CLASSES: Record<PaddingPreset, { label: string; className: string 
 
 interface ComponentDetailPageProps {
   item: ShowcaseItem
+  guide?: ComponentGuide
   onSelectComponent: (id: string) => void
   onLink?: MouseEventHandler<HTMLAnchorElement>
 }
 
-export function ComponentDetailPage({ item, onSelectComponent, onLink }: ComponentDetailPageProps) {
+export function ComponentDetailPage({
+  item,
+  guide,
+  onSelectComponent,
+  onLink,
+}: ComponentDetailPageProps) {
   const [viewport, setViewport] = useState<ViewportPreset>("full")
   const [surface, setSurface] = useState<SurfacePreset>("plain")
   const [padding, setPadding] = useState<PaddingPreset>("comfortable")
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr")
   const [mountKey, setMountKey] = useState(0)
 
-  const currentIndex = ALL_ITEMS.findIndex((entry) => entry.id === item.id)
-  const prevItem = currentIndex > 0 ? ALL_ITEMS[currentIndex - 1] : undefined
+  const currentIndex = CATALOG_ITEMS.findIndex((entry) => entry.id === item.id)
+  const prevItem = currentIndex > 0 ? CATALOG_ITEMS[currentIndex - 1] : undefined
   const nextItem =
-    currentIndex >= 0 && currentIndex < ALL_ITEMS.length - 1
-      ? ALL_ITEMS[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < CATALOG_ITEMS.length - 1
+      ? CATALOG_ITEMS[currentIndex + 1]
       : undefined
 
   const isPublished = item.status === "published"
   const meta = componentMetaMap[item.id]
-  const guide = getComponentGuide(item.id)
-  const usedInBlockCount = blocks.filter((b) => b.components.some((c) => c.id === item.id)).length
+  const usedInBlockCount = BLOCKS_META.filter((b) =>
+    b.components.some((c) => c.id === item.id),
+  ).length
   const hasRelated = usedInBlockCount > 0 || (meta?.componentDeps.length ?? 0) > 0
 
   const handleLink: MouseEventHandler<HTMLAnchorElement> = (event) => {

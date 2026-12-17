@@ -1,4 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -83,10 +90,12 @@ function findPath(entry: Entry, term: string) {
   }
 }
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
+
 function WireDiagram({ children }: { children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null)
   const lines = useRef<SVGSVGElement>(null)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const root = container.current!
     const svg = lines.current!
     const columns = [...root.querySelectorAll<HTMLElement>(".map-list")]
@@ -170,30 +179,53 @@ function Layer({ index, count, children }: { index: number; count: number; child
   )
 }
 
-function Property({ name, value }: { name: string; value: string }) {
+function Property({ name, value, mounted }: { name: string; value: string; mounted: boolean }) {
   return (
     <>
       <code>{name}</code>
       <small>
-        {CSS.supports("color", value) && <i style={{ backgroundColor: `var(${name})` }} />}
+        {mounted && value && typeof CSS !== "undefined" && CSS.supports("color", value) && (
+          <i style={{ backgroundColor: `var(${name})` }} />
+        )}
         {value}
       </small>
     </>
   )
 }
 
-interface MapProps {
+const emptySubscribe = () => () => {}
+
+export interface MapProps {
   componentId: string
   dark: boolean
+  initialSystem?: string
   onToggleTheme: () => void
   navigate: (path: string) => void
 }
 
-export default function SystemMapPage({ componentId, dark, onToggleTheme, navigate }: MapProps) {
+export default function SystemMapPage({
+  componentId,
+  dark,
+  initialSystem = "neutral",
+  onToggleTheme,
+  navigate,
+}: MapProps) {
   const item: CatalogItemMeta = getCatalogItemById(componentId) ?? getCatalogItemById("button")!
-  const [system, setSystem] = useState(
-    () => document.documentElement.dataset.designSystem ?? "neutral",
+  const [system, setSystem] = useState(initialSystem)
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
   )
+  useEffect(() => {
+    const active = document.documentElement.dataset.designSystem ?? "neutral"
+    if (active !== initialSystem) {
+      queueMicrotask(() => setSystem((prev) => (prev === active ? prev : active)))
+    }
+    if (import.meta.env.DEV) {
+      document.getElementById("studio-route-css")?.remove()
+    }
+  }, [initialSystem])
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState({ id: item.id, recipe: "", role: "", token: "" })
   const catalog = catalogs[system] ?? catalogs.neutral!
@@ -209,8 +241,9 @@ export default function SystemMapPage({ componentId, dark, onToggleTheme, naviga
   const path = paths.get(role) ?? []
   const token =
     current?.token && path.includes(current.token) ? current.token : (path.find(isToken) ?? "")
-  const style = getComputedStyle(document.documentElement)
-  const value = (name: string) => style.getPropertyValue(name).trim()
+  const style =
+    mounted && typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null
+  const value = (name: string) => style?.getPropertyValue(name).trim() ?? ""
   const term = query.trim().toLowerCase()
   const filtered = catalog.filter(
     (entry) =>
@@ -251,7 +284,7 @@ export default function SystemMapPage({ componentId, dark, onToggleTheme, naviga
           <ArrowLeft />
         </Button>
         <h1 className="mr-auto text-sm font-semibold">System map</h1>
-        <SystemPicker onChange={setSystem} />
+        <SystemPicker initialSystem={initialSystem} onChange={setSystem} />
         <Button
           iconOnly
           variant="ghost"
@@ -345,7 +378,11 @@ export default function SystemMapPage({ componentId, dark, onToggleTheme, naviga
                   <small>Bypasses profile roles</small>
                 </>
               ) : (
-                <Property name={name} value={value(name) || profile[name] || ""} />
+                <Property
+                  name={name}
+                  value={value(name) || profile[name] || ""}
+                  mounted={mounted}
+                />
               )}
             </button>
           ))}
@@ -368,7 +405,7 @@ export default function SystemMapPage({ componentId, dark, onToggleTheme, naviga
                 })
               }
             >
-              <Property name={name} value={value(name)} />
+              <Property name={name} value={value(name)} mounted={mounted} />
             </button>
           ))}
           {!tokens.length && (

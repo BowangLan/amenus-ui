@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { gzipSync } from "node:zlib"
@@ -14,6 +15,62 @@ import {
 
 const rootDir = fileURLToPath(new URL("./", import.meta.url))
 const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|xml|wasm)|image\/svg\+xml)/i
+
+interface SsrRenderResult {
+  html: string
+  usedClasses: string[]
+  route: string
+  isHome: boolean
+  isSystemMap: boolean
+}
+
+interface SsrEntryModule {
+  isSsrRoute: (pathname: string) => boolean
+  getPrerenderRoutes: () => string[]
+  renderRoute: (opts: {
+    pathname: string
+    search?: string
+    dark: boolean
+    system: string
+  }) => SsrRenderResult
+}
+
+function normalizePathname(pathname: string): string {
+  if (!pathname || pathname === "/index.html") return "/"
+  const clean = pathname.replace(/\/+$/, "")
+  return clean || "/"
+}
+
+function isCandidateSsrPath(pathname: string): boolean {
+  const normalized = normalizePathname(pathname)
+  if (normalized === "/") return true
+  if (
+    normalized === "/impact" ||
+    normalized.startsWith("/impact/") ||
+    normalized.startsWith("/@") ||
+    normalized.startsWith("/src/") ||
+    normalized.startsWith("/node_modules/") ||
+    normalized.startsWith("/assets/") ||
+    normalized.includes(".")
+  ) {
+    return false
+  }
+  return (
+    normalized === "/json-parity" ||
+    normalized === "/foundation" ||
+    normalized.startsWith("/foundation/") ||
+    normalized === "/components" ||
+    normalized.startsWith("/components/") ||
+    normalized === "/blocks" ||
+    normalized.startsWith("/blocks/") ||
+    normalized === "/system-map" ||
+    normalized.startsWith("/system-map/")
+  )
+}
+
+function routeToPrerenderFile(route: string): string {
+  return route.slice(1).replaceAll("/", "__") + ".html"
+}
 
 function unescapeCssIdent(ident: string): string {
   return ident.replace(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/g, (_, hex?: string, ch?: string) =>
@@ -44,12 +101,21 @@ function pruneEmptyAtRules(container: Container) {
   })
 }
 
-export function extractCriticalCss(
-  fullCss: string,
-  usedClassList: string[],
-  activeProfile = "neutral",
-): string {
-  const usedClasses = new Set(usedClassList)
+function compactCssAst(root: Container) {
+  root.walk((node) => {
+    if (node.type === "rule" || node.type === "atrule") {
+      node.raws.before = ""
+      node.raws.between = ""
+      node.raws.after = ""
+      if (node.type === "rule") node.raws.semicolon = false
+    } else if (node.type === "decl") {
+      node.raws.before = ""
+      node.raws.between = ":"
+    }
+  })
+}
+
+function createCriticalCssExtractor(fullCss: string, activeProfile = "neutral") {
   const root = postcss.parse(fullCss)
 
   const profileAttrRe = /\[data-design-system\s*=\s*"?([\w-]+)"?\]/g
@@ -77,39 +143,47 @@ export function extractCriticalCss(
     })
   }
 
+  const utilityLayers: AtRule[] = []
   root.walkAtRules("layer", (layer) => {
     if (layer.params.trim() !== "utilities") return
     layer.walkRules((rule) => {
-      if (
-        !selectorMatchesUsed(rule.selector, usedClasses) ||
-        /:(?:hover|focus|focus-visible|active)\b/.test(rule.selector)
-      ) {
+      if (/:(?:hover|focus|focus-visible|active)\b/.test(rule.selector)) {
         rule.remove()
       }
     })
     pruneEmptyAtRules(layer)
+    compactCssAst(layer)
+    utilityLayers.push(layer.clone())
+    layer.remove()
   })
 
   pruneEmptyAtRules(root)
-  root.walk((node) => {
-    if (node.type === "rule" || node.type === "atrule") {
-      node.raws.before = ""
-      node.raws.between = ""
-      node.raws.after = ""
-      if (node.type === "rule") node.raws.semicolon = false
-    } else if (node.type === "decl") {
-      node.raws.before = ""
-      node.raws.between = ":"
+  compactCssAst(root)
+  const baseCss = root.toString()
+
+  return (usedClassList: string[], extraCss = ""): string => {
+    const usedClasses = new Set(usedClassList)
+    let utilitiesCss = ""
+    for (const template of utilityLayers) {
+      const copy = template.clone()
+      copy.walkRules((rule) => {
+        if (!selectorMatchesUsed(rule.selector, usedClasses)) rule.remove()
+      })
+      pruneEmptyAtRules(copy)
+      if (copy.nodes && copy.nodes.length > 0) {
+        utilitiesCss += copy.toString()
+      }
     }
-  })
-  return root.toString()
+    return baseCss + utilitiesCss + extraCss
+  }
 }
 
-function createBootScript(validProfiles: string[], isProd: boolean): string {
+function createBootScript(validProfiles: string[], expectedRoute: string, isProd: boolean): string {
   const profilesJson = JSON.stringify(validProfiles)
+  const expectedJson = JSON.stringify(expectedRoute)
   return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search),v=${profilesJson},s="neutral";try{var saved=localStorage.getItem("amenus.designSystem");if(saved&&v.indexOf(saved)!==-1)s=saved}catch(e){}var qp=p.get("profile");if(qp&&v.indexOf(qp)!==-1)s=qp;d.dataset.designSystem=s;var sc=p.get("scheme");if(sc==="light"||sc==="dark")d.classList.toggle("dark",sc==="dark");${
     isProd
-      ? `if(location.pathname!=="/"&&location.pathname!=="/index.html")d.dataset.ssrSkip="1";`
+      ? `var np=location.pathname==="/index.html"?"/":location.pathname.replace(/\\/+$/,"")||"/";if(np!==${expectedJson})d.dataset.ssrSkip="1";`
       : ""
   }})()`
 }
@@ -128,7 +202,9 @@ const INITIAL_MASONRY_CSS =
   ).join("") +
   "}"
 
-const MASONRY_INLINE_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.ssrSkip)return;var s=d.dataset.designSystem;if(s){var p=document.querySelector('select[aria-label="Design system"]');if(p&&p.value!==s)p.value=s}if(window.innerWidth>=1024)return;var g=document.querySelector('[data-slot="block-gallery"]');if(!g)return;var k=Array.from(g.children),h=k.map(function(c){return Math.ceil(c.getBoundingClientRect().height)});var css='[data-slot="block-gallery"]{grid-auto-rows:1px}';for(var i=0;i<h.length;i++)if(h[i])css+='[data-slot="block-gallery"]>article:nth-child('+(i+1)+'){grid-row-end:span '+h[i]+'}';var st=document.createElement('style');st.id='studio-masonry-runtime';st.textContent=css;document.head.appendChild(st)})()`
+const PICKER_SYNC_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.ssrSkip)return;var s=d.dataset.designSystem;if(s){var p=document.querySelector('select[aria-label="Design system"]');if(p&&p.value!==s)p.value=s}})()`
+
+const HOME_BOOT_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.ssrSkip)return;var s=d.dataset.designSystem;if(s){var p=document.querySelector('select[aria-label="Design system"]');if(p&&p.value!==s)p.value=s}if(window.innerWidth>=1024)return;var g=document.querySelector('[data-slot="block-gallery"]');if(!g)return;var k=Array.from(g.children),h=k.map(function(c){return Math.ceil(c.getBoundingClientRect().height)});var css='[data-slot="block-gallery"]{grid-auto-rows:1px}';for(var i=0;i<h.length;i++)if(h[i])css+='[data-slot="block-gallery"]>article:nth-child('+(i+1)+'){grid-row-end:span '+h[i]+'}';var st=document.createElement('style');st.id='studio-masonry-runtime';st.textContent=css;document.head.appendChild(st)})()`
 
 function createGzipMiddleware() {
   const gzipByEtag = new Map<string, Buffer>()
@@ -274,10 +350,18 @@ export function studioSsrPlugin({
   let resolvedConfig: ResolvedConfig | null = null
   let devServer: ViteDevServer | null = null
 
-  const devCache = new Map<string, { html: string; criticalCss: string }>()
+  const devCache = new Map<
+    string,
+    { html: string; criticalCss: string; routeCss: string; isHome: boolean }
+  >()
   const devRenderedHtmlCache = new Map<string, string>()
+  const devExtractorCache = new Map<string, (usedClasses: string[], extraCss?: string) => string>()
   let devFullCssCache: string | null = null
-  const devRenderInFlight = new Map<string, Promise<{ html: string; criticalCss: string }>>()
+  let devSystemMapCssCache: string | null = null
+  const devRenderInFlight = new Map<
+    string,
+    Promise<{ html: string; criticalCss: string; routeCss: string; isHome: boolean } | null>
+  >()
 
   async function getDevFullCss(server: ViteDevServer): Promise<string> {
     if (devFullCssCache !== null) return devFullCssCache
@@ -287,29 +371,45 @@ export function studioSsrPlugin({
     return css
   }
 
-  async function getDevHomePayload(
+  async function getDevSystemMapCss(server: ViteDevServer): Promise<string> {
+    if (devSystemMapCssCache !== null) return devSystemMapCssCache
+    const transformed = await server.transformRequest(
+      "/src/components/showcase/system-map.css?direct",
+    )
+    const css = transformed?.code ?? ""
+    devSystemMapCssCache = css
+    return css
+  }
+
+  async function getDevRoutePayload(
     server: ViteDevServer,
+    pathname: string,
     dark: boolean,
     profile: string,
-  ): Promise<{ html: string; criticalCss: string }> {
-    const key = `${dark ? "dark" : "light"}:${profile}`
+  ): Promise<{ html: string; criticalCss: string; routeCss: string; isHome: boolean } | null> {
+    const key = `${pathname}:${dark ? "dark" : "light"}:${profile}`
     const cached = devCache.get(key)
     if (cached) return cached
     let pending = devRenderInFlight.get(key)
     if (!pending) {
       pending = (async () => {
         const [mod, fullCss] = await Promise.all([
-          server.ssrLoadModule("/src/entry-server.tsx") as Promise<{
-            renderHome: (opts: { dark: boolean; system: string }) => {
-              html: string
-              usedClasses: string[]
-            }
-          }>,
+          server.ssrLoadModule("/src/entry-server.tsx") as Promise<SsrEntryModule>,
           getDevFullCss(server),
         ])
-        const { html, usedClasses } = mod.renderHome({ dark, system: profile })
-        const criticalCss = fullCss ? extractCriticalCss(fullCss, usedClasses, profile) : ""
-        const payload = { html, criticalCss }
+        if (!mod.isSsrRoute(pathname)) return null
+        const rendered = mod.renderRoute({ pathname, dark, system: profile })
+        let criticalCss = ""
+        if (fullCss) {
+          let extract = devExtractorCache.get(profile)
+          if (!extract) {
+            extract = createCriticalCssExtractor(fullCss, profile)
+            devExtractorCache.set(profile, extract)
+          }
+          criticalCss = extract(rendered.usedClasses)
+        }
+        const routeCss = rendered.isSystemMap ? await getDevSystemMapCss(server) : ""
+        const payload = { html: rendered.html, criticalCss, routeCss, isHome: rendered.isHome }
         devCache.set(key, payload)
         return payload
       })().finally(() => {
@@ -318,6 +418,14 @@ export function studioSsrPlugin({
       devRenderInFlight.set(key, pending)
     }
     return pending
+  }
+
+  function clearDevCaches() {
+    devCache.clear()
+    devRenderedHtmlCache.clear()
+    devExtractorCache.clear()
+    devFullCssCache = null
+    devSystemMapCssCache = null
   }
 
   return {
@@ -337,46 +445,82 @@ export function studioSsrPlugin({
         ) {
           return
         }
-        devCache.clear()
-        devRenderedHtmlCache.clear()
-        devFullCssCache = null
+        clearDevCaches()
       }
       server.watcher.on("change", clearCache)
       server.watcher.on("add", clearCache)
       server.watcher.on("unlink", clearCache)
       server.httpServer?.once("listening", () => {
-        void getDevHomePayload(server, true, "neutral").catch(() => {
+        void getDevRoutePayload(server, "/", true, "neutral").catch(() => {
           /* Warmup is best-effort; requests will retry on demand. */
         })
       })
     },
     configurePreviewServer(server) {
       server.middlewares.use(createGzipMiddleware())
+      const outDir = resolvedConfig?.build.outDir.startsWith("/")
+        ? resolvedConfig.build.outDir
+        : join(rootDir, resolvedConfig?.build.outDir ?? "dist")
+      const prerenderDir = join(outDir, ".prerender")
+      const fileCache = new Map<string, { body: Buffer; etag: string }>()
+
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next()
+        const url = new URL(req.url || "/", "http://localhost")
+        const normalized = normalizePathname(url.pathname)
+        if (normalized === "/" || !isCandidateSsrPath(normalized)) return next()
+
+        const fileName = routeToPrerenderFile(normalized)
+        let entry = fileCache.get(fileName)
+        if (!entry) {
+          const fullPath = join(prerenderDir, fileName)
+          if (!existsSync(fullPath)) return next()
+          const body = readFileSync(fullPath)
+          const etag = `W/"${createHash("sha1").update(body).digest("base64url")}"`
+          entry = { body, etag }
+          fileCache.set(fileName, entry)
+        }
+        if (req.headers["if-none-match"] === entry.etag) {
+          res.statusCode = 304
+          res.end()
+          return
+        }
+        res.statusCode = 200
+        res.setHeader("Content-Type", "text/html; charset=utf-8")
+        res.setHeader("Cache-Control", "no-cache")
+        res.setHeader("ETag", entry.etag)
+        if (req.method === "HEAD") {
+          res.end()
+          return
+        }
+        res.end(entry.body)
+      })
     },
     handleHotUpdate() {
-      devCache.clear()
-      devRenderedHtmlCache.clear()
-      devFullCssCache = null
+      clearDevCaches()
     },
     transformIndexHtml: {
       order: "post",
       async handler(html, ctx) {
         if (!devServer || resolvedConfig?.command !== "serve") return html
         const parsed = new URL(ctx.originalUrl || "/", "http://localhost")
-        if (parsed.pathname !== "/" && parsed.pathname !== "/index.html") return html
+        const normalized = normalizePathname(parsed.pathname)
+        if (!isCandidateSsrPath(normalized)) return html
 
         const schemeParam = parsed.searchParams.get("scheme")
         const dark = schemeParam === "light" ? false : true
         const profileParam = parsed.searchParams.get("profile")
         const profile = profileParam && validProfileSet.has(profileParam) ? profileParam : "neutral"
 
-        const cacheKey = `${dark ? "dark" : "light"}:${profile}`
+        const cacheKey = `${normalized}:${dark ? "dark" : "light"}:${profile}`
         const cachedDoc = devRenderedHtmlCache.get(cacheKey)
         if (cachedDoc) return cachedDoc
 
         try {
-          const { html: appHtml, criticalCss } = await getDevHomePayload(devServer, dark, profile)
-          const bootScript = createBootScript(["neutral", ...validProfiles], false)
+          const payload = await getDevRoutePayload(devServer, normalized, dark, profile)
+          if (!payload) return html
+          const { html: appHtml, criticalCss, routeCss, isHome } = payload
+          const bootScript = createBootScript(["neutral", ...validProfiles], normalized, false)
           const htmlClass = dark ? ' class="dark"' : ""
           let out = html.replace(
             /<html\b[^>]*>/i,
@@ -385,13 +529,14 @@ export function studioSsrPlugin({
           const headInject = [
             `<script>${bootScript}</script>`,
             criticalCss ? `<style id="studio-critical-css">${criticalCss}</style>` : "",
-            `<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>`,
+            routeCss ? `<style id="studio-route-css">${routeCss}</style>` : "",
+            isHome ? `<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>` : "",
           ].join("")
           out = out.replace("<head>", () => `<head>${headInject}`)
           out = out.replace(
             '<div id="root"></div>',
             () =>
-              `<div id="root" data-ssr="home" data-ssr-dark="${dark ? "1" : "0"}" data-ssr-system="${profile}">${appHtml}</div><script>${MASONRY_INLINE_SCRIPT}</script>`,
+              `<div id="root" data-ssr-route="${normalized}" data-ssr-dark="${dark ? "1" : "0"}" data-ssr-system="${profile}">${appHtml}</div><script>${isHome ? HOME_BOOT_SCRIPT : PICKER_SYNC_SCRIPT}</script>`,
           )
           devRenderedHtmlCache.set(cacheKey, out)
           return out
@@ -411,6 +556,7 @@ export function studioSsrPlugin({
       if (!existsSync(indexPath) || !existsSync(assetsDir)) return
 
       const ssrOutDir = join(outDir, ".ssr-tmp")
+      const prerenderDir = join(outDir, ".prerender")
       try {
         await viteBuild({
           root: rootDir,
@@ -433,51 +579,70 @@ export function studioSsrPlugin({
         if (!ssrEntry) return
         const mod = (await import(
           pathToFileURL(join(ssrOutDir, ssrEntry)).href + `?t=${Date.now()}`
-        )) as {
-          renderHome: (opts: { dark: boolean; system: string }) => {
-            html: string
-            usedClasses: string[]
-          }
-        }
-        const { html: appHtml, usedClasses } = mod.renderHome({ dark: true, system: "neutral" })
+        )) as SsrEntryModule
 
-        const cssFile = readdirSync(assetsDir).find(
-          (f) => f.startsWith("index-") && f.endsWith(".css"),
+        const assetFiles = readdirSync(assetsDir)
+        const cssFile = assetFiles.find((f) => f.startsWith("index-") && f.endsWith(".css"))
+        const systemMapCssFile = assetFiles.find(
+          (f) => f.startsWith("system-map-page-") && f.endsWith(".css"),
         )
         const fullCss = cssFile ? readFileSync(join(assetsDir, cssFile), "utf8") : ""
-        const criticalCss = fullCss ? extractCriticalCss(fullCss, usedClasses, "neutral") : ""
+        const systemMapCss = systemMapCssFile
+          ? readFileSync(join(assetsDir, systemMapCssFile), "utf8")
+          : ""
+        const extractCritical = fullCss ? createCriticalCssExtractor(fullCss, "neutral") : null
 
-        let indexHtml = readFileSync(indexPath, "utf8")
-        const bootScript = createBootScript(["neutral", ...validProfiles], true)
-        indexHtml = indexHtml.replace(
-          /<html\b[^>]*>/i,
-          '<html lang="en" class="dark" data-design-system="neutral">',
-        )
+        const templateHtml = readFileSync(indexPath, "utf8")
+        const cssHref = cssFile ? `/assets/${cssFile}` : ""
+        const cssLinkRe = cssHref
+          ? new RegExp(
+              `<link\\s+rel="stylesheet"[^>]*href="${cssHref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
+            )
+          : null
 
-        const headTop = `<script>${bootScript}</script><style>html[data-ssr-skip] #root{display:none}</style>${
-          criticalCss ? `<style id="studio-critical-css">${criticalCss}</style>` : ""
-        }<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>`
-        indexHtml = indexHtml.replace("<head>", () => `<head>${headTop}`)
+        rmSync(prerenderDir, { recursive: true, force: true })
+        mkdirSync(prerenderDir, { recursive: true })
 
-        if (cssFile && criticalCss) {
-          const cssHref = `/assets/${cssFile}`
-          const cssLinkRe = new RegExp(
-            `<link\\s+rel="stylesheet"[^>]*href="${cssHref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
+        for (const route of mod.getPrerenderRoutes()) {
+          const rendered = mod.renderRoute({ pathname: route, dark: true, system: "neutral" })
+          const criticalCss = extractCritical ? extractCritical(rendered.usedClasses) : ""
+          const routeCss = rendered.isSystemMap ? systemMapCss : ""
+          const routeCssHref =
+            rendered.isSystemMap && systemMapCssFile ? `/assets/${systemMapCssFile}` : ""
+          const bootScript = createBootScript(["neutral", ...validProfiles], rendered.route, true)
+          let doc = templateHtml.replace(
+            /<html\b[^>]*>/i,
+            '<html lang="en" class="dark" data-design-system="neutral">',
           )
-          indexHtml = indexHtml.replace(
-            cssLinkRe,
+          const headTop = `<script>${bootScript}</script><style>html[data-ssr-skip] #root{display:none}</style>${
+            criticalCss ? `<style id="studio-critical-css">${criticalCss}</style>` : ""
+          }${routeCss ? `<style id="studio-route-css">${routeCss}</style>` : ""}${
+            routeCssHref
+              ? `<link rel="stylesheet" crossorigin href="${routeCssHref}" media="print" onload="this.media='all';var r=document.getElementById('studio-route-css');if(r)r.remove()">`
+              : ""
+          }${rendered.isHome ? `<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>` : ""}`
+          doc = doc.replace("<head>", () => `<head>${headTop}`)
+
+          if (cssLinkRe && criticalCss) {
+            doc = doc.replace(
+              cssLinkRe,
+              () =>
+                `<link id="studio-full-css" rel="stylesheet" crossorigin href="${cssHref}" media="print" onload="this.media='all';var c=document.getElementById('studio-critical-css');if(c)c.remove()"><script>if(document.documentElement.dataset.ssrSkip||document.documentElement.dataset.designSystem!=="neutral"){var l=document.getElementById("studio-full-css");if(l)l.media="all"}</script><noscript><link rel="stylesheet" crossorigin href="${cssHref}"></noscript>`,
+            )
+          }
+
+          doc = doc.replace(
+            '<div id="root"></div>',
             () =>
-              `<link id="studio-full-css" rel="stylesheet" crossorigin href="${cssHref}" media="print" onload="this.media='all';var c=document.getElementById('studio-critical-css');if(c)c.remove()"><script>if(document.documentElement.dataset.ssrSkip||document.documentElement.dataset.designSystem!=="neutral"){var l=document.getElementById("studio-full-css");if(l)l.media="all"}</script><noscript><link rel="stylesheet" crossorigin href="${cssHref}"></noscript>`,
+              `<div id="root" data-ssr-route="${rendered.route}" data-ssr-dark="1" data-ssr-system="neutral">${rendered.html}</div><script>${rendered.isHome ? HOME_BOOT_SCRIPT : PICKER_SYNC_SCRIPT}</script>`,
           )
+
+          if (rendered.isHome) {
+            writeFileSync(indexPath, doc)
+          } else {
+            writeFileSync(join(prerenderDir, routeToPrerenderFile(rendered.route)), doc)
+          }
         }
-
-        indexHtml = indexHtml.replace(
-          '<div id="root"></div>',
-          () =>
-            `<div id="root" data-ssr="home" data-ssr-dark="1" data-ssr-system="neutral">${appHtml}</div><script>${MASONRY_INLINE_SCRIPT}</script>`,
-        )
-
-        writeFileSync(indexPath, indexHtml)
       } finally {
         rmSync(ssrOutDir, { recursive: true, force: true })
       }

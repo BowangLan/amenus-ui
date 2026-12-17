@@ -5,14 +5,20 @@ export function preloadable<P extends object>(
   fallback: ReactNode,
 ) {
   let Preloaded: ComponentType<P> | null = null
+  let mountedLazy = false
   const Lazy = lazy(load)
+
+  function register(Comp: ComponentType<P>) {
+    Preloaded = Comp
+  }
 
   async function preload() {
     if (!Preloaded) Preloaded = (await load()).default
   }
 
   function Component(props: P) {
-    if (Preloaded) return <Preloaded {...props} />
+    if (Preloaded && !mountedLazy) return <Preloaded {...props} />
+    mountedLazy = true
     return (
       <Suspense fallback={fallback}>
         <Lazy {...props} />
@@ -20,5 +26,5 @@ export function preloadable<P extends object>(
     )
   }
 
-  return { Component, preload }
+  return { Component, preload, register }
 }

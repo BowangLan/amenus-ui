@@ -137,7 +137,9 @@ async function measureOnce(browser, url, opts = {}) {
   // Measure time until Studio shell controls are genuinely interactive.
   await page.waitForFunction(
     () => {
-      const btn = document.querySelector('button[aria-label^="Switch to "]')
+      const btn =
+        document.querySelector('button[aria-label^="Switch to "]') ??
+        document.querySelector("button")
       return Boolean(btn && Object.keys(btn).some((k) => k.startsWith("__reactProps")))
     },
     null,
@@ -266,6 +268,112 @@ async function runWarm(browser, label, url, count, opts = {}) {
   }
 }
 
+async function measureRouteOnce(browser, url, selector, opts = {}) {
+  const { latency = 0, downloadKbps = -1 } = opts
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await context.newPage()
+  const cdp = await context.newCDPSession(page)
+  if (latency > 0 || downloadKbps > 0) {
+    await cdp.send("Network.enable")
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency,
+      downloadThroughput: downloadKbps > 0 ? (downloadKbps * 1024) / 8 : -1,
+      uploadThroughput: -1,
+    })
+  }
+  const pageErrors = []
+  const consoleErrors = []
+  page.on("pageerror", (error) => pageErrors.push(error.message))
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text().slice(0, 180))
+  })
+  await page.addInitScript(() => {
+    performance.setResourceTimingBufferSize(2000)
+    window.__studioPerf = { cls: 0, lcp: 0 }
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.__studioPerf.cls += entry.value
+        }
+      }).observe({ type: "layout-shift", buffered: true })
+    } catch {
+      // Unsupported observer type.
+    }
+    try {
+      new PerformanceObserver((list) => {
+        const entries = list.getEntries()
+        const last = entries[entries.length - 1]
+        if (last) window.__studioPerf.lcp = last.startTime
+      }).observe({ type: "largest-contentful-paint", buffered: true })
+    } catch {
+      // Unsupported observer type.
+    }
+  })
+
+  await page.goto(url, { waitUntil: "commit", timeout: 60000 })
+  await page.waitForSelector(selector, { timeout: 60000 })
+  await page.waitForFunction(
+    () => performance.getEntriesByName("first-contentful-paint").length > 0,
+    null,
+    { timeout: 60000 },
+  )
+  // Wait for client hydration so hydration mismatches or post-hydration layout shifts surface.
+  await page.waitForFunction(
+    () => {
+      const btn =
+        document.querySelector('button[aria-label^="Switch to "]') ??
+        document.querySelector("button")
+      return Boolean(btn && Object.keys(btn).some((k) => k.startsWith("__reactProps")))
+    },
+    null,
+    { timeout: 30000 },
+  )
+  await page.waitForTimeout(150)
+  const stats = await page.evaluate(() => {
+    const nav = performance.getEntriesByType("navigation")[0]
+    const fcp = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null
+    const res = performance.getEntriesByType("resource")
+    return {
+      docKB: Math.round((nav.transferSize || 0) / 1024),
+      fcp: fcp ? Math.round(fcp) : null,
+      lcp: Math.round(window.__studioPerf.lcp),
+      cls: Number(window.__studioPerf.cls.toFixed(4)),
+      scrollTop: 0,
+      shellTti: Math.round(performance.now()),
+      blockTti: 0,
+      resCount: res.length,
+      transferKB: Math.round(res.reduce((s, r) => s + (r.transferSize || 0), 0) / 1024),
+    }
+  })
+  await page.close()
+  await context.close()
+  return { ...stats, pageErrors, consoleErrors }
+}
+
+const extraRoutes = [
+  ["/components/button", '[aria-label="Live component stage"]'],
+  ["/blocks/savings-goal", '[data-slot="code-block-line-content"]'],
+  ["/foundation/getting-started", "article h1"],
+  ["/system-map/button", '[data-node="button"]'],
+  ["/json-parity", "h1, button"],
+]
+
+async function runExtraRoutes(browser, prefix, baseUrl, count, opts = {}) {
+  const out = []
+  for (const [route, selector] of extraRoutes) {
+    await fetch(baseUrl + route, { headers: { "Accept-Encoding": "gzip" } }).then((r) =>
+      r.arrayBuffer(),
+    )
+    const results = []
+    for (let i = 0; i < count; i++) {
+      results.push(await measureRouteOnce(browser, baseUrl + route, selector, opts))
+    }
+    out.push(summarize(`${prefix}${route}`, results))
+  }
+  return out
+}
+
 const summaries = []
 const browser = await launch(1)
 let prevProc = null
@@ -290,6 +398,15 @@ try {
         downloadKbps: 50000,
       }),
     )
+    summaries.push(
+      ...(await runExtraRoutes(
+        browser,
+        `prod-preview-remote${latencyMs}ms`,
+        `http://127.0.0.1:${port}`,
+        Math.min(runs, 3),
+        { latency: latencyMs, downloadKbps: 50000 },
+      )),
+    )
     prevProc.kill("SIGTERM")
     prevProc = null
   }
@@ -307,6 +424,15 @@ try {
         latency: latencyMs,
         downloadKbps: 50000,
       }),
+    )
+    summaries.push(
+      ...(await runExtraRoutes(
+        browser,
+        `dev-remote${latencyMs}ms`,
+        `http://127.0.0.1:${port}`,
+        Math.min(runs, 3),
+        { latency: latencyMs, downloadKbps: 50000 },
+      )),
     )
   }
 } finally {

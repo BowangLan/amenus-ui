@@ -73,17 +73,7 @@ export default defineConfig(({ command, mode }) => {
             name: "amenus-ssr-stubs",
             resolveId(source) {
               if (source === "virtual:profiles") return "\0virtual:profiles"
-              if (source === "virtual:system-map" || source === "virtual:component-meta")
-                return "\0" + source
-              if (
-                source.endsWith("/impact-page") ||
-                source.endsWith("/json-parity-page") ||
-                source.endsWith("/system-map-page") ||
-                source.endsWith("/component-detail-route") ||
-                source.endsWith("/block-detail") ||
-                source.endsWith("/guide-detail")
-              )
-                return "\0ssr-lazy-stub"
+              if (source.endsWith("/impact-page")) return "\0ssr-lazy-stub"
             },
             load(source) {
               if (source === "\0virtual:profiles") {
@@ -92,13 +82,13 @@ export default defineConfig(({ command, mode }) => {
                   "export function loadProfileFonts() {}\nexport default " + JSON.stringify(names)
                 )
               }
-              if (source === "\0virtual:system-map" || source === "\0virtual:component-meta")
-                return "export default {}"
               if (source === "\0ssr-lazy-stub")
                 return "export default function Stub() { return null }"
             },
           },
           catalogMeta(),
+          systemMap(),
+          componentMeta(),
         ],
       }),
       {

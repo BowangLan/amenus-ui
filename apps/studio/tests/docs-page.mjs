@@ -30,8 +30,19 @@ export async function docsPage(
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== origin) return route.abort()
-    const path = url.pathname.startsWith("/assets/") ? url.pathname : "/index.html"
-    return route.fulfill({ path: join(dist, path) })
+    if (url.pathname.startsWith("/assets/"))
+      return route.fulfill({ path: join(dist, url.pathname) })
+    const normalized =
+      url.pathname === "/index.html" ? "/" : url.pathname.replace(/\/+$/, "") || "/"
+    if (normalized !== "/") {
+      const prerendered = join(
+        dist,
+        ".prerender",
+        normalized.slice(1).replaceAll("/", "__") + ".html",
+      )
+      if (existsSync(prerendered)) return route.fulfill({ path: prerendered })
+    }
+    return route.fulfill({ path: join(dist, "index.html") })
   })
   return page
 }

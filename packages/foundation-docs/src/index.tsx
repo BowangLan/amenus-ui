@@ -1,3 +1,4 @@
+import { FoundationArticle } from "./article"
 import {
   foundationGroups,
   foundationPageMeta,
@@ -14,9 +15,9 @@ import { GettingStartedPage } from "./pages/getting-started"
 import { StylingPage } from "./pages/styling"
 import { SurfacesAndOverlaysPage } from "./pages/surfaces-and-overlays"
 import { TypographyAndSpacingPage } from "./pages/typography-and-spacing"
-import { SectionJumpBar } from "./parts"
 
 export {
+  FoundationArticle,
   foundationGroups,
   foundationPageMeta,
   type FoundationGroup,
@@ -42,22 +43,3 @@ export const foundationPages = foundationPageMeta.map((page) => ({
 }))
 
 export type FoundationPage = (typeof foundationPages)[number]
-
-export function FoundationArticle({ page }: { page: FoundationPage }) {
-  const group = foundationGroups.find((entry) => entry.id === page.group)
-  return (
-    <article className="@container mx-auto grid max-w-3xl grid-cols-1 gap-10 px-5 py-8 text-sm leading-6 [overflow-wrap:anywhere] sm:px-8 sm:py-12">
-      <header className="grid gap-(--ui-space-group)">
-        {group && (
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {group.label}
-          </p>
-        )}
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">{page.title}</h1>
-        <p className="text-base leading-relaxed text-muted-foreground">{page.summary}</p>
-        <SectionJumpBar sections={page.sections} />
-      </header>
-      <page.Content />
-    </article>
-  )
-}

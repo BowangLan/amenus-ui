@@ -5,20 +5,20 @@ import { TooltipProvider } from "@amenus/ui/components/tooltip"
 
 import { preloadable } from "./lib/preloadable"
 import { CatalogPage, preloadCatalogRoute } from "./components/showcase/home-page"
-import { blocks } from "./components/showcase/blocks"
+import { BLOCKS_META } from "./components/showcase/block-meta"
 import { getCatalogItemById } from "./components/showcase/catalog-meta"
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
 
-const impactRouteView = preloadable(
+export const impactRouteView = preloadable(
   () => import("./components/showcase/impact-page"),
   <p className="p-4">Loading impact…</p>,
 )
-const jsonParityRouteView = preloadable(
+export const jsonParityRouteView = preloadable(
   () => import("./components/showcase/json-parity-page"),
   <p className="p-4">Loading JSON comparison…</p>,
 )
-const systemMapRouteView = preloadable(
+export const systemMapRouteView = preloadable(
   () => import("./components/showcase/system-map-page"),
   <p className="p-4">Loading system map…</p>,
 )
@@ -107,6 +107,7 @@ export function App({ initialPath, initialDark, initialSystem = "neutral" }: App
           <systemMapRouteView.Component
             componentId={mapRoute[1] ?? "button"}
             dark={dark}
+            initialSystem={initialSystem}
             onToggleTheme={toggleTheme}
             navigate={navigate}
           />
@@ -120,8 +121,9 @@ export function App({ initialPath, initialDark, initialSystem = "neutral" }: App
                   )
                 : undefined
             }
-            block={blocks.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
+            block={BLOCKS_META.find(({ id }) => pathname.replace(/\/$/, "") === "/blocks/" + id)}
             onMap={() => navigate(selectedItem ? `/system-map/${selectedItem.id}` : "/system-map")}
+            onPrefetchMap={() => void systemMapRouteView.preload()}
             dark={dark}
             initialSystem={initialSystem}
             onToggleTheme={toggleTheme}

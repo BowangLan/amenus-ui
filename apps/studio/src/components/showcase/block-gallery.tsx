@@ -1,15 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEventHandler, type RefObject } from "react"
 import { CodeXml } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
+import { consumePreHydrationScroll } from "../../lib/pre-hydration-scroll"
+import { preloadBlockDetailAssets } from "./block-loaders"
 import { blocks } from "./blocks"
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
-
-let preHydrationScrolled = false
-
-export function markPreHydrationScroll(scrolled: boolean) {
-  preHydrationScrolled = scrolled
-}
 
 type LinkProps = { onLink: MouseEventHandler<HTMLAnchorElement> }
 
@@ -30,8 +26,7 @@ export function BlockGallery({
     const markInteracted = () => {
       userInteracted = true
     }
-    const wasPreScrolled = preHydrationScrolled
-    preHydrationScrolled = false
+    const wasPreScrolled = consumePreHydrationScroll()
     const guardTop = !returnLink.current && scroller && !wasPreScrolled && query === ""
     const resetTop = () => {
       if (guardTop && !userInteracted && scroller.scrollTop !== 0) {
@@ -101,6 +96,14 @@ export function BlockGallery({
             <block.Preview />
             <a
               onClick={onLink}
+              onPointerEnter={() => {
+                void import("./block-detail")
+                void preloadBlockDetailAssets(block.id)
+              }}
+              onFocus={() => {
+                void import("./block-detail")
+                void preloadBlockDetailAssets(block.id)
+              }}
               href={"/blocks/" + block.id}
               className="group/source mt-1 flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-foreground/75 hover:bg-control-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
               aria-label={"View source for " + block.title}
@@ -125,3 +128,5 @@ export function BlockGallery({
     </>
   )
 }
+
+export default BlockGallery

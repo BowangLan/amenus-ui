@@ -2,7 +2,7 @@ import { startTransition, StrictMode } from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 
 import { App, preloadRoute } from "./app"
-import { markPreHydrationScroll } from "./components/showcase/block-gallery"
+import { markPreHydrationScroll } from "./lib/pre-hydration-scroll"
 import {
   ensureProfileAssets,
   restoreDesignSystem,
@@ -32,11 +32,12 @@ if (import.meta.env.DEV) {
 const root = document.getElementById("root")
 if (!root) throw new Error("Missing app root")
 
-const isHomePath = location.pathname === "/" || location.pathname === "/index.html"
+const normalizedPath =
+  location.pathname === "/index.html" ? "/" : location.pathname.replace(/\/+$/, "") || "/"
+const ssrRoute = root.dataset.ssrRoute
 const canHydrate =
-  root.dataset.ssr === "home" &&
+  Boolean(ssrRoute && ssrRoute === normalizedPath) &&
   root.childElementCount > 0 &&
-  isHomePath &&
   !document.documentElement.dataset.ssrSkip
 
 if (canHydrate) {
@@ -58,12 +59,15 @@ if (canHydrate) {
       )
     })
   }
-  // Let the browser present the already-rendered SSR frame before hydration work starts.
-  requestAnimationFrame(() => setTimeout(mount, 0))
+  // Load only the single route module needed for this SSR page before hydrating, then yield
+  // one frame so the browser presents the already-rendered SSR frame smoothly.
+  void preloadRoute(normalizedPath).then(() => {
+    requestAnimationFrame(() => setTimeout(mount, 0))
+  })
 } else {
   const mountClient = () => {
     delete document.documentElement.dataset.ssrSkip
-    root.removeAttribute("data-ssr")
+    root.removeAttribute("data-ssr-route")
     root.innerHTML = ""
     createRoot(root).render(
       <StrictMode>
@@ -71,5 +75,5 @@ if (canHydrate) {
       </StrictMode>,
     )
   }
-  void preloadRoute(location.pathname).finally(mountClient)
+  void preloadRoute(normalizedPath).finally(mountClient)
 }

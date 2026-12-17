@@ -44,28 +44,72 @@ import {
 } from "@amenus/foundation-docs/meta"
 import { preloadable } from "../../lib/preloadable"
 import { SystemPicker } from "./system-picker"
-import { CATALOG_ITEMS, CATEGORIES, type CatalogItemMeta, type CategoryId } from "./catalog-meta"
-import { BlockGallery } from "./block-gallery"
-import type { Block } from "./blocks"
+import {
+  CATALOG_ITEMS,
+  CATEGORIES,
+  getCatalogItemById,
+  type CatalogItemMeta,
+  type CategoryId,
+} from "./catalog-meta"
+import type { BlockMetaItem } from "./block-meta"
+import { preloadBlockDetailAssets } from "./block-loaders"
+import { loadCategoryBundle } from "./category-loaders"
+import { loadGuidePage } from "./guide-loaders"
 
-const componentDetailRoute = preloadable(
+export const blockGalleryRoute = preloadable(
+  () => import("./block-gallery"),
+  <p className="p-4 text-sm text-muted-foreground">Loading blocks…</p>,
+)
+export const componentDetailRoute = preloadable(
   () => import("./component-detail-route"),
   <p className="p-4 text-sm text-muted-foreground">Loading component…</p>,
 )
-const blockDetailRoute = preloadable(
+export const blockDetailRoute = preloadable(
   () => import("./block-detail"),
   <p className="p-4 text-sm text-muted-foreground">Loading block…</p>,
 )
-const guideDetailRoute = preloadable(
+export const guideDetailRoute = preloadable(
   () => import("./guide-detail"),
   <p className="p-4 text-sm text-muted-foreground">Loading guide…</p>,
 )
 
-export const preloadCatalogRoute = (pathname: string) => {
-  if (/^\/components\/[^/]+\/?$/.test(pathname)) return componentDetailRoute.preload()
-  if (/^\/blocks\/[^/]+\/?$/.test(pathname)) return blockDetailRoute.preload()
-  if (/^\/foundation(?:\/[^/]+)?\/?$/.test(pathname)) return guideDetailRoute.preload()
-  return Promise.resolve()
+export async function preloadCatalogRoute(pathname: string): Promise<void> {
+  if (pathname === "/" || pathname === "/index.html") {
+    await blockGalleryRoute.preload()
+    return
+  }
+  const compMatch = /^\/components\/([^/]+)\/?$/.exec(pathname)
+  if (compMatch?.[1]) {
+    const id = decodeURIComponent(compMatch[1])
+    const meta = getCatalogItemById(id)
+    await Promise.all([
+      componentDetailRoute.preload(),
+      meta ? loadCategoryBundle(meta.category) : Promise.resolve(),
+    ])
+    return
+  }
+  const blockMatch = /^\/blocks\/([^/]+)\/?$/.exec(pathname)
+  if (blockMatch?.[1]) {
+    const id = decodeURIComponent(blockMatch[1])
+    await Promise.all([blockDetailRoute.preload(), preloadBlockDetailAssets(id)])
+    return
+  }
+  const guideMatch = /^\/foundation(?:\/([^/]+))?\/?$/.exec(pathname)
+  if (guideMatch) {
+    const guide = foundationPageMeta.find(
+      ({ id }) => id === (guideMatch[1] ?? foundationPageMeta[0].id),
+    )
+    await Promise.all([
+      guideDetailRoute.preload(),
+      guide ? loadGuidePage(guide.id) : Promise.resolve(),
+    ])
+  }
+}
+
+export function prefetchCatalogPath(pathname: string): void {
+  void preloadCatalogRoute(pathname).catch(() => {
+    /* Prefetch is best-effort. */
+  })
 }
 
 const filters = [
@@ -212,6 +256,8 @@ function CatalogSidebar({
                                 aria-current={guide?.id === page.id ? "page" : undefined}
                                 href={guidePath(page)}
                                 onClick={followLink}
+                                onPointerEnter={() => prefetchCatalogPath(guidePath(page))}
+                                onFocus={() => prefetchCatalogPath(guidePath(page))}
                               />
                             }
                           >
@@ -261,6 +307,8 @@ function CatalogSidebar({
                                   item.title + " · " + (published ? "Published" : "In progress")
                                 }
                                 onClick={followLink}
+                                onPointerEnter={() => prefetchCatalogPath("/components/" + item.id)}
+                                onFocus={() => prefetchCatalogPath("/components/" + item.id)}
                               />
                             }
                           >
@@ -302,7 +350,7 @@ function CatalogBreadcrumb({
   onLink,
 }: {
   item?: CatalogItemMeta
-  block?: Block
+  block?: BlockMetaItem
   guide?: FoundationPageMeta
   onLink: MouseEventHandler<HTMLAnchorElement>
 }) {
@@ -352,9 +400,10 @@ function CatalogBreadcrumb({
 
 interface CatalogPageProps {
   item?: CatalogItemMeta
-  block?: Block
+  block?: BlockMetaItem
   guide?: FoundationPageMeta
   onMap: () => void
+  onPrefetchMap?: () => void
   dark: boolean
   initialSystem?: string
   onToggleTheme: () => void
@@ -366,6 +415,7 @@ export function CatalogPage({
   block,
   guide,
   onMap,
+  onPrefetchMap,
   dark,
   initialSystem = "neutral",
   onToggleTheme,
@@ -419,7 +469,14 @@ export function CatalogPage({
               <Workflow />
               <span className="hidden lg:inline">Impact</span>
             </a>
-            <Button variant="ghost" onClick={onMap} aria-label="System map" title="System map">
+            <Button
+              variant="ghost"
+              onClick={onMap}
+              onPointerEnter={onPrefetchMap}
+              onFocus={onPrefetchMap}
+              aria-label="System map"
+              title="System map"
+            >
               <Network />
               <span className="hidden sm:inline">System map</span>
             </Button>
@@ -449,7 +506,7 @@ export function CatalogPage({
           ) : block ? (
             <blockDetailRoute.Component onLink={onLink} block={block} />
           ) : (
-            <BlockGallery
+            <blockGalleryRoute.Component
               returnLink={returnLink}
               onLink={onLink}
               query={query}

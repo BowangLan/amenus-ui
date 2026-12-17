@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.tsx",
     "./meta": "./src/meta.ts",
+    "./article": "./src/article.tsx",
+    "./pages/*": "./src/pages/*.tsx",
     "./source.css": "./source.css"
   },
   "scripts": {
