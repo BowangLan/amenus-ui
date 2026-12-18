@@ -1,10 +1,24 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
-import { ArrowUpRight, ChevronRight, PinOff } from "@amenus/ui/lib/icons"
+import {
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Copy,
+  PinOff,
+  SlidersHorizontal,
+} from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { systems } from "../../../components/showcase/design-systems"
 import { impactUrl } from "../../../lib/impact"
-import type { CanvasHighlightTarget, ElementInspection, OverviewMetric } from "./types"
+import { formatPx } from "./css-tracer"
+import { TokenScrubber, isScrubbableTokenValue, type EditableTokenTarget } from "./token-scrubber"
+import type {
+  CanvasHighlightTarget,
+  ContrastInfo,
+  ElementInspection,
+  OverviewMetric,
+} from "./types"
 
 const METRIC_ACCENT_STYLES: Record<
   OverviewMetric["accent"],
@@ -77,22 +91,73 @@ function getLinkStyle(colorIndex: number) {
   return LINK_GROUP_STYLES[colorIndex % LINK_GROUP_STYLES.length]!
 }
 
+const CONTRAST_STYLES: Record<ContrastInfo["grade"], string> = {
+  AAA: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  AA: "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  "AA Large": "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  Fail: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+}
+
+function formatSpecMarkdown(
+  inspection: ElementInspection,
+  systemLabel: string,
+  dark: boolean,
+): string {
+  const title = inspection.partName ?? `<${inspection.tagName}>`
+  const lines: string[] = [
+    `### ${title}${inspection.slot ? ` (\`data-slot="${inspection.slot}"\`)` : ""}`,
+    `- Profile: ${systemLabel} (${dark ? "Dark" : "Light"})`,
+    `- Size: ${formatPx(inspection.geometry.cssSize.width)} × ${formatPx(inspection.geometry.cssSize.height)}px`,
+  ]
+  if (inspection.hooks.length > 0) {
+    lines.push(`- Hooks: ${inspection.hooks.map((h) => `\`${h}\``).join(", ")}`)
+  }
+  if (inspection.contrast) {
+    lines.push(
+      `- Contrast: ${inspection.contrast.ratio}:1 (${inspection.contrast.grade}) · ${inspection.contrast.fg} on ${inspection.contrast.bg}`,
+    )
+  }
+  for (const m of inspection.metrics) {
+    const srcDesc = m.sources
+      .map((s) => `${s.appliesTo.join("/")}: ${s.label}${s.detail ? ` (${s.detail})` : ""}`)
+      .join("; ")
+    lines.push(`- ${m.label}: ${m.value} — ${srcDesc}`)
+  }
+  if (inspection.propertyTraces.length > 0) {
+    lines.push("", "| Property | Trace | Computed |", "| --- | --- | --- |")
+    for (const t of inspection.propertyTraces.slice(0, 14)) {
+      const traceStr =
+        t.tokens.length > 0
+          ? t.tokens.map((chain) => chain.map((s) => `\`${s.token}\``).join(" → ")).join(", ")
+          : `\`${t.rawValue}\``
+      lines.push(`| \`${t.property}\` | ${traceStr} | \`${t.computedValue}\` |`)
+    }
+  }
+  return lines.join("\n")
+}
+
 function MetricProvenanceCard({
   metric,
   active,
   hasMatchingTraces,
   system,
   dark,
+  tokenOverrides,
+  tokenValues,
   onToggle,
   onCanvasHighlight,
+  onEditToken,
 }: {
   metric: OverviewMetric
   active: boolean
   hasMatchingTraces: boolean
   system: string
   dark: boolean
+  tokenOverrides: Record<string, string>
+  tokenValues: Map<string, { value: string; isColor: boolean }>
   onToggle: () => void
   onCanvasHighlight: (target: CanvasHighlightTarget | null) => void
+  onEditToken: (target: EditableTokenTarget) => void
 }) {
   const accent = METRIC_ACCENT_STYLES[metric.accent]
   const [hoveredSourceId, setHoveredSourceId] = useState<string | null>(null)
@@ -173,6 +238,11 @@ function MetricProvenanceCard({
           const style = getLinkStyle(src.colorIndex)
           const isHighlighted = hoveredSourceId === src.id
           const isDimmed = hoveredSourceId !== null && !isHighlighted
+          const isOverridden = src.token ? src.token in tokenOverrides : false
+          const tunable = src.token ? tokenValues.get(src.token) : undefined
+          const canTune = Boolean(
+            src.token && tunable && isScrubbableTokenValue(tunable.value, tunable.isColor),
+          )
           return (
             <div
               key={`${metric.id}-${src.id}`}
@@ -207,14 +277,44 @@ function MetricProvenanceCard({
               </span>
 
               {src.token ? (
-                <Link
-                  to={impactUrl(src.token, system, dark)}
-                  className="inline-flex max-w-full items-center gap-0.5 truncate rounded-xs border border-border/80 bg-background px-1 py-0.5 text-foreground hover:bg-control-hover"
-                  title={`Trace ${src.token} in Impact`}
-                >
-                  <span className="truncate">{src.label}</span>
-                  <ArrowUpRight className="size-2.5 shrink-0 text-muted-foreground" />
-                </Link>
+                <span className="inline-flex max-w-full items-center gap-0.5">
+                  <Link
+                    to={impactUrl(src.token, system, dark)}
+                    className={`inline-flex max-w-full items-center gap-0.5 truncate rounded-xs border px-1 py-0.5 text-foreground hover:bg-control-hover ${
+                      isOverridden
+                        ? "border-orange-500/60 bg-orange-500/10"
+                        : "border-border/80 bg-background"
+                    }`}
+                    title={`Trace ${src.token} in Impact`}
+                  >
+                    {isOverridden && (
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 shrink-0 rounded-full bg-orange-500"
+                      />
+                    )}
+                    <span className="truncate">{src.label}</span>
+                    <ArrowUpRight className="size-2.5 shrink-0 text-muted-foreground" />
+                  </Link>
+                  {canTune && tunable && (
+                    <button
+                      type="button"
+                      aria-label={`Tune ${src.token} live`}
+                      title={`Tune ${src.token} live on specimen`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onEditToken({
+                          token: src.token!,
+                          baseline: tunable.value,
+                          isColor: tunable.isColor,
+                        })
+                      }}
+                      className="inline-flex size-4 shrink-0 items-center justify-center rounded-xs border border-transparent text-muted-foreground hover:border-border hover:bg-background hover:text-foreground"
+                    >
+                      <SlidersHorizontal className="size-2.5" />
+                    </button>
+                  )}
+                </span>
               ) : src.kind === "formula" ? (
                 <code className="max-w-full truncate rounded-xs bg-background/80 px-1 py-0.5 text-foreground">
                   {src.label}
@@ -251,19 +351,41 @@ export function ElementTracePanel({
   pinned,
   system,
   dark,
+  editingToken,
+  tokenOverrides,
   onSelectElement,
   onUnpin,
   onCanvasHighlight,
+  onEditToken,
+  onChangeOverride,
+  onClearOverride,
+  onResetOverrides,
+  onCloseScrubber,
 }: {
   inspection: ElementInspection | null
   pinned: boolean
   system: string
   dark: boolean
+  editingToken: EditableTokenTarget | null
+  tokenOverrides: Record<string, string>
   onSelectElement: (el: Element, pin: boolean) => void
   onUnpin: () => void
   onCanvasHighlight: (target: CanvasHighlightTarget | null) => void
+  onEditToken: (target: EditableTokenTarget) => void
+  onChangeOverride: (token: string, value: string) => void
+  onClearOverride: (token: string) => void
+  onResetOverrides: () => void
+  onCloseScrubber: () => void
 }) {
   const [activeMetricId, setActiveMetricId] = useState<OverviewMetric["id"] | null>(null)
+  const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   if (!inspection) {
     return (
@@ -274,11 +396,42 @@ export function ElementTracePanel({
     )
   }
 
-  const { metrics, propertyTraces, localOverrides, ancestors, tagName, slot, partName, hooks } =
-    inspection
+  const {
+    metrics,
+    propertyTraces,
+    localOverrides,
+    ancestors,
+    tagName,
+    slot,
+    partName,
+    hooks,
+    contrast,
+  } = inspection
 
   const systemLabel =
     system === "neutral" ? "Neutral" : (systems[system as keyof typeof systems] ?? system)
+
+  // Map every traced token name to its current resolved value + color flag for live tuning
+  const tokenValues = new Map<string, { value: string; isColor: boolean }>()
+  for (const trace of propertyTraces) {
+    for (const chain of trace.tokens) {
+      const terminal = chain[chain.length - 1]
+      for (const step of chain) {
+        if (!tokenValues.has(step.token)) {
+          const val =
+            step.computed && step.computed !== "—"
+              ? step.computed
+              : terminal?.computed && terminal.computed !== "—"
+                ? terminal.computed
+                : trace.computedValue
+          tokenValues.set(step.token, {
+            value: val,
+            isColor: step.isColor || trace.isColor,
+          })
+        }
+      }
+    }
+  }
 
   const activeMetric = activeMetricId
     ? (metrics.find((m) => m.id === activeMetricId) ?? null)
@@ -289,9 +442,19 @@ export function ElementTracePanel({
     : propertyTraces
   const visibleTraces = filteredTraces.length > 0 ? filteredTraces : propertyTraces
 
+  const handleCopySpec = () => {
+    const md = formatSpecMarkdown(inspection, systemLabel, dark)
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(md)
+    }
+    setCopied(true)
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1600)
+  }
+
   return (
     <div className="grid min-w-0 divide-y border-t bg-card">
-      {/* Header: DOM Breadcrumb + Pin status */}
+      {/* Header: DOM Breadcrumb + WCAG Contrast + Copy Spec + Pin status */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/25 px-3.5 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
           {ancestors.map((item, idx) => {
@@ -337,10 +500,36 @@ export function ElementTracePanel({
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {contrast && (
+            <span
+              title={`WCAG 2.1 contrast: ${contrast.ratio}:1 (${contrast.grade}) · ${contrast.fg} on ${contrast.bg}`}
+              className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] font-medium tabular-nums ${CONTRAST_STYLES[contrast.grade]}`}
+            >
+              <span className="inline-flex -space-x-1" aria-hidden="true">
+                <span
+                  className="size-2.5 rounded-[2px] border border-black/20 dark:border-white/25"
+                  style={{ backgroundColor: contrast.fg }}
+                />
+                <span
+                  className="size-2.5 rounded-[2px] border border-black/20 dark:border-white/25"
+                  style={{ backgroundColor: contrast.bg }}
+                />
+              </span>
+              <span>{contrast.ratio}:1</span>
+              <span className="font-semibold">{contrast.grade}</span>
+            </span>
+          )}
+
           <span className="font-mono text-[11px] text-muted-foreground">
             {systemLabel} · {dark ? "Dark" : "Light"}
           </span>
+
+          <Button size="xs" variant="ghost" onClick={handleCopySpec} title="Copy Markdown spec">
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Copied" : "Copy spec"}
+          </Button>
+
           {pinned && (
             <Button size="xs" variant="secondary" onClick={onUnpin}>
               <PinOff /> Unpin
@@ -363,12 +552,26 @@ export function ElementTracePanel({
               hasMatchingTraces={hasMatchingTraces}
               system={system}
               dark={dark}
+              tokenOverrides={tokenOverrides}
+              tokenValues={tokenValues}
               onToggle={() => setActiveMetricId((prev) => (prev === metric.id ? null : metric.id))}
               onCanvasHighlight={onCanvasHighlight}
+              onEditToken={onEditToken}
             />
           )
         })}
       </div>
+
+      {/* Live Inline Token Scrubber (appears when tuning a token or when live overrides are active) */}
+      <TokenScrubber
+        editingToken={editingToken}
+        overrides={tokenOverrides}
+        onChangeOverride={onChangeOverride}
+        onClearOverride={onClearOverride}
+        onResetAll={onResetOverrides}
+        onSelectToken={onEditToken}
+        onClose={onCloseScrubber}
+      />
 
       {/* Local Scoped Variable Overrides (e.g. .ui-control-sm overriding --ui-control) */}
       {localOverrides.length > 0 && (
@@ -450,39 +653,80 @@ export function ElementTracePanel({
                             key={`${trace.property}-chain-${chainIdx}`}
                             className="flex flex-wrap items-center gap-1 font-mono text-[11px]"
                           >
-                            {chain.map((step, stepIdx) => (
-                              <span
-                                key={`${step.token}-${stepIdx}`}
-                                className="inline-flex items-center gap-1"
-                              >
-                                {stepIdx > 0 && (
-                                  <span className="text-muted-foreground" aria-hidden="true">
-                                    →
-                                  </span>
-                                )}
-                                {step.inImpact ? (
-                                  <Link
-                                    to={impactUrl(step.token, system, dark)}
-                                    className="inline-flex items-center gap-0.5 rounded-sm border bg-muted/50 px-1.5 py-0.5 text-foreground hover:bg-control-hover"
-                                    title={`Trace ${step.token} (${step.declared}) in Impact`}
-                                  >
-                                    {step.isColor && (
-                                      <span
-                                        aria-hidden="true"
-                                        className="size-2.5 shrink-0 rounded-[2px] border border-border"
-                                        style={{ backgroundColor: `var(${step.token})` }}
-                                      />
-                                    )}
-                                    {step.token}
-                                    <ArrowUpRight className="size-2.5 text-muted-foreground" />
-                                  </Link>
-                                ) : (
-                                  <code className="rounded-sm border bg-muted/30 px-1.5 py-0.5 text-muted-foreground">
-                                    {step.token}
-                                  </code>
-                                )}
-                              </span>
-                            ))}
+                            {chain.map((step, stepIdx) => {
+                              const isOverridden = step.token in tokenOverrides
+                              const tunableVal =
+                                step.computed && step.computed !== "—"
+                                  ? step.computed
+                                  : trace.computedValue
+                              const canTune =
+                                step.inImpact &&
+                                isScrubbableTokenValue(tunableVal, step.isColor || trace.isColor)
+                              return (
+                                <span
+                                  key={`${step.token}-${stepIdx}`}
+                                  className="inline-flex items-center gap-1"
+                                >
+                                  {stepIdx > 0 && (
+                                    <span className="text-muted-foreground" aria-hidden="true">
+                                      →
+                                    </span>
+                                  )}
+                                  {step.inImpact ? (
+                                    <span className="inline-flex items-center gap-0.5">
+                                      <Link
+                                        to={impactUrl(step.token, system, dark)}
+                                        className={`inline-flex items-center gap-0.5 rounded-sm border px-1.5 py-0.5 text-foreground hover:bg-control-hover ${
+                                          isOverridden
+                                            ? "border-orange-500/60 bg-orange-500/12"
+                                            : "bg-muted/50"
+                                        }`}
+                                        title={`Trace ${step.token} (${step.declared}) in Impact`}
+                                      >
+                                        {step.isColor && (
+                                          <span
+                                            aria-hidden="true"
+                                            className="size-2.5 shrink-0 rounded-[2px] border border-border"
+                                            style={{ backgroundColor: `var(${step.token})` }}
+                                          />
+                                        )}
+                                        {step.token}
+                                        <ArrowUpRight className="size-2.5 text-muted-foreground" />
+                                      </Link>
+                                      {canTune && (
+                                        <button
+                                          type="button"
+                                          aria-label={`Tune ${step.token} live`}
+                                          title={`Tune ${step.token} live`}
+                                          onClick={() =>
+                                            onEditToken({
+                                              token: step.token,
+                                              baseline: tunableVal,
+                                              isColor: step.isColor || trace.isColor,
+                                            })
+                                          }
+                                          className="inline-flex size-4.5 items-center justify-center rounded-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                                        >
+                                          <SlidersHorizontal className="size-2.5" />
+                                        </button>
+                                      )}
+                                      {system !== "neutral" && step.neutralDeclared && (
+                                        <span
+                                          title={`Profile override — Neutral default: ${step.neutralDeclared}`}
+                                          className="rounded-xs border border-violet-500/35 bg-violet-500/10 px-1 py-px text-[9.5px] font-medium text-violet-700 dark:text-violet-300"
+                                        >
+                                          Δ neutral: {step.neutralDeclared}
+                                        </span>
+                                      )}
+                                    </span>
+                                  ) : (
+                                    <code className="rounded-sm border bg-muted/30 px-1.5 py-0.5 text-muted-foreground">
+                                      {step.token}
+                                    </code>
+                                  )}
+                                </span>
+                              )
+                            })}
                             {chain.length > 0 && (
                               <span className="text-[10px] text-muted-foreground">
                                 = {chain[chain.length - 1]!.computed}
@@ -521,6 +765,29 @@ export function ElementTracePanel({
             typography are shown above.
           </div>
         )}
+      </div>
+
+      {/* Subtle Keyboard & Relative-Measure Footer Strip */}
+      <div className="hidden flex-wrap items-center justify-between gap-2 bg-muted/15 px-3.5 py-1.5 text-[10.5px] text-muted-foreground sm:flex">
+        <span>
+          <kbd className="rounded-xs border bg-background px-1 font-mono text-[10px]">↑↓</kbd> parts
+          {" · "}
+          <kbd className="rounded-xs border bg-background px-1 font-mono text-[10px]">←→</kbd> DOM
+          tree
+          {" · "}
+          <kbd className="rounded-xs border bg-background px-1 font-mono text-[10px]">C</kbd>{" "}
+          callouts
+          {" · "}
+          <kbd className="rounded-xs border bg-background px-1 font-mono text-[10px]">G</kbd> guides
+          {" · "}
+          <kbd className="rounded-xs border bg-background px-1 font-mono text-[10px]">Esc</kbd>{" "}
+          unpin
+        </span>
+        <span>
+          {pinned
+            ? "Hover any other element on the canvas to measure relative distance"
+            : "Click any element to pin, then hover another to measure distance"}
+        </span>
       </div>
     </div>
   )

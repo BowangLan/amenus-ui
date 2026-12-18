@@ -34,11 +34,15 @@ export interface DistanceBracket {
 }
 
 export interface ElementGeometry {
+  zoom: number
   rect: BoxRect
+  cssSize: { width: number; height: number }
   contentRect: BoxRect
+  cssContentSize: { width: number; height: number }
   padding: BoxSides
   margin: BoxSides
   border: BoxSides
+  borderRadii: { tl: number; tr: number; br: number; bl: number }
   gap: { row: number; column: number }
   gapBands: GapBand[]
   parentRect: BoxRect | null
@@ -55,10 +59,25 @@ export interface ElementGeometry {
   boxShadow: string
 }
 
+export interface ContrastInfo {
+  ratio: number
+  grade: "AAA" | "AA" | "AA Large" | "Fail"
+  fg: string
+  bg: string
+}
+
+export interface RelativeMeasurement {
+  targetRect: BoxRect
+  targetLabel: string
+  calipers: DistanceBracket[]
+  guides: { x1: number; y1: number; x2: number; y2: number }[]
+}
+
 export interface TokenTraceStep {
   token: string
   declared: string
   computed: string
+  neutralDeclared?: string
   layer: "local" | "role" | "token" | "theme" | "css"
   isColor: boolean
   inImpact: boolean
@@ -87,6 +106,9 @@ export type CanvasHighlightTarget =
   | { kind: "padding"; sides: ("top" | "right" | "bottom" | "left")[] }
   | { kind: "gap"; axes: ("row" | "column")[] }
   | { kind: "size"; axes: ("width" | "height")[] }
+  | { kind: "radius"; corners: ("tl" | "tr" | "br" | "bl")[] }
+  | { kind: "border"; sides: ("top" | "right" | "bottom" | "left")[] }
+  | { kind: "type" }
 
 export interface MetricValueSlot {
   key: string
@@ -125,6 +147,7 @@ export interface ElementInspection {
   hooks: string[]
   classes: string[]
   geometry: ElementGeometry
+  contrast: ContrastInfo | null
   metrics: OverviewMetric[]
   propertyTraces: PropertyTrace[]
   localOverrides: LocalVarOverride[]

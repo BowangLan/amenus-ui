@@ -13,7 +13,7 @@ import {
   parsePx,
   traceVariableChain,
 } from "./css-tracer"
-import { measureElementGeometry, resolvePartName } from "./geometry"
+import { computeContrastInfo, measureElementGeometry, resolvePartName } from "./geometry"
 import { buildOverviewMetrics, primaryTokenFromTrace } from "./metrics"
 import type {
   AnatomyPartSpec,
@@ -31,16 +31,21 @@ export function inspectElement(
   system: string,
   dark: boolean,
   meta?: ComponentMeta,
+  zoom = 1,
 ): ElementInspection {
-  const geometry = measureElementGeometry(element, canvasEl, specimenRoot)
+  const geometry = measureElementGeometry(element, canvasEl, specimenRoot, zoom)
   const computed = getComputedStyle(element)
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
   const profileMap = {
     ...systemMapData.impact.themeValues,
     ...profileTokens(systemMapData, system, dark, dpr),
   }
+  const neutralMap = {
+    ...systemMapData.impact.themeValues,
+    ...profileTokens(systemMapData, "neutral", dark, dpr),
+  }
 
-  // Collect scoped custom properties from ancestors up to specimenRoot, then the element itself
+  // Collect scoped custom properties from ancestors up to specimenRoot (including live overrides on specimenRoot)
   const chainEls: Element[] = []
   let cur: Element | null = element
   while (cur && specimenRoot.contains(cur) && cur !== specimenRoot) {
@@ -49,6 +54,18 @@ export function inspectElement(
   }
 
   const localVars = new Map<string, { value: string; selector: string; onSelf: boolean }>()
+  if (specimenRoot instanceof HTMLElement) {
+    for (let i = 0; i < specimenRoot.style.length; i++) {
+      const prop = specimenRoot.style[i]!
+      if (prop.startsWith("--") && !prop.startsWith("--tw-")) {
+        localVars.set(prop, {
+          value: specimenRoot.style.getPropertyValue(prop).trim(),
+          selector: "live override",
+          onSelf: false,
+        })
+      }
+    }
+  }
   for (const el of chainEls) {
     const isSelf = el === element
     const matched = matchRulesForElement(el)
@@ -158,7 +175,7 @@ export function inspectElement(
     }
 
     const tokenChains = refs.map((ref) =>
-      traceVariableChain(ref, element, computed, localVars, profileMap),
+      traceVariableChain(ref, element, computed, localVars, profileMap, neutralMap),
     )
 
     const isColor =
@@ -204,7 +221,7 @@ export function inspectElement(
       declared: entry.value,
       computed: liveVal,
       isColor: isColorString(liveVal) || isColorString(entry.value),
-      chain: traceVariableChain(name, element, computed, localVars, profileMap),
+      chain: traceVariableChain(name, element, computed, localVars, profileMap, neutralMap),
     })
   }
 
@@ -240,6 +257,7 @@ export function inspectElement(
     hooks,
     classes,
     geometry,
+    contrast: computeContrastInfo(element),
     metrics,
     propertyTraces,
     localOverrides,
@@ -254,8 +272,9 @@ function summarizePartSpecs(
   system: string,
   dark: boolean,
   meta?: ComponentMeta,
+  zoom = 1,
 ): AnatomyPartSpec[] {
-  const inspection = inspectElement(element, canvasEl, specimenRoot, system, dark, meta)
+  const inspection = inspectElement(element, canvasEl, specimenRoot, system, dark, meta, zoom)
   const specs: AnatomyPartSpec[] = []
   const { geometry, propertyTraces } = inspection
 
@@ -307,7 +326,7 @@ function summarizePartSpecs(
   if (heightStep) {
     specs.push({
       label: "Height",
-      value: `${heightStep.token} (${formatPx(geometry.rect.height)}px)`,
+      value: `${heightStep.token} (${formatPx(geometry.cssSize.height)}px)`,
       token: heightStep.inImpact ? heightStep.token : undefined,
     })
   }
@@ -329,7 +348,7 @@ function summarizePartSpecs(
   if (specs.length === 0) {
     specs.push({
       label: "Size",
-      value: `${formatPx(geometry.rect.width)} × ${formatPx(geometry.rect.height)} px`,
+      value: `${formatPx(geometry.cssSize.width)} × ${formatPx(geometry.cssSize.height)} px`,
     })
   }
 
@@ -357,7 +376,9 @@ export function discoverAnatomyParts(
   system: string,
   dark: boolean,
   meta?: ComponentMeta,
+  zoom = 1,
 ): DiscoveredPart[] {
+  const safeZoom = zoom > 0 ? zoom : 1
   const canvasRect = canvasEl.getBoundingClientRect()
   const parts: DiscoveredPart[] = []
   const seenSlots = new Set<string>()
@@ -402,7 +423,7 @@ export function discoverAnatomyParts(
       slot,
       hooks,
       rect,
-      specs: summarizePartSpecs(el, canvasEl, specimenRoot, system, dark, meta),
+      specs: summarizePartSpecs(el, canvasEl, specimenRoot, system, dark, meta, safeZoom),
       metaPart,
     })
   }
@@ -415,7 +436,7 @@ export function discoverAnatomyParts(
       if (parts.length >= 9 || iconCount >= 2) break
       if (seenElements.has(svg)) continue
       const rect = isVisible(svg)
-      if (!rect || rect.width > 48) continue
+      if (!rect || rect.width / safeZoom > 48) continue
       seenElements.add(svg)
       iconCount++
       parts.push({
@@ -430,7 +451,7 @@ export function discoverAnatomyParts(
         specs: [
           {
             label: "Size",
-            value: `${formatPx(rect.width)} × ${formatPx(rect.height)} px`,
+            value: `${formatPx(rect.width / safeZoom)} × ${formatPx(rect.height / safeZoom)} px`,
           },
         ],
       })
@@ -454,7 +475,15 @@ export function discoverAnatomyParts(
           slot: null,
           hooks: [...firstChild.classList].filter((c) => c.startsWith("ui-")).map((c) => `.${c}`),
           rect,
-          specs: summarizePartSpecs(firstChild, canvasEl, specimenRoot, system, dark, meta),
+          specs: summarizePartSpecs(
+            firstChild,
+            canvasEl,
+            specimenRoot,
+            system,
+            dark,
+            meta,
+            safeZoom,
+          ),
         })
       }
     }

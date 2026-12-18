@@ -574,6 +574,7 @@ export function traceVariableChain(
   computed: CSSStyleDeclaration,
   localVars: Map<string, { value: string; selector: string }>,
   profileMap: Record<string, string>,
+  neutralMap?: Record<string, string>,
 ): TokenTraceStep[] {
   const chain: TokenTraceStep[] = []
   const visited = new Set<string>()
@@ -594,11 +595,20 @@ export function traceVariableChain(
     const liveVal = computed.getPropertyValue(current).trim()
     const resolved = liveVal || declared || "—"
     const layer = tokenLayer(current, Boolean(local))
+    const neutralRaw =
+      neutralMap?.[current] ??
+      systemMapData.impact.values.neutral?.[current] ??
+      systemMapData.base[current]
+    const neutralDeclared =
+      !local && neutralRaw && declared && neutralRaw.trim() !== declared.trim()
+        ? neutralRaw
+        : undefined
 
     chain.push({
       token: current,
       declared: declared || resolved,
       computed: resolved,
+      neutralDeclared,
       layer,
       isColor: isColorString(resolved) || isColorString(declared),
       inImpact: isTokenInImpact(current),

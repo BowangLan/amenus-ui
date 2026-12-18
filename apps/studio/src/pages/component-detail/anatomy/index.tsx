@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react"
@@ -13,11 +14,20 @@ import { Button } from "@amenus/ui/components/button"
 import type { ComponentMeta } from "../../../../index-component-meta"
 import { HighlightedCodeBlock } from "../sections"
 import { formatPx } from "./css-tracer"
-import { layoutCalloutBadges } from "./geometry"
+import { layoutCalloutBadges, measureRelativeDistance } from "./geometry"
 import { discoverAnatomyParts, inspectElement } from "./inspector"
 import { AnatomySvgOverlay } from "./svg-overlay"
+import type { EditableTokenTarget } from "./token-scrubber"
 import { ElementTracePanel } from "./trace-panel"
-import type { CanvasHighlightTarget, DiscoveredPart, ElementInspection } from "./types"
+import type {
+  CanvasHighlightTarget,
+  DiscoveredPart,
+  ElementInspection,
+  RelativeMeasurement,
+} from "./types"
+
+const ZOOM_LEVELS = [1, 1.25, 1.5] as const
+type ZoomLevel = (typeof ZOOM_LEVELS)[number]
 
 function useDesignSystemState() {
   const [state, setState] = useState({
@@ -86,6 +96,16 @@ function PartKindGlyph({ kind }: { kind: DiscoveredPart["kind"] }) {
   )
 }
 
+function findFirstVisibleChild(el: Element): Element | null {
+  for (const child of el.children) {
+    const cs = getComputedStyle(child)
+    if (cs.display === "none" || cs.visibility === "hidden") continue
+    const r = child.getBoundingClientRect()
+    if (r.width >= 2 && r.height >= 2) return child
+  }
+  return null
+}
+
 export function ComponentAnatomyInspector({
   componentId,
   meta,
@@ -103,13 +123,20 @@ export function ComponentAnatomyInspector({
   const [showGuides, setShowGuides] = useState(true)
   const [showCode, setShowCode] = useState(false)
   const [mode, setMode] = useState<"inspect" | "interact">("inspect")
+  const [zoom, setZoom] = useState<ZoomLevel>(1)
+  const [direction, setDirection] = useState<"ltr" | "rtl">("ltr")
 
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [parts, setParts] = useState<DiscoveredPart[]>([])
   const [hoveredEl, setHoveredEl] = useState<Element | null>(null)
   const [pinnedEl, setPinnedEl] = useState<Element | null>(null)
+  const [measureEl, setMeasureEl] = useState<Element | null>(null)
   const [activeInspection, setActiveInspection] = useState<ElementInspection | null>(null)
+  const [relativeMeasurement, setRelativeMeasurement] = useState<RelativeMeasurement | null>(null)
   const [canvasHighlight, setCanvasHighlight] = useState<CanvasHighlightTarget | null>(null)
+
+  const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>({})
+  const [editingToken, setEditingToken] = useState<EditableTokenTarget | null>(null)
 
   const targetEl = pinnedEl ?? hoveredEl
 
@@ -121,9 +148,30 @@ export function ComponentAnatomyInspector({
         setActiveInspection(null)
         return
       }
-      setActiveInspection(inspectElement(el, canvasEl, specimenEl, system, dark, meta))
+      setActiveInspection(inspectElement(el, canvasEl, specimenEl, system, dark, meta, zoom))
     },
-    [system, dark, meta],
+    [system, dark, meta, zoom],
+  )
+
+  const refreshRelative = useCallback(
+    (fromEl: Element | null, toEl: Element | null) => {
+      const canvasEl = canvasRef.current
+      const specimenEl = specimenRef.current
+      if (
+        !fromEl ||
+        !toEl ||
+        fromEl === toEl ||
+        !canvasEl ||
+        !specimenEl ||
+        !specimenEl.contains(fromEl) ||
+        !specimenEl.contains(toEl)
+      ) {
+        setRelativeMeasurement(null)
+        return
+      }
+      setRelativeMeasurement(measureRelativeDistance(fromEl, toEl, canvasEl, meta, zoom))
+    },
+    [meta, zoom],
   )
 
   const measureAll = useCallback(() => {
@@ -132,30 +180,104 @@ export function ComponentAnatomyInspector({
     if (!canvasEl || !specimenEl) return
     const rect = canvasEl.getBoundingClientRect()
     setCanvasSize({ width: rect.width, height: rect.height })
-    const discovered = discoverAnatomyParts(specimenEl, canvasEl, system, dark, meta)
+    const discovered = discoverAnatomyParts(specimenEl, canvasEl, system, dark, meta, zoom)
     setParts(discovered)
     const active = pinnedEl ?? hoveredEl ?? discovered[0]?.element ?? null
     if (active && specimenEl.contains(active)) {
-      setActiveInspection(inspectElement(active, canvasEl, specimenEl, system, dark, meta))
+      setActiveInspection(inspectElement(active, canvasEl, specimenEl, system, dark, meta, zoom))
     } else {
       setActiveInspection(null)
     }
-  }, [system, dark, meta, pinnedEl, hoveredEl])
+    if (pinnedEl && measureEl && specimenEl.contains(pinnedEl) && specimenEl.contains(measureEl)) {
+      setRelativeMeasurement(measureRelativeDistance(pinnedEl, measureEl, canvasEl, meta, zoom))
+    } else {
+      setRelativeMeasurement(null)
+    }
+  }, [system, dark, meta, zoom, pinnedEl, hoveredEl, measureEl])
 
-  // Escape key clears pin
+  // Keyboard navigation when pinned (↑↓ parts, ←→ DOM tree, C callouts, G guides, Esc unpin/close)
   useEffect(() => {
-    if (!pinnedEl) return
+    if (!pinnedEl && !editingToken) return
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        if (event.key === "Escape" && editingToken) {
+          setEditingToken(null)
+        }
+        return
+      }
+
       if (event.key === "Escape") {
-        setPinnedEl(null)
-        refreshInspection(hoveredEl ?? parts[0]?.element ?? null)
+        if (editingToken) {
+          setEditingToken(null)
+        } else if (pinnedEl) {
+          setPinnedEl(null)
+          setMeasureEl(null)
+          setRelativeMeasurement(null)
+          setCanvasHighlight(null)
+          refreshInspection(hoveredEl ?? parts[0]?.element ?? null)
+        }
+        return
+      }
+
+      if (!pinnedEl) return
+      const specimenEl = specimenRef.current
+      if (!specimenEl) return
+
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (parts.length === 0) return
+        event.preventDefault()
+        const curIdx = parts.findIndex((p) => p.element === pinnedEl)
+        const delta = event.key === "ArrowDown" ? 1 : -1
+        const nextIdx =
+          curIdx === -1
+            ? delta > 0
+              ? 0
+              : parts.length - 1
+            : (curIdx + delta + parts.length) % parts.length
+        const nextEl = parts[nextIdx]!.element
+        setPinnedEl(nextEl)
+        setHoveredEl(nextEl)
+        setMeasureEl(null)
+        setRelativeMeasurement(null)
+        refreshInspection(nextEl)
+      } else if (event.key === "ArrowLeft") {
+        const parent = pinnedEl.parentElement
+        if (parent && parent !== specimenEl && specimenEl.contains(parent)) {
+          event.preventDefault()
+          setPinnedEl(parent)
+          setHoveredEl(parent)
+          setMeasureEl(null)
+          setRelativeMeasurement(null)
+          refreshInspection(parent)
+        }
+      } else if (event.key === "ArrowRight") {
+        const child = findFirstVisibleChild(pinnedEl)
+        if (child) {
+          event.preventDefault()
+          setPinnedEl(child)
+          setHoveredEl(child)
+          setMeasureEl(null)
+          setRelativeMeasurement(null)
+          refreshInspection(child)
+        }
+      } else if (event.key === "c" || event.key === "C") {
+        setShowCallouts((v) => !v)
+      } else if (event.key === "g" || event.key === "G") {
+        setShowGuides((v) => !v)
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [pinnedEl, hoveredEl, parts, refreshInspection])
+  }, [pinnedEl, editingToken, hoveredEl, parts, refreshInspection])
 
-  // Re-measure on mount, resize, profile/scheme change, or DOM mutations inside specimen
+  // Re-measure on mount, resize, zoom, RTL, token override, profile/scheme change, or specimen mutations
   useEffect(() => {
     if (!mounted) return
     const canvasEl = canvasRef.current
@@ -177,7 +299,7 @@ export function ComponentAnatomyInspector({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["class", "style", "data-state", "data-open", "aria-expanded"],
+      attributeFilter: ["class", "style", "dir", "data-state", "data-open", "aria-expanded"],
     })
 
     return () => {
@@ -185,7 +307,7 @@ export function ComponentAnatomyInspector({
       resizeObserver.disconnect()
       mutationObserver.disconnect()
     }
-  }, [mounted, componentId, measureAll])
+  }, [mounted, componentId, zoom, direction, tokenOverrides, measureAll])
 
   const callouts = useMemo(
     () => layoutCalloutBadges(parts, canvasSize.width, canvasSize.height),
@@ -204,28 +326,51 @@ export function ComponentAnatomyInspector({
 
   const handleSpecimenPointerMove = useCallback(
     (event: ReactMouseEvent<HTMLDivElement>) => {
-      if (pinnedEl) return
       const specimenEl = specimenRef.current
       if (!specimenEl) return
       const target = event.target instanceof Element ? event.target : null
       if (!target || target === specimenEl || !specimenEl.contains(target)) {
-        setHoveredEl(null)
-        refreshInspection(parts[0]?.element ?? null)
+        if (pinnedEl) {
+          if (measureEl !== null) {
+            setMeasureEl(null)
+            setRelativeMeasurement(null)
+          }
+        } else {
+          setHoveredEl(null)
+          refreshInspection(parts[0]?.element ?? null)
+        }
         return
       }
       // If hovering inside an SVG path/g, snap to the outer <svg> icon element
       const svgHost = target.closest("svg")
       const resolved = svgHost && specimenEl.contains(svgHost) ? svgHost : target
+
+      if (pinnedEl) {
+        if (resolved === pinnedEl) {
+          if (measureEl !== null) {
+            setMeasureEl(null)
+            setRelativeMeasurement(null)
+          }
+        } else if (resolved !== measureEl) {
+          setMeasureEl(resolved)
+          refreshRelative(pinnedEl, resolved)
+        }
+        return
+      }
+
       if (resolved !== hoveredEl) {
         setHoveredEl(resolved)
         refreshInspection(resolved)
       }
     },
-    [pinnedEl, hoveredEl, parts, refreshInspection],
+    [pinnedEl, hoveredEl, measureEl, parts, refreshInspection, refreshRelative],
   )
 
   const handleSpecimenPointerLeave = useCallback(() => {
-    if (!pinnedEl) {
+    if (pinnedEl) {
+      setMeasureEl(null)
+      setRelativeMeasurement(null)
+    } else {
       setHoveredEl(null)
       refreshInspection(parts[0]?.element ?? null)
     }
@@ -245,6 +390,8 @@ export function ComponentAnatomyInspector({
       const nextPin = pinnedEl === resolved ? null : resolved
       setPinnedEl(nextPin)
       setHoveredEl(resolved)
+      setMeasureEl(null)
+      setRelativeMeasurement(null)
       refreshInspection(resolved)
     },
     [mode, pinnedEl, refreshInspection],
@@ -253,6 +400,8 @@ export function ComponentAnatomyInspector({
   const handleSelectElement = useCallback(
     (el: Element, pin: boolean) => {
       setHoveredEl(el)
+      setMeasureEl(null)
+      setRelativeMeasurement(null)
       if (pin) {
         setPinnedEl((prev) => (prev === el ? null : el))
       }
@@ -269,6 +418,17 @@ export function ComponentAnatomyInspector({
     )
   }, [meta, parts])
 
+  const specimenStyle = useMemo<CSSProperties>(() => {
+    const style: Record<string, string> = { ...tokenOverrides }
+    if (zoom !== 1) {
+      style.transform = `scale(${zoom})`
+      style.transformOrigin = "center center"
+    }
+    return style as CSSProperties
+  }, [tokenOverrides, zoom])
+
+  const overrideCount = Object.keys(tokenOverrides).length
+
   return (
     <section
       id="anatomy"
@@ -281,8 +441,8 @@ export function ComponentAnatomyInspector({
             Anatomy
           </h2>
           <p className="text-sm text-muted-foreground">
-            Hover any part or element to inspect live measurements, spacing guides, and CSS variable
-            traces. Click to pin.
+            Hover to inspect live geometry and tokens. Click to pin, then hover another element to
+            measure distance.
           </p>
         </div>
 
@@ -302,6 +462,8 @@ export function ComponentAnatomyInspector({
             onClick={() => {
               setMode("interact")
               setPinnedEl(null)
+              setMeasureEl(null)
+              setRelativeMeasurement(null)
             }}
           >
             Interact
@@ -323,6 +485,39 @@ export function ComponentAnatomyInspector({
           >
             Guides
           </Button>
+          <span className="mx-0.5 h-3.5 w-px bg-border" aria-hidden="true" />
+          {/* Zoom Controls */}
+          <fieldset
+            aria-label="Canvas zoom"
+            className="inline-flex items-center rounded-md border bg-muted/30 p-0.5"
+          >
+            {ZOOM_LEVELS.map((z) => (
+              <button
+                key={z}
+                type="button"
+                aria-pressed={zoom === z}
+                onClick={() => setZoom(z)}
+                className={`rounded-xs px-1.5 py-0.5 font-mono text-[10.5px] transition-colors tabular-nums ${
+                  zoom === z
+                    ? "bg-background font-semibold text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {z}×
+              </button>
+            ))}
+          </fieldset>
+          {/* Direction Toggle */}
+          <Button
+            size="xs"
+            variant={direction === "rtl" ? "secondary" : "ghost"}
+            aria-pressed={direction === "rtl"}
+            aria-label={`Specimen direction: ${direction.toUpperCase()}`}
+            title="Toggle LTR / RTL reading direction on specimen"
+            onClick={() => setDirection((d) => (d === "ltr" ? "rtl" : "ltr"))}
+          >
+            {direction.toUpperCase()}
+          </Button>
           {meta?.anatomyCode && (
             <Button
               size="xs"
@@ -340,15 +535,13 @@ export function ComponentAnatomyInspector({
       <div className="grid min-w-0 overflow-hidden rounded-xl border bg-card">
         {/* Top Stage: Parts List & Interactive Specimen Canvas */}
         <div className="grid min-w-0 lg:grid-cols-[296px_1fr]">
-          {/* Left Column: EightShapes-style Numbered Parts & Token Pills
-              Uses lg:relative + lg:absolute inset-0 so its height matches the canvas exactly,
-              keeping the vertical divider edge-to-edge with zero dead-end borders or empty voids. */}
+          {/* Left Column: EightShapes-style Numbered Parts & Token Pills */}
           <div className="order-2 flex max-h-72 min-w-0 flex-col border-t lg:relative lg:order-1 lg:max-h-none lg:border-t-0 lg:border-e">
             <div className="flex min-h-0 flex-1 flex-col lg:absolute lg:inset-0">
               <div className="flex shrink-0 items-center justify-between border-b bg-muted/30 px-3.5 py-2 text-xs">
                 <span className="font-medium text-foreground">Parts ({parts.length})</span>
                 <span className="text-[11px] text-muted-foreground">
-                  {pinnedEl ? "Pinned" : "Hover to trace"}
+                  {pinnedEl ? "Hover to measure" : "Hover to trace"}
                 </span>
               </div>
 
@@ -356,18 +549,27 @@ export function ComponentAnatomyInspector({
                 {parts.map((part) => {
                   const isActive = activePartId === part.id
                   const isPinned = pinnedEl === part.element
+                  const isMeasuring = pinnedEl !== null && measureEl === part.element
                   return (
                     <button
                       key={part.id}
                       type="button"
                       onMouseEnter={() => {
-                        if (!pinnedEl) {
+                        if (pinnedEl) {
+                          if (part.element !== pinnedEl) {
+                            setMeasureEl(part.element)
+                            refreshRelative(pinnedEl, part.element)
+                          }
+                        } else {
                           setHoveredEl(part.element)
                           refreshInspection(part.element)
                         }
                       }}
                       onMouseLeave={() => {
-                        if (!pinnedEl) {
+                        if (pinnedEl) {
+                          setMeasureEl(null)
+                          setRelativeMeasurement(null)
+                        } else {
                           setHoveredEl(null)
                           refreshInspection(parts[0]?.element ?? null)
                         }
@@ -376,21 +578,27 @@ export function ComponentAnatomyInspector({
                         const nextPin = pinnedEl === part.element ? null : part.element
                         setPinnedEl(nextPin)
                         setHoveredEl(part.element)
+                        setMeasureEl(null)
+                        setRelativeMeasurement(null)
                         refreshInspection(part.element)
                       }}
                       className={`group grid min-w-0 gap-1.5 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                        isActive
-                          ? "border-orange-500/50 bg-orange-500/8 dark:border-orange-400/50 dark:bg-orange-400/10"
-                          : "border-transparent hover:bg-muted/50"
+                        isMeasuring
+                          ? "border-rose-500/50 bg-rose-500/8 dark:border-rose-400/50 dark:bg-rose-400/10"
+                          : isActive
+                            ? "border-orange-500/50 bg-orange-500/8 dark:border-orange-400/50 dark:bg-orange-400/10"
+                            : "border-transparent hover:bg-muted/50"
                       }`}
                     >
                       <div className="flex min-w-0 items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
                             className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
-                              isActive
-                                ? "bg-orange-600 text-white dark:bg-orange-400 dark:text-zinc-950"
-                                : "bg-orange-700/90 text-white dark:bg-orange-500/90 dark:text-zinc-950"
+                              isMeasuring
+                                ? "bg-rose-600 text-white dark:bg-rose-500"
+                                : isActive
+                                  ? "bg-orange-600 text-white dark:bg-orange-400 dark:text-zinc-950"
+                                  : "bg-orange-700/90 text-white dark:bg-orange-500/90 dark:text-zinc-950"
                             }`}
                           >
                             {part.index}
@@ -402,6 +610,11 @@ export function ComponentAnatomyInspector({
                         </div>
                         {isPinned && (
                           <Pin className="size-3 shrink-0 text-orange-600 dark:text-orange-400" />
+                        )}
+                        {isMeasuring && (
+                          <span className="rounded-xs bg-rose-600/15 px-1 font-mono text-[9.5px] font-semibold text-rose-700 dark:text-rose-300">
+                            Δ
+                          </span>
                         )}
                       </div>
 
@@ -482,14 +695,32 @@ export function ComponentAnatomyInspector({
                   <span className="font-semibold text-foreground">
                     {activeInspection.partName ?? `<${activeInspection.tagName}>`}
                   </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {formatPx(activeInspection.geometry.rect.width)} ×{" "}
-                    {formatPx(activeInspection.geometry.rect.height)}px
-                  </span>
-                  {pinnedEl && (
-                    <span className="rounded-xs bg-orange-600/15 px-1 text-[10px] font-medium text-orange-700 dark:text-orange-300">
-                      Pinned
-                    </span>
+                  {relativeMeasurement ? (
+                    <>
+                      <span className="text-rose-600 dark:text-rose-400">↔</span>
+                      <span className="font-semibold text-rose-700 dark:text-rose-300">
+                        {relativeMeasurement.targetLabel}
+                      </span>
+                      {relativeMeasurement.calipers.length > 0 && (
+                        <span className="rounded-xs bg-rose-600/15 px-1 text-[10px] font-semibold text-rose-700 tabular-nums dark:text-rose-300">
+                          {relativeMeasurement.calipers
+                            .map((c) => `${c.axis.toUpperCase()} ${c.label}px`)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-muted-foreground tabular-nums">
+                        {formatPx(activeInspection.geometry.cssSize.width)} ×{" "}
+                        {formatPx(activeInspection.geometry.cssSize.height)}px
+                      </span>
+                      {pinnedEl && (
+                        <span className="rounded-xs bg-orange-600/15 px-1 text-[10px] font-medium text-orange-700 dark:text-orange-300">
+                          Pinned
+                        </span>
+                      )}
+                    </>
                   )}
                 </span>
               ) : (
@@ -497,6 +728,11 @@ export function ComponentAnatomyInspector({
                   {mode === "inspect"
                     ? "Hover any element · Click to pin"
                     : "Interact mode · Hover to measure"}
+                </span>
+              )}
+              {overrideCount > 0 && (
+                <span className="rounded-md border border-orange-500/40 bg-orange-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-orange-700 backdrop-blur-xs dark:text-orange-300">
+                  {overrideCount} live override{overrideCount > 1 ? "s" : ""}
                 </span>
               )}
             </div>
@@ -516,12 +752,20 @@ export function ComponentAnatomyInspector({
                   <span className="size-2 rounded-[2px] bg-sky-500/60" />
                   Box
                 </span>
+                {relativeMeasurement && (
+                  <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300">
+                    <span className="size-2 rounded-[2px] bg-rose-500" />
+                    Distance
+                  </span>
+                )}
               </div>
             )}
 
             {/* Mounted Specimen Wrapper */}
             <div
               ref={specimenRef}
+              dir={direction}
+              style={specimenStyle}
               data-anatomy-specimen={componentId}
               onMouseMove={handleSpecimenPointerMove}
               onMouseLeave={handleSpecimenPointerLeave}
@@ -545,6 +789,7 @@ export function ComponentAnatomyInspector({
               activeInspection={activeInspection}
               hasActiveTarget={Boolean(targetEl)}
               canvasHighlight={canvasHighlight}
+              relativeMeasurement={relativeMeasurement}
             />
           </div>
         </div>
@@ -555,13 +800,33 @@ export function ComponentAnatomyInspector({
           pinned={Boolean(pinnedEl)}
           system={system}
           dark={dark}
+          editingToken={editingToken}
+          tokenOverrides={tokenOverrides}
           onSelectElement={handleSelectElement}
           onUnpin={() => {
             setPinnedEl(null)
+            setMeasureEl(null)
+            setRelativeMeasurement(null)
             setCanvasHighlight(null)
             refreshInspection(hoveredEl ?? parts[0]?.element ?? null)
           }}
           onCanvasHighlight={setCanvasHighlight}
+          onEditToken={setEditingToken}
+          onChangeOverride={(token, value) =>
+            setTokenOverrides((prev) => ({ ...prev, [token]: value }))
+          }
+          onClearOverride={(token) =>
+            setTokenOverrides((prev) => {
+              const next = { ...prev }
+              delete next[token]
+              return next
+            })
+          }
+          onResetOverrides={() => {
+            setTokenOverrides({})
+            setEditingToken(null)
+          }}
+          onCloseScrubber={() => setEditingToken(null)}
         />
       </div>
 

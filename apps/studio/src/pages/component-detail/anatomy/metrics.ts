@@ -339,7 +339,7 @@ export function buildOverviewMetrics(
   const wInfo = sourceInfoFromTrace(wTrace)
   const padX = geometry.padding.left + geometry.padding.right
   const bdrX = geometry.border.left + geometry.border.right
-  const wAutoParts = [`${formatPx(geometry.contentRect.width)} content`]
+  const wAutoParts = [`${formatPx(geometry.cssContentSize.width)} content`]
   if (padX > 0) wAutoParts.push(`${formatPx(padX)} pad`)
   if (bdrX > 0) wAutoParts.push(`${formatPx(bdrX)} bdr`)
 
@@ -356,7 +356,7 @@ export function buildOverviewMetrics(
   sizeSlots.push({
     key: "w",
     label: "W",
-    value: `${formatPx(geometry.rect.width)}`,
+    value: `${formatPx(geometry.cssSize.width)}`,
     sourceId: "size-w",
     colorIndex: wInfo ? 0 : -1,
     canvasTarget: { kind: "size", axes: ["width"] },
@@ -365,7 +365,7 @@ export function buildOverviewMetrics(
   const hInfo = sourceInfoFromTrace(hTrace)
   const padY = geometry.padding.top + geometry.padding.bottom
   const bdrY = geometry.border.top + geometry.border.bottom
-  const hAutoParts = [`${formatPx(geometry.contentRect.height)} content`]
+  const hAutoParts = [`${formatPx(geometry.cssContentSize.height)} content`]
   if (padY > 0) hAutoParts.push(`${formatPx(padY)} pad`)
   if (bdrY > 0) hAutoParts.push(`${formatPx(bdrY)} bdr`)
 
@@ -383,7 +383,7 @@ export function buildOverviewMetrics(
   sizeSlots.push({
     key: "h",
     label: "H",
-    value: `${formatPx(geometry.rect.height)}`,
+    value: `${formatPx(geometry.cssSize.height)}`,
     sourceId: "size-h",
     colorIndex: hColorIdx,
     canvasTarget: { kind: "size", axes: ["height"] },
@@ -718,12 +718,14 @@ export function buildOverviewMetrics(
     if (allSameRad) {
       const first = resolvedCorners[0]!
       const cIdx = first.info.kind === "auto" ? -1 : 0
+      const target: CanvasHighlightTarget = { kind: "radius", corners: ["tl", "tr", "br", "bl"] }
       radSlots.push({
         key: "all",
         label: "ALL",
         value: first.px,
         sourceId: "rad-all",
         colorIndex: cIdx,
+        canvasTarget: target,
       })
       radSources.push({
         id: "rad-all",
@@ -733,6 +735,7 @@ export function buildOverviewMetrics(
         label: first.info.label,
         token: first.info.token,
         detail: first.info.detail,
+        canvasTarget: target,
       })
     } else {
       const groupBySig = new Map<
@@ -740,6 +743,7 @@ export function buildOverviewMetrics(
         {
           id: string
           colorIndex: number
+          corners: ("tl" | "tr" | "br" | "bl")[]
           shorts: string[]
           info: ResolvedExprInfo
           hasVal: boolean
@@ -753,12 +757,14 @@ export function buildOverviewMetrics(
           grp = {
             id: `rad-g-${groupBySig.size}`,
             colorIndex: active ? nextColor++ : -1,
+            corners: [],
             shorts: [],
             info: c.info,
             hasVal: c.val > 0,
           }
           groupBySig.set(c.info.sig, grp)
         }
+        grp.corners.push(c.key)
         grp.shorts.push(c.short)
         if (c.val > 0) grp.hasVal = true
       }
@@ -770,6 +776,7 @@ export function buildOverviewMetrics(
           value: `${formatPx(c.val)}`,
           sourceId: grp.id,
           colorIndex: grp.colorIndex,
+          canvasTarget: c.val > 0 ? { kind: "radius", corners: [c.key] } : undefined,
         })
       }
       for (const grp of groupBySig.values()) {
@@ -781,6 +788,7 @@ export function buildOverviewMetrics(
           label: grp.hasVal ? grp.info.label : "0px",
           token: grp.hasVal ? grp.info.token : undefined,
           detail: grp.hasVal ? grp.info.detail : undefined,
+          canvasTarget: grp.hasVal ? { kind: "radius", corners: grp.corners } : undefined,
         })
       }
     }
@@ -797,6 +805,7 @@ export function buildOverviewMetrics(
   const inheritedFrom = ancestors.length > 1 ? ancestors[ancestors.length - 2]?.label : undefined
   let nextTypeColor = 0
 
+  const typeTarget: CanvasHighlightTarget = { kind: "type" }
   const fsInfo = sourceInfoFromTrace(fsTrace)
   const fsColor = fsInfo ? nextTypeColor++ : -1
   typeSlots.push({
@@ -805,6 +814,7 @@ export function buildOverviewMetrics(
     value: `${formatPx(fsNum)}`,
     sourceId: "type-size",
     colorIndex: fsColor,
+    canvasTarget: typeTarget,
   })
   typeSources.push({
     id: "type-size",
@@ -814,6 +824,7 @@ export function buildOverviewMetrics(
     label: fsInfo?.label ?? (inheritedFrom ? `inherited (${inheritedFrom})` : "inherited"),
     token: fsInfo?.token,
     detail: fsInfo?.detail ?? `${formatPx(fsNum)}px`,
+    canvasTarget: typeTarget,
   })
 
   const lhInfo = sourceInfoFromTrace(lhTrace)
@@ -833,6 +844,7 @@ export function buildOverviewMetrics(
     value: `${formatPx(lhNum)}`,
     sourceId: "type-lead",
     colorIndex: lhColor,
+    canvasTarget: typeTarget,
   })
   typeSources.push({
     id: "type-lead",
@@ -842,6 +854,7 @@ export function buildOverviewMetrics(
     label: lhInfo?.label ?? (fsNum > 0 ? `${formatPx(lhNum / fsNum)}× ratio` : "normal"),
     token: lhInfo?.token,
     detail: lhDetail ?? `${formatPx(lhNum)}px`,
+    canvasTarget: typeTarget,
   })
 
   const fwInfo = sourceInfoFromTrace(fwTrace)
@@ -924,12 +937,14 @@ export function buildOverviewMetrics(
     const widthSlotLabel = allFourSame ? "W" : activeSides.map((s) => bShort[s]).join("/")
     const wColor = 0
 
+    const borderTarget: CanvasHighlightTarget = { kind: "border", sides: activeSides }
     borderSlots.push({
       key: "width",
       label: widthSlotLabel,
       value: `${formatPx(geometry.border[firstActive])}px`,
       sourceId: "bdr-w",
       colorIndex: wColor,
+      canvasTarget: borderTarget,
     })
     borderSources.push({
       id: "bdr-w",
@@ -939,6 +954,7 @@ export function buildOverviewMetrics(
       label: bInfo.label.replace(/rgba\(0,\s*0,\s*0,\s*0\)/g, "transparent"),
       token: bInfo.token,
       detail: bInfo.detail,
+      canvasTarget: borderTarget,
     })
 
     const bcInfo = sourceInfoFromTrace(borderColorTrace)
@@ -949,6 +965,7 @@ export function buildOverviewMetrics(
         value: bcInfo.token ?? bcInfo.label,
         sourceId: "bdr-color",
         colorIndex: 1,
+        canvasTarget: borderTarget,
       })
       borderSources.push({
         id: "bdr-color",
@@ -958,6 +975,7 @@ export function buildOverviewMetrics(
         label: bcInfo.label,
         token: bcInfo.token,
         detail: bcInfo.detail,
+        canvasTarget: borderTarget,
       })
     } else if (computed.borderTopColor === "rgba(0, 0, 0, 0)") {
       borderSlots.push({
@@ -966,6 +984,7 @@ export function buildOverviewMetrics(
         value: "transparent",
         sourceId: "bdr-color",
         colorIndex: -1,
+        canvasTarget: borderTarget,
       })
       borderSources.push({
         id: "bdr-color",
@@ -974,6 +993,7 @@ export function buildOverviewMetrics(
         kind: "rule",
         label: "transparent",
         detail: "reserves 1px layout edge",
+        canvasTarget: borderTarget,
       })
     }
   }
