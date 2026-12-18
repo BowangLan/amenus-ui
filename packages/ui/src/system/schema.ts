@@ -161,6 +161,10 @@ const detailAppearance = partial({
   intentBorders: object(colors("neutral accent success warning danger")),
   secondaryPress: object({ tintMultiplier: numberValue, background: color, duration }),
   row: object(colors("pressedBackground")),
+  controlFrame: partial({
+    ...dimensions("defaultStroke navigationStroke"),
+    plainToggleEdge: color,
+  }),
   toolbar: partial({ iconGlyphSize: dim, pressedAccent: color }),
 })
 
@@ -480,6 +484,11 @@ const profileRule = object(
         picker: ref("PickerConfig"),
         card: ref("CardConfig"),
         actionMenu: ref("ActionMenuConfig"),
+        ordinaryMenu: object({
+          submenu: object(dimensions("offset contextOffset dropdownMinWidth")),
+          itemPaddingBlock: dim,
+          selectedOptionWeight: numberValue,
+        }),
         tabsActive: object(
           {
             fill: color,
@@ -535,7 +544,13 @@ const profileRule = object(
         table: object(dimensions("rowHeight sectionHeight")),
         detailAppearance,
       },
-      ["tabsActive", "toggleAppearance", "detailAppearance", "controlSizeAppearance"],
+      [
+        "tabsActive",
+        "toggleAppearance",
+        "detailAppearance",
+        "controlSizeAppearance",
+        "ordinaryMenu",
+      ],
     ),
   },
   ["$schema", "defs"],

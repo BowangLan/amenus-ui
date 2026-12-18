@@ -113,6 +113,7 @@ export async function checkSystemMap(page, origin, profiles) {
 
   await page.setViewportSize({ width: 375, height: 812 })
   await node("direction").click()
+  await active("direction")
   assert.equal(await page.locator('[aria-label="Recipes"] [data-node]').count(), 0)
   await node("status-badge").click()
   await node(".ui-success").click()

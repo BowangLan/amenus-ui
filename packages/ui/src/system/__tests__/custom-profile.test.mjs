@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { validateProfile } from "../schema.ts"
-import { cloneProfile, translateProfile } from "../translate.ts"
+import { cloneProfile, inspectProfilePaletteDependencies, translateProfile } from "../translate.ts"
 
 const neutral = JSON.parse(readFileSync(new URL("../profiles/neutral.json", import.meta.url)))
 
@@ -39,4 +39,6 @@ test("solid action paint can differ from primary without changing the primary to
   assert.match(css, /--primary: #3855d6;/)
   assert.match(css, /--ui-action: #222;/)
   assert.match(css, /--ui-action-fg: #eee;/)
+  assert.deepEqual(inspectProfilePaletteDependencies(profile)["--ui-action"], [])
+  assert.deepEqual(inspectProfilePaletteDependencies(neutral)["--ui-action"], ["--primary"])
 })

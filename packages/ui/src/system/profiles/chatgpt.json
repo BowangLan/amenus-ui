@@ -705,6 +705,15 @@
           "icon": "{components.compact.itemIcon}"
         }
       }
+    },
+    "ordinaryMenu": {
+      "submenu": {
+        "offset": "-3px",
+        "contextOffset": "4px",
+        "dropdownMinWidth": "144px"
+      },
+      "itemPaddingBlock": "6px",
+      "selectedOptionWeight": 500
     }
   }
 }

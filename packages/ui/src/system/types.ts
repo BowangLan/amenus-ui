@@ -226,6 +226,16 @@ export interface Profile {
     readonly picker: PickerConfig
     readonly card: CardConfig
     readonly actionMenu: ActionMenuConfig
+    /** Ordinary dropdown/context/selection menus, separate from ActionMenu recipes. */
+    readonly ordinaryMenu?: {
+      readonly submenu: {
+        readonly offset: DimensionValue
+        readonly contextOffset: DimensionValue
+        readonly dropdownMinWidth: DimensionValue
+      }
+      readonly itemPaddingBlock: DimensionValue
+      readonly selectedOptionWeight: NumberValue
+    }
     readonly tabsActive?: {
       readonly fill?: ColorValue
       readonly shadow?: ShadowValue

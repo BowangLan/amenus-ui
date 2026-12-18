@@ -44,7 +44,8 @@ const headings = [
 
 // A recipe can reference the palette directly. Follow role aliases until
 // reaching a token or a literal value, retaining intermediate names for inspection.
-function resolve(refs: string[], profile: Record<string, string>) {
+function resolve(refs: string[], profile: Record<string, string>, system: string) {
+  const dependencies = data.profileDependenciesByProfile[system] ?? data.profileDependencies
   const paths = new Map<string, string[]>()
   for (const ref of refs) {
     if (!Object.hasOwn(profile, ref) && !isToken(ref)) continue
@@ -55,7 +56,7 @@ function resolve(refs: string[], profile: Record<string, string>) {
       path.push(name)
       for (const alias of [
         ...(profile[name]?.match(/--[\w-]+/g) ?? []),
-        ...(data.profileDependencies[name] ?? []),
+        ...(dependencies[name] ?? []),
       ])
         follow(alias)
     }
@@ -74,7 +75,7 @@ function buildCatalog(system: string) {
     if (scoped?.length) recipes["Profile styles"] = scoped
     const branches = Object.entries(recipes).map(([recipe, refs]) => ({
       recipe,
-      paths: resolve(refs, profile),
+      paths: resolve(refs, profile, system),
     }))
     return { ...item, ...source, branches, profile }
   })

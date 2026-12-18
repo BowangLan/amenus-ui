@@ -2034,6 +2034,25 @@
         "picker": { "$ref": "#/$defs/PickerConfig" },
         "card": { "$ref": "#/$defs/CardConfig" },
         "actionMenu": { "$ref": "#/$defs/ActionMenuConfig" },
+        "ordinaryMenu": {
+          "type": "object",
+          "properties": {
+            "submenu": {
+              "type": "object",
+              "properties": {
+                "offset": { "$ref": "#/$defs/DimensionValue" },
+                "contextOffset": { "$ref": "#/$defs/DimensionValue" },
+                "dropdownMinWidth": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["offset", "contextOffset", "dropdownMinWidth"],
+              "additionalProperties": false
+            },
+            "itemPaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "selectedOptionWeight": { "$ref": "#/$defs/NumberValue" }
+          },
+          "required": ["submenu", "itemPaddingBlock", "selectedOptionWeight"],
+          "additionalProperties": false
+        },
         "tabsActive": {
           "type": "object",
           "properties": {
@@ -2904,6 +2923,16 @@
               "type": "object",
               "properties": { "pressedBackground": { "$ref": "#/$defs/ColorValue" } },
               "required": ["pressedBackground"],
+              "additionalProperties": false
+            },
+            "controlFrame": {
+              "type": "object",
+              "properties": {
+                "defaultStroke": { "$ref": "#/$defs/DimensionValue" },
+                "navigationStroke": { "$ref": "#/$defs/DimensionValue" },
+                "plainToggleEdge": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [],
               "additionalProperties": false
             },
             "toolbar": {

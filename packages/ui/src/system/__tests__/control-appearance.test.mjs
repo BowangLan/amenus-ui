@@ -89,3 +89,17 @@ test("tabs keep the line variant out of the active treatment and toggle keeps gr
   assert.match(chat, /\.ui-toggle-outline\.ui-control-default:not\(\[data-spacing="0"\]\)/)
   assert.match(chat, /var\(--intent-ink, var\(--_ui-toggle-appearance-pressed-ink\)\)/)
 })
+
+test("ChatGPT ordinary menus retain geometry without restyling action menus", () => {
+  const css = translateProfile(chatgpt, { scope: "chatgpt-example" })
+  assert.match(css, /--_ui-ordinary-menu-submenu-offset: -3px;/)
+  assert.match(css, /--_ui-ordinary-menu-submenu-context-offset: 4px;/)
+  assert.match(css, /--_ui-ordinary-menu-submenu-dropdown-min-width: 144px;/)
+  assert.match(css, /\[data-slot="context-menu-sub-content"\]:not\(\.ui-action-menu\)/)
+  assert.match(css, /\.ui-menu-item:not\(\.ui-action-menu \*\)/)
+  assert.match(
+    css,
+    /\[role="option"\]\[aria-selected="true"\] \{ font-weight: var\(--_ui-ordinary-menu-selected-option-weight\);/,
+  )
+  assert.doesNotMatch(translateProfile(linear), /--_ui-ordinary-menu/)
+})

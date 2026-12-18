@@ -14,6 +14,7 @@ import {
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
 import {
+  inspectProfilePaletteDependencies,
   inspectProfileTokens,
   profilePaletteDependencies,
 } from "../../packages/ui/src/system/translate.ts"
@@ -230,6 +231,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
 
   const systems = generateProfileStyles().map(({ id }) => id)
   const profileSources: Record<string, string> = {}
+  const profileDependenciesByProfile: Record<string, Record<string, string[]>> = {}
   const jsonMode = process.env.AMENUS_PROFILE_ENGINE === "json"
 
   function indexJsonProfile(system: string, sheet: ReturnType<typeof parse>) {
@@ -237,6 +239,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const profile = JSON.parse(read(file)) as Profile
     const declared = inspectProfileTokens(profile)
     profileSources[system] = file
+    profileDependenciesByProfile[system] = inspectProfilePaletteDependencies(profile)
     values[system] = declared.light
     darkValues[system] = declared.dark
     retina[system] = declared.retina
@@ -571,6 +574,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     tokens: [...tokens],
     impact,
     profileDependencies: jsonMode ? profilePaletteDependencies : {},
+    profileDependenciesByProfile,
   }
 }
 

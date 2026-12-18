@@ -15,9 +15,10 @@ in the runtime provider and optional static JSON build. The JSON inventory
 does not need the legacy profile inputs. No profile-specific selector or
 untyped CSS value is stored in profile data.
 
-Remaining review includes ChatGPT menu/submenu alignment and offset,
-Linear hairline/navigation details, the browser interaction matrix, and
-visual comparison across the nine profiles and their relevant compositions.
+The port includes ChatGPT ordinary submenu dimensions/offset and Linear
+control/navigation hairlines. Remaining release gates are the complete
+browser interaction matrix and visual comparison across the nine profiles
+and their relevant compositions.
 A typed field, a round-trip match, or an isolated assertion does not sign
 off the whole recipe. Keep reference specs and the legacy baseline until
 the differences are diagnosed and verified. Legacy remains the default.

@@ -124,6 +124,11 @@ export interface DetailAppearance {
     readonly duration: DurationValue
   }
   readonly row?: { readonly pressedBackground: ColorValue }
+  readonly controlFrame?: {
+    readonly defaultStroke?: DimensionValue
+    readonly navigationStroke?: DimensionValue
+    readonly plainToggleEdge?: ColorValue
+  }
   readonly toolbar?: {
     readonly iconGlyphSize?: DimensionValue
     readonly pressedAccent?: ColorValue
@@ -381,6 +386,26 @@ export function detailAppearanceRules(appearance: ResolvedAppearance): string {
     add(":is(.ui-item, .ui-interactive-row):active", {
       "--ui-row-hover": appearance.row.pressedBackground,
     })
+  if (appearance.controlFrame) {
+    const frame = appearance.controlFrame
+    add(
+      '[data-slot="button-group-text"], :is(.ui-button, .ui-field, .ui-toggle).ui-control-default',
+      {
+        "border-width": frame.defaultStroke,
+      },
+    )
+    add(".ui-toggle.ui-control-default:not(.ui-toggle-outline)", {
+      "border-color": frame.plainToggleEdge,
+    })
+    add(
+      '.ui-toolbar-item, [data-slot="navigation-menu-item"] > [data-slot="navigation-menu-link"], .ui-tab',
+      {
+        "border-style": frame.navigationStroke && "solid",
+        "border-color": frame.navigationStroke && "transparent",
+        "border-width": frame.navigationStroke,
+      },
+    )
+  }
   if (appearance.toolbar) {
     add(".ui-toolbar-item:active", { "--accent": appearance.toolbar.pressedAccent })
     add(".ui-toolbar:not(.ui-control-xs, .ui-control-sm) > .ui-button.ui-control-icon", {

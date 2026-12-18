@@ -769,6 +769,11 @@
     "detailAppearance": {
       "badge": {
         "borderWidth": "{defs.thinPixel}"
+      },
+      "controlFrame": {
+        "defaultStroke": "{defs.thinPixel}",
+        "navigationStroke": "{defs.thinPixel}",
+        "plainToggleEdge": "transparent"
       }
     },
     "tabsActive": {

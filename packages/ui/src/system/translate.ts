@@ -72,6 +72,32 @@ export const profilePaletteDependencies = Object.fromEntries(
     ["--" + kebab(token)],
   ]),
 )
+const actionPaintRoles = {
+  action: "--ui-action",
+  actionHover: "--ui-action-hover",
+  actionActive: "--ui-action-active",
+  actionForeground: "--ui-action-fg",
+} as const
+
+export function inspectProfilePaletteDependencies(profile: Profile) {
+  const dependencies = { ...profilePaletteDependencies }
+  for (const [key, role] of Object.entries(actionPaintRoles)) {
+    const value = profile.color[key as keyof typeof actionPaintRoles]
+    if (value === undefined) continue
+    // Follow direct palette references in every supported quadrant. A literal
+    // action color should not be presented as a dependency on primary.
+    dependencies[role] = [
+      ...new Set(
+        Array.from(JSON.stringify(value).matchAll(/\{color\.([A-Za-z]+)\}/g), ([, token]) =>
+          palette.has(token!)
+            ? "--" + kebab(token!)
+            : "--ui-" + kebab(token!).replace(/-foreground$/, "-fg"),
+        ).filter((ref) => ref !== role),
+      ),
+    ]
+  }
+  return dependencies
+}
 const sizes = ["xs", "sm", "default", "lg"] as const
 const intentNames = {
   solid: "intent",
@@ -88,7 +114,7 @@ const shadowList = (value: string) => (value === "none" ? "" : ", " + value)
 
 // Keep public layout aliases separate from private component values. A single
 // set of selectors consumes these variables in all four quadrants.
-function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
+function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profile, "radius">) {
   const {
     typography: font,
     control,
@@ -133,7 +159,10 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-panel-radius": radii.panel,
     "ui-dialog-radius": radii.dialog,
     "ui-control-radius": "var(--radius)",
-    "ui-action-radius": radii.action,
+    // Preserve the explicit public alias for live CSS adjustment. Other
+    // expressions and profile values still resolve in the JSON graph.
+    "ui-action-radius":
+      profile.radius.action === "{radius.control}" ? "var(--ui-control-radius)" : radii.action,
     "ui-picker-radius": "var(--ui-control-radius)",
     "ui-field-radius": "var(--ui-picker-radius)",
     "ui-popup-trigger-radius": radii.secondary,
@@ -329,6 +358,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
   const {
     button,
     actionMenu,
+    ordinaryMenu,
     tabsActive,
     toggleAppearance,
     detailAppearance,
@@ -345,6 +375,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
         picker,
         card,
         actionMenu,
+        ...(ordinaryMenu ? { ordinaryMenu } : {}),
         ...(tabsActive ? { tabsActive } : {}),
         ...(toggleAppearance ? { toggleAppearance } : {}),
       },
@@ -994,6 +1025,26 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
 }
 
 /** The declarations before selector, scheme, and density serialization. */
+function ordinaryMenuRules(menu: Tokens["components"]["ordinaryMenu"]) {
+  if (!menu) return ""
+  return `
+  .ui-submenu.ui-align-submenu:not(.ui-action-menu) {
+    position: relative;
+    top: ${menu.submenu.offset};
+  }
+  .ui-submenu.ui-align-submenu[data-slot="context-menu-sub-content"]:not(.ui-action-menu) {
+    top: ${menu.submenu.contextOffset};
+  }
+  [data-slot="dropdown-menu-sub-content"]:not(.ui-action-menu) {
+    min-width: min(${menu.submenu.dropdownMinWidth}, var(--available-width, 100vw));
+  }
+  .ui-menu-item:not(.ui-action-menu *) {
+    padding-block: ${menu.itemPaddingBlock};
+    &[role="option"][aria-selected="true"] { font-weight: ${menu.selectedOptionWeight}; }
+  }
+  `
+}
+
 function toggleAndTabRules({ tabsActive: tabs, toggleAppearance: toggle }: Tokens["components"]) {
   const decl = (property: string, value?: string) => (value ? `${property}: ${value};` : "")
   return `
@@ -1037,10 +1088,9 @@ export function inspectProfileTokens(profile: Profile) {
   const resolved = resolveProfile(profile)
   const declarations = (scheme: "light" | "dark", density: "1x" | "2x") =>
     Object.fromEntries(
-      Object.entries(tokens(resolved[scheme][density], scheme).values).map(([name, value]) => [
-        "--" + name,
-        value,
-      ]),
+      Object.entries(tokens(resolved[scheme][density], scheme, profile).values).map(
+        ([name, value]) => ["--" + name, value],
+      ),
     )
   return {
     light: declarations("light", "1x"),
@@ -1068,14 +1118,14 @@ export function translateProfile(
       : ":root"
     : `[data-design-system="${escaped}"]`
   const { light, dark } = resolveProfile(profile, validate)
-  const one = tokens(light["1x"], "light")
+  const one = tokens(light["1x"], "light", profile)
   const base = baseRules(
     selector,
     root,
     one,
-    tokens(dark["1x"], "dark"),
-    tokens(light["2x"], "light"),
-    tokens(dark["2x"], "dark"),
+    tokens(dark["1x"], "dark", profile),
+    tokens(light["2x"], "light", profile),
+    tokens(dark["2x"], "dark", profile),
     documentRoot,
   )
   const c = one.components
@@ -1086,8 +1136,9 @@ export function translateProfile(
     fieldRules(c) +
     cardRules(c.card) +
     menuRules(c.actionMenu) +
-    toggleAndTabRules(c) +
+    ordinaryMenuRules(c.ordinaryMenu) +
     detailAppearanceRules(one.detailAppearance) +
+    toggleAndTabRules(c) +
     `
   @media (prefers-reduced-motion: reduce) {
     .ui-button, .ui-field, .ui-picker::after, [data-slot="native-select-wrapper"]::after, .ui-action-menu {

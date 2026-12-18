@@ -417,8 +417,10 @@ export function CatalogPage({
         <header className="@container shrink-0">
           <div
             className={toolbarVariants({
+              // Keep the wide row at the profile toolbar height without shrinking
+              // its controls. Narrow, wrapping toolbars retain their usual padding.
               className:
-                "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5",
+                "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5 @3xl:py-[clamp(0px,calc((var(--ui-toolbar-height)_-_var(--ui-control)_-_var(--ui-content-border-width))_/_2),0.375rem)]",
             })}
           >
             <SidebarTrigger className="@max-3xl:me-auto" />
