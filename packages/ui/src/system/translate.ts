@@ -419,7 +419,7 @@ function baseRules(
     "font-weight: var(--ui-weight);",
     "color: var(--foreground);",
   ]
-  const base = root ? ["color-scheme: light;"] : documentRoot ? [] : [...scopedTypography]
+  const base = root || documentRoot ? [] : [...scopedTypography]
   const system = ':is(.system, [data-color-scheme="system"])'
   const boundaries = (light: string[], dark: string[]) => {
     if (!dark.length) return ""
@@ -461,12 +461,12 @@ function baseRules(
     // The body uses these roles in core.css. A named document profile must
     // not apply body font size to <html> and rescale every rem in the app.
     (!root && documentRoot ? rule(`${scope}:not(:root)`, scopedTypography) : "") +
-    // Light-dark() inside custom properties needs an explicit used scheme
-    // after production CSS lowering as well as in the browser-native path.
-    (!root && documentRoot
-      ? rule(`:root${scope}:not(.light, .dark, .system, [data-color-scheme="system"])`, [
-          "color-scheme: light;",
-        ])
+    // Explicit scheme boundaries must always beat the default on the document.
+    (root || documentRoot
+      ? rule(
+          `:root:not(.light, .dark, .system, [data-color-scheme="system"])${root ? "" : scope}`,
+          ["color-scheme: light;"],
+        )
       : "") +
     (root ? "" : `@scope (${scope}) to ([data-design-system]) {\n`) +
     rule(root ? ".dark" : ":scope.dark, .dark", ["color-scheme: dark;"]) +
