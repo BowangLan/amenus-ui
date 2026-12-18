@@ -4,7 +4,11 @@
 
 Write one `spec.md` per profile, beside its implementation in `packages/ui/src/styles/profiles/<id>/`. Use the [roadmap](roadmap.md#design-system-profiles) to find an existing spec. Use the [cloning workflow](profile-cloning.md) to gather evidence and implement a new one.
 
-## What belongs where
+## Authoring for the JSON preview
+
+Keep each profile’s source evidence and review criteria in its existing `spec.md`. When using the opt-in JSON engine, edit `packages/ui/src/system/profiles/<id>.json`. It supplies complete decisions without an inherited Neutral profile. Use same-document references such as `{control.heights.default}`, structured expressions, and explicit light/dark or 1×/2× values instead of CSS strings. Group navigation and avatar styling with their component decisions; keep keyboard and composition behavior in the components and their shared tests. The [migration status](json-profile-migration-status.md) tracks the legacy rules still under review.
+
+## What belongs where in the legacy build
 
 | Question                                       | Source of truth                                                                                                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

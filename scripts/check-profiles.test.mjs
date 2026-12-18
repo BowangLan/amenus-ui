@@ -36,6 +36,7 @@ function fixture(t) {
     "check-profiles.mjs",
     "profile-contract.mjs",
     "profiles.mts",
+    "json-profiles.mts",
     "profile-compiler.mts",
   ]) {
     copyFileSync(new URL(file, import.meta.url), join(dir, "scripts", file))
@@ -43,6 +44,17 @@ function fixture(t) {
   cpSync(new URL("profile-recipes", import.meta.url), join(dir, "scripts/profile-recipes"), {
     recursive: true,
   })
+  const runtime = join(dir, "packages/ui/src/system")
+  mkdirSync(runtime, { recursive: true })
+  copyFileSync(
+    new URL("../packages/ui/package.json", import.meta.url),
+    join(dir, "packages/ui/package.json"),
+  )
+  for (const name of ["policies", "resolve", "schema", "translate", "types"])
+    copyFileSync(
+      new URL(`../packages/ui/src/system/${name}.ts`, import.meta.url),
+      join(runtime, name + ".ts"),
+    )
   for (const file of ["neutral.json", "recipes.css"]) {
     copyFileSync(new URL(`../packages/ui/src/styles/${file}`, import.meta.url), join(styles, file))
   }

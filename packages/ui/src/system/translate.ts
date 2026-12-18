@@ -71,7 +71,25 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     shadow,
     motion,
     interaction,
-    components: { field, picker, actionMenu: menu, card, overlay, choice, table },
+    components: {
+      field,
+      picker,
+      actionMenu: menu,
+      card,
+      overlay,
+      choice,
+      table,
+      sidebar,
+      toolbarHeight,
+      chart,
+      combobox,
+      slider,
+      switch: switchStyle,
+      scrollArea,
+      conversation,
+      compact,
+      avatar,
+    },
   } = t
   const intents = deriveIntents(t, scheme)
   const radii = resolveRadii(t)
@@ -164,6 +182,71 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-radio-indicator": choice.radioIndicator,
     "ui-check": choice.size,
     "ui-check-radius": choice.checkRadius,
+    "chart-1": chart.first,
+    "chart-2": chart.second,
+    "chart-3": chart.third,
+    "chart-4": chart.fourth,
+    "chart-5": chart.fifth,
+    "ui-combobox-chips-hover": combobox.chipHover,
+    "ui-combobox-search-border": combobox.searchBorder,
+    "ui-slider-track": slider.track,
+    "ui-slider-range": slider.range,
+    "ui-switch-thumb": switchStyle.thumb,
+    "ui-switch-thumb-checked": switchStyle.checkedThumb,
+    "ui-scrollbar": scrollArea.thumb,
+    "ui-scrollbar-hover": scrollArea.hover,
+    "ui-scrollbar-active": scrollArea.active,
+    "ui-message": conversation.outgoing,
+    "ui-message-fg": conversation.outgoingForeground,
+    "ui-message-hover": conversation.outgoingHover,
+    "ui-composer-surface": conversation.composerSurface,
+    "ui-composer-radius": conversation.composerRadius,
+    "ui-composer-gutter": conversation.composerGutter,
+    "ui-chat-text": conversation.textSize,
+    "ui-chat-leading": conversation.leading,
+    "ui-message-width": conversation.messageWidth,
+    "ui-alert-gap": compact.alertGap,
+    "ui-item-icon": compact.itemIcon,
+    "ui-badge-icon": compact.badgeIcon,
+    "ui-badge": compact.badgeHeight,
+    "ui-key": compact.keyHeight,
+    "ui-toolbar-height": toolbarHeight,
+    "ui-avatar": avatar.sizes.default,
+    "ui-avatar-sm": avatar.sizes.sm,
+    "ui-avatar-lg": avatar.sizes.lg,
+    "ui-avatar-text": avatar.labelSizes.default,
+    "ui-avatar-text-sm": avatar.labelSizes.sm,
+    "ui-avatar-text-lg": avatar.labelSizes.lg,
+    "ui-avatar-overlap": avatar.overlap,
+    "ui-avatar-ring": avatar.ringWidth,
+    "ui-avatar-1": avatar.tints.first,
+    "ui-avatar-2": avatar.tints.second,
+    "ui-avatar-3": avatar.tints.third,
+    sidebar: sidebar.surface,
+    "sidebar-foreground": sidebar.foreground,
+    "sidebar-accent": sidebar.accent,
+    "sidebar-accent-foreground": sidebar.accentForeground,
+    "sidebar-border": sidebar.border,
+    "sidebar-primary": sidebar.primary,
+    "sidebar-primary-foreground": sidebar.primaryForeground,
+    "sidebar-ring": t.color.ring,
+    "ui-sidebar-item-fg": sidebar.itemForeground,
+    "ui-sidebar-hover": sidebar.hover,
+    "ui-sidebar-icon": sidebar.icon,
+    "ui-sidebar-label-fg": sidebar.labelForeground,
+    "ui-sidebar-width": sidebar.width,
+    "ui-sidebar-inset": sidebar.inset,
+    "ui-sidebar-border": sidebar.borderWidth,
+    "ui-sidebar-radius": sidebar.radius,
+    "ui-sidebar-gutter": sidebar.gutter,
+    "ui-sidebar-row": sidebar.row,
+    "ui-sidebar-gap": sidebar.gap,
+    "ui-sidebar-start": sidebar.start,
+    "ui-sidebar-end": sidebar.end,
+    "ui-sidebar-icon-size": sidebar.iconSize,
+    "ui-sidebar-label": sidebar.labelSize,
+    "ui-sidebar-weight": sidebar.weight,
+    "ui-sidebar-shadow": sidebar.shadow,
     "ui-row-height": table.rowHeight,
     "ui-section-height": table.sectionHeight,
 
@@ -232,6 +315,7 @@ function baseRules(
   dark: Tokens,
   two: Tokens,
   darkTwo: Tokens,
+  documentRoot: boolean,
 ) {
   const rule = (selector: string, lines: string[]) =>
     lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : ""
@@ -295,6 +379,13 @@ function baseRules(
   const media = rule(scope, retina) + boundaries(retinaDay, retinaNight)
   return (
     rule(scope, base) +
+    // Light-dark() inside custom properties needs an explicit used scheme
+    // after production CSS lowering as well as in the browser-native path.
+    (!root && documentRoot
+      ? rule(`:root${scope}:not(.light, .dark, .system, [data-color-scheme="system"])`, [
+          "color-scheme: light;",
+        ])
+      : "") +
     (root ? "" : `@scope (${scope}) to ([data-design-system]) {\n`) +
     rule(root ? ".dark" : ":scope.dark, .dark", ["color-scheme: dark;"]) +
     rule(root ? ".light" : ":scope.light, .light", ["color-scheme: light;"]) +
@@ -348,7 +439,7 @@ function controls({ components: { button }, intent, compactField, compactToggle 
       &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
     }
   }
-  :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size} {${compactFieldRadii}
+  :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size}:not([data-slot="input-group-control"]) {${compactFieldRadii}
     --ui-field-gutter: ${m.fieldGutter};
     --ui-field-gap: var(--_control-gap);
     --ui-field-text: ${m.fieldText};
@@ -791,14 +882,41 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
   `
 }
 
+/** The declarations before selector, scheme, and density serialization. */
+export function inspectProfileTokens(profile: Profile) {
+  const resolved = resolveProfile(profile)
+  const declarations = (scheme: "light" | "dark", density: "1x" | "2x") =>
+    Object.fromEntries(
+      Object.entries(tokens(resolved[scheme][density], scheme).values).map(([name, value]) => [
+        "--" + name,
+        value,
+      ]),
+    )
+  return {
+    light: declarations("light", "1x"),
+    dark: declarations("dark", "1x"),
+    retina: declarations("light", "2x"),
+    retinaDark: declarations("dark", "2x"),
+  }
+}
+
 export function translateProfile(
   profile: Profile,
-  { scope = "root", validate = true }: TranslateOptions = {},
+  {
+    scope = "root",
+    unscopedRoot = false,
+    documentRoot = false,
+    validate = true,
+  }: TranslateOptions = {},
 ): string {
   if (!scope.trim()) throw new TypeError("Design system scope cannot be empty")
   const root = scope === "root"
   const escaped = scope.replace(/[^\w-]/gu, (ch) => "\\" + ch.codePointAt(0)!.toString(16) + " ")
-  const selector = root ? ":root" : `[data-design-system="${escaped}"]`
+  const selector = root
+    ? unscopedRoot
+      ? ":root:not([data-design-system])"
+      : ":root"
+    : `[data-design-system="${escaped}"]`
   const { light, dark } = resolveProfile(profile, validate)
   const one = tokens(light["1x"], "light")
   const base = baseRules(
@@ -808,6 +926,7 @@ export function translateProfile(
     tokens(dark["1x"], "dark"),
     tokens(light["2x"], "light"),
     tokens(dark["2x"], "dark"),
+    documentRoot,
   )
   const c = one.components
   const rules =

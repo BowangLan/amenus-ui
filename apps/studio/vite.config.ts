@@ -7,6 +7,11 @@ import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import { generateProfileStyles, profilesDir, neutralFile } from "../../scripts/profiles.mts"
 
+import { jsonProfilesDir } from "../../scripts/json-profiles.mts"
+
+const profileEngine = process.env.AMENUS_PROFILE_ENGINE === "json" ? "json" : "legacy"
+const engineExport = "export const profileEngine = " + JSON.stringify(profileEngine)
+
 function profilesPlugin(isBuild: boolean): Plugin {
   const profiles = generateProfileStyles()
   const names = Object.fromEntries(profiles.map(({ id, name }) => [id, name]))
@@ -24,6 +29,7 @@ function profilesPlugin(isBuild: boolean): Plugin {
         return [
           ...fonts.map((font) => `import "@amenus/ui/fonts/${font}.css"`),
           "export function loadProfileFonts() {}",
+          engineExport,
           "export default " + JSON.stringify(names),
         ].join("\n")
       }
@@ -41,13 +47,20 @@ function profilesPlugin(isBuild: boolean): Plugin {
         "    void fontLoaders[font]?.()",
         "  }",
         "}",
+        engineExport,
         "export default " + JSON.stringify(names),
       ].join("\n")
     },
     configureServer(server) {
-      server.watcher.add([profilesDir, neutralFile])
+      const jsonMode = process.env.AMENUS_PROFILE_ENGINE === "json"
+      server.watcher.add(jsonMode ? [jsonProfilesDir] : [profilesDir, neutralFile])
       server.watcher.on("all", (_, path) => {
-        if (path === neutralFile || (path.startsWith(profilesDir) && path.endsWith("profile.json")))
+        if (
+          jsonMode
+            ? path.startsWith(jsonProfilesDir) && path.endsWith(".json")
+            : path === neutralFile ||
+              (path.startsWith(profilesDir + "/") && path.endsWith("profile.json"))
+        )
           void server.restart()
       })
     },
@@ -79,9 +92,11 @@ export default defineConfig(({ command, mode }) => {
             load(source) {
               if (source === "\0virtual:profiles") {
                 const names = Object.fromEntries(profiles.map(({ id, name }) => [id, name]))
-                return (
-                  "export function loadProfileFonts() {}\nexport default " + JSON.stringify(names)
-                )
+                return [
+                  "export function loadProfileFonts() {}",
+                  engineExport,
+                  "export default " + JSON.stringify(names),
+                ].join("\n")
               }
               if (source === "\0ssr-lazy-stub")
                 return "export default function Stub() { return null }"

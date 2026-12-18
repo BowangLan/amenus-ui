@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { compileProfile, type ProfileConfig } from "./profile-compiler.mts"
+import { renderJsonProfileStyles } from "./json-profiles.mts"
 
 const stylesDir = fileURLToPath(new URL("../packages/ui/src/styles/", import.meta.url))
 export const profilesDir = join(stylesDir, "profiles")
@@ -56,10 +57,21 @@ export function generateProfile(profile: ProfileConfig) {
 }
 
 // Ordinary CSS consumers need neither a JS runtime nor a Vite plugin.
-export function generateProfileStyles() {
-  generateBase()
+export function generateProfileStyles(engine = process.env.AMENUS_PROFILE_ENGINE ?? "legacy") {
   const profiles = discoverProfiles()
-  for (const profile of profiles) generateProfile(profile)
+  if (engine === "json") {
+    const translated = renderJsonProfileStyles(profiles.map(({ id }) => id))
+    writeStyle(join(stylesDir, "base.generated.css"), translated.base)
+    for (const { profile, css } of translated.profiles)
+      writeStyle(join(profilesDir, profile.id, "profile.generated.css"), css)
+    for (const [i, { profile }] of translated.profiles.entries())
+      profiles[i] = { ...profiles[i]!, name: profile.name, fonts: [...profile.fonts] }
+  } else if (engine === "legacy") {
+    generateBase()
+    for (const profile of profiles) generateProfile(profile)
+  } else {
+    throw new Error(`Unknown profile engine: ${engine}`)
+  }
   const css =
     "/* Generated from installed profiles. */\n" +
     profiles.map(({ id }) => `@import "./profiles/${id}/profile.generated.css";\n`).join("")

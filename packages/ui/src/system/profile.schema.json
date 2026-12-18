@@ -1838,6 +1838,189 @@
           "required": ["border", "hover", "size", "radioIndicator", "checkRadius"],
           "additionalProperties": false
         },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "sizes": {
+              "type": "object",
+              "properties": {
+                "sm": { "$ref": "#/$defs/DimensionValue" },
+                "default": { "$ref": "#/$defs/DimensionValue" },
+                "lg": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["sm", "default", "lg"],
+              "additionalProperties": false
+            },
+            "labelSizes": {
+              "type": "object",
+              "properties": {
+                "sm": { "$ref": "#/$defs/DimensionValue" },
+                "default": { "$ref": "#/$defs/DimensionValue" },
+                "lg": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["sm", "default", "lg"],
+              "additionalProperties": false
+            },
+            "tints": {
+              "type": "object",
+              "properties": {
+                "first": { "$ref": "#/$defs/ColorValue" },
+                "second": { "$ref": "#/$defs/ColorValue" },
+                "third": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["first", "second", "third"],
+              "additionalProperties": false
+            },
+            "overlap": { "$ref": "#/$defs/DimensionValue" },
+            "ringWidth": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["sizes", "labelSizes", "tints", "overlap", "ringWidth"],
+          "additionalProperties": false
+        },
+        "chart": {
+          "type": "object",
+          "properties": {
+            "first": { "$ref": "#/$defs/ColorValue" },
+            "second": { "$ref": "#/$defs/ColorValue" },
+            "third": { "$ref": "#/$defs/ColorValue" },
+            "fourth": { "$ref": "#/$defs/ColorValue" },
+            "fifth": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["first", "second", "third", "fourth", "fifth"],
+          "additionalProperties": false
+        },
+        "combobox": {
+          "type": "object",
+          "properties": {
+            "chipHover": { "$ref": "#/$defs/ColorValue" },
+            "searchBorder": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["chipHover", "searchBorder"],
+          "additionalProperties": false
+        },
+        "slider": {
+          "type": "object",
+          "properties": {
+            "track": { "$ref": "#/$defs/ColorValue" },
+            "range": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["track", "range"],
+          "additionalProperties": false
+        },
+        "switch": {
+          "type": "object",
+          "properties": {
+            "thumb": { "$ref": "#/$defs/ColorValue" },
+            "checkedThumb": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["thumb", "checkedThumb"],
+          "additionalProperties": false
+        },
+        "scrollArea": {
+          "type": "object",
+          "properties": {
+            "thumb": { "$ref": "#/$defs/ColorValue" },
+            "hover": { "$ref": "#/$defs/ColorValue" },
+            "active": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["thumb", "hover", "active"],
+          "additionalProperties": false
+        },
+        "conversation": {
+          "type": "object",
+          "properties": {
+            "outgoing": { "$ref": "#/$defs/ColorValue" },
+            "outgoingForeground": { "$ref": "#/$defs/ColorValue" },
+            "outgoingHover": { "$ref": "#/$defs/ColorValue" },
+            "composerSurface": { "$ref": "#/$defs/ColorValue" },
+            "composerRadius": { "$ref": "#/$defs/DimensionValue" },
+            "composerGutter": { "$ref": "#/$defs/DimensionValue" },
+            "textSize": { "$ref": "#/$defs/DimensionValue" },
+            "leading": { "$ref": "#/$defs/DimensionValue" },
+            "messageWidth": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": [
+            "outgoing",
+            "outgoingForeground",
+            "outgoingHover",
+            "composerSurface",
+            "composerRadius",
+            "composerGutter",
+            "textSize",
+            "leading",
+            "messageWidth"
+          ],
+          "additionalProperties": false
+        },
+        "compact": {
+          "type": "object",
+          "properties": {
+            "alertGap": { "$ref": "#/$defs/DimensionValue" },
+            "itemIcon": { "$ref": "#/$defs/DimensionValue" },
+            "badgeIcon": { "$ref": "#/$defs/DimensionValue" },
+            "badgeHeight": { "$ref": "#/$defs/DimensionValue" },
+            "keyHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["alertGap", "itemIcon", "badgeIcon", "badgeHeight", "keyHeight"],
+          "additionalProperties": false
+        },
+        "toolbarHeight": { "$ref": "#/$defs/DimensionValue" },
+        "sidebar": {
+          "type": "object",
+          "properties": {
+            "surface": { "$ref": "#/$defs/ColorValue" },
+            "foreground": { "$ref": "#/$defs/ColorValue" },
+            "accent": { "$ref": "#/$defs/ColorValue" },
+            "accentForeground": { "$ref": "#/$defs/ColorValue" },
+            "border": { "$ref": "#/$defs/ColorValue" },
+            "primary": { "$ref": "#/$defs/ColorValue" },
+            "primaryForeground": { "$ref": "#/$defs/ColorValue" },
+            "itemForeground": { "$ref": "#/$defs/ColorValue" },
+            "hover": { "$ref": "#/$defs/ColorValue" },
+            "icon": { "$ref": "#/$defs/ColorValue" },
+            "labelForeground": { "$ref": "#/$defs/ColorValue" },
+            "width": { "$ref": "#/$defs/DimensionValue" },
+            "inset": { "$ref": "#/$defs/DimensionValue" },
+            "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+            "radius": { "$ref": "#/$defs/DimensionValue" },
+            "gutter": { "$ref": "#/$defs/DimensionValue" },
+            "row": { "$ref": "#/$defs/DimensionValue" },
+            "gap": { "$ref": "#/$defs/DimensionValue" },
+            "start": { "$ref": "#/$defs/DimensionValue" },
+            "end": { "$ref": "#/$defs/DimensionValue" },
+            "iconSize": { "$ref": "#/$defs/DimensionValue" },
+            "labelSize": { "$ref": "#/$defs/DimensionValue" },
+            "weight": { "$ref": "#/$defs/NumberValue" },
+            "shadow": { "$ref": "#/$defs/ShadowValue" }
+          },
+          "required": [
+            "surface",
+            "foreground",
+            "accent",
+            "accentForeground",
+            "border",
+            "primary",
+            "primaryForeground",
+            "itemForeground",
+            "hover",
+            "icon",
+            "labelForeground",
+            "width",
+            "inset",
+            "borderWidth",
+            "radius",
+            "gutter",
+            "row",
+            "gap",
+            "start",
+            "end",
+            "iconSize",
+            "labelSize",
+            "weight",
+            "shadow"
+          ],
+          "additionalProperties": false
+        },
         "table": {
           "type": "object",
           "properties": {
@@ -1848,7 +2031,26 @@
           "additionalProperties": false
         }
       },
-      "required": ["button", "field", "picker", "card", "actionMenu", "overlay", "choice", "table"],
+      "required": [
+        "button",
+        "field",
+        "picker",
+        "card",
+        "actionMenu",
+        "overlay",
+        "choice",
+        "avatar",
+        "chart",
+        "combobox",
+        "slider",
+        "switch",
+        "scrollArea",
+        "conversation",
+        "compact",
+        "toolbarHeight",
+        "sidebar",
+        "table"
+      ],
       "additionalProperties": false
     }
   },

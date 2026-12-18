@@ -1,3 +1,4 @@
+import { renderJsonProfileStyles } from "./json-profiles.mts"
 import { darkScope, systemScope, schemeSelectors } from "./profile-compiler.mts"
 import { generateProfileStyles, profilesDir } from "./profiles.mts"
 import { readdirSync, readFileSync } from "node:fs"
@@ -132,7 +133,7 @@ function checkLayerIsolation() {
   }
 
   // 2b. Profiles AST rules
-  for (const { id } of generateProfileStyles()) {
+  for (const { id } of generateProfileStyles("legacy")) {
     const filename = `${id}/profile.generated.css`
     const filePath = join(profilesDir, filename)
     const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
@@ -300,6 +301,20 @@ function checkBlockStyles() {
 checkBlockStyles()
 checkCnMerge()
 checkLayerIsolation()
+const translated = renderJsonProfileStyles(generateProfileStyles("legacy").map(({ id }) => id))
+for (const { id, css } of [
+  { id: "neutral", css: translated.base },
+  ...translated.profiles.map(({ profile, css }) => ({ id: profile.id, css })),
+]) {
+  const document = postcss.parse(css)
+  document.walkRules((rule) => {
+    if (getAncestorInfo(rule).layer !== "amenus")
+      fail("layer-isolation", `JSON profile ${id}: rule outside @layer amenus: ${rule.selector}`)
+    if (id !== "neutral" && hasBareRootOrDark(rule.selector)?.startsWith("bare :root"))
+      fail("layer-isolation", `JSON profile ${id}: root-scoped rule: ${rule.selector}`)
+  })
+}
+generateProfileStyles()
 checkComponentBypasses()
 
 if (failures.length > 0) {

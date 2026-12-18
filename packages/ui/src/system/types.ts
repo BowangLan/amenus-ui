@@ -199,6 +199,82 @@ export interface Profile {
       readonly radioIndicator: DimensionValue
       readonly checkRadius: DimensionValue
     }
+    readonly avatar: {
+      readonly sizes: Readonly<Record<"sm" | "default" | "lg", DimensionValue>>
+      readonly labelSizes: Readonly<Record<"sm" | "default" | "lg", DimensionValue>>
+      readonly tints: Readonly<Record<"first" | "second" | "third", ColorValue>>
+      readonly overlap: DimensionValue
+      readonly ringWidth: DimensionValue
+    }
+    readonly chart: {
+      readonly first: ColorValue
+      readonly second: ColorValue
+      readonly third: ColorValue
+      readonly fourth: ColorValue
+      readonly fifth: ColorValue
+    }
+    readonly combobox: {
+      readonly chipHover: ColorValue
+      readonly searchBorder: ColorValue
+    }
+    readonly slider: {
+      readonly track: ColorValue
+      readonly range: ColorValue
+    }
+    readonly switch: {
+      readonly thumb: ColorValue
+      readonly checkedThumb: ColorValue
+    }
+    readonly scrollArea: {
+      readonly thumb: ColorValue
+      readonly hover: ColorValue
+      readonly active: ColorValue
+    }
+    readonly conversation: {
+      readonly outgoing: ColorValue
+      readonly outgoingForeground: ColorValue
+      readonly outgoingHover: ColorValue
+      readonly composerSurface: ColorValue
+      readonly composerRadius: DimensionValue
+      readonly composerGutter: DimensionValue
+      readonly textSize: DimensionValue
+      readonly leading: DimensionValue
+      readonly messageWidth: DimensionValue
+    }
+    readonly compact: {
+      readonly alertGap: DimensionValue
+      readonly itemIcon: DimensionValue
+      readonly badgeIcon: DimensionValue
+      readonly badgeHeight: DimensionValue
+      readonly keyHeight: DimensionValue
+    }
+    readonly toolbarHeight: DimensionValue
+    readonly sidebar: {
+      readonly surface: ColorValue
+      readonly foreground: ColorValue
+      readonly accent: ColorValue
+      readonly accentForeground: ColorValue
+      readonly border: ColorValue
+      readonly primary: ColorValue
+      readonly primaryForeground: ColorValue
+      readonly itemForeground: ColorValue
+      readonly hover: ColorValue
+      readonly icon: ColorValue
+      readonly labelForeground: ColorValue
+      readonly width: DimensionValue
+      readonly inset: DimensionValue
+      readonly borderWidth: DimensionValue
+      readonly radius: DimensionValue
+      readonly gutter: DimensionValue
+      readonly row: DimensionValue
+      readonly gap: DimensionValue
+      readonly start: DimensionValue
+      readonly end: DimensionValue
+      readonly iconSize: DimensionValue
+      readonly labelSize: DimensionValue
+      readonly weight: NumberValue
+      readonly shadow: ShadowValue
+    }
     readonly table: {
       readonly rowHeight: DimensionValue
       readonly sectionHeight: DimensionValue
@@ -368,6 +444,10 @@ export interface TranslateOptions {
    * Any non-empty string `scopeId` emits rules scoped to `[data-design-system="<scopeId>"]`.
    */
   readonly scope?: "root" | string
+  /** In root mode, match only documents without an explicit design system. */
+  readonly unscopedRoot?: boolean
+  /** This named scope may be used on the document root by a static consumer. */
+  readonly documentRoot?: boolean
   /**
    * When true (default), validate the profile before emitting CSS and throw on errors.
    */

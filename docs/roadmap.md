@@ -24,6 +24,8 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 
 ## Design system profiles
 
+The [JSON migration preview](json-profile-migration-status.md) has independent inputs for all nine profiles. The legacy build remains the default until visual and consumer review is complete.
+
 Each draft links to its own specification, including the original sources, design decisions, measurements and remaining gaps. The catalog and System map use the profile packages in `packages/ui/src/styles/profiles/<id>/`. The registry build includes their styles in `amenus-core`. Profiles have no separate registry items. See the [design system guide](design-systems.md), [specification guide](profile-spec.md) and [cloning workflow](profile-cloning.md).
 
 - [ ] [Vercel](../packages/ui/src/styles/profiles/vercel/spec.md) — **In progress**. Adapted from public Geist buttons, fields and menu triggers. Authenticated dashboard surfaces remain unverified.

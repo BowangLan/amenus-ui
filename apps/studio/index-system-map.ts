@@ -13,6 +13,8 @@ import {
   pickerTriggerVariants,
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
+import { inspectProfileTokens } from "../../packages/ui/src/system/translate.ts"
+import type { Profile } from "../../packages/ui/src/system/types.ts"
 import { generateProfileStyles } from "../../scripts/profiles.mts"
 
 type Properties = Record<string, string>
@@ -224,32 +226,68 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   const profileSheets = new Map<string, ReturnType<typeof parse>>()
 
   const systems = generateProfileStyles().map(({ id }) => id)
-  // 1. Parse neutral base contract.
-  const neutralSheet = parse(read("styles/base.generated.css"))
-  neutralSheet.walkAtRules("layer", (layer) => {
-    if (
-      layer.params !== "base" ||
-      (layer.parent?.type === "atrule" && layer.parent.name === "scope")
-    )
-      return
-    layer.walkRules((rule) => {
+  const profileSources: Record<string, string> = {}
+  const jsonMode = process.env.AMENUS_PROFILE_ENGINE === "json"
+
+  function indexJsonProfile(system: string, sheet: ReturnType<typeof parse>) {
+    const file = `system/profiles/${system}.json`
+    const profile = JSON.parse(read(file)) as Profile
+    const declared = inspectProfileTokens(profile)
+    profileSources[system] = file
+    values[system] = declared.light
+    darkValues[system] = declared.dark
+    retina[system] = declared.retina
+    retinaDark[system] = declared.retinaDark
+    for (const [prop, value] of Object.entries(declared.light)) {
+      if (isRoleProp(prop)) {
+        roles.add(prop)
+        if (system === "neutral") base[prop] = value
+        else profiles[system]![prop] = value
+      } else {
+        tokens.add(prop)
+      }
+    }
+    sheet.walkRules((rule) => {
+      if (!selectorHookGroups(rule.selector).length) return
       for (const [prop, value] of Object.entries(declarations(rule))) {
-        const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
-        const dark =
-          rule.selector.includes(".dark") ||
-          (rule.parent?.type === "atrule" && rule.parent.name === "scope")
-        const table = dense ? (dark ? retinaDark : retina) : dark ? darkValues : values
-        ;(table.neutral ??= {})[prop] = value
-        if (dense || dark) continue
         if (isRoleProp(prop)) {
-          base[prop] = value
           roles.add(prop)
-        } else {
-          tokens.add(prop)
+          recordScoped(system, prop, value)
         }
       }
     })
-  })
+  }
+
+  // 1. Parse neutral base contract.
+  const neutralSheet = parse(read("styles/base.generated.css"))
+  if (jsonMode) {
+    indexJsonProfile("neutral", neutralSheet)
+    profileSheets.set("neutral", neutralSheet)
+  } else
+    neutralSheet.walkAtRules("layer", (layer) => {
+      if (
+        layer.params !== "base" ||
+        (layer.parent?.type === "atrule" && layer.parent.name === "scope")
+      )
+        return
+      layer.walkRules((rule) => {
+        for (const [prop, value] of Object.entries(declarations(rule))) {
+          const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
+          const dark =
+            rule.selector.includes(".dark") ||
+            (rule.parent?.type === "atrule" && rule.parent.name === "scope")
+          const table = dense ? (dark ? retinaDark : retina) : dark ? darkValues : values
+          ;(table.neutral ??= {})[prop] = value
+          if (dense || dark) continue
+          if (isRoleProp(prop)) {
+            base[prop] = value
+            roles.add(prop)
+          } else {
+            tokens.add(prop)
+          }
+        }
+      })
+    })
 
   // 2. Parse every installed profile.
   for (const system of systems) {
@@ -259,6 +297,10 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const relPath = `styles/profiles/${system}/profile.generated.css`
     const profileSheet = parse(read(relPath))
     profileSheets.set(system, profileSheet)
+    if (jsonMode) {
+      indexJsonProfile(system, profileSheet)
+      continue
+    }
     profileSheet.walkAtRules("layer", (layer) => {
       if (
         layer.parent?.type === "atrule" &&
@@ -397,19 +439,21 @@ export function indexSources(watch: (path: string) => void = () => {}) {
       if (groups.length)
         rules.push({ groups, refs: values, impactRefs: collectRuleRefs(rule, true) })
     }
-    profileSheet.walkAtRules("layer", (layer) => {
-      if (layer.params !== "components") return
-      layer.each((node) => {
-        if (node.type !== "rule") return
-        if (selectorHookGroups(node.selector).length > 0) {
-          indexRefinement(node)
-          return
-        }
-        node.each((child) => {
-          if (child.type === "rule") indexRefinement(child)
+    if (jsonMode) profileSheet.walkRules(indexRefinement)
+    else
+      profileSheet.walkAtRules("layer", (layer) => {
+        if (layer.params !== "components") return
+        layer.each((node) => {
+          if (node.type !== "rule") return
+          if (selectorHookGroups(node.selector).length > 0) {
+            indexRefinement(node)
+            return
+          }
+          node.each((child) => {
+            if (child.type === "rule") indexRefinement(child)
+          })
         })
       })
-    })
     overrides[system] = rules
   }
 
@@ -440,7 +484,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const scoped: Recipes = {}
     const refinements: Recipes = {}
     const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
-    for (const system of systems) {
+    for (const system of jsonMode ? ["neutral", ...systems] : systems) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
         const groups = rule.groups.filter((group) => group.every((hook) => keys.has(hook)))
@@ -516,7 +560,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     recipes: impactRecipes,
     blocks,
   }
-  return { base, profiles, components, tokens: [...tokens], impact }
+  return { base, profiles, profileSources, components, tokens: [...tokens], impact }
 }
 
 export type SystemMap = ReturnType<typeof indexSources>

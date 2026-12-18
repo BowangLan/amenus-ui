@@ -16,7 +16,7 @@ export function inventory(data: SystemMap) {
 export function profileTokens(data: SystemMap, profile: string, dark: boolean, scale: number) {
   const { values, darkValues } = data.impact
   return {
-    ...values.neutral,
+    ...(!data.profileSources[profile] && values.neutral),
     ...values[profile],
     ...(dark && darkValues[profile]),
     ...(scale >= 2 && data.impact.retina[profile]),
@@ -31,7 +31,7 @@ export function createImpactGraph(data: SystemMap, profile: string, dark: boolea
   const properties = { ...themeValues, ...profileTokens(data, profile, dark, scale) }
   // A scoped role can have several declarations depending on the variant.
   const scoped: Record<string, string[]> = {}
-  for (const system of new Set([profile, "neutral"])) {
+  for (const system of new Set(data.profileSources[profile] ? [profile] : [profile, "neutral"])) {
     for (const [name, choices] of Object.entries(data.impact.scopedValues[system] ?? {})) {
       if (!(name in properties)) (scoped[name] ??= []).push(...choices)
     }

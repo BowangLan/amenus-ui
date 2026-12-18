@@ -1,12 +1,12 @@
 # JSON Profile Architecture & Vertical Slice Specification
 
-**Status:** Active (Vertical Slice)
+**Status:** All nine profiles available in the opt-in JSON engine; visual review and cutover pending.
 
 **Supersedes (target state):** Four-layer overwrite model (`neutral.json` + `profile.json` + `recipes.css` + `scripts/profile-recipes/*.mts`) documented in [design-systems.md](design-systems.md)
 
 ---
 
-See the [profile maintenance guide](token-audit/README.md) for implementation decisions, remaining gaps, and regression checks. The architecture below matches the current runtime schema and translator in `packages/ui/src/system/`.
+See the [migration status](json-profile-migration-status.md) for the build switch, browser checks and outstanding recipe review. See the [profile maintenance guide](token-audit/README.md) for implementation decisions, remaining gaps, and regression checks. The architecture below matches the current runtime schema and translator in `packages/ui/src/system/`.
 
 ## 1. Motivation & Core Principles
 
@@ -308,6 +308,7 @@ export interface Profile {
   }
 
   readonly components: {
+    // Also includes explicit toolbarHeight, avatar and sidebar presentation contracts.
     readonly button: ButtonConfig
     readonly field: FieldConfig
     readonly picker: PickerConfig

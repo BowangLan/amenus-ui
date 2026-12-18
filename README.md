@@ -33,6 +33,17 @@ pnpm dev
 
 Studio runs at http://localhost:3000. To enable the React Scan overlay, use `pnpm dev:scan` in place of `pnpm dev`.
 
+### Review the JSON profile migration
+
+The preview engine uses the same translator for prebuilt CSS, the registry, and the runtime provider. The default is still the legacy engine while the profile differences are reviewed.
+
+```sh
+AMENUS_PROFILE_ENGINE=json pnpm dev
+AMENUS_PROFILE_ENGINE=json pnpm registry:build
+```
+
+Studio’s profile picker, Playground, System Map, Impact, and Anatomy inspect the JSON-generated styles in this mode. Playground CSS edits are still local previews; make durable design decisions in the independent profile JSON. Open `/json-parity` in the default engine to compare the legacy and JSON recipes, or in JSON mode to compare the static and runtime paths. See the [migration status](docs/json-profile-migration-status.md) for outstanding recipe and parity work.
+
 Run the design system tests, lint, format verification, type checking, and React Doctor with `pnpm check`. The browser tests use Chrome or the executable at `CHROME_PATH`. Run them separately with `pnpm test:systems` on neutral or `pnpm test:systems --all-profiles` for all installed profiles. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
 
 ## Components and registry

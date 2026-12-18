@@ -103,8 +103,7 @@ function loadProfile(profile) {
   return { id, css }
 }
 
-// Runtime profiles currently implement a subset of the public CSS contract.
-// Validate their own output in isolation so neutral defaults cannot hide bugs.
+// Validate the complete runtime output in isolation so neutral defaults cannot hide gaps.
 async function runtimeProfiles(selected) {
   const directory = new URL("../packages/ui/src/system/profiles/", import.meta.url)
   if (!existsSync(directory)) return []
@@ -120,15 +119,9 @@ async function runtimeProfiles(selected) {
           if (node.type === "decl") emitted.add(node.prop)
         })
       })
-      if (!emitted.has("--background")) throw new Error(`${name}: missing root tokens`)
-      const subset = Object.fromEntries(
-        Object.entries(contract).map(([type, names]) => [
-          type,
-          names.filter((token) => emitted.has(token)),
-        ]),
-      )
-      const count = Object.values(subset).flat().length
-      return { label: `runtime ${name} (${count} roles)`, id: null, css, subset }
+      const missing = [...roles].filter((role) => !emitted.has(role))
+      if (missing.length) throw new Error(`${name}: missing public roles: ${missing.join(", ")}`)
+      return { label: `runtime ${name}`, id: null, css, subset: contract }
     })
 }
 

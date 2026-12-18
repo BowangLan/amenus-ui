@@ -421,6 +421,11 @@ export default function SystemMapPage({
       <footer className="map-inspector">
         <div>
           <h2>Source references</h2>
+          {data.profileSources[system] && (
+            <p>
+              Profile input · <code>{data.profileSources[system]}</code>
+            </p>
+          )}
           <nav aria-label="Inspect impact" className="flex flex-wrap gap-2">
             Impact
             {[item.id, ...component.helpers, recipe, role, token]
