@@ -127,8 +127,8 @@ export const layoutDisplayGuides: Record<string, ComponentGuide> = {
             <AccordionItem value="tokens">
               <AccordionTrigger>How do design profiles work?</AccordionTrigger>
               <AccordionContent>
-                Profiles override CSS custom properties in Layer 1 and Layer 2 without changing
-                component React code.
+                The translator turns each Profile JSON into scoped CSS. Components use that CSS
+                without reading the profile or changing their React code.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="icons">

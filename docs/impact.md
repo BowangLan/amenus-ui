@@ -17,7 +17,7 @@ pnpm verify button --affected --compare buttons-before
 - **Affected** runs architecture checks, targeted catalog assertions and a sample of up to three components and two blocks. The sample favors short dependency paths. For Button it includes Button Group, Input, Build monitor and Team access. Use `--block <id>` to prioritize a traced consumer. For a block ID the sample covers that block. For a profile edit use `--profile <id>` on both runs and check the [profile specification](profile-spec.md).
 - **Full** is opt-in. `pnpm verify --full` runs architecture, profile and system checks, then captures every preview across all installed profiles and neutral in both schemes at 1440px. Use this for a release or an explicit all-profile review. Manual and release CI runs use this level. PR CI runs neutral checks and uploads a neutral comparison against the PR base. Download the artifact and open `after/index.html` with `before/` alongside it.
 
-The report lists changed, added and removed PNGs for visual review. A pixel difference alone does not fail a check. Inspect the component and its compositions, especially states missing from the resting screenshots. For a wider neutral review use the complete impact workflow below. See [where decisions live](design-systems.md#where-decisions-live) for the four layers.
+The report lists changed, added and removed PNGs for visual review. A pixel difference alone does not fail a check. Inspect the component and its compositions, especially states missing from the resting screenshots. For a wider neutral review use the complete impact workflow below. See [where decisions live](design-systems.md#where-decisions-live) to see what the profile, translator, and components own.
 
 ## Caching and reruns
 
@@ -29,7 +29,7 @@ Run `pnpm test:systems` for the complete neutral browser suite or pass suite nam
 
 ## Trace consumers
 
-Use **Impact** on the homepage to start with a change in layers 1–3 and see where it can surface in layer 4 and in compositions. From **System map**, follow the impact links under **Source references**. For example, open [checkbox sizing](http://localhost:3000/impact/--ui-check) and compare the checkboxes in Launch checklist with the choices in Workspace setup. Switch to **Components** for standalone examples and other previews that compose the affected primitives. Open a title to inspect its source or use the component iteration controls.
+Use **Impact** on the homepage to trace a change in profile values or generated recipes to the components and blocks that use them. From **System map**, follow the impact links under **Source references**. For example, open [checkbox sizing](http://localhost:3000/impact/--ui-check) and compare the checkboxes in Launch checklist with the choices in Workspace setup. Switch to **Components** for standalone examples and other previews that compose the affected primitives. Open a title to inspect its source or use the component iteration controls.
 
 Search for a property, recipe hook, foundation export or component ID. Selecting an item opens its own detail route and preserves your sidebar search and position. The URL records the item, profile, scheme and selected view. **Neutral base** exercises the fallback contract with no matching profile.
 

@@ -1,6 +1,6 @@
 # Foundation guides (`@amenus/foundation-docs`)
 
-This private workspace package exports the complete, profile-independent documentation for all four layers of Amenus UI so any host application (Studio or a public docs site) can mount the pages under its own navigation and routing.
+This private workspace package exports the complete, profile-independent documentation for Profile JSON, the translator, and components so any host application (Studio or a public docs site) can mount the pages under its own navigation and routing.
 
 ## Exports
 

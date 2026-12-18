@@ -2,7 +2,7 @@
 
 **Status:** All nine profiles use the JSON engine for static, Studio, and runtime output.
 
-**Supersedes:** The [historical four-layer overwrite model](https://github.com/BowangLan/amenus-ui/tree/b4883b94657dba6f3e01c20340b5d44f8a5bb433).
+**Supersedes:** The [retired styling pipeline](https://github.com/BowangLan/amenus-ui/tree/b4883b94657dba6f3e01c20340b5d44f8a5bb433).
 
 ---
 
@@ -10,7 +10,7 @@ See the [migration status](json-profile-migration-status.md) for the authoring r
 
 ## 1. Motivation & Core Principles
 
-Before the cutover, the legacy architecture split a design system's visual decisions across four layers where Layer 2 ("profiles") sandwiches Layer 3 ("recipes"):
+Before the cutover, profile data, shared CSS, and a separate compiler could all style the same component:
 
 - `packages/ui/src/styles/neutral.json` supplies fallback tokens and scoped neutral component defaults.
 - `packages/ui/src/styles/recipes.css` hardcodes default visual styles (card ring, field border, menu animation, incoming chat bubble).

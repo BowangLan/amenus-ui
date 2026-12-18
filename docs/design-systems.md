@@ -199,7 +199,7 @@ The Studio build indexes `base.generated.css`, `core.css`, `recipes.css`, each p
 
 ## Review downstream impact
 
-Follow the [Impact workflow](impact.md) before changing layers 1–3. Trace the consumers, capture a baseline, compare both schemes and exercise the affected states in components and blocks.
+Follow the [Impact workflow](impact.md) before changing a profile, shared policy, or component recipe. Trace the consumers, capture a baseline, compare both schemes and exercise the affected states in components and blocks.
 
 ## Add a profile
 

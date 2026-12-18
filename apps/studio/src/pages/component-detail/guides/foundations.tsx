@@ -471,7 +471,7 @@ export function SearchTrigger() {
             <div>
               <p className="font-medium">Amenus Design System</p>
               <p className="text-xs text-muted-foreground">
-                Four-layer token and recipe architecture.
+                How Profile JSON, the translator, and components fit together.
               </p>
             </div>
             <Separator />
