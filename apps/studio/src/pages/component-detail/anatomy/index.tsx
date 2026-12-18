@@ -138,6 +138,16 @@ export function ComponentAnatomyInspector({
   const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>({})
   const [editingToken, setEditingToken] = useState<EditableTokenTarget | null>(null)
 
+  const hoveredElRef = useRef<Element | null>(null)
+  const pinnedElRef = useRef<Element | null>(null)
+  const measureElRef = useRef<Element | null>(null)
+
+  useEffect(() => {
+    hoveredElRef.current = hoveredEl
+    pinnedElRef.current = pinnedEl
+    measureElRef.current = measureEl
+  }, [hoveredEl, pinnedEl, measureEl])
+
   const targetEl = pinnedEl ?? hoveredEl
 
   const refreshInspection = useCallback(
@@ -182,18 +192,26 @@ export function ComponentAnatomyInspector({
     setCanvasSize({ width: rect.width, height: rect.height })
     const discovered = discoverAnatomyParts(specimenEl, canvasEl, system, dark, meta, zoom)
     setParts(discovered)
-    const active = pinnedEl ?? hoveredEl ?? discovered[0]?.element ?? null
+    const curPinned = pinnedElRef.current
+    const curHovered = hoveredElRef.current
+    const curMeasure = measureElRef.current
+    const active = curPinned ?? curHovered ?? discovered[0]?.element ?? null
     if (active && specimenEl.contains(active)) {
       setActiveInspection(inspectElement(active, canvasEl, specimenEl, system, dark, meta, zoom))
     } else {
       setActiveInspection(null)
     }
-    if (pinnedEl && measureEl && specimenEl.contains(pinnedEl) && specimenEl.contains(measureEl)) {
-      setRelativeMeasurement(measureRelativeDistance(pinnedEl, measureEl, canvasEl, meta, zoom))
+    if (
+      curPinned &&
+      curMeasure &&
+      specimenEl.contains(curPinned) &&
+      specimenEl.contains(curMeasure)
+    ) {
+      setRelativeMeasurement(measureRelativeDistance(curPinned, curMeasure, canvasEl, meta, zoom))
     } else {
       setRelativeMeasurement(null)
     }
-  }, [system, dark, meta, zoom, pinnedEl, hoveredEl, measureEl])
+  }, [system, dark, meta, zoom])
 
   // Keyboard navigation when pinned (↑↓ parts, ←→ DOM tree, C callouts, G guides, Esc unpin/close)
   useEffect(() => {
@@ -433,7 +451,7 @@ export function ComponentAnatomyInspector({
     <section
       id="anatomy"
       aria-labelledby="anatomy-heading"
-      className="grid min-w-0 scroll-mt-4 gap-4"
+      className="grid min-w-0 scroll-mt-4 gap-4 [overflow-anchor:none]"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
@@ -545,7 +563,7 @@ export function ComponentAnatomyInspector({
                 </span>
               </div>
 
-              <div className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto p-2">
+              <div className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto p-2 [overflow-anchor:none] [scrollbar-gutter:stable]">
                 {parts.map((part) => {
                   const isActive = activePartId === part.id
                   const isPinned = pinnedEl === part.element
@@ -590,7 +608,7 @@ export function ComponentAnatomyInspector({
                             : "border-transparent hover:bg-muted/50"
                       }`}
                     >
-                      <div className="flex min-w-0 items-center justify-between gap-2">
+                      <div className="flex h-5 min-w-0 items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
                             className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
@@ -608,14 +626,15 @@ export function ComponentAnatomyInspector({
                             {part.name}
                           </span>
                         </div>
-                        {isPinned && (
-                          <Pin className="size-3 shrink-0 text-orange-600 dark:text-orange-400" />
-                        )}
-                        {isMeasuring && (
-                          <span className="rounded-xs bg-rose-600/15 px-1 font-mono text-[9.5px] font-semibold text-rose-700 dark:text-rose-300">
-                            Δ
-                          </span>
-                        )}
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center">
+                          {isPinned ? (
+                            <Pin className="size-3 text-orange-600 dark:text-orange-400" />
+                          ) : isMeasuring ? (
+                            <span className="inline-flex size-4 items-center justify-center rounded-xs bg-rose-600/15 font-mono text-[9.5px] leading-none font-semibold text-rose-700 dark:text-rose-300">
+                              Δ
+                            </span>
+                          ) : null}
+                        </span>
                       </div>
 
                       <div className="grid gap-1 ps-7">

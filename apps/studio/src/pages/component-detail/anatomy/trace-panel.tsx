@@ -169,7 +169,7 @@ function MetricProvenanceCard({
         setHoveredSourceId(null)
         onCanvasHighlight(null)
       }}
-      className={`group grid min-w-0 content-start gap-2 rounded-lg border px-2.5 py-2 transition-colors ${
+      className={`group grid min-h-[104px] min-w-0 content-start gap-2 rounded-lg border px-2.5 py-2 transition-colors sm:h-[128px] sm:overflow-y-auto ${
         active
           ? accent.activeBorder
           : "border-border/70 bg-muted/20 hover:border-border hover:bg-muted/30"
@@ -455,12 +455,15 @@ export function ElementTracePanel({
   return (
     <div className="grid min-w-0 divide-y border-t bg-card">
       {/* Header: DOM Breadcrumb + WCAG Contrast + Copy Spec + Pin status */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/25 px-3.5 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 bg-muted/25 px-3.5 py-1.5 sm:flex-nowrap">
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-xs whitespace-nowrap">
           {ancestors.map((item, idx) => {
             const isLast = idx === ancestors.length - 1
             return (
-              <span key={`${item.label}-${idx}`} className="inline-flex items-center gap-1">
+              <span
+                key={`${item.label}-${idx}`}
+                className="inline-flex shrink-0 items-center gap-1"
+              >
                 {idx > 0 && <ChevronRight className="size-3 text-muted-foreground" />}
                 <button
                   type="button"
@@ -480,12 +483,12 @@ export function ElementTracePanel({
             )
           })}
           {!ancestors.length && (
-            <span className="font-mono font-semibold text-foreground">
+            <span className="shrink-0 font-mono font-semibold text-foreground">
               {partName ?? `<${tagName}>`}
             </span>
           )}
           {slot && (
-            <code className="ms-1 rounded-sm border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <code className="ms-1 shrink-0 rounded-sm border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
               data-slot="{slot}"
             </code>
           )}
@@ -493,14 +496,14 @@ export function ElementTracePanel({
             <Link
               key={hook}
               to={impactUrl(hook, system, dark)}
-              className="rounded-sm border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground hover:bg-control-hover"
+              className="shrink-0 rounded-sm border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground hover:bg-control-hover"
             >
               {hook}
             </Link>
           ))}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {contrast && (
             <span
               title={`WCAG 2.1 contrast: ${contrast.ratio}:1 (${contrast.grade}) · ${contrast.fg} on ${contrast.bg}`}
@@ -539,7 +542,7 @@ export function ElementTracePanel({
       </div>
 
       {/* Enhanced Live Measurements & Provenance Cards */}
-      <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid auto-rows-fr grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
         {metrics.map((metric) => {
           const propSet = new Set(metric.relatedProperties)
           const hasMatchingTraces = propertyTraces.some((t) => propSet.has(t.property))
@@ -573,37 +576,35 @@ export function ElementTracePanel({
         onClose={onCloseScrubber}
       />
 
-      {/* Local Scoped Variable Overrides (e.g. .ui-control-sm overriding --ui-control) */}
-      {localOverrides.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 bg-muted/15 px-3.5 py-2 text-[11px]">
-          <span className="font-medium text-muted-foreground">Scoped variables:</span>
-          {localOverrides.slice(0, 6).map((item) => (
-            <span
-              key={item.name}
-              className="inline-flex items-center gap-1 rounded-sm border bg-background px-1.5 py-0.5 font-mono"
-            >
-              <Link
-                to={impactUrl(item.name, system, dark)}
-                className="font-medium text-foreground hover:underline"
+      {/* CSS Property & Token / Variable Trace Table (fixed height prevents layout jump on hover) */}
+      <div className="h-64 overflow-auto">
+        {localOverrides.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 border-b bg-muted/15 px-3.5 py-1.5 text-[11px]">
+            <span className="font-medium text-muted-foreground">Scoped variables:</span>
+            {localOverrides.slice(0, 6).map((item) => (
+              <span
+                key={item.name}
+                className="inline-flex items-center gap-1 rounded-sm border bg-background px-1.5 py-0.5 font-mono"
               >
-                {item.name}
-              </Link>
-              <span className="text-muted-foreground">→</span>
-              {item.isColor && (
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-[2px] border border-border"
-                  style={{ backgroundColor: item.computed }}
-                />
-              )}
-              <span className="max-w-36 truncate text-muted-foreground">{item.computed}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* CSS Property & Token / Variable Trace Table */}
-      <div className="max-h-72 overflow-auto">
+                <Link
+                  to={impactUrl(item.name, system, dark)}
+                  className="font-medium text-foreground hover:underline"
+                >
+                  {item.name}
+                </Link>
+                <span className="text-muted-foreground">→</span>
+                {item.isColor && (
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 shrink-0 rounded-[2px] border border-border"
+                    style={{ backgroundColor: item.computed }}
+                  />
+                )}
+                <span className="max-w-36 truncate text-muted-foreground">{item.computed}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {visibleTraces.length > 0 ? (
           <table className="w-full border-collapse text-left text-xs">
             <thead className="sticky top-0 z-10 bg-card">
