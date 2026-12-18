@@ -310,7 +310,8 @@
         "outlinePressedFill": {
           "alpha": ["{color.foreground}", 0.06]
         },
-        "quietFocusOffset": "-1px"
+        "quietFocusOffset": "-1px",
+        "nonOutlineBorderWidth": "0px"
       }
     },
     "field": {
