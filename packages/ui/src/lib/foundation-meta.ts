@@ -28,8 +28,8 @@ export const systemParts: readonly SystemPartMeta[] = [
     summary:
       "A single self-contained JSON document declaring an entire design language — co-located light/dark and 1x/2x modes, profile-local defs, intra-profile links, expressions, and total discriminated-union component visuals.",
     owns: [
-      "Every semantic color, intent ramp, typography scale, spacing step, radius family, shadow stack, motion timing, and control metric",
-      "Co-located adaptive values ({ light, dark }, { '1x', '2x' }), intra-profile '{path}' links, and structured expressions (mix, alpha, calc)",
+      "Semantic palette colors, status intent anchors, typography scale, spacing steps, core radii, shadow stacks, motion timing, and control metrics",
+      "Profile-selectable design policies (radius.secondaryControls, components.actionMenu.corners, radius.compactControls) alongside co-located adaptive values, intra-profile links, and expressions",
       "Total discriminated-union component visuals (button, field, picker, card, actionMenu) with zero hidden defaults or cross-profile extends",
     ],
     whenToEdit:
@@ -38,24 +38,25 @@ export const systemParts: readonly SystemPartMeta[] = [
   {
     number: 2,
     id: "translator",
-    title: "Validator & Translator",
-    runtimeRole: "Pure JSON → @layer base + @layer components CSS",
+    title: "Policies, Validator & Translator",
+    runtimeRole: "Pure JSON + Shared Policies → @layer amenus CSS",
     sourcePaths: [
       "packages/ui/src/system/types.ts",
       "packages/ui/src/system/schema.ts",
       "packages/ui/src/system/resolve.ts",
+      "packages/ui/src/system/policies.ts",
       "packages/ui/src/system/translate.ts",
       "packages/ui/src/system/design-system.tsx",
     ],
     summary:
-      "A zero-dependency TypeScript schema, 4-quadrant resolver, pure translateProfile() engine, and React 19 <DesignSystem> provider that turns any valid Profile JSON into layered CSS at runtime, during SSR, or at build time.",
+      "A zero-dependency TypeScript schema, 4-quadrant resolver, centralized shared design policy engine, pure translateProfile() emitter, and React 19 <DesignSystem> provider.",
     owns: [
       "Strict runtime validation (required keys, discriminated unions, cycle checks, unused defs, raw-CSS rejection) and Draft 2020-12 JSON Schema generation",
-      "4-quadrant resolution across (light | dark) × (1x | 2x) emitting CSS-native light-dark() and @media (min-resolution: 2dppx) rules",
-      "Root (:root) and nested @scope ([data-design-system]) emission, React 19 <style precedence='amenus'> hoisting, portal container context, and withTokens()",
+      "Shared design policies: token/intent/radius derivations in policies.ts (radius.secondaryControls, components.actionMenu.corners, radius.compactControls) plus surface & geometry rules emitted by translate.ts",
+      "4-quadrant resolution across (light | dark) × (1x | 2x) and scoped @layer amenus CSS emission with portal container context and withTokens()",
     ],
     whenToEdit:
-      "Change the Translator when adding a new profile schema field, a new component visual mode, or refining mechanical/a11y CSS invariants.",
+      "Change Policies or the Translator when formalizing a cross-token relationship, adding a profile schema field or component visual mode, or refining CSS emission.",
   },
   {
     number: 3,
@@ -88,7 +89,7 @@ export type OverlaySurfaceKey = NonNullable<VariantProps<typeof overlayVariants>
 export interface IntentMeta {
   readonly id: IntentKey
   readonly className: (typeof intents)[IntentKey]
-  readonly jsonPath: `intent.${IntentKey}`
+  readonly jsonPath: `intent.${Exclude<IntentKey, "neutral" | "accent">}` | `derived from ${string}`
   readonly label: string
   readonly meaning: string
   readonly solidPath: string
@@ -102,12 +103,12 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "neutral",
     className: "ui-neutral",
-    jsonPath: "intent.neutral",
+    jsonPath: "derived from color.foreground and color.background",
     label: "Neutral",
     meaning:
-      "Explicitly requests neutral foreground/background ink regardless of the surrounding action theme.",
-    solidPath: "{color.foreground}",
-    inkPath: "{color.foreground}",
+      "Explicitly requests neutral foreground/background ink regardless of the surrounding action theme (derived from color.foreground and color.background).",
+    solidPath: "color.foreground",
+    inkPath: "color.foreground",
     solidToken: "--foreground",
     inkToken: "--foreground",
     sampleLabel: "Draft",
@@ -115,11 +116,12 @@ export const intentMeta: readonly IntentMeta[] = [
   {
     id: "accent",
     className: "ui-accent",
-    jsonPath: "intent.accent",
+    jsonPath: "derived from color.primary and color.link",
     label: "Accent",
-    meaning: "Highlights a primary brand emphasis, featured item, or active focal point.",
-    solidPath: "{color.primary}",
-    inkPath: "{color.link}",
+    meaning:
+      "Highlights a primary brand emphasis, featured item, or active focal point (derived from color.primary and color.link).",
+    solidPath: "color.primary",
+    inkPath: "color.link",
     solidToken: "--primary",
     inkToken: "--ui-link",
     sampleLabel: "Featured",
@@ -130,8 +132,8 @@ export const intentMeta: readonly IntentMeta[] = [
     jsonPath: "intent.success",
     label: "Success",
     meaning: "Confirms completion, healthy status, or a positive validation outcome.",
-    solidPath: "{color.successSolid}",
-    inkPath: "{color.success}",
+    solidPath: "intent.success.solid",
+    inkPath: "intent.success.ink",
     solidToken: "--success-solid",
     inkToken: "--success",
     sampleLabel: "Published",
@@ -142,8 +144,8 @@ export const intentMeta: readonly IntentMeta[] = [
     jsonPath: "intent.warning",
     label: "Warning",
     meaning: "Signals caution, pending review, or a non-blocking condition needing attention.",
-    solidPath: "{color.warningSolid}",
-    inkPath: "{color.warning}",
+    solidPath: "intent.warning.solid",
+    inkPath: "intent.warning.ink",
     solidToken: "--warning-solid",
     inkToken: "--warning",
     sampleLabel: "Needs review",
@@ -154,8 +156,8 @@ export const intentMeta: readonly IntentMeta[] = [
     jsonPath: "intent.danger",
     label: "Danger",
     meaning: "Marks destructive actions, irreversible operations, or critical errors.",
-    solidPath: "{color.dangerSolid}",
-    inkPath: "{color.destructive}",
+    solidPath: "intent.danger.solid",
+    inkPath: "intent.danger.ink",
     solidToken: "--danger-solid",
     inkToken: "--destructive",
     sampleLabel: "Failed",
@@ -177,7 +179,7 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     legacyAlias: "default",
     guidance: "Highest visual weight. Reserve for the primary command or focal status in a view.",
     surfaceFormula:
-      "Fill: intent.solid (fallback color.action) · Ink: intent.onSolid (color.actionForeground)",
+      "Fill: --intent (fallback color.primary) · Ink: --on-intent (fallback color.primaryForeground)",
   },
   {
     id: "soft",
@@ -186,7 +188,7 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     guidance:
       "Tinted low-glare fill suited for secondary controls, repeated status badges, and soft danger actions.",
     surfaceFormula:
-      "Fill: intent.tint ({ alpha: [ink, 0.12] }, fallback color.secondary) · Hover: intent.highlight ({ alpha: [ink, 0.2] })",
+      "Fill: --intent-tint (fallback color.secondary) · Border: --intent-border for status/danger, color.controlBorder for neutral/default · Hover: --intent-highlight",
   },
   {
     id: "outline",
@@ -194,7 +196,7 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     guidance:
       "Crisp resting stroke without a resting fill. Supports border or inset outlineFrame modes per profile.",
     surfaceFormula:
-      "Stroke: intent.border ({ alpha: [ink, 0.38] }, fallback color.input) · Hover: intent.tint (color.accent)",
+      "Stroke: --intent-border (38% neutral/accent, 35%/40% status; fallback color.input) · Hover: --intent-tint (fallback color.accent)",
   },
   {
     id: "ghost",
@@ -202,14 +204,14 @@ export const emphasisMeta: readonly EmphasisMeta[] = [
     guidance:
       "Minimal chrome until hovered or pressed. Best for dense icon rows, table actions, and dismiss buttons.",
     surfaceFormula:
-      "Resting: transparent (color.ghostForeground) · Hover: intent.tint (color.accent) + button.ghostHoverInkFallback",
+      "Resting: transparent (color.ghostForeground) · Hover: --intent-tint (fallback color.accent) + color.accentForeground",
   },
   {
     id: "link",
     className: "ui-link",
     guidance:
       "Inline text treatment that underlines on hover. Use an anchor element for real navigation.",
-    surfaceFormula: "Ink: intent.ink (fallback color.link) · Underline offset: 4px on hover",
+    surfaceFormula: "Ink: --intent-ink (fallback color.link) · Underlined on hover",
   },
 ] as const
 
@@ -339,7 +341,7 @@ export const controlSizeMeta: readonly ControlSizeMeta[] = [
 ] as const
 
 export interface RadiusFamilyMeta {
-  readonly jsonPath: `radius.${string}`
+  readonly jsonPath: string
   readonly token: `--ui-${string}-radius` | "--radius"
   readonly neutralValue: string
   readonly linearValue: string
@@ -349,21 +351,20 @@ export interface RadiusFamilyMeta {
 
 export const radiusFamilyMeta: readonly RadiusFamilyMeta[] = [
   {
-    jsonPath: "radius.base",
+    jsonPath: "radius.control",
     token: "--radius",
     neutralValue: "8px",
     linearValue: "8px",
     category: "base",
-    appliesTo:
-      "Root radius anchor, Alerts, Tooltips, rounded-lg, and default {radius.control} link target",
+    appliesTo: "Root radius anchor, Alerts, Tooltips, rounded-lg, and default control corners",
   },
   {
     jsonPath: "radius.panel",
     token: "--ui-panel-radius",
     neutralValue: "12px",
-    linearValue: "12px",
+    linearValue: "10px",
     category: "base",
-    appliesTo: "Panels, rounded-xl, default card ring radius, and {radius.dialog} link target",
+    appliesTo: "Panels, Cards, rounded-xl, and derived --ui-dialog-radius",
   },
   {
     jsonPath: "radius.action",
@@ -374,86 +375,86 @@ export const radiusFamilyMeta: readonly RadiusFamilyMeta[] = [
     appliesTo: 'Command buttons (.ui-button) and explicit Button radiusRole="action"',
   },
   {
-    jsonPath: "radius.picker",
+    jsonPath: "derived ← radius.control (sm: radius.compactControls)",
     token: "--ui-picker-radius",
-    neutralValue: "{radius.control} (8px)",
-    linearValue: "{radius.control} (8px)",
+    neutralValue: "8px (sm: 8px)",
+    linearValue: "8px (sm: 6px)",
     category: "control",
     appliesTo:
       'SelectTrigger, NativeSelect, standalone ComboboxTrigger, Button radiusRole="picker"',
   },
   {
-    jsonPath: "radius.field",
+    jsonPath: "derived ← radius.control (sm: radius.compactControls)",
     token: "--ui-field-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (sm: 8px)",
+    linearValue: "8px (sm: 6px)",
     category: "control",
     appliesTo: "Text Inputs, Textareas, search bars, InputGroups, and buttons inside a field group",
   },
   {
-    jsonPath: "radius.popupTrigger",
+    jsonPath: "derived ← radius.secondaryControls",
     token: "--ui-popup-trigger-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (control)",
+    linearValue: "8px (control)",
     category: "control",
     appliesTo: 'DropdownMenuTrigger, PopoverTrigger, and buttons with aria-haspopup="menu"',
   },
   {
-    jsonPath: "radius.toggle",
+    jsonPath: "derived ← radius.secondaryControls",
     token: "--ui-toggle-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (sm: 8px)",
+    linearValue: "8px (sm: 6px)",
     category: "control",
     appliesTo: "Toggle, ToggleGroup, and buttons carrying aria-pressed",
   },
   {
-    jsonPath: "radius.tab",
+    jsonPath: "derived ← radius.secondaryControls",
     token: "--ui-tab-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (control)",
+    linearValue: "8px (control)",
     category: "control",
     appliesTo: "Default TabsTrigger items",
   },
   {
-    jsonPath: "radius.navigation",
+    jsonPath: "derived ← radius.secondaryControls",
     token: "--ui-navigation-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (control)",
+    linearValue: "8px (control)",
     category: "control",
     appliesTo:
       "Top-level NavigationMenu links, ui-toolbar-item, Pagination, Calendar arrows, non-solid toolbar buttons",
   },
   {
-    jsonPath: "radius.buttonGroup",
+    jsonPath: "derived ← radius.secondaryControls",
     token: "--ui-button-group-radius",
-    neutralValue: "{radius.picker} (8px)",
-    linearValue: "{radius.picker} (8px)",
+    neutralValue: "8px (control)",
+    linearValue: "8px (control)",
     category: "control",
     appliesTo: "Outer corners of joined ButtonGroup buttons and ButtonGroupText labels",
   },
   {
     jsonPath: "radius.popup",
     token: "--ui-popup-radius",
-    neutralValue: "{radius.base} (8px)",
-    linearValue: "{radius.base} (8px)",
+    neutralValue: "{radius.control} (8px)",
+    linearValue: "{radius.control} (8px)",
     category: "overlay",
     appliesTo:
-      "Popovers, Select, and Combobox list popups (ActionMenu sets components.actionMenu.radius)",
+      "Popovers, Select, and Combobox list popups (ActionMenu custom surface sets components.actionMenu.surface.radius)",
   },
   {
-    jsonPath: "radius.menu",
+    jsonPath: "derived ← max(2px, popup - spacing.detail)",
     token: "--ui-menu-radius",
-    neutralValue: "6px",
-    linearValue: "6px",
+    neutralValue: "4px (concentric)",
+    linearValue: "4px list · 8px actionMenu",
     category: "overlay",
     appliesTo:
-      "Highlighted option plates inside list overlays (ActionMenu sets components.actionMenu.itemRadius)",
+      "Highlighted option plates inside list overlays (ActionMenu uses components.actionMenu.corners)",
   },
   {
-    jsonPath: "radius.dialog",
+    jsonPath: "derived ← radius.panel",
     token: "--ui-dialog-radius",
-    neutralValue: "{radius.panel} (12px)",
-    linearValue: "{radius.panel} (12px)",
+    neutralValue: "12px",
+    linearValue: "10px",
     category: "overlay",
     appliesTo: "Dialog and AlertDialog containers",
   },
@@ -473,7 +474,7 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     classes: "ui-menu ui-action-menu",
     consumers: "DropdownMenu, ContextMenu, Menubar",
     jsonPaths:
-      "components.actionMenu.{surface, shadow, padding, radius, motion, submenu, label, divider, item}",
+      "components.actionMenu.{surface, motion, submenu, label, divider}, components.actionMenu.corners",
     notes:
       "Self-contained discriminated-union menu contract scoped strictly to .ui-action-menu so list pickers stay isolated.",
   },
@@ -481,10 +482,9 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     id: "list",
     classes: "ui-menu",
     consumers: "SelectContent, ComboboxContent",
-    jsonPaths:
-      "color.menuSurface, shadow.menu, radius.popup, radius.menu, spacing.detail, control.heights.default",
+    jsonPaths: "color.popover, shadow.popup, radius.popup, spacing.detail, control.heights.default",
     notes:
-      "Uses base list geometry (28px row, 4px padding in Neutral/Linear) and stays unaffected by actionMenu overrides.",
+      "Uses base list geometry (28px row, 4px padding, concentric 4px highlight radius in Neutral/Linear) and stays unaffected by actionMenu overrides.",
   },
   {
     id: "popover",
@@ -498,7 +498,7 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     id: "dialog",
     classes: "ui-dialog",
     consumers: "DialogContent, AlertDialogContent",
-    jsonPaths: "color.popover, shadow.dialog, radius.dialog, color.backdrop, spacing.section",
+    jsonPaths: "color.popover, shadow.popup, radius.panel, color.backdrop, spacing.section",
     notes:
       "Centered modal surface paired with color.backdrop scrim and section-rhythm padding/gap.",
   },

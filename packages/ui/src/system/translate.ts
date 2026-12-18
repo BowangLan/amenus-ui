@@ -1,3 +1,12 @@
+import {
+  controlSizeMetrics,
+  deriveIntents,
+  destructiveMenuHighlight,
+  isZeroLength,
+  resolveRadii,
+  resolveSurfaceAliases,
+  systemDefaults,
+} from "#system/policies"
 import { resolveProfile, type ResolvedTokens } from "#system/resolve"
 import { assertValidProfile } from "#system/schema"
 import type { DeepPartial, Profile, TranslateOptions } from "./types.js"
@@ -5,11 +14,17 @@ import type { DeepPartial, Profile, TranslateOptions } from "./types.js"
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value)
 }
+function isDiscriminatedReplacement(base: Record<string, unknown>, patch: Record<string, unknown>) {
+  if ("mode" in patch && patch.mode !== base.mode) return true
+  // `caret` and `divider` change sibling fields on `layout`; `actionMenu.label` keeps the same fields.
+  if ("layout" in patch && patch.layout !== base.layout && !("paddingBlock" in base)) return true
+  return false
+}
 function merge(base: unknown, patch: unknown): unknown {
   if (!isRecord(base) || !isRecord(patch)) return patch
   if (
     ["light", "dark", "1x", "2x", "mix", "alpha", "calc"].some((key) => key in patch) ||
-    ["mode", "layout", "alignment"].some((key) => key in patch && patch[key] !== base[key])
+    isDiscriminatedReplacement(base, patch)
   )
     return patch
   return {
@@ -46,80 +61,6 @@ const intentNames = {
 } as const
 const stackShadow = (value: string) => (value === "none" ? "0 0 transparent" : value)
 const shadowList = (value: string) => (value === "none" ? "" : ", " + value)
-const mixColor = (a: string, b: string, pct: number) => `color-mix(in oklab, ${a} ${pct}%, ${b})`
-const alphaColor = (a: string, pct: number) => `color-mix(in oklab, ${a} ${pct}%, transparent)`
-
-// Light onSolid text requires darkening solid fills on hover/press; dark text requires lightening.
-function solidHoverTarget(onSolid: string): "#000" | "#fff" {
-  const s = onSolid.trim().toLowerCase()
-  if (s === "white") return "#000"
-  if (s === "black") return "#fff"
-  const hex = s.match(/^#([\da-f]{3}|[\da-f]{6})$/)?.[1]
-  if (hex) {
-    const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex
-    const r = parseInt(full.slice(0, 2), 16)
-    const g = parseInt(full.slice(2, 4), 16)
-    const b = parseInt(full.slice(4, 6), 16)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 128 ? "#000" : "#fff"
-  }
-  return "#000"
-}
-
-interface DerivedIntent {
-  readonly solid: string
-  readonly ink: string
-  readonly onSolid: string
-  readonly hover: string
-  readonly pressed: string
-  readonly tint: string
-  readonly highlight: string
-  readonly border: string
-}
-
-function deriveIntents(t: ResolvedTokens, scheme: "light" | "dark") {
-  const tintPct = scheme === "dark" ? 15 : 10
-  const highlightPct = scheme === "dark" ? 22 : 16
-  const borderPct = scheme === "dark" ? 40 : 35
-  const status = (name: "success" | "warning" | "danger"): DerivedIntent => {
-    const { solid, ink, onSolid } = t.intent[name]
-    const target = solidHoverTarget(onSolid)
-    return {
-      solid,
-      ink,
-      onSolid,
-      hover: mixColor(solid, target, 92),
-      pressed: mixColor(solid, target, 84),
-      tint: alphaColor(ink, tintPct),
-      highlight: alphaColor(ink, highlightPct),
-      border: alphaColor(ink, borderPct),
-    }
-  }
-  return {
-    neutral: {
-      solid: t.color.foreground,
-      ink: t.color.foreground,
-      onSolid: t.color.background,
-      hover: mixColor(t.color.foreground, t.color.background, 85),
-      pressed: mixColor(t.color.foreground, t.color.background, 72),
-      tint: alphaColor(t.color.foreground, 12),
-      highlight: alphaColor(t.color.foreground, 20),
-      border: alphaColor(t.color.foreground, 38),
-    },
-    accent: {
-      solid: t.color.primary,
-      ink: t.color.link,
-      onSolid: t.color.primaryForeground,
-      hover: t.color.primaryHover,
-      pressed: t.color.primaryActive,
-      tint: alphaColor(t.color.link, 12),
-      highlight: alphaColor(t.color.link, 20),
-      border: alphaColor(t.color.link, 38),
-    },
-    success: status("success"),
-    warning: status("warning"),
-    danger: status("danger"),
-  }
-}
 
 // Keep public layout aliases separate from private component values. A single
 // set of selectors consumes these variables in all four quadrants.
@@ -127,62 +68,37 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
   const {
     typography: font,
     control,
-    radius,
     shadow,
     motion,
     interaction,
     components: { field, picker, actionMenu: menu, card, overlay, choice, table },
   } = t
   const intents = deriveIntents(t, scheme)
-  const secondaryRadius = radius.secondaryControls === "action" ? radius.action : radius.control
-  const menuRadius = menu.surface.mode === "custom" ? menu.surface.radius : radius.popup
+  const radii = resolveRadii(t)
+  const defaults = systemDefaults
   const menuShadow = menu.surface.mode === "custom" ? menu.surface.shadow : shadow.popup
-  const fieldHover =
-    field.frame.mode === "border" ? field.frame.hoverBorderColor : field.frame.hoverColor
-  const fieldFocus =
-    field.frame.mode === "border" ? field.frame.focusBorderColor : field.frame.focusColor
 
   const values: Record<string, string> = {
-    // Derived surface foregrounds & action/placeholder aliases
-    "card-foreground": t.color.foreground,
-    "popover-foreground": t.color.foreground,
-    destructive: intents.danger.ink,
-    "danger-solid": intents.danger.solid,
-    success: intents.success.ink,
-    "success-solid": intents.success.solid,
-    warning: intents.warning.ink,
-    "warning-solid": intents.warning.solid,
-    "ui-action": t.color.primary,
-    "ui-action-hover": t.color.primaryHover,
-    "ui-action-active": t.color.primaryActive,
-    "ui-action-fg": t.color.primaryForeground,
-    "ui-field-hover": fieldHover,
-    "ui-field-focus": fieldFocus,
-    "ui-placeholder": t.color.mutedForeground,
-    "ui-menu-surface": t.color.popover,
-    "ui-selection-bg": alphaColor(t.color.primary, 20),
-    "ui-disabled-bg": alphaColor(t.color.muted, 65),
-    "ui-disabled-fg": alphaColor(t.color.foreground, 45),
-    "ui-disabled-border": alphaColor(t.color.input, 70),
-    "ui-invalid-ring": alphaColor(intents.danger.ink, scheme === "dark" ? 40 : 20),
+    // Mandatory surface, action, status & state alias policies
+    ...resolveSurfaceAliases(t, intents, scheme),
 
-    // Enforced radius hierarchy
-    radius: radius.control,
-    "ui-radius-sm": radius.sm,
-    "ui-radius-md": `max(0px, calc(${radius.control} - 2px))`,
-    "ui-panel-radius": radius.panel,
-    "ui-dialog-radius": radius.panel,
-    "ui-control-radius": radius.control,
-    "ui-action-radius": radius.action,
-    "ui-picker-radius": radius.control,
-    "ui-field-radius": radius.control,
-    "ui-popup-trigger-radius": secondaryRadius,
-    "ui-toggle-radius": secondaryRadius,
-    "ui-tab-radius": secondaryRadius,
-    "ui-navigation-radius": secondaryRadius,
-    "ui-button-group-radius": secondaryRadius,
-    "ui-popup-radius": radius.popup,
-    "ui-menu-radius": `max(2px, calc(${radius.popup} - ${t.spacing.detail}))`,
+    // Enforced radius hierarchy + profile-selectable radius policies
+    radius: radii.base,
+    "ui-radius-sm": radii.sm,
+    "ui-radius-md": radii.md,
+    "ui-panel-radius": radii.panel,
+    "ui-dialog-radius": radii.dialog,
+    "ui-control-radius": radii.control,
+    "ui-action-radius": radii.action,
+    "ui-picker-radius": radii.picker,
+    "ui-field-radius": radii.field,
+    "ui-popup-trigger-radius": radii.secondary,
+    "ui-toggle-radius": radii.secondary,
+    "ui-tab-radius": radii.secondary,
+    "ui-navigation-radius": radii.secondary,
+    "ui-button-group-radius": radii.secondary,
+    "ui-popup-radius": radii.popup,
+    "ui-menu-radius": radii.listItem,
 
     // Typography
     "ui-sans": font.sans,
@@ -196,7 +112,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-weight": font.weights.normal,
     "ui-medium": font.weights.medium,
     "ui-semibold": font.weights.semibold,
-    "ui-reading-width": "68ch",
+    "ui-reading-width": defaults.readingWidth,
     "ui-control-text": font.controlText,
     "_control-text": font.controlText,
 
@@ -206,7 +122,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "_control-gutter": control.gutter,
     "_control-gap": control.gap,
     "ui-icon": control.icons.default,
-    "ui-icon-stroke": "1.5",
+    "ui-icon-stroke": defaults.iconStroke,
     "ui-icon-sm": control.icons.sm,
     "ui-icon-lg": control.icons.lg,
     "ui-field-gutter": field.gutter,
@@ -227,12 +143,12 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-menu-shadow": shadow.popup,
     "ui-dialog-shadow": shadow.popup,
     "ui-tooltip-shadow": shadow.popup,
-    "ui-overlay-duration": "100ms",
-    "ui-ease-overlay": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "ui-overlay-duration": defaults.overlayDuration,
+    "ui-ease-overlay": defaults.easeOverlay,
 
     // Menus, overlays, choices & tables
     "ui-menu-filter": menu.filter,
-    "ui-menu-width": "175px",
+    "ui-menu-width": defaults.defaultMenuWidth,
     "ui-menu-row": control.heights.default,
     "ui-menu-icon": control.icons.default,
     "ui-menu-indicator": control.icons.default,
@@ -241,12 +157,9 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-menu-padding": t.spacing.detail,
     "ui-menu-divider-margin": menu.divider.layout === "line" ? menu.divider.margin : "0px",
     "ui-popup-ring": overlay.popupRing,
-    "ui-overlay-border": t.color.input,
     "ui-dialog-width": overlay.dialogWidth,
     "ui-choice-border": choice.border,
     "ui-choice-hover": choice.hover,
-    "ui-radio-selected": t.color.primary,
-    "ui-radio-mark": t.color.primaryForeground,
     "ui-radio": choice.size,
     "ui-radio-indicator": choice.radioIndicator,
     "ui-check": choice.size,
@@ -256,14 +169,17 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
 
     // Private composed rules
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,
-    "_menu-padding": menu.highlightInset === "0px" ? menu.gutter : `${menu.gutter} 0`,
-    "_menu-item-radius": `max(2px, calc(${menuRadius} - ${menu.gutter}))`,
+    "_menu-padding": isZeroLength(menu.highlightInset) ? menu.gutter : `${menu.gutter} 0`,
+    "_menu-item-radius": radii.actionMenuItem,
+    "_menu-destructive-highlight": destructiveMenuHighlight(intents, scheme),
     "_list-shadow": stackShadow(shadow.popup),
     "_menu-shadow": stackShadow(menuShadow),
     "_submenu-shadow": stackShadow(menu.submenu.shadow),
     "_menu-label-font": `${font.weights.medium} ${font.textXs.size}/1.5 ${font.sans}`,
     "_menu-item-font": `${font.weights.normal} ${font.textSm.size}/1.5 ${font.sans}`,
   }
+  if (radii.compactField !== null) values["_compact-field-radius"] = radii.compactField
+  if (radii.compactToggle !== null) values["_compact-toggle-radius"] = radii.compactToggle
 
   for (const [key, value] of Object.entries(t.color))
     values[palette.has(key) ? kebab(key) : "ui-" + kebab(key).replace(/-foreground$/, "-fg")] =
@@ -292,7 +208,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     return Object.fromEntries(
       Object.entries(node as object).map(([key, value]) => [
         key,
-        ["mode", "layout", "alignment", "secondaryControls"].includes(key)
+        ["mode", "layout", "alignment", "corners"].includes(key)
           ? value
           : bind(value, path + "-" + kebab(key)),
       ]),
@@ -301,6 +217,8 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
   const { button, actionMenu } = t.components
   return {
     values,
+    compactField: radii.compactField !== null,
+    compactToggle: radii.compactToggle !== null,
     components: bind({ button, field, picker, card, actionMenu }, "_ui"),
     intent: bind(intents, "_intent"),
   }
@@ -389,7 +307,7 @@ function baseRules(
   )
 }
 
-function controls({ components: { button }, intent }: Tokens) {
+function controls({ components: { button }, intent, compactField, compactToggle }: Tokens) {
   const ramps = Object.entries(intent)
     .map(
       ([name, ramp]) => `.ui-${name} {
@@ -400,58 +318,21 @@ function controls({ components: { button }, intent }: Tokens) {
     )
     .join("\n")
 
-  const sizeMetrics = {
-    xs: {
-      gutter: "max(4px, calc(var(--_control-gutter) - 4px))",
-      gap: "max(4px, calc(var(--_control-gap) - 2px))",
-      fontSize: "var(--ui-text-xs)",
-      labeledIcon: "var(--ui-icon-sm)",
-      fieldGutter: "var(--_field-gutter)",
-      fieldText: "var(--ui-text-xs)",
-      pickerGutter: "var(--_control-gutter)",
-      pickerGap: "var(--_picker-gap)",
-      pickerText: "var(--ui-text-xs)",
-    },
-    sm: {
-      gutter: "max(6px, calc(var(--_control-gutter) - 2px))",
-      gap: "max(4px, calc(var(--_control-gap) - 1px))",
-      fontSize: "min(var(--_control-text), 13px)",
-      labeledIcon: "var(--ui-icon)",
-      fieldGutter: "var(--_field-gutter)",
-      fieldText: "var(--ui-text)",
-      pickerGutter: "var(--_control-gutter)",
-      pickerGap: "var(--_picker-gap)",
-      pickerText: "var(--ui-text)",
-    },
-    default: {
-      gutter: "var(--_control-gutter)",
-      gap: "var(--_control-gap)",
-      fontSize: "var(--_control-text)",
-      labeledIcon: "var(--ui-icon)",
-      fieldGutter: "var(--_control-gutter)",
-      fieldText: "var(--ui-text)",
-      pickerGutter: "var(--_control-gutter)",
-      pickerGap: "var(--_control-gap)",
-      pickerText: "var(--_control-text)",
-    },
-    lg: {
-      gutter: "calc(var(--_control-gutter) + 2px)",
-      gap: "var(--_control-gap)",
-      fontSize: "var(--ui-text)",
-      labeledIcon: "var(--ui-icon-lg)",
-      fieldGutter: "var(--_field-gutter)",
-      fieldText: "var(--ui-text)",
-      pickerGutter: "var(--_control-gutter)",
-      pickerGap: "var(--_picker-gap)",
-      pickerText: "var(--ui-text)",
-    },
-  } as const
-
   const metrics = sizes
     .map((size) => {
-      const m = sizeMetrics[size]
+      const m = controlSizeMetrics[size]
       const inset =
         button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? m.gutter) : m.gutter
+      const compactFieldRadii =
+        size === "sm" && compactField
+          ? `
+    --ui-picker-radius: var(--_compact-field-radius);
+    --ui-field-radius: var(--_compact-field-radius);`
+          : ""
+      const compactToggleRadius =
+        size === "sm" && compactToggle
+          ? `\n  .ui-toggle.ui-control-sm { --ui-toggle-radius: var(--_compact-toggle-radius); }`
+          : ""
       return `
   .ui-control-${size} {
     --control-size: var(--ui-control${size === "default" ? "" : "-" + size});
@@ -467,14 +348,14 @@ function controls({ components: { button }, intent }: Tokens) {
       &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
     }
   }
-  :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size} {
+  :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size} {${compactFieldRadii}
     --ui-field-gutter: ${m.fieldGutter};
     --ui-field-gap: var(--_control-gap);
     --ui-field-text: ${m.fieldText};
     --ui-picker-gutter: ${m.pickerGutter};
     --ui-picker-gap: ${m.pickerGap};
     --ui-picker-text: ${m.pickerText};
-  }`
+  }${compactToggleRadius}`
     })
     .join("\n")
 
@@ -513,8 +394,10 @@ function controls({ components: { button }, intent }: Tokens) {
 function buttonRules(b: Tokens["components"]["button"]) {
   const outline = b.outlineFrame
   return `
+  .ui-badge { border-width: ${b.borderWidth}; }
   .ui-button {
-    border: ${b.borderWidth} solid transparent;
+    border: 1px solid transparent;
+    &.ui-control-default { border-width: ${b.borderWidth}; }
     border-radius: var(--control-radius);
     background: transparent padding-box;
     box-shadow: none;
@@ -539,12 +422,9 @@ function buttonRules(b: Tokens["components"]["button"]) {
       background-color: var(--intent-tint, var(--secondary));
       color: var(--intent-ink, var(--secondary-foreground));
       box-shadow: var(--control-shadow);
+      &:is(.ui-success, .ui-warning, .ui-danger) { border-color: var(--intent-border); }
       &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-highlight, var(--control-hover)); }
-      &.ui-danger {
-        border-color: transparent;
-        background-clip: border-box;
-        box-shadow: none;
-      }
+      &.ui-danger { box-shadow: none; }
     }
     &.ui-outline {
       color: var(--intent-ink, var(--foreground));
@@ -613,7 +493,8 @@ function fieldRules({ field: { frame: f }, picker }: Tokens["components"]) {
     ${
       f.mode === "border"
         ? `
-    border: ${f.borderWidth} solid var(--input);
+    border: 1px solid var(--input);
+    &.ui-control-default { border-width: ${f.borderWidth}; }
     box-shadow: none;
     &:hover:not(:disabled, :has(:disabled), :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) { border-color: ${f.hoverBorderColor}; }`
         : `
@@ -872,9 +753,10 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
       isolation: isolate;
       font: var(--_menu-item-font);
       padding-block: ${m.itemPaddingBlock};
-      &[data-variant="destructive"] {
+      &[data-disabled] { color: ${custom ? mutedFg : "var(--ui-disabled-fg)"}; }
+      &[data-variant="destructive"]:not([data-disabled]) {
         color: var(--destructive);
-        --ui-menu-highlight: var(--danger-tint);
+        --ui-menu-highlight: var(--_menu-destructive-highlight);
       }
       &:not([data-variant="destructive"]) svg { color: ${iconColor}; }
       &:not([data-popup-open]) > .ui-menu-arrow { color: ${arrowColor}; }

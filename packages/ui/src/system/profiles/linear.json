@@ -413,9 +413,13 @@
     "sm": "4px",
     "control": "8px",
     "action": "9999px",
-    "secondaryControls": "control",
     "panel": "10px",
-    "popup": "{radius.control}"
+    "popup": "{radius.control}",
+    "secondaryControls": "control",
+    "compactControls": {
+      "mode": "explicit",
+      "radius": "6px"
+    }
   },
   "shadow": {
     "control": {
@@ -618,6 +622,10 @@
         "height": "12px",
         "inset": "6px",
         "strokeColor": "{defs.menuDivider}"
+      },
+      "corners": {
+        "mode": "independent",
+        "radius": "8px"
       }
     },
     "overlay": {

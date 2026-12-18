@@ -105,8 +105,10 @@ function formatPart1Json(profile: Profile): string {
     control: profile.radius.control,
     action: profile.radius.action,
     secondaryControls: profile.radius.secondaryControls,
+    compactControls: profile.radius.compactControls,
   }
   excerpt.components = {
+    actionMenu: { corners: profile.components.actionMenu.corners },
     card: { frame: profile.components.card.frame },
     picker: {
       frame: profile.components.picker.frame,
@@ -231,8 +233,8 @@ function ThreePartTracer() {
       code: liveTranslation.part1,
     },
     2: {
-      title: `Part 2 · resolveProfile() + translateProfile() (${liveTranslation.sizeKb} KB · ${liveTranslation.lineCount} lines)`,
-      file: "packages/ui/src/system/{schema,resolve,translate,design-system}.ts",
+      title: `Part 2 · resolveProfile() + policies + translateProfile() (${liveTranslation.sizeKb} KB · ${liveTranslation.lineCount} lines)`,
+      file: "packages/ui/src/system/{schema,resolve,policies,translate,design-system}.ts",
       code: liveTranslation.part2,
     },
     3: {
@@ -375,11 +377,12 @@ export function ArchitecturePage() {
           <strong className="font-medium text-foreground">
             Part 2 (Validator &amp; Translator)
           </strong>{" "}
-          to <strong className="font-medium text-foreground">Part 3 (Components)</strong>. Tailwind
-          CSS stays focused on layout utilities (<InlineCode>grid</InlineCode>,{" "}
-          <InlineCode>flex</InlineCode>, <InlineCode>gap-(--ui-space-*)</InlineCode>) and{" "}
-          <InlineCode>@theme inline</InlineCode> token aliases, while the Translator owns 100% of
-          visual styling with zero hidden defaults.
+          to <strong className="font-medium text-foreground">Part 3 (Components)</strong>. Profiles
+          supply visual decisions, shared design policies define their relationships, recipes define
+          their application, and the Translator emits layered CSS while Tailwind CSS stays focused
+          on layout utilities (<InlineCode>grid</InlineCode>, <InlineCode>flex</InlineCode>,{" "}
+          <InlineCode>gap-(--ui-space-*)</InlineCode>) and <InlineCode>@theme inline</InlineCode>{" "}
+          token aliases.
         </p>
 
         <div className="grid gap-(--ui-space-inline)">

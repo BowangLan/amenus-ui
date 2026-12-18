@@ -547,7 +547,7 @@ export function TypographyAndSpacingPage() {
               [
                 <InlineCode key="dg">--ui-dialog-width / --ui-space-section</InlineCode>,
                 "384px / --ui-space-section",
-                "Dialog max-width and modal inset/gap (paired with radius.dialog and shadow.dialog).",
+                "Dialog max-width and modal inset/gap (paired with radius.panel and shadow.popup).",
               ],
               [
                 <InlineCode key="av">--ui-avatar-sm / --ui-avatar / --ui-avatar-lg</InlineCode>,

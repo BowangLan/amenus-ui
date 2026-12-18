@@ -375,6 +375,69 @@
         }
       ]
     },
+    "LengthScalar": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0)$"
+        },
+        { "$ref": "#/$defs/Ref" },
+        { "$ref": "#/$defs/CalcExpr" }
+      ]
+    },
+    "LengthValue": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "$ref": "#/$defs/LengthScalar" },
+            {
+              "type": "object",
+              "properties": {
+                "1x": { "$ref": "#/$defs/LengthScalar" },
+                "2x": { "$ref": "#/$defs/LengthScalar" }
+              },
+              "required": ["1x", "2x"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "anyOf": [
+                { "$ref": "#/$defs/LengthScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/LengthScalar" },
+                    "2x": { "$ref": "#/$defs/LengthScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                { "$ref": "#/$defs/LengthScalar" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "1x": { "$ref": "#/$defs/LengthScalar" },
+                    "2x": { "$ref": "#/$defs/LengthScalar" }
+                  },
+                  "required": ["1x", "2x"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["light", "dark"],
+          "additionalProperties": false
+        }
+      ]
+    },
     "NumberScalar": {
       "anyOf": [
         { "type": "string", "pattern": "^(?:[+-]?(?:\\d*\\.)?\\d+)$" },
@@ -1226,8 +1289,27 @@
             }
           ]
         },
-        "gutter": { "$ref": "#/$defs/DimensionValue" },
-        "highlightInset": { "$ref": "#/$defs/DimensionValue" },
+        "corners": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": { "mode": { "enum": ["concentric"] } },
+              "required": ["mode"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["independent"] },
+                "radius": { "$ref": "#/$defs/LengthValue" }
+              },
+              "required": ["mode", "radius"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "gutter": { "$ref": "#/$defs/LengthValue" },
+        "highlightInset": { "$ref": "#/$defs/LengthValue" },
         "rowHeight": { "$ref": "#/$defs/DimensionValue" },
         "iconSize": { "$ref": "#/$defs/DimensionValue" },
         "itemGutter": { "$ref": "#/$defs/DimensionValue" },
@@ -1258,7 +1340,7 @@
                 "arrowColor": { "$ref": "#/$defs/ColorValue" },
                 "shadow": { "$ref": "#/$defs/ShadowValue" },
                 "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
-                "radius": { "$ref": "#/$defs/DimensionValue" }
+                "radius": { "$ref": "#/$defs/LengthValue" }
               },
               "required": [
                 "mode",
@@ -1360,6 +1442,7 @@
       },
       "required": [
         "filter",
+        "corners",
         "gutter",
         "highlightInset",
         "rowHeight",
@@ -1521,7 +1604,7 @@
     "spacing": {
       "type": "object",
       "properties": {
-        "detail": { "$ref": "#/$defs/DimensionValue" },
+        "detail": { "$ref": "#/$defs/LengthValue" },
         "tight": { "$ref": "#/$defs/DimensionValue" },
         "inline": { "$ref": "#/$defs/DimensionValue" },
         "row": { "$ref": "#/$defs/DimensionValue" },
@@ -1535,14 +1618,41 @@
     "radius": {
       "type": "object",
       "properties": {
-        "sm": { "$ref": "#/$defs/DimensionValue" },
-        "control": { "$ref": "#/$defs/DimensionValue" },
-        "action": { "$ref": "#/$defs/DimensionValue" },
-        "panel": { "$ref": "#/$defs/DimensionValue" },
-        "popup": { "$ref": "#/$defs/DimensionValue" },
-        "secondaryControls": { "enum": ["control", "action"] }
+        "sm": { "$ref": "#/$defs/LengthValue" },
+        "control": { "$ref": "#/$defs/LengthValue" },
+        "action": { "$ref": "#/$defs/LengthValue" },
+        "panel": { "$ref": "#/$defs/LengthValue" },
+        "popup": { "$ref": "#/$defs/LengthValue" },
+        "secondaryControls": { "enum": ["control", "action"] },
+        "compactControls": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": { "mode": { "enum": ["inherit"] } },
+              "required": ["mode"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["explicit"] },
+                "radius": { "$ref": "#/$defs/LengthValue" }
+              },
+              "required": ["mode", "radius"],
+              "additionalProperties": false
+            }
+          ]
+        }
       },
-      "required": ["sm", "control", "action", "panel", "popup", "secondaryControls"],
+      "required": [
+        "sm",
+        "control",
+        "action",
+        "panel",
+        "popup",
+        "secondaryControls",
+        "compactControls"
+      ],
       "additionalProperties": false
     },
     "shadow": {

@@ -42,14 +42,14 @@ const surfacePairs = [
     role: "Page canvas & primary ink",
   },
   {
-    jsonPath: "color.card / color.cardForeground",
+    jsonPath: "color.card / color.foreground",
     cssVars: "--card / --card-foreground",
     utilities: "bg-card text-card-foreground",
     swatchClass: "bg-card text-card-foreground",
     role: "Elevated panels & cards",
   },
   {
-    jsonPath: "color.popover / color.popoverForeground",
+    jsonPath: "color.popover / color.foreground",
     cssVars: "--popover / --popover-foreground",
     utilities: "bg-popover text-popover-foreground",
     swatchClass: "bg-popover text-popover-foreground",
@@ -84,7 +84,7 @@ const surfacePairs = [
     role: "Hover plates & ghost highlights",
   },
   {
-    jsonPath: "color.destructive / color.dangerSolid",
+    jsonPath: "intent.danger.ink / intent.danger.solid",
     cssVars: "--destructive / --danger-solid",
     utilities: "text-destructive / bg-destructive",
     swatchClass: "border-destructive/30 bg-destructive/10 text-destructive",
@@ -97,49 +97,51 @@ const intentRampFields = [
   {
     field: "solid",
     cssVar: "--intent",
-    formula: '"{color.dangerSolid}" (status fill) or "{color.primary}"',
+    formula: "Status solid, neutral foreground or accent primary",
     usage: "Background fill for .ui-solid buttons and badges.",
   },
   {
     field: "ink",
     cssVar: "--intent-ink",
-    formula: '"{color.destructive}", "{color.success}", "{color.warning}", or "{color.link}"',
+    formula: "Status ink, neutral foreground or accent link",
     usage: "Foreground ink for .ui-soft, .ui-outline, .ui-ghost, .ui-link, and Alert accents.",
   },
   {
     field: "onSolid",
     cssVar: "--on-intent",
-    formula: '"white", "#171000", "{color.background}", or "{color.primaryForeground}"',
+    formula: "Status onSolid, neutral background or accent primaryForeground",
     usage: "High-contrast foreground ink placed on top of --intent solid fills.",
   },
   {
     field: "hover",
     cssVar: "--intent-hover",
-    formula: '{ mix: ["{intent.<name>.solid}", "#000", 0.85] } (or "{color.primaryHover}")',
+    formula:
+      "Status mixes 92% solid with black or white. Neutral mixes 85% foreground with background. Accent uses color.primaryHover.",
     usage: "Hover and aria-expanded fill for .ui-solid controls.",
   },
   {
     field: "pressed",
     cssVar: "--intent-pressed",
-    formula: '{ mix: ["{intent.<name>.solid}", "#000", 0.72] } (or "{color.primaryActive}")',
+    formula:
+      "Status mixes 84% solid with black or white. Neutral mixes 72% foreground with background. Accent uses color.primaryActive.",
     usage: "Active/pressed fill for .ui-solid controls.",
   },
   {
     field: "tint",
     cssVar: "--intent-tint",
-    formula: '{ alpha: ["{intent.<name>.ink}", 0.12] }',
+    formula: "Status ink at 10% light or 15% dark. Neutral and accent use 12%.",
     usage: "Resting fill for .ui-soft and hover fill for .ui-outline / .ui-ghost.",
   },
   {
     field: "highlight",
     cssVar: "--intent-highlight",
-    formula: '{ alpha: ["{intent.<name>.ink}", 0.2] }',
+    formula: "Status ink at 16% light or 22% dark. Neutral and accent use 20%.",
     usage: "Hover and expanded fill for .ui-soft controls.",
   },
   {
     field: "border",
     cssVar: "--intent-border",
-    formula: '{ alpha: ["{intent.<name>.ink}", 0.38] }',
+    formula: "Status ink at 35% light or 40% dark. Neutral and accent use 38%.",
     usage: "Border for outlines, Alert frames, and soft success, warning, and danger surfaces.",
   },
 ] as const
@@ -194,19 +196,19 @@ const chromeTokens = [
     role: "Entry background for .ui-entry and .ui-field-group (e.g. { alpha: ['{color.input}', 0.3] }).",
   },
   {
-    jsonPath: "color.fieldHover",
+    jsonPath: "components.field.frame.hoverBorderColor or hoverColor",
     cssVar: "--ui-field-hover",
     tailwind: "border-field-hover",
     role: "Hover border color for text inputs and field groups.",
   },
   {
-    jsonPath: "color.fieldFocus",
+    jsonPath: "components.field.frame.focusBorderColor or focusColor",
     cssVar: "--ui-field-focus",
     tailwind: "border-field-focus",
     role: "Focus border and focus ring color for active inputs and field groups.",
   },
   {
-    jsonPath: "color.placeholder",
+    jsonPath: "color.mutedForeground",
     cssVar: "--ui-placeholder",
     tailwind: "text-(--ui-placeholder)",
     role: "Input placeholder text (.ui-entry::placeholder) and picker placeholder ink.",
@@ -218,7 +220,7 @@ const chromeTokens = [
     role: "Translucent modal scrim behind Dialog, AlertDialog, and Sheet overlays.",
   },
   {
-    jsonPath: "color.menuSurface",
+    jsonPath: "color.popover",
     cssVar: "--ui-menu-surface",
     tailwind: "bg-(--ui-menu-surface)",
     role: "Base surface for .ui-menu list popups (Select, Combobox); ActionMenu declares components.actionMenu.surface.",
@@ -267,7 +269,7 @@ function IntentEmphasisMatrix() {
 export function IntentButtons() {
   return (
     <div className="flex flex-wrap gap-(--ui-space-inline)">
-      {/* Omit intent to delegate to profile color.action* */}
+      {/* Omit intent to delegate to profile color.primary* */}
       <Button variant="${selectedEmphasis}">Default action</Button>
 ${intentMeta
   .map(
@@ -524,13 +526,10 @@ export function ColorAndIntentPage() {
 
         <Callout title="Status & primary interaction tokens">
           <p>
-            Alongside <InlineCode>color.destructive</InlineCode> /{" "}
-            <InlineCode>color.dangerSolid</InlineCode>, every Profile JSON also defines{" "}
-            <InlineCode>color.success</InlineCode> / <InlineCode>color.successSolid</InlineCode> (
-            <InlineCode>--success</InlineCode> / <InlineCode>--success-solid</InlineCode>),{" "}
-            <InlineCode>color.warning</InlineCode> / <InlineCode>color.warningSolid</InlineCode> (
-            <InlineCode>--warning</InlineCode> / <InlineCode>--warning-solid</InlineCode>), and
-            primary interaction states <InlineCode>color.primaryHover</InlineCode> /{" "}
+            Profiles define <InlineCode>intent.success</InlineCode>,{" "}
+            <InlineCode>intent.warning</InlineCode> and <InlineCode>intent.danger</InlineCode>. Each
+            supplies ink, a solid fill and text for that fill. The palette supplies the primary
+            interaction states <InlineCode>color.primaryHover</InlineCode> /{" "}
             <InlineCode>color.primaryActive</InlineCode> (<InlineCode>--primary-hover</InlineCode> /{" "}
             <InlineCode>--primary-active</InlineCode>).
           </p>
@@ -540,7 +539,7 @@ export function ColorAndIntentPage() {
       <Section
         id="intent-and-emphasis"
         title="Intent × Emphasis"
-        description="Meaning (intent) and visual weight (variant) are orthogonal axes powered by surfaceVariants in foundation.ts and explicit profile.intent.* ramps."
+        description="Meaning (intent) and visual weight (variant) are orthogonal axes powered by surfaceVariants in foundation.ts and derived intent ramps."
       >
         <p className="text-muted-foreground">
           <InlineCode>surfaceVariants</InlineCode> in{" "}
@@ -591,13 +590,12 @@ export function ColorAndIntentPage() {
 
         <Callout title="Omitted intent and legacy aliases">
           <p>
-            Omitting <InlineCode>intent</InlineCode> delegates to{" "}
-            <InlineCode>color.action</InlineCode>, <InlineCode>color.actionForeground</InlineCode>,{" "}
-            <InlineCode>color.actionHover</InlineCode>, and{" "}
-            <InlineCode>color.actionActive</InlineCode> (<InlineCode>--ui-action*</InlineCode>).
+            For solid buttons, omitting <InlineCode>intent</InlineCode> delegates to{" "}
+            <InlineCode>color.primary</InlineCode>, <InlineCode>color.primaryForeground</InlineCode>
+            , <InlineCode>color.primaryHover</InlineCode>, and{" "}
+            <InlineCode>color.primaryActive</InlineCode> (<InlineCode>--ui-action*</InlineCode>).
             Passing <InlineCode>intent=&quot;neutral&quot;</InlineCode> explicitly binds the control
-            to <InlineCode>intent.neutral</InlineCode> (
-            <InlineCode>{`{color.foreground}`}</InlineCode> /{" "}
+            to the neutral palette (<InlineCode>{`{color.foreground}`}</InlineCode> /{" "}
             <InlineCode>{`{color.background}`}</InlineCode>).
           </p>
           <p>
@@ -655,12 +653,12 @@ export function ColorAndIntentPage() {
 }`}
         />
 
-        <Subsection title="Eight explicit slots in IntentDefinition">
+        <Subsection title="Three status inputs and five derived values">
           <ReferenceTable
-            headers={["JSON field & CSS var", "Typical JSON expression", "Consumed by"]}
+            headers={["Intent slot & CSS variable", "Source or derivation", "Consumed by"]}
             rows={intentRampFields.map((row) => [
               <div key={row.field} className="grid gap-0.5">
-                <InlineCode>intent.&lt;name&gt;.{row.field}</InlineCode>
+                <InlineCode>{row.field}</InlineCode>
                 <span className="font-mono text-[11px] text-muted-foreground">{row.cssVar}</span>
               </div>,
               <code key={`${row.field}-expr`} className="font-mono text-xs">

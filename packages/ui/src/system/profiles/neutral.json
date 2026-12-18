@@ -174,9 +174,12 @@
     "sm": "4px",
     "control": "8px",
     "action": "{radius.control}",
-    "secondaryControls": "control",
     "panel": "12px",
-    "popup": "{radius.control}"
+    "popup": "{radius.control}",
+    "secondaryControls": "control",
+    "compactControls": {
+      "mode": "inherit"
+    }
   },
   "shadow": {
     "control": {
@@ -333,6 +336,9 @@
         "layout": "line",
         "color": "{color.border}",
         "margin": "4px -4px"
+      },
+      "corners": {
+        "mode": "concentric"
       }
     },
     "overlay": {

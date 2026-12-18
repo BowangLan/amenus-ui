@@ -2,7 +2,7 @@
 
 This records the December 2026 decisions against the 52 numbered audit findings. The five linked reviews describe the **original** problems and proposals. Their line numbers and example values predate the changes. Use the sources and checks below for current behavior. Keep measurements and product-specific exceptions in the [individual profile specs](../roadmap.md#design-system-profiles).
 
-Two findings have known implementation gaps. The chart’s custom scheme selector still differs from the shared scheme rules (01.1), and neutral menu corners still use a fixed inner radius (05.10). The runtime JSON migration is incremental (01.7). The checks below include manual review steps.
+One finding has a known implementation gap: the chart’s custom scheme selector still differs from the shared scheme rules (01.1). The runtime JSON migration is incremental (01.7). The checks below include manual review steps.
 
 ## 01. Profile boundaries and runtime
 
@@ -85,7 +85,7 @@ Run `pnpm test:systems interactions controls`. Manually compare normal and reduc
 7. **Scroll containment.** Contain overscroll along the axis the element actually scrolls. A horizontal code sample should still allow vertical page movement.
 8. **Optical alignment.** Anchor tab lines to the list edge, command content to menu padding and close controls to the logical end gutter. The 4px close-button correction accounts for space around the glyph.
 9. **OTP and calendar.** Preserve shared slot seams while applying field colors. Logical start and end corners mirror calendar ranges in RTL. Check a range crossing a week boundary.
-10. **Nested corners.** A uniformly inset highlight can derive its radius from the outer radius minus padding. **Gap** — neutral still uses 8px outside, 4px padding and 6px inside. The proposed 4px inner radius is unimplemented. Compare standalone and nested menus before changing it. Multi-value padding cannot be subtracted as a single length, and measured overrides must stay independent.
+10. **Nested corners.** A uniformly inset highlight derives its inner radius concentrically from `max(2px, calc(outer - inset))`. Both compiled ([neutral.json](../../packages/ui/src/styles/neutral.json)) and runtime ([policies.ts](../../packages/ui/src/system/policies.ts)) paths now compute neutral's `4px` inner radius from `8px` outer and `4px` padding. Measured exceptions that intentionally depart from concentric geometry (such as Linear's `8px` action-menu highlight inside `12px` outer corners with a `6px` inset) opt into `components.actionMenu.corners: { mode: "independent", radius }` in runtime JSON (while compiled Linear continues to use its separate `actionMenu.itemRadius` recipe field).
 11. **Button insets.** Explicit inline icon markers survive text nodes that CSS structural selectors ignore. A single inset per size avoids stacking two adjustments. Loading remains a separate [Button API task](../roadmap.md).
 12. **Collision bounds.** Constrain popups to available width so a configured minimum cannot push content off screen. Sheets enter and leave from their own edge. Check long labels and opposite viewport edges.
 

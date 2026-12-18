@@ -54,6 +54,7 @@ const decimal = String.raw`(?:\d*\.)?\d+`
 const signed = "[+-]?" + decimal
 const length =
   signed + "(?:px|em|rem|ch|ex|cap|ic|lh|rlh|[sld]?v[wh]|vmin|vmax|cm|mm|in|pt|pc|q|%)|0"
+const lengthLiteral = pattern(length)
 const sizeLiteral = pattern(length + "|auto|none|min-content|max-content|fit-content")
 // CSS named/system colors are keywords. Arbitrary words (e.g. a cursor or
 // shadow keyword pulled through a reference) are not interchangeable.
@@ -80,6 +81,7 @@ const easing = adaptive(
 const numeric: Rule = { type: "number" }
 const weight: Rule = { ...numeric, minimum: 0, maximum: 1 }
 const dim = ref("DimensionValue")
+const len = ref("LengthValue")
 const color = ref("ColorValue")
 const shadow = ref("ShadowValue")
 const numberValue = ref("NumberValue")
@@ -109,6 +111,8 @@ const definitions: Record<string, Rule> = {
   }),
   DimensionScalar: either(sizeLiteral, link, ref("CalcExpr")),
   DimensionValue: adaptive(ref("DimensionScalar")),
+  LengthScalar: either(lengthLiteral, link, ref("CalcExpr")),
+  LengthValue: adaptive(ref("LengthScalar")),
   NumberScalar: either(pattern(signed), link, numeric),
   NumberValue: adaptive(ref("NumberScalar")),
   DurationValue: adaptive(either(pattern(decimal + "m?s"), link)),
@@ -205,9 +209,13 @@ const definitions: Record<string, Rule> = {
         link,
       ),
     ),
-    ...dimensions(
-      "gutter highlightInset rowHeight iconSize itemGutter itemPaddingBlock width maxWidth",
+    corners: either(
+      object({ mode: choice("concentric") }),
+      object({ mode: choice("independent"), radius: len }),
     ),
+    gutter: len,
+    highlightInset: len,
+    ...dimensions("rowHeight iconSize itemGutter itemPaddingBlock width maxWidth"),
     surface: either(
       object({ mode: choice("popover") }),
       object({
@@ -217,7 +225,7 @@ const definitions: Record<string, Rule> = {
         ),
         shadow,
         strokeWidth: dim,
-        radius: dim,
+        radius: len,
       }),
     ),
     motion: either(
@@ -277,10 +285,14 @@ const profileRule = object(
       weights: object(fields("normal medium semibold", numberValue)),
       controlText: dim,
     }),
-    spacing: object(dimensions("detail tight inline row group section display")),
+    spacing: object({ detail: len, ...dimensions("tight inline row group section display") }),
     radius: object({
-      ...dimensions("sm control action panel popup"),
+      ...fields("sm control action panel popup", len),
       secondaryControls: choice("control", "action"),
+      compactControls: either(
+        object({ mode: choice("inherit") }),
+        object({ mode: choice("explicit"), radius: len }),
+      ),
     }),
     shadow: object(fields("control popup", shadow)),
     motion: object({

@@ -117,11 +117,13 @@ async function checkSidebar(target) {
 }
 
 async function checkMenu(page) {
-  const menu = page.locator('[data-slot="dropdown-menu-content"]')
+  // The static anatomy example also renders a menu surface.
+  const popup = '[data-slot="dropdown-menu-content"][role="menu"]'
+  const menu = page.locator(popup)
   await page.getByRole("button", { name: "Open menu" }).click()
   await menu.waitFor()
   await checkStyle(
-    '[data-slot="dropdown-menu-content"]',
+    popup,
     {
       backgroundColor: "--ui-menu-surface",
       borderRadius: "--ui-popup-radius",
@@ -156,7 +158,7 @@ async function checkMenu(page) {
       }
     })
   await checkStyle(
-    ".ui-menu-item[data-highlighted]",
+    `${popup} .ui-menu-item[data-highlighted]`,
     { borderRadius: "--ui-menu-radius" },
     page,
     "::before",
@@ -212,6 +214,7 @@ async function checkSchemes(page) {
           if (path === "/components/dropdown-menu") await checkMenu(page)
           if (path === "/components/select") {
             const picker = page.locator("#display-names")
+            await picker.scrollIntoViewIfNeeded()
             const box = await picker.boundingBox()
             await check("#display-names", { borderRadius: "--ui-picker-radius" })
             await picker.hover()
@@ -371,7 +374,7 @@ async function checkControls(page) {
       regular,
     )
   }
-  const navTrigger = page.locator('[data-slot="navigation-menu-trigger"]').first()
+  const navTrigger = page.locator(stage + '[data-slot="navigation-menu-trigger"]').first()
   await navTrigger.focus()
   await navTrigger.press("Enter")
   const navPopupLink = '[data-slot="navigation-menu-content"] [data-slot="navigation-menu-link"]'

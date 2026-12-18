@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { validateProfile, assertValidProfile, generateJsonSchema } from "../schema.ts"
 import { resolveProfile } from "../resolve.ts"
+import { resolveRadii } from "../policies.ts"
 import { translateProfile, withTokens } from "../translate.ts"
 
 // Use Studio's declared dev dependency, keeping the UI runtime dependency-free.
@@ -56,6 +57,7 @@ const fixture = {
   radius: {
     ...repeat("sm control action panel popup", "8px"),
     secondaryControls: "control",
+    compactControls: { mode: "inherit" },
   },
   shadow: {
     popup: "none",
@@ -126,6 +128,7 @@ const fixture = {
       },
     },
     actionMenu: {
+      corners: { mode: "concentric" },
       filter: "none",
       ...repeat(
         "gutter highlightInset rowHeight iconSize itemGutter itemPaddingBlock width maxWidth",
@@ -154,7 +157,20 @@ for (const [description, change] of Object.entries({
   mixed: (p) => (p.components.field.frame.hoverBorderColor = "red"),
   layout: (p) => (p.components.picker.caret.layout = "reserved"),
   alignment: (p) => (p.components.actionMenu.submenu.alignment = "bad"),
+  gutterKeyword: (p) => (p.components.actionMenu.gutter = "auto"),
+  insetKeyword: (p) => (p.components.actionMenu.highlightInset = "none"),
+  detailKeyword: (p) => (p.spacing.detail = "fit-content"),
   secondaryControls: (p) => (p.radius.secondaryControls = "panel"),
+  actionMenuCornersMissingRadius: (p) =>
+    (p.components.actionMenu.corners = { mode: "independent" }),
+  actionMenuCornersExtraField: (p) =>
+    (p.components.actionMenu.corners = { mode: "concentric", radius: "8px" }),
+  actionMenuCornersKeywordRadius: (p) =>
+    (p.components.actionMenu.corners = { mode: "independent", radius: "none" }),
+  compactControlsMissing: (p) => (p.radius.compactControls = { mode: "explicit" }),
+  compactControlsExtra: (p) => (p.radius.compactControls = { mode: "inherit", radius: "6px" }),
+  compactControlsKeyword: (p) => (p.radius.compactControls = { mode: "explicit", radius: "auto" }),
+  radiusKeyword: (p) => (p.radius.control = "max-content"),
   partialScheme: (p) => (p.color.card = { light: "white" }),
   partialDpi: (p) => (p.radius.sm = { "1x": "1px" }),
   weight: (p) => (p.color.card = { mix: ["red", "black", 1.1] }),
@@ -247,12 +263,78 @@ test("reports source and target for a cross-category reference", () => {
   input.color.primary = "{defs.border}"
   assert.match(validateProfile(input).errors[0].path, /color.primary.*defs.border.*defs.pixel/)
 })
+test("withTokens switches policies in both directions and merges non-union tags", () => {
+  const linearProfile = read(new URL("../profiles/linear.json", import.meta.url))
+  assert.throws(
+    () =>
+      withTokens(linearProfile, { components: { actionMenu: { surface: { radius: "auto" } } } }),
+    /radius/,
+  )
+  const neutralLike = withTokens(linearProfile, {
+    radius: {
+      compactControls: { mode: "inherit" },
+    },
+    components: {
+      actionMenu: {
+        corners: { mode: "concentric" },
+        label: { layout: "standard" },
+        submenu: { alignment: "default" },
+      },
+    },
+  })
+  assert.deepEqual(neutralLike.components.actionMenu.corners, { mode: "concentric" })
+  assert.deepEqual(neutralLike.radius.compactControls, { mode: "inherit" })
+  assert.equal(neutralLike.components.actionMenu.label.layout, "standard")
+  assert.equal(neutralLike.components.actionMenu.label.height, "30px")
+  assert.equal(neutralLike.components.actionMenu.label.paddingBlock, "8px")
+  assert.equal(neutralLike.components.actionMenu.submenu.alignment, "default")
+  assert.equal(neutralLike.components.actionMenu.submenu.overlap, "2px")
+  assert.equal(linearProfile.components.actionMenu.corners.mode, "independent")
+
+  const adaptive = withTokens(fixture, {
+    components: {
+      actionMenu: {
+        corners: {
+          mode: "independent",
+          radius: { light: "7px", dark: { "1x": "8px", "2x": "6px" } },
+        },
+      },
+    },
+    radius: { compactControls: { mode: "explicit", radius: { "1x": "6px", "2x": "5px" } } },
+  })
+  const resolved = resolveProfile(adaptive)
+  assert.equal(resolveRadii(resolved.light["1x"]).actionMenuItem, "7px")
+  assert.equal(resolveRadii(resolved.dark["1x"]).actionMenuItem, "8px")
+  assert.equal(resolveRadii(resolved.dark["2x"]).actionMenuItem, "6px")
+  assert.equal(resolveRadii(resolved.light["1x"]).compactField, "6px")
+  assert.equal(resolveRadii(resolved.light["2x"]).compactField, "5px")
+  assert.equal(resolveRadii(resolved.light["1x"]).compactToggle, "6px")
+
+  // Unequal gutter and highlightInset clamp concentric subtraction to max(gutter, highlightInset).
+  const unequal = withTokens(fixture, {
+    radius: { popup: "12px" },
+    components: { actionMenu: { gutter: "6px", highlightInset: "4px" } },
+  })
+  assert.equal(
+    resolveRadii(resolveProfile(unequal).light["1x"]).actionMenuItem,
+    "max(2px, calc(12px - max(6px, 4px)))",
+  )
+})
+
 test("JSON overrides propagate through derived intents, radii and component slots", () => {
   const profile = withTokens(fixture, {
     color: { primary: "#123456", input: "#123456" },
-    radius: { action: "9999px", secondaryControls: "action" },
+    radius: {
+      action: "9999px",
+      secondaryControls: "action",
+      compactControls: { mode: "explicit", radius: "6px" },
+    },
     motion: { easeFeedback: "linear" },
-    components: { choice: { size: "16px" }, table: { rowHeight: "51px" } },
+    components: {
+      actionMenu: { corners: { mode: "independent", radius: "7px" } },
+      choice: { size: "16px" },
+      table: { rowHeight: "51px" },
+    },
   })
   const css = translateProfile(profile)
   assert.match(css, /--_intent-success-solid: #123456;/)
@@ -260,6 +342,11 @@ test("JSON overrides propagate through derived intents, radii and component slot
   assert.match(css, /--danger-hover: color-mix\(in oklab, #123456 92%, #000\);/)
   assert.match(css, /--ui-toggle-radius: 9999px;/)
   assert.match(css, /--ui-tab-radius: 9999px;/)
+  assert.match(css, /--_menu-item-radius: 7px;/)
+  assert.match(css, /--_compact-field-radius: 6px;/)
+  // Compact toggles stay unset when secondaryControls === "action".
+  assert.doesNotMatch(css, /--_compact-toggle-radius:/)
+  assert.doesNotMatch(css, /\.ui-toggle\.ui-control-sm/)
   assert.match(css, /--ui-overlay-border: #123456;/)
   assert.match(css, /--ui-radio-selected: #123456;/)
   assert.match(css, /--ui-radio: 16px;/)
@@ -317,6 +404,29 @@ test("CSS is scoped, layered and uses scheme and retina variants", () => {
   assert.doesNotMatch(css, /--picker-edge/)
   assert.throws(() => translateProfile(fixture, { scope: "" }))
 })
+function findDecls(css, selectorChain) {
+  const decls = new Map()
+  const root = parse(css)
+  const chain = (node) => {
+    const selectors = []
+    for (let cur = node; cur; cur = cur.parent) {
+      if (cur.type === "rule") selectors.unshift(cur.selector.replace(/\s+/g, " ").trim())
+    }
+    return selectors
+  }
+  root.walkRules((rule) => {
+    const selectors = chain(rule)
+    const offset = selectors.length - selectorChain.length
+    if (offset < 0) return
+    if (selectorChain.every((sel, i) => selectors[offset + i] === sel)) {
+      for (const child of rule.nodes ?? []) {
+        if (child.type === "decl") decls.set(child.prop, child.value.trim())
+      }
+    }
+  })
+  return decls
+}
+
 for (const id of ["neutral", "linear"]) {
   const file = new URL("../profiles/" + id + ".json", import.meta.url)
   if (existsSync(file))
@@ -329,26 +439,29 @@ for (const id of ["neutral", "linear"]) {
         assert.match(css, /outline-offset: calc\(-1 \* var\(--_ui-card-frame-stroke-width\)/)
         assert.match(css, /data-starting-style/)
         // Action menu list spacing must stay scoped to .ui-action-menu so Select lists keep 28px/4px roles.
-        assert.match(css, /--ui-menu-row: 28px;/)
-        assert.match(css, /--ui-menu-padding: 4px;/)
-        assert.match(
-          css,
-          /\.ui-action-menu\s*\{[\s\S]*--ui-menu-row: var\(--_ui-action-menu-row-height\);/,
+        assert.equal(findDecls(css, ['[data-design-system="sample"]']).get("--ui-menu-row"), "28px")
+        assert.equal(
+          findDecls(css, ['[data-design-system="sample"]']).get("--ui-menu-padding"),
+          "4px",
+        )
+        assert.equal(
+          findDecls(css, [".ui-action-menu"]).get("--ui-menu-row"),
+          "var(--_ui-action-menu-row-height)",
         )
         // Painted picker invalid state keeps transparent border (only box-shadow ring).
-        assert.doesNotMatch(
-          css,
-          /\.ui-picker\s*\{\s*&:focus-visible[\s\S]*&\[aria-invalid="true"\][^}]*border-color:/,
+        assert.equal(
+          findDecls(css, [
+            ".ui-picker",
+            '&[aria-invalid="true"], &:has(> [aria-invalid="true"])',
+          ]).has("border-color"),
+          false,
         )
       }
       if (id === "neutral") {
         // Labeled button gap and fontSize overrides stay scoped to :not(.ui-control-icon).
-        assert.match(
-          css,
-          /\.ui-button\.ui-control-sm\s*\{\s*--ui-control-gutter:[^}]*&:not\(\.ui-control-icon\)\s*\{\s*--ui-control-gap:/,
-        )
-        // Concentric inner menu radius derives from popup - detail (8px - 4px = 4px).
-        assert.match(css, /--ui-menu-radius: max\(2px, calc\(8px - 4px\)\);/)
+        const labeledSm = findDecls(css, [".ui-button.ui-control-sm", "&:not(.ui-control-icon)"])
+        assert.ok(labeledSm.has("--ui-control-gap"))
+        assert.ok(labeledSm.has("--ui-control-text"))
       }
     })
 }

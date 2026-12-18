@@ -557,7 +557,7 @@ export function StylingPage() {
 // → color-mix(in oklab, #fafafa 88%, #18181b)   /* dark */
 
 // OKLab alpha tint: weight in [0, 1]
-{ "alpha": ["{color.destructive}", 0.12] }
+{ "alpha": ["{intent.danger.ink}", 0.12] }
 // → color-mix(in oklab, #dc2626 12%, transparent)
 
 // Dimension math: op is "+" | "-" | "*" | "/", preserving nested parentheses

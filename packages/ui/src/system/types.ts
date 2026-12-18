@@ -132,12 +132,16 @@ export interface Profile {
 
   // Enforces geometric corner consistency across controls and surfaces.
   // md derives from control; picker & field follow control; dialog follows panel;
-  // menu inner radius derives concentrically from popup - spacing.detail.
+  // base list menu inner radius derives concentrically from popup - spacing.detail.
   readonly radius: {
     readonly sm: DimensionValue
     readonly control: DimensionValue
     readonly action: DimensionValue
     readonly secondaryControls: "control" | "action"
+    // Small fields, pickers and toggles that follow control corners.
+    readonly compactControls:
+      | { readonly mode: "inherit" }
+      | { readonly mode: "explicit"; readonly radius: DimensionValue }
     readonly panel: DimensionValue
     readonly popup: DimensionValue
   }
@@ -209,6 +213,7 @@ export interface IntentDefinition {
 }
 
 export interface ButtonConfig {
+  /** Frame width for default-size buttons and matching badges. Other sizes use the shared 1px edge. */
   readonly borderWidth: DimensionValue
   readonly outlineFrame:
     | { readonly mode: "border" }
@@ -292,6 +297,9 @@ export interface CardConfig {
 }
 
 export interface ActionMenuConfig {
+  readonly corners:
+    | { readonly mode: "concentric" }
+    | { readonly mode: "independent"; readonly radius: DimensionValue }
   readonly filter: Adaptive<string>
   readonly gutter: DimensionValue
   readonly highlightInset: DimensionValue

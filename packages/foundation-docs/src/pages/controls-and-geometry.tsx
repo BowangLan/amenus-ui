@@ -83,7 +83,7 @@ const radiusPresets: readonly {
     id: "full-pill",
     label: "Full pill",
     summary: "Both radius.action and radius.control resolve to 9999px across every control family.",
-    patch: { radius: { action: "9999px", control: "9999px", secondaryControls: "action" } },
+    patch: { radius: { action: "9999px", control: "9999px" } },
   },
 ]
 
@@ -295,7 +295,7 @@ const profile = ${
   return (
     <Example
       title="Purpose-split radius playground"
-      caption="Powered by <DesignSystem scopeId='docs-radius-demo'> + withTokens(). Compare how radius.action and radius.picker fan out across commands, fields, pickers, toggles, and explicit radiusRole buttons."
+      caption="Powered by <DesignSystem scopeId='docs-radius-demo'> + withTokens(). Compare how radius.action and radius.control fan out across commands, fields, pickers, toggles, and explicit radiusRole buttons."
       align="stretch"
       code={code}
       toolbar={
@@ -778,18 +778,15 @@ export function ControlsAndGeometryPage() {
       <Section
         id="purpose-radius-families"
         title="Purpose radius families"
-        description="Profile JSON splits corner radii by control purpose (radius.*) so one design language can mix pill commands with crisp fields and medium pickers."
+        description="A profile can pair pill-shaped commands with rounded fields and pickers."
       >
         <p className="text-muted-foreground">
-          Instead of flattening every control onto one <InlineCode>--radius</InlineCode>,{" "}
-          <InlineCode>translateProfile()</InlineCode> maps each <InlineCode>radius.*</InlineCode>{" "}
-          path to a semantic custom property and routes <InlineCode>.ui-button</InlineCode> through{" "}
-          <InlineCode>--control-radius</InlineCode> based on context: command buttons read{" "}
-          <InlineCode>radius.action</InlineCode>, dropdown/popover triggers read{" "}
-          <InlineCode>radius.popupTrigger</InlineCode>, pressed toggles read{" "}
-          <InlineCode>radius.toggle</InlineCode>, toolbar &amp; navigation buttons read{" "}
-          <InlineCode>radius.navigation</InlineCode>, and buttons inside an{" "}
-          <InlineCode>InputGroup</InlineCode> read <InlineCode>radius.field</InlineCode>. Pass{" "}
+          Commands use <InlineCode>radius.action</InlineCode>. Fields and pickers start with{" "}
+          <InlineCode>radius.control</InlineCode>. The{" "}
+          <InlineCode>radius.secondaryControls</InlineCode> setting chooses which of those two radii
+          applies to popup triggers, toggles, tabs, navigation and button groups. At small sizes,{" "}
+          <InlineCode>radius.compactControls</InlineCode> can override the radius of fields, pickers
+          and toggles that follow the control radius. Pass{" "}
           <InlineCode>radiusRole=&quot;action&quot;</InlineCode> or{" "}
           <InlineCode>radiusRole=&quot;picker&quot;</InlineCode> on any{" "}
           <InlineCode>Button</InlineCode> to pin its corner family explicitly.
@@ -906,7 +903,7 @@ export function ControlsAndGeometryPage() {
           Inside <InlineCode>.ui-toolbar</InlineCode>, focus outlines flip inward (
           <InlineCode>--ui-focus-offset: calc(-1 * var(--ui-focus-width))</InlineCode>, and bordered
           fields use inset focus rings) so indicators never clip at bar edges, non-solid buttons
-          adopt <InlineCode>radius.navigation</InlineCode>, and{" "}
+          adopt <InlineCode>--ui-navigation-radius</InlineCode>, and{" "}
           <InlineCode>[data-slot=&quot;input-group-addon&quot;]</InlineCode> resets{" "}
           <InlineCode>--toolbar-control-height: initial</InlineCode> so micro buttons inside search
           fields stay compact.
@@ -917,7 +914,7 @@ export function ControlsAndGeometryPage() {
         <Subsection title="How joinedControlEdges protects seams & vertical stacks">
           <p className="text-muted-foreground">
             Both <InlineCode>ButtonGroup</InlineCode> (using{" "}
-            <InlineCode>radius.buttonGroup</InlineCode>) and{" "}
+            <InlineCode>--ui-button-group-radius</InlineCode>) and{" "}
             <InlineCode>ToggleGroup spacing=&#123;0&#125;</InlineCode> apply{" "}
             <InlineCode>joinedControlEdges</InlineCode> from{" "}
             <InlineCode>@amenus/ui/lib/foundation</InlineCode>. Logical selectors collapse shared

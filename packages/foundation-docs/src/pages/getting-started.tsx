@@ -515,13 +515,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
           <Step number={5} title="Customize your brand in JSON with withTokens()">
             <p className="text-muted-foreground">
-              Rather than overriding CSS variables in <InlineCode>:root</InlineCode>, transform the
-              Profile JSON directly with <InlineCode>withTokens()</InlineCode>. Intra-profile links
-              and OKLab expressions recompute every dependent state (
-              <InlineCode>primaryHover</InlineCode>, <InlineCode>action</InlineCode>,{" "}
-              <InlineCode>fieldFocus</InlineCode>, <InlineCode>intent.accent</InlineCode>) across
-              both light and dark modes, and <InlineCode>withTokens()</InlineCode> validates the
-              patched profile before returning it.
+              Use <InlineCode>withTokens()</InlineCode> to validate a customized profile.
+              Translation resolves its links and expressions in both schemes. For example, changing{" "}
+              <InlineCode>color.primary</InlineCode> updates the default action fill and the solid
+              accent intent.
             </p>
             <CodeSnippet
               title="src/theme.ts"

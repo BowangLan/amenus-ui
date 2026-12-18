@@ -425,8 +425,8 @@ function ScopedOverlaysPlayground() {
                 <DialogTitle>Dialog modal surface</DialogTitle>
                 <DialogDescription>
                   Centered modal reading <InlineCode>color.popover</InlineCode>,{" "}
-                  <InlineCode>shadow.dialog</InlineCode>, <InlineCode>radius.dialog</InlineCode>,
-                  and <InlineCode>color.backdrop</InlineCode>.
+                  <InlineCode>shadow.popup</InlineCode>, <InlineCode>radius.panel</InlineCode>, and{" "}
+                  <InlineCode>color.backdrop</InlineCode>.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -673,20 +673,20 @@ export function SurfacesAndOverlaysPage() {
             [
               <InlineCode key="sp">shadow.popup</InlineCode>,
               <InlineCode key="sp-css">--popup-shadow · shadow-popup</InlineCode>,
-              "Floating elevation for Popover and HoverCard, and the default intra-profile link target for menu, dialog, and tooltip.",
+              "Floating elevation for Popover and HoverCard, and the source for menu, dialog, and tooltip shadows.",
             ],
             [
-              <InlineCode key="sm">shadow.menu</InlineCode>,
+              <InlineCode key="sm">shadow.popup</InlineCode>,
               <InlineCode key="sm-css">--ui-menu-shadow · shadow-menu</InlineCode>,
-              "Base shadow for Select and Combobox list popups (ActionMenu sets its own components.actionMenu.shadow).",
+              "Base shadow for Select and Combobox list popups (ActionMenu sets its own components.actionMenu.surface.shadow).",
             ],
             [
-              <InlineCode key="sd">shadow.dialog</InlineCode>,
+              <InlineCode key="sd">shadow.popup</InlineCode>,
               <InlineCode key="sd-css">--ui-dialog-shadow · shadow-dialog</InlineCode>,
               "Modal elevation for Dialog and AlertDialog paired with color.backdrop.",
             ],
             [
-              <InlineCode key="st">shadow.tooltip</InlineCode>,
+              <InlineCode key="st">shadow.popup</InlineCode>,
               <InlineCode key="st-css">--ui-tooltip-shadow</InlineCode>,
               "Compact floating elevation for Tooltip surfaces.",
             ],
@@ -715,41 +715,10 @@ export function SurfacesAndOverlaysPage() {
           <CodeSnippet
             title="ShadowLayer[] & components.card.frame in Profile JSON"
             code={`// Neutral base (neutral.json)
-"shadow": {
-  "control": {
-    "light": [{ "x": "0", "y": "1px", "blur": "2px", "color": "#0000000d" }],
-    "dark":  [{ "x": "0", "y": "1px", "blur": "2px", "color": "#00000040" }]
-  },
-  "menu": "{shadow.popup}"
-},
-"components": {
-  "card": {
-    "frame": {
-      "mode": "ring",
-      "background": "{color.card}",
-      "foreground": "{color.cardForeground}",
-      "radius": "{radius.panel}",
-      "ringWidth": "1px",
-      "ringColor": "{color.border}",
-      "shadow": "none"
-    }
-  }
-}
+${JSON.stringify({ shadow: neutralJson.shadow, components: { card: neutralJson.components.card } }, null, 2)}
 
 // Linear (linear.json)
-"components": {
-  "card": {
-    "frame": {
-      "mode": "raised",
-      "background": "{defs.raisedBackground}",
-      "foreground": "{defs.raisedForeground}",
-      "radius": "10px",
-      "strokeWidth": "{defs.thinPixel}",
-      "strokeColor": "{defs.raisedBorder}",
-      "shadow": "{defs.shadowLow}"
-    }
-  }
-}`}
+${JSON.stringify({ components: { card: linearJson.components.card } }, null, 2)}`}
           />
         </Subsection>
       </Section>
