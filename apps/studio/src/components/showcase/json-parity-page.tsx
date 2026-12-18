@@ -52,7 +52,6 @@ import {
   withTokens,
   type Profile,
 } from "@amenus/ui/system"
-import { profileEngine } from "virtual:profiles"
 
 const profiles = new Map<string, Profile>()
 for (const profile of Object.values(
@@ -278,7 +277,7 @@ export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
   const css = useMemo(() => translateProfile(activeProfile, { scope }), [activeProfile, scope])
 
   // Legacy popups go to the body. Give their positioner the same scope as the left column.
-  const legacyPopup: RefCallback<HTMLDivElement> = (popup) => {
+  const staticPopup: RefCallback<HTMLDivElement> = (popup) => {
     const positioner = popup?.parentElement
     if (!positioner) return
     positioner.dataset.designSystem = id
@@ -327,10 +326,7 @@ export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
       </header>
       <div className="grid gap-4 lg:grid-cols-2">
         <div data-design-system={id} className={column}>
-          <Examples
-            title={profileEngine === "legacy" ? "Legacy CSS" : "Static JSON CSS"}
-            popupRef={legacyPopup}
-          />
+          <Examples title="Static JSON CSS" popupRef={staticPopup} />
         </div>
         <DesignSystem profile={activeProfile} scopeId={scope} className={column}>
           <Examples title="Runtime JSON" />

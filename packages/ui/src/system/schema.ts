@@ -159,6 +159,11 @@ const detailAppearance = partial({
     ...fields("uncheckedHoverTint uncheckedActiveTint", numberValue),
   }),
   intentBorders: object(colors("neutral accent success warning danger")),
+  selection: object(colors("idleForeground selectedHoverFallback")),
+  dropdown: partial({
+    group: object(dimensions("gap")),
+    label: object(dimensions("paddingBlock marginBlockStart marginBlockEnd")),
+  }),
   secondaryPress: object({ tintMultiplier: numberValue, background: color, duration }),
   row: object(colors("pressedBackground")),
   controlFrame: partial({
@@ -213,14 +218,16 @@ const definitions: Record<string, Rule> = {
       solidAccentShadow: shadow,
       filledClip: choice("border-box", "padding-box"),
       ...colors(
-        "softFill softHoverFill ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill",
+        "softFill softHoverFill ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill iconOnlyGhostInk",
       ),
       softShadow: shadow,
       softHoverShadow: shadow,
       pressedScale: numberValue,
       quietFocusOffset: dim,
+      iconOnlySize: dim,
+      iconOnlyXsSize: dim,
     },
-    "nonOutlineBorderWidth solidShadow solidAccentShadow filledClip softFill softShadow softHoverFill softHoverShadow ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill pressedScale quietFocusOffset".split(
+    "nonOutlineBorderWidth solidShadow solidAccentShadow filledClip softFill softShadow softHoverFill softHoverShadow ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill pressedScale quietFocusOffset iconOnlySize iconOnlyXsSize iconOnlyGhostInk".split(
       " ",
     ),
   ),
@@ -280,6 +287,10 @@ const definitions: Record<string, Rule> = {
         object({ mode: choice("inset"), margin: dim }),
       ),
       frame: either(
+        object({
+          mode: choice("field"),
+          ...colors("background hoverBackground"),
+        }),
         object({
           mode: choice("border"),
           ...colors("background hoverBackground"),
@@ -529,7 +540,9 @@ const profileRule = object(
           ...colors("outgoing outgoingForeground outgoingHover composerSurface"),
           ...dimensions("composerRadius composerGutter textSize leading messageWidth"),
         }),
-        compact: object({ ...dimensions("alertGap itemIcon badgeIcon badgeHeight keyHeight") }),
+        compact: object(dimensions("alertGap itemIcon badgeIcon badgeHeight keyHeight rowHeight"), [
+          "rowHeight",
+        ]),
         toolbarHeight: dim,
         sidebar: object({
           ...colors(

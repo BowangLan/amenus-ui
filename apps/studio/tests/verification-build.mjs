@@ -63,7 +63,7 @@ export function buildKey() {
   for (const name of [".env", ".env.local", ".env.production", ".env.production.local"])
     if (existsSync(join(root, name))) add(name)
   for (const name of Object.keys(process.env)
-    .filter((key) => key.startsWith("VITE_") || key === "AMENUS_PROFILE_ENGINE")
+    .filter((key) => key.startsWith("VITE_"))
     .sort())
     hash.update(name + "=" + process.env[name] + "\0")
   return hash.digest("hex")

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { inspectProfileTokens } from "../../../packages/ui/src/system/translate.ts"
 import { discoverProfiles } from "../../../scripts/profiles.mts"
 import { indexSources } from "../index-system-map.ts"
 import { captureJobs, verificationPlan } from "./verification-plan.mjs"
@@ -68,17 +69,17 @@ test("only explicit full runs expand the matrix and share route loads", () => {
   assert(names.includes("neutral-light-stage.png"))
 })
 
-test("impact separates compiler scheme boundaries from provider values", () => {
-  for (const { id, tokens } of discoverProfiles()) {
+test("impact preserves the source and all four JSON profile quadrants", () => {
+  for (const profile of discoverProfiles()) {
+    const { id } = profile
+    const tokens = inspectProfileTokens(profile)
     for (const [mode, table] of [
-      ["standard", "values"],
+      ["light", "values"],
       ["dark", "darkValues"],
       ["retina", "retina"],
       ["retinaDark", "retinaDark"],
     ]) {
-      for (const [name, value] of Object.entries(tokens[mode] ?? {})) {
-        assert.equal(data.impact[table][id]?.[name], value, id + " " + mode + " " + name)
-      }
+      assert.deepEqual(data.impact[table][id], tokens[mode], id + " " + mode)
     }
   }
 })

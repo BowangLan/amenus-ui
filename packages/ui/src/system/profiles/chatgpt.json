@@ -311,7 +311,10 @@
           "alpha": ["{color.foreground}", 0.06]
         },
         "quietFocusOffset": "-1px",
-        "nonOutlineBorderWidth": "0px"
+        "nonOutlineBorderWidth": "0px",
+        "iconOnlySize": "{control.icons.default}",
+        "iconOnlyXsSize": "{control.icons.sm}",
+        "iconOnlyGhostInk": "{color.icon}"
       }
     },
     "field": {
@@ -403,8 +406,8 @@
       "checkRadius": "2px"
     },
     "table": {
-      "rowHeight": "44px",
-      "sectionHeight": "36px"
+      "rowHeight": "52px",
+      "sectionHeight": "40px"
     },
     "toolbarHeight": "52px",
     "sidebar": {
@@ -540,7 +543,8 @@
       "itemIcon": "{control.icons.sm}",
       "badgeIcon": "16px",
       "badgeHeight": "22px",
-      "keyHeight": "20px"
+      "keyHeight": "20px",
+      "rowHeight": "36px"
     },
     "detailAppearance": {
       "switch": {

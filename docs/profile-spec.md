@@ -31,13 +31,13 @@ values should use a JSON edit so the translator recomputes references.
 
 ## What belongs where in the legacy build
 
-| Question                                       | Source of truth                                                                                                                                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| What should this profile look like, and why?   | Its `spec.md` records decisions and review criteria that a person can verify independently.                                                                              |
-| What can the picker load?                      | `profile.json` supplies the ID, display name and optional font entries.                                                                                                  |
-| How does that design render?                   | The [JSON configuration](design-systems.md#configuration-fields) supplies tokens and component settings over [neutral defaults](../packages/ui/src/styles/neutral.json). |
-| Which source elements can we compare directly? | Optional `reference.json` maps a local reference to equivalent previews.                                                                                                 |
-| Does a role reach all its consumers?           | Shared tests follow configuration through [the four layers](design-systems.md#where-decisions-live). Use [Impact](impact.md) to review the result in context.            |
+| Question                                       | Source of truth                                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What should this profile look like, and why?   | Its `spec.md` records decisions and review criteria that a person can verify independently.                                                                                                             |
+| What can the picker load?                      | The standalone JSON supplies the ID, display name and optional font entries.                                                                                                                            |
+| How does that design render?                   | The [JSON configuration](design-systems.md#configuration-fields) supplies its own tokens and component settings, with [Neutral](../packages/ui/src/system/profiles/neutral.json) as a complete example. |
+| Which source elements can we compare directly? | Optional `reference.json` maps a local reference to equivalent previews.                                                                                                                                |
+| Does a role reach all its consumers?           | Shared tests follow configuration through [the three parts](design-systems.md#where-decisions-live). Use [Impact](impact.md) to review the result in context.                                           |
 
 Keep product names, source selectors, target measurements and exceptions local to the profile. Shared docs can link to the specs. Shared tests should derive expected values from the active configuration or check a relationship that holds for every profile. For example, a test can verify that a row’s top-to-top distance equals its configured height plus its gap. Only the individual spec or an independent reference can establish whether that distance matches the intended design.
 

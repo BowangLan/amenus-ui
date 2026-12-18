@@ -1,16 +1,16 @@
 # JSON Profile Architecture & Vertical Slice Specification
 
-**Status:** All nine profiles available in the opt-in JSON engine; visual review and cutover pending.
+**Status:** All nine profiles use the JSON engine for static, Studio, and runtime output.
 
-**Supersedes (target state):** Four-layer overwrite model (`neutral.json` + `profile.json` + `recipes.css` + `scripts/profile-recipes/*.mts`) documented in [design-systems.md](design-systems.md)
+**Supersedes:** The [historical four-layer overwrite model](https://github.com/BowangLan/amenus-ui/tree/b4883b94657dba6f3e01c20340b5d44f8a5bb433).
 
 ---
 
-See the [migration status](json-profile-migration-status.md) for the build switch, browser checks and outstanding recipe review. See the [profile maintenance guide](token-audit/README.md) for implementation decisions, remaining gaps, and regression checks. The architecture below matches the current runtime schema and translator in `packages/ui/src/system/`.
+See the [migration status](json-profile-migration-status.md) for the authoring rules, review scope and historical source. See the [profile maintenance guide](token-audit/README.md) for implementation decisions, remaining gaps, and regression checks. The architecture below matches the current runtime schema and translator in `packages/ui/src/system/`.
 
 ## 1. Motivation & Core Principles
 
-The legacy architecture splits a design system's visual decisions across four layers where Layer 2 ("profiles") sandwiches Layer 3 ("recipes"):
+Before the cutover, the legacy architecture split a design system's visual decisions across four layers where Layer 2 ("profiles") sandwiches Layer 3 ("recipes"):
 
 - `packages/ui/src/styles/neutral.json` supplies fallback tokens and scoped neutral component defaults.
 - `packages/ui/src/styles/recipes.css` hardcodes default visual styles (card ring, field border, menu animation, incoming chat bubble).

@@ -351,7 +351,7 @@
       "checkRadius": "3px"
     },
     "table": {
-      "rowHeight": "44px",
+      "rowHeight": "37px",
       "sectionHeight": "36px"
     },
     "toolbarHeight": "44px",
@@ -448,7 +448,8 @@
       "itemIcon": "{control.icons.lg}",
       "badgeIcon": "14px",
       "badgeHeight": "20px",
-      "keyHeight": "18px"
+      "keyHeight": "18px",
+      "rowHeight": "30px"
     },
     "detailAppearance": {
       "secondaryPress": {
@@ -608,6 +609,20 @@
           }
         },
         "paddingInline": "8px"
+      },
+      "selection": {
+        "idleForeground": "{color.mutedForeground}",
+        "selectedHoverFallback": "{color.controlHover}"
+      },
+      "dropdown": {
+        "group": {
+          "gap": "1px"
+        },
+        "label": {
+          "paddingBlock": "0px",
+          "marginBlockStart": "6px",
+          "marginBlockEnd": "8px"
+        }
       }
     },
     "controlSizeAppearance": {
@@ -625,6 +640,12 @@
         "radius": "8px",
         "field": {
           "gutter": "10px"
+        }
+      },
+      "sm": {
+        "button": {
+          "gap": "4px",
+          "text": "14px"
         }
       }
     }

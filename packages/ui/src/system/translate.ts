@@ -225,7 +225,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     // Menus, overlays, choices & tables
     "ui-menu-filter": menu.filter,
     "ui-menu-width": defaults.defaultMenuWidth,
-    "ui-menu-row": control.heights.default,
+    "ui-menu-row": compact.rowHeight ?? control.heights.default,
     "ui-menu-icon": control.icons.default,
     "ui-menu-indicator": control.icons.default,
     "ui-menu-item-gutter": t.spacing.inline,
@@ -608,6 +608,9 @@ function buttonRules(b: Tokens["components"]["button"]) {
     &:not(.ui-control-icon) { padding-inline: var(--ui-control-gutter); }
     &:focus-visible { outline: var(--ui-focus-width) solid var(--ring); outline-offset: var(--ui-focus-offset); }
     & svg:where(:not([class*="size-"])) { width: var(--control-icon); height: var(--control-icon); }
+    ${look.iconOnlySize ? `&.ui-control-icon { --control-icon: ${look.iconOnlySize}; }` : ""}
+    ${look.iconOnlyXsSize ? `&.ui-control-icon.ui-control-xs { --control-icon: ${look.iconOnlyXsSize}; }` : ""}
+    ${look.iconOnlyGhostInk ? `&.ui-control-icon.ui-ghost { color: ${fallback("intent-ink", look.iconOnlyGhostInk)}; }` : ""}
     &:is(.ui-solid, .ui-soft) { background-clip: ${look.filledClip ?? "padding-box"}; }
     ${look.nonOutlineBorderWidth ? `&:not(.ui-outline) { border-width: ${look.nonOutlineBorderWidth}; }` : ""}
     ${look.quietFocusOffset ? `&:is(.ui-outline, .ui-ghost):focus-visible { outline-offset: ${look.quietFocusOffset}; }` : ""}
@@ -674,6 +677,10 @@ function fieldRules({
   field: { frame: f, restBorderColor, focusHalo },
   picker,
 }: Tokens["components"]) {
+  const framed =
+    picker.frame.mode === "field"
+      ? ":is(.ui-entry, .ui-field-group, .ui-picker)"
+      : ":is(.ui-entry, .ui-field-group)"
   const edge = f.mode === "outer" ? "" : "inset "
   const focus =
     f.mode === "border"
@@ -709,6 +716,8 @@ function fieldRules({
   :is(.ui-entry, .ui-field-group) {
     border-radius: var(--ui-field-radius);
     background-color: var(--ui-field);
+  }
+  ${framed} {
     outline: none;
     transition-property: border-color, background-color;
     transition-duration: var(--ui-feedback-duration);
@@ -726,13 +735,18 @@ function fieldRules({
     &:where(:hover:not(:disabled, :has(:disabled))) { box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${f.hoverColor}; }`
     }
   }
-  :is(.ui-entry, .ui-field-group) {
+  ${framed} {
     &:focus-visible, &:has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible)), &:has(> :focus-visible) { ${focus} }
     &[aria-invalid="true"], &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])), &:has(> [aria-invalid="true"]) { ${invalid} }
   }
+  ${
+    picker.frame.mode !== "field"
+      ? `
   .ui-picker {
     &:focus-visible, &:has(> :focus-visible) { ${pickerFocus} }
     &[aria-invalid="true"], &:has(> [aria-invalid="true"]) { ${pickerInvalid} }
+  }`
+      : ""
   }
   .ui-field:is([aria-invalid="true"], :has(> [aria-invalid="true"])):is(:focus-visible, :has(> :focus-visible)) {
     outline: var(--ui-focus-width) solid var(--ring);
@@ -750,7 +764,12 @@ function pickerRules(p: Tokens["components"]["picker"]) {
   const frame = p.frame,
     layout = p.largeLayout,
     caret = p.caret
-  const width = frame.mode === "painted" ? frame.strokeWidth : frame.borderWidth
+  const width =
+    frame.mode === "painted"
+      ? frame.strokeWidth
+      : frame.mode === "border"
+        ? frame.borderWidth
+        : "0px"
   const foreground = frame.mode === "painted" ? frame.foreground : "var(--foreground)"
   return `
   :is(.ui-picker, [data-slot="native-select-wrapper"]).ui-control-lg:not(.ui-toolbar *) {
@@ -814,13 +833,18 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     &:hover { background-color: var(--picker-fill); }
     &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: none; }`
         : `
-    border: ${width} solid var(--input);
     background: ${frame.background};
+    &:hover:not(:disabled) { background-color: ${frame.hoverBackground}; }
+    ${
+      frame.mode === "border"
+        ? `
+    border: ${width} solid var(--input);
     transition-property: border-color, background-color;
     transition-duration: var(--ui-feedback-duration);
     transition-timing-function: var(--ui-ease-feedback);
-    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: var(--control-shadow); }
-    &:hover:not(:disabled) { background-color: ${frame.hoverBackground}; }`
+    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: var(--control-shadow); }`
+        : ""
+    }`
     }
     ${
       caret.layout === "reserved"
@@ -1115,7 +1139,8 @@ export function translateProfile(
   const escaped = scope.replace(/[^\w-]/gu, (ch) => "\\" + ch.codePointAt(0)!.toString(16) + " ")
   const selector = root
     ? unscopedRoot
-      ? ":root:not([data-design-system])"
+      ? // A static fallback must not outrank a mounted root provider.
+        ":where(:root:not([data-design-system]))"
       : ":root"
     : `[data-design-system="${escaped}"]`
   const { light, dark } = resolveProfile(profile, validate)

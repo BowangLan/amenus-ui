@@ -8,11 +8,9 @@
 
 @source "../";
 /* Token strings such as ease-out are values, never utility candidates. */
-@source not "./profiles/*/profile.json";
-@source not "./neutral.json";
 @source not "../system/profiles/*.json";
 
-/* Match the profile compiler's nearest explicit scheme boundary. */
+/* Match the profile translator's nearest explicit scheme boundary. */
 @custom-variant dark {
   @scope (.dark:not(.light)) to (.light, :is(.system, [data-color-scheme="system"])) {
     @slot;

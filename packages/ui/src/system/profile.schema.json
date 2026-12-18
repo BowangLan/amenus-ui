@@ -950,10 +950,13 @@
         "outlineHoverStroke": { "$ref": "#/$defs/ColorValue" },
         "outlineHoverFill": { "$ref": "#/$defs/ColorValue" },
         "outlinePressedFill": { "$ref": "#/$defs/ColorValue" },
+        "iconOnlyGhostInk": { "$ref": "#/$defs/ColorValue" },
         "softShadow": { "$ref": "#/$defs/ShadowValue" },
         "softHoverShadow": { "$ref": "#/$defs/ShadowValue" },
         "pressedScale": { "$ref": "#/$defs/NumberValue" },
-        "quietFocusOffset": { "$ref": "#/$defs/DimensionValue" }
+        "quietFocusOffset": { "$ref": "#/$defs/DimensionValue" },
+        "iconOnlySize": { "$ref": "#/$defs/DimensionValue" },
+        "iconOnlyXsSize": { "$ref": "#/$defs/DimensionValue" }
       },
       "required": [],
       "additionalProperties": false
@@ -1082,6 +1085,16 @@
         },
         "frame": {
           "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["field"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "hoverBackground": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["mode", "background", "hoverBackground"],
+              "additionalProperties": false
+            },
             {
               "type": "object",
               "properties": {
@@ -2219,7 +2232,8 @@
             "itemIcon": { "$ref": "#/$defs/DimensionValue" },
             "badgeIcon": { "$ref": "#/$defs/DimensionValue" },
             "badgeHeight": { "$ref": "#/$defs/DimensionValue" },
-            "keyHeight": { "$ref": "#/$defs/DimensionValue" }
+            "keyHeight": { "$ref": "#/$defs/DimensionValue" },
+            "rowHeight": { "$ref": "#/$defs/DimensionValue" }
           },
           "required": ["alertGap", "itemIcon", "badgeIcon", "badgeHeight", "keyHeight"],
           "additionalProperties": false
@@ -2907,6 +2921,38 @@
                 "danger": { "$ref": "#/$defs/ColorValue" }
               },
               "required": ["neutral", "accent", "success", "warning", "danger"],
+              "additionalProperties": false
+            },
+            "selection": {
+              "type": "object",
+              "properties": {
+                "idleForeground": { "$ref": "#/$defs/ColorValue" },
+                "selectedHoverFallback": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["idleForeground", "selectedHoverFallback"],
+              "additionalProperties": false
+            },
+            "dropdown": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "object",
+                  "properties": { "gap": { "$ref": "#/$defs/DimensionValue" } },
+                  "required": ["gap"],
+                  "additionalProperties": false
+                },
+                "label": {
+                  "type": "object",
+                  "properties": {
+                    "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+                    "marginBlockStart": { "$ref": "#/$defs/DimensionValue" },
+                    "marginBlockEnd": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": ["paddingBlock", "marginBlockStart", "marginBlockEnd"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
               "additionalProperties": false
             },
             "secondaryPress": {

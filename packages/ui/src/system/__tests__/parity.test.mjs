@@ -23,6 +23,32 @@ const linearCompiledCss = readFileSync(
   "utf8",
 )
 
+// Production minification can round an otherwise identical OKLab color.
+// Only normalize the numeric serialization noise. Layout, keyword values,
+// and non-OKLab paint still have to match exactly.
+function assertComputedParity(actual, expected, label) {
+  function channels(value) {
+    if (typeof value !== "string" || !/^oklab\([\de.\s/+-]+\)$/i.test(value)) return null
+    return value.match(/[+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?/gi)?.map(Number)
+  }
+  function visit(a, b, path) {
+    if (a === b) return
+    const left = channels(a),
+      right = channels(b)
+    if (left && right) {
+      assert.equal(left.length, right.length, path)
+      for (const [i, value] of left.entries())
+        assert.ok(Math.abs(value - right[i]) <= 0.0001, `${path}: ${a} vs ${b}`)
+    } else if (a && b && typeof a === "object" && typeof b === "object") {
+      assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), path)
+      for (const key of Object.keys(a)) visit(a[key], b[key], `${path}.${key}`)
+    } else {
+      assert.deepEqual(a, b, path)
+    }
+  }
+  visit(actual, expected, label)
+}
+
 test("compiled and runtime profiles match computed styles for soft borders, compact radii, and menu highlights", async () => {
   const [{ output }] = await build({
     root: fileURLToPath(studio),
@@ -150,12 +176,12 @@ test("compiled and runtime profiles match computed styles for soft borders, comp
           }
         })
 
-        assert.deepEqual(
+        assertComputedParity(
           result.runtimeNeutral,
           result.compiledNeutral,
           `Neutral mismatch (${scheme} ${deviceScaleFactor}x)`,
         )
-        assert.deepEqual(
+        assertComputedParity(
           result.runtimeLinear,
           result.compiledLinear,
           `Linear mismatch (${scheme} ${deviceScaleFactor}x)`,

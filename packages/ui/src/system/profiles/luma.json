@@ -383,8 +383,8 @@
       "checkRadius": "3px"
     },
     "table": {
-      "rowHeight": "44px",
-      "sectionHeight": "36px"
+      "rowHeight": "52px",
+      "sectionHeight": "40px"
     },
     "toolbarHeight": "56px",
     "sidebar": {
@@ -495,7 +495,8 @@
       "itemIcon": "{control.icons.lg}",
       "badgeIcon": "14px",
       "badgeHeight": "24px",
-      "keyHeight": "18px"
+      "keyHeight": "18px",
+      "rowHeight": "32px"
     },
     "detailAppearance": {
       "secondaryPress": {

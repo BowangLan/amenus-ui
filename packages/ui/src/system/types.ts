@@ -304,6 +304,7 @@ export interface Profile {
       readonly messageWidth: DimensionValue
     }
     readonly compact: {
+      readonly rowHeight?: DimensionValue
       readonly alertGap: DimensionValue
       readonly itemIcon: DimensionValue
       readonly badgeIcon: DimensionValue
@@ -367,6 +368,9 @@ export interface ButtonAppearance {
   readonly outlinePressedFill?: ColorValue
   readonly pressedScale?: NumberValue
   readonly quietFocusOffset?: DimensionValue
+  readonly iconOnlySize?: DimensionValue
+  readonly iconOnlyXsSize?: DimensionValue
+  readonly iconOnlyGhostInk?: ColorValue
 }
 
 export interface ButtonConfig {
@@ -423,6 +427,11 @@ export interface PickerConfig {
     | { readonly mode: "standard" }
     | { readonly mode: "inset"; readonly margin: DimensionValue }
   readonly frame:
+    | {
+        readonly mode: "field"
+        readonly background: ColorValue
+        readonly hoverBackground: ColorValue
+      }
     | {
         readonly mode: "border"
         readonly background: ColorValue

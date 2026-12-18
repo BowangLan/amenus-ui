@@ -12,7 +12,7 @@ Measured [buttons](https://vercel.com/geist/button), [inputs](https://vercel.com
 | Default | 36     | 14   | 6      | 10 + 6                        | 12          |
 | Large   | 40     | 16   | 8      | 14 + 6                        | 12          |
 
-Buttons use weight 500 and a 150ms cubic-bezier(0.4, 0, 0.2, 1) transition. Primary ink and fill reverse from white on #171717 to #0a0a0a on #ededed. The menu button measured 36px. Fields use weight 400 on opaque white or #0a0a0a. The wrapper paints a 1px outer shadow in black at 8% or white at 14%. Focus replaces this with a 34% or 51% edge and a 4px halo at 16% or 24%, respectively.
+Buttons use weight 500 and a 150ms cubic-bezier(0.4, 0, 0.2, 1) transition. Primary ink and fill reverse from white on #171717 to #0a0a0a on #ededed. The menu button measured 36px. Fields use weight 400 on opaque white or #0a0a0a. The wrapper paints a 1px outer shadow in black at 8% or white at 14%. Focus replaces this with a 34% or 51% edge and a 4px halo at 16% or 24%, respectively. The existing picker adaptation uses the same outer stroke and focus halo without reserving border space, but keeps the secondary fill and its own hover fill. This picker recipe preserves the local legacy behavior; it is not a new measurement of Geist select.
 
 ## Adaptations and review
 

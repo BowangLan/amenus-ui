@@ -251,8 +251,13 @@
       "frame": {
         "mode": "outer",
         "strokeWidth": "1px",
-        "hoverColor": "{color.input}",
-        "focusColor": "{color.ring}"
+        "hoverColor": {
+          "alpha": ["{color.foreground}", 0.25]
+        },
+        "focusColor": {
+          "light": "rgb(0 0 0 / 34%)",
+          "dark": "rgb(255 255 255 / 51%)"
+        }
       },
       "focusHalo": {
         "light": [
@@ -281,10 +286,9 @@
         "mode": "standard"
       },
       "frame": {
-        "mode": "border",
+        "mode": "field",
         "background": "{color.secondary}",
-        "hoverBackground": "{color.controlHover}",
-        "borderWidth": "1px"
+        "hoverBackground": "{color.controlHover}"
       },
       "caret": {
         "layout": "inline",
@@ -460,7 +464,8 @@
       "itemIcon": "{control.icons.lg}",
       "badgeIcon": "14px",
       "badgeHeight": "24px",
-      "keyHeight": "18px"
+      "keyHeight": "18px",
+      "rowHeight": "32px"
     },
     "controlSizeAppearance": {
       "default": {

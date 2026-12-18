@@ -66,3 +66,54 @@ test("component styles reject arbitrary selectors and malformed state values", (
   p.components.detailAppearance.badge.selector = ".arbitrary-selector"
   assert.equal(validateProfile(p).ok, false)
 })
+
+test("named compact rows keep their legacy height independently of buttons and ActionMenu", () => {
+  for (const [id, row] of Object.entries({
+    chatgpt: 36,
+    cult: 32,
+    luma: 32,
+    notion: 30,
+    vercel: 32,
+  })) {
+    const profile = JSON.parse(readFileSync(new URL(`../profiles/${id}.json`, import.meta.url)))
+    assert.match(translateProfile(profile), new RegExp(`--ui-menu-row: ${row}px;`), id)
+  }
+})
+
+test("table rows and shared section headers retain their profile heights", () => {
+  for (const [id, row, section] of [
+    ["chatgpt", 52, 40],
+    ["luma", 52, 40],
+    ["notion", 37, 36],
+    ["neutral", 44, 36],
+  ]) {
+    const css = translateProfile(profile(id), { scope: id })
+    assert.ok(css.includes(`--ui-row-height: ${row}px;`), id + " table rows")
+    assert.ok(css.includes(`--ui-section-height: ${section}px;`), id + " section headers")
+  }
+})
+
+test("Notion selection and dropdown group / label treatments are scoped to their parts", () => {
+  const notion = profile("notion")
+  assert.equal(validateProfile(notion).ok, true)
+  const css = translateProfile(notion, { scope: "custom" })
+  assert.match(
+    css,
+    /:is\(\.ui-tab, \.ui-toggle\):not\(\[data-active\], \[aria-pressed="true"\]\) \{ color: var\(--_detail-selection-idle-foreground\);/,
+  )
+  assert.match(
+    css,
+    /:is\(\.ui-tab\[data-active\], \.ui-toggle\[aria-pressed="true"\]\):hover \{ background-color: var\(--intent-highlight, var\(--_detail-selection-selected-hover-fallback\)\);/,
+  )
+  assert.match(
+    css,
+    /\[data-slot="dropdown-menu-group"\] \{ display: flex; flex-direction: column; row-gap: var\(--_detail-dropdown-group-gap\);/,
+  )
+  assert.match(
+    css,
+    /\[data-slot="dropdown-menu-label"\] \{ padding-block: var\(--_detail-dropdown-label-padding-block\); margin-block-start: var\(--_detail-dropdown-label-margin-block-start\); margin-block-end: var\(--_detail-dropdown-label-margin-block-end\);/,
+  )
+  assert.doesNotMatch(translateProfile(profile("neutral")), /--_detail-(selection|dropdown)-/)
+  notion.components.detailAppearance.dropdown.label.marginBlockEnd = "8px; color: red"
+  assert.equal(validateProfile(notion).ok, false)
+})

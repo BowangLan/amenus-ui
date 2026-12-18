@@ -34,22 +34,11 @@ jobs:
           pnpm check:architecture
           pnpm check:profiles --profile neutral
           pnpm test:systems
-      - name: Check out the PR base for visual comparison
+      # The pinned legacy revision remains available for historical comparisons.
+      # The release gate is functional verification of the migrated overrides.
+      - name: Capture neutral previews
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: comparison-base
-          persist-credentials: false
-      - name: Compare neutral previews
-        if: github.event_name == 'pull_request'
-        run: |
-          pnpm --dir comparison-base install --frozen-lockfile
-          pnpm --dir comparison-base impact all --profile neutral --capture before
-          mkdir -p apps/studio/dist-impact
-          # The base revision may predate the Studio rename.
-          mv comparison-base/apps/*/dist-impact/before apps/studio/dist-impact/before
-          pnpm impact all --profile neutral --capture after --compare before
+        run: pnpm impact all --profile neutral --capture after
       - name: Full regression for releases and manual runs
         if: github.event_name != 'pull_request'
         run: pnpm verify --full --capture after
@@ -58,7 +47,6 @@ jobs:
         with:
           name: ui-review
           path: |
-            apps/studio/dist-impact/before/
             apps/studio/dist-impact/after/
           if-no-files-found: ignore
           retention-days: 7

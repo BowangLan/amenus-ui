@@ -118,6 +118,18 @@ export interface DetailAppearance {
     readonly questionnaireUncheckedBorder: ColorValue
   }
   readonly intentBorders?: Readonly<Record<"neutral" | Exclude<BadgeIntent, "default">, ColorValue>>
+  readonly selection?: {
+    readonly idleForeground: ColorValue
+    readonly selectedHoverFallback: ColorValue
+  }
+  readonly dropdown?: {
+    readonly group?: { readonly gap: DimensionValue }
+    readonly label?: {
+      readonly paddingBlock: DimensionValue
+      readonly marginBlockStart: DimensionValue
+      readonly marginBlockEnd: DimensionValue
+    }
+  }
   readonly secondaryPress?: {
     readonly tintMultiplier: NumberValue
     readonly background: ColorValue
@@ -371,6 +383,29 @@ export function detailAppearanceRules(appearance: ResolvedAppearance): string {
   if (appearance.intentBorders)
     for (const intent of ["neutral", "accent", "success", "warning", "danger"] as const)
       add(".ui-" + intent, { "--intent-border": appearance.intentBorders[intent] })
+  if (appearance.selection) {
+    const selection = appearance.selection
+    add(':is(.ui-tab, .ui-toggle):not([data-active], [aria-pressed="true"])', {
+      color: selection.idleForeground,
+    })
+    add(':is(.ui-tab[data-active], .ui-toggle[aria-pressed="true"]):hover', {
+      "background-color": `var(--intent-highlight, ${selection.selectedHoverFallback})`,
+    })
+  }
+  if (appearance.dropdown?.group)
+    add('[data-slot="dropdown-menu-group"]', {
+      display: "flex",
+      "flex-direction": "column",
+      "row-gap": appearance.dropdown.group.gap,
+    })
+  if (appearance.dropdown?.label) {
+    const label = appearance.dropdown.label
+    add('[data-slot="dropdown-menu-label"]', {
+      "padding-block": label.paddingBlock,
+      "margin-block-start": label.marginBlockStart,
+      "margin-block-end": label.marginBlockEnd,
+    })
+  }
   if (appearance.secondaryPress) {
     const press = appearance.secondaryPress
     add(

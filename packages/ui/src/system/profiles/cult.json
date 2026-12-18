@@ -349,8 +349,14 @@
     },
     "card": {
       "frame": {
-        "mode": "ring",
-        "ringWidth": "1px",
+        "mode": "raised",
+        "background": {
+          "light": "{color.card}",
+          "dark": "{color.muted}"
+        },
+        "foreground": "{color.foreground}",
+        "strokeWidth": "0px",
+        "strokeColor": "transparent",
         "shadow": {
           "light": [
             {
@@ -573,7 +579,8 @@
       "itemIcon": "{control.icons.lg}",
       "badgeIcon": "14px",
       "badgeHeight": "24px",
-      "keyHeight": "18px"
+      "keyHeight": "18px",
+      "rowHeight": "32px"
     },
     "tabsActive": {
       "fill": {

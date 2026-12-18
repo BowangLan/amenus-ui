@@ -44,6 +44,12 @@ test("outlines and fields emit adaptive, narrowly scoped appearance", () => {
     /\.ui-button-group > \.ui-button\.ui-outline \{ border: var\(--_ui-button-outline-frame-stroke-width\) solid var\(--outline-color\); box-shadow: none;/,
   )
   const field = translateProfile(vercel)
+  assert.match(field, /--_ui-field-frame-focus-color:[^;]*rgb\(0 0 0 \/ 34%\)/)
+  assert.match(field, /--_ui-field-frame-focus-color:[^;]*rgb\(255 255 255 \/ 51%\)/)
+  assert.match(
+    field,
+    /:is\(\.ui-entry, \.ui-field-group, \.ui-picker\)\s*\{[^}]*border: 0 solid transparent;[^}]*box-shadow: 0 0 0 var\(--_ui-field-frame-stroke-width\) var\(--input\);/,
+  )
   assert.match(field, /--_ui-field-focus-halo: 0 0 0 4px rgb\(0 0 0 \/ 16%\);/)
   assert.match(field, /--_ui-field-focus-halo: 0 0 0 4px rgb\(255 255 255 \/ 24%\);/)
   assert.match(
@@ -102,4 +108,19 @@ test("ChatGPT ordinary menus retain geometry without restyling action menus", ()
     /\[role="option"\]\[aria-selected="true"\] \{ font-weight: var\(--_ui-ordinary-menu-selected-option-weight\);/,
   )
   assert.doesNotMatch(translateProfile(linear), /--_ui-ordinary-menu/)
+})
+
+test("ChatGPT icon-only buttons and Cult card paint preserve their scoped overrides", () => {
+  const chat = translateProfile(chatgpt)
+  const css = translateProfile(cult)
+  assert.match(
+    chat,
+    /&\.ui-control-icon\.ui-control-xs \{ --control-icon: var\(--_ui-button-appearance-icon-only-xs-size\);/,
+  )
+  assert.match(
+    chat,
+    /&\.ui-control-icon\.ui-ghost \{ color: var\(--intent-ink, var\(--_ui-button-appearance-icon-only-ghost-ink\)\);/,
+  )
+  assert.match(css, /--_ui-card-frame-background: light-dark\(#fff, #1e1e1e\);/)
+  assert.match(css, /box-shadow: var\(--_ui-card-frame-shadow\);/)
 })

@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import {
   copyFileSync,
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -15,8 +14,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { createRequire } from "node:module"
-import { compileProfile } from "./profile-compiler.mts"
-import { translateProfile } from "../packages/ui/src/system/translate.ts"
+import { cloneProfile, translateProfile } from "../packages/ui/src/system/translate.ts"
 
 // Exercise the real CLI and discovery code without changing the checkout,
 // loading installed profiles, or needing a docs build.
@@ -37,13 +35,9 @@ function fixture(t) {
     "profile-contract.mjs",
     "profiles.mts",
     "json-profiles.mts",
-    "profile-compiler.mts",
   ]) {
     copyFileSync(new URL(file, import.meta.url), join(dir, "scripts", file))
   }
-  cpSync(new URL("profile-recipes", import.meta.url), join(dir, "scripts/profile-recipes"), {
-    recursive: true,
-  })
   const runtime = join(dir, "packages/ui/src/system")
   mkdirSync(runtime, { recursive: true })
   copyFileSync(
@@ -55,14 +49,21 @@ function fixture(t) {
       new URL(`../packages/ui/src/system/${name}.ts`, import.meta.url),
       join(runtime, name + ".ts"),
     )
-  for (const file of ["neutral.json", "recipes.css"]) {
-    copyFileSync(new URL(`../packages/ui/src/styles/${file}`, import.meta.url), join(styles, file))
-  }
-
-  function add(id, tokens) {
+  copyFileSync(
+    new URL("../packages/ui/src/styles/recipes.css", import.meta.url),
+    join(styles, "recipes.css"),
+  )
+  mkdirSync(join(runtime, "profiles"))
+  const neutral = JSON.parse(
+    readFileSync(new URL("../packages/ui/src/system/profiles/neutral.json", import.meta.url)),
+  )
+  writeFileSync(join(runtime, "profiles/neutral.json"), JSON.stringify(neutral))
+  function add(id, patch = {}, edit = () => {}) {
+    const profile = cloneProfile(neutral, { id, name: "Test" }, patch)
+    edit(profile)
     const folder = join(styles, "profiles", id)
     mkdirSync(folder, { recursive: true })
-    writeFileSync(join(folder, "profile.json"), JSON.stringify({ id, name: "Test", tokens }))
+    writeFileSync(join(runtime, "profiles", id + ".json"), JSON.stringify(profile))
     writeFileSync(join(folder, "spec.md"), "Test design")
   }
   function run(status, ...args) {
@@ -76,88 +77,71 @@ function fixture(t) {
   return { add, run }
 }
 
-test("neutral works without a profiles directory", (t) => {
+test("neutral works without named installed profiles", (t) => {
   const { run } = fixture(t)
-  assert.match(run(0), /for neutral/)
+  assert.match(run(0), /for neutral, runtime neutral/)
   assert.match(run(1, "--profile", "absent"), /Unknown profile/)
 })
 
-test("a selected profile can use neutral defaults, aliases and mixed units in isolation", (t) => {
+test("selected profile resolves complete tokens, links and mixed units in both output paths", (t) => {
   const { add, run } = fixture(t)
   add("sample", {
-    standard: {
-      "--step": "1rem",
-      "--ui-control-sm": "calc(var(--step) + 8px)",
-      "--ui-control": "var(--ui-control-sm)",
-      "--ui-control-gap": "var(--optional, 0px)",
-      "--ui-ease-feedback": "cubic-bezier(0.25, 0.5, 0.5, 1)",
-      "--ui-field": "var(--field-tint)",
-      "--field-tint": "var(--input)",
+    control: {
+      heights: {
+        default: { calc: { op: "+", left: "1rem", right: "12px" } },
+        lg: "32px",
+      },
     },
-    dark: { "--input": "#ffffff24" },
-    retinaDark: { "--input": "#ffffff20" },
+    color: { input: { light: "#e4e4e7", dark: { "1x": "#ffffff24", "2x": "#ffffff20" } } },
   })
-  add("other", { standard: { body: "0px" } })
-  assert.match(run(0, "--profile", "sample"), /neutral, sample/)
-  assert.match(run(1), /Invalid token name/)
+  assert.match(run(0, "--profile", "sample"), /neutral, sample, runtime sample/)
 })
 
-test("reject invalid token keys and misspelled roles before rendering", (t) => {
+test("reject invalid tokens, missing decisions and arbitrary selectors before rendering", (t) => {
   const { add, run } = fixture(t)
-  for (const [name, expected] of [
-    ["--a, body", /Invalid token name/],
-    ["--ui-contorl", /Unknown role/],
+  for (const [edit, expected] of [
+    [
+      (p) => {
+        p.control.contorl = "1px"
+      },
+      /control.contorl/,
+    ],
+    [
+      (p) => {
+        delete p.control.heights.default
+      },
+      /control.heights.default/,
+    ],
+    [
+      (p) => {
+        p.color.background = "red; color: blue"
+      },
+      /color.background/,
+    ],
+    [
+      (p) => {
+        p.components[".ui-button"] = { width: "1px" }
+      },
+      /ui-button/,
+    ],
   ]) {
-    add("sample", { standard: { [name]: "1px" } })
+    add("sample", {}, edit)
     assert.match(run(1), expected)
   }
 })
 
-test("resolve both schemes and densities, including private dependencies and contrast", (t) => {
+test("browser contracts isolate schemes and densities and catch invalid rendered metrics", (t) => {
   const { add, run } = fixture(t)
   add("sample", {
-    standard: {
-      "--ui-control-xs": "2rem",
-      "--ui-space-group": "1px",
-      "--ui-picker-gap": "calc(1px - 2px)",
-      "--ui-action": "42px",
-      "--ui-focus-width": "0",
-      "--ui-overlay-duration": "-1s",
-      "--ui-ease-overlay": "ease, linear",
-      "--ui-icon-stroke": "0",
-      "--warning-pressed": "var(--warning-foreground)",
-      "--ui-field": "var(--missing)",
-      "--private": "var(--typo)",
-    },
-    dark: {
-      "--foreground": "rgb(255 255 255 / 5%)",
-      "--ui-switch-thumb": "transparent",
-      "--ui-avatar": "var(--loop)",
-      "--loop": "var(--ui-avatar)",
-    },
-    retina: { "--ui-icon": "red" },
+    interaction: { focusWidth: "0px" },
+    control: { icons: { default: { "1x": "14px", "2x": "0px" } } },
+    color: { foreground: { light: "#18181b", dark: "rgb(255 255 255 / 5%)" } },
   })
-  const output = run(1)
-  for (const name of [
-    "control-xs",
-    "space-group",
-    "picker-gap",
-    "action",
-    "focus-width",
-    "overlay-duration",
-    "icon-stroke",
-    "ease-overlay",
-    "field",
-  ]) {
-    assert.match(output, new RegExp(`sample light 1x.*--ui-${name}\\b`))
-  }
-  assert.match(output, /warning solid pressed contrast/)
-  assert.match(output, /--private missing or unresolved/)
-  assert.match(output, /sample dark 1x.*--foreground on --background contrast/)
-  assert.match(output, /sample dark 1x.*--ui-switch-thumb is fully transparent/)
-  assert.match(output, /sample dark 1x.*--ui-avatar missing or unresolved/)
-  assert.match(output, /sample light 2x.*--ui-icon expected/)
-  assert.doesNotMatch(output, /sample light .*--ui-avatar|sample .*1x.*--ui-icon expected/)
+  const output = run(1, "--profile", "sample")
+  assert.match(output, /sample light 1x.*--ui-focus-width/)
+  assert.match(output, /sample light 2x.*--ui-icon/)
+  assert.doesNotMatch(output, /sample light 1x.*--ui-icon expected/)
+  assert.match(output, /sample dark 1x.*foreground.*contrast/)
 })
 
 test("nested providers isolate recipes and auto schemes in either stylesheet order", async (t) => {
@@ -172,7 +156,7 @@ test("nested providers isolate recipes and auto schemes in either stylesheet ord
         : { channel: "chrome" },
   )
   t.after(() => browser.close())
-  const page = await browser.newPage({ colorScheme: "dark" })
+  const page = await browser.newPage({ colorScheme: "dark", reducedMotion: "reduce" })
   const runtime = JSON.parse(
     readFileSync(
       new URL("../packages/ui/src/system/profiles/neutral.json", import.meta.url),
@@ -180,16 +164,30 @@ test("nested providers isolate recipes and auto schemes in either stylesheet ord
     ),
   )
   const fontSizes = { neutral: "11px", alpha: "9px", beta: "10px" }
-  const sheets = Object.entries(fontSizes).map(([id, fontSize]) =>
-    compileProfile({
-      id,
-      name: id,
-      tokens: { standard: { "--marker": "day" }, dark: { "--marker": "night" } },
-      components: { button: { labeled: { sizes: { xs: { fontSize } } } } },
-    }),
-  )
+  const sheets = Object.entries(fontSizes).map(([id, fontSize]) => {
+    const options = { scope: id }
+    const patch = {
+      typography: { body: { size: fontSize } },
+      color: { selected: { light: "#fff", dark: "#000" } },
+    }
+    if (id === "neutral") {
+      return translateProfile(
+        {
+          ...runtime,
+          typography: {
+            ...runtime.typography,
+            body: { ...runtime.typography.body, size: fontSize },
+          },
+        },
+        options,
+      )
+    }
+    return translateProfile(cloneProfile(runtime, { id, name: id }, patch), options)
+  })
   sheets.push(translateProfile(runtime, { scope: "runtime" }))
-  const button = '<button class="ui-button ui-control-xs">Test</button>'
+  sheets.push(translateProfile(runtime, { unscopedRoot: true }))
+  const button =
+    '<button class="ui-button ui-control-xs" style="background:var(--selected)">Test</button>'
   const provider = (id, child = button) => `<div data-design-system="${id}">${child}</div>`
   const pairs = [
     ["alpha", "beta"],
@@ -208,10 +206,7 @@ test("nested providers isolate recipes and auto schemes in either stylesheet ord
       page.locator("button").evaluateAll((elements) =>
         elements.map((element) => {
           const style = getComputedStyle(element)
-          return [
-            style.getPropertyValue("--ui-control-text").trim(),
-            style.getPropertyValue("--marker").trim(),
-          ]
+          return [style.getPropertyValue("--ui-body-text").trim(), style.backgroundColor]
         }),
       )
     const [[runtimeSize], ...rows] = await read()
@@ -222,12 +217,12 @@ test("nested providers isolate recipes and auto schemes in either stylesheet ord
     )
     assert.deepEqual(
       rows.slice(-2).map(([, marker]) => marker),
-      ["night", "day"],
+      ["rgb(0, 0, 0)", "rgb(255, 255, 255)"],
     )
     await page.emulateMedia({ colorScheme: "light" })
     assert.deepEqual(
       (await read()).slice(-2).map(([, marker]) => marker),
-      ["day", "day"],
+      ["rgb(255, 255, 255)", "rgb(255, 255, 255)"],
     )
     await page.emulateMedia({ colorScheme: "dark" })
   }
