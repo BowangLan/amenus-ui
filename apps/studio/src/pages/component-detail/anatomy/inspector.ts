@@ -4,6 +4,7 @@ import { profileTokens } from "../../../lib/impact"
 import {
   KNOWN_ROLES,
   KNOWN_TOKENS,
+  POSITION_PROPERTIES,
   PROPERTY_CATEGORIES,
   cleanSelectorDisplay,
   extractActiveVarRefs,
@@ -136,7 +137,7 @@ export function inspectElement(
 
     const refs = extractActiveVarRefs(info.value, computed)
     const computedVal = computed.getPropertyValue(prop).trim()
-    if (refs.length === 0) {
+    if (refs.length === 0 && !POSITION_PROPERTIES.includes(prop)) {
       if (
         !computedVal ||
         computedVal === "0px" ||
@@ -164,6 +165,10 @@ export function inspectElement(
           "column-gap",
           "border",
           "border-width",
+          "background",
+          "background-color",
+          "background-image",
+          "box-shadow",
           "border-radius",
           "font-size",
           "font-weight",
@@ -179,10 +184,12 @@ export function inspectElement(
     )
 
     const isColor =
-      prop.includes("color") ||
-      prop === "background" ||
-      isColorString(computedVal) ||
-      tokenChains.some((chain) => chain.some((step) => step.isColor))
+      prop !== "box-shadow" &&
+      prop !== "background-image" &&
+      (prop.includes("color") ||
+        prop === "background" ||
+        isColorString(computedVal) ||
+        tokenChains.some((chain) => chain.some((step) => step.isColor)))
 
     propertyTraces.push({
       property: prop,

@@ -210,7 +210,7 @@ function MetricProvenanceCard({
                   setHoveredSourceId(null)
                   onCanvasHighlight(null)
                 }}
-                className={`inline-flex cursor-default items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] leading-none transition-all tabular-nums ${
+                className={`inline-flex min-w-0 cursor-default items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] leading-none transition-all tabular-nums ${
                   isHighlighted
                     ? style.slotActive
                     : "border-border/70 bg-background/85 text-foreground"
@@ -222,10 +222,22 @@ function MetricProvenanceCard({
                     className={`size-1.5 shrink-0 rounded-full ${style.dot}`}
                   />
                 )}
-                {slot.label !== "ALL" && slot.label !== "GAP" && (
+                {metric.id === "background" && slot.key === "color" && (
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-xs border"
+                    style={{ backgroundColor: slot.value }}
+                  />
+                )}
+                {slot.label && slot.label !== "ALL" && slot.label !== "GAP" && (
                   <span className="text-[9px] font-medium text-muted-foreground">{slot.label}</span>
                 )}
-                <span className="font-semibold">{slot.value}</span>
+                <span
+                  className="font-semibold [overflow-wrap:anywhere]"
+                  title={metric.id === "shadow" ? metric.value : slot.value}
+                >
+                  {slot.value}
+                </span>
               </span>
             )
           })}
@@ -321,6 +333,7 @@ function MetricProvenanceCard({
                 </code>
               ) : (
                 <span
+                  title={src.label}
                   className={`truncate ${
                     src.kind === "auto" ? "text-muted-foreground" : "text-foreground/90"
                   }`}
@@ -453,10 +466,10 @@ export function ElementTracePanel({
   }
 
   return (
-    <div className="grid min-w-0 divide-y border-t bg-card">
+    <div className="grid min-w-0 grid-cols-1 divide-y border-t bg-card">
       {/* Header: DOM Breadcrumb + WCAG Contrast + Copy Spec + Pin status */}
-      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 bg-muted/25 px-3.5 py-1.5 sm:flex-nowrap">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-xs whitespace-nowrap">
+      <div className="flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-2 bg-muted/25 px-3.5 py-1.5 sm:flex-nowrap">
+        <div className="flex min-w-0 basis-full items-center gap-1 overflow-x-auto sm:flex-1 text-xs whitespace-nowrap">
           {ancestors.map((item, idx) => {
             const isLast = idx === ancestors.length - 1
             return (
@@ -503,7 +516,7 @@ export function ElementTracePanel({
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:flex-nowrap">
           {contrast && (
             <span
               title={`WCAG 2.1 contrast: ${contrast.ratio}:1 (${contrast.grade}) · ${contrast.fg} on ${contrast.bg}`}

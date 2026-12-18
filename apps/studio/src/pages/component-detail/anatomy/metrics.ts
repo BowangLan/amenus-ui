@@ -1,4 +1,5 @@
 import {
+  POSITION_PROPERTIES,
   cleanSelectorDisplay,
   extractActiveVarRefs,
   formatPx,
@@ -9,6 +10,7 @@ import type {
   BoxSides,
   CanvasHighlightTarget,
   ElementGeometry,
+  ElementInspection,
   IndexedRule,
   MetricSource,
   MetricValueSlot,
@@ -188,6 +190,99 @@ function sourceInfoFromTrace(trace: PropertyTrace | undefined): ResolvedExprInfo
     kind: "rule",
     label: trace.rawValue,
     detail: trace.selector,
+  }
+}
+
+function positionMetric(
+  element: Element,
+  computed: CSSStyleDeclaration,
+  traces: Map<string, PropertyTrace>,
+  ancestors: ElementInspection["ancestors"],
+): OverviewMetric {
+  const mode = computed.position
+  const parent = mode === "absolute" && element instanceof HTMLElement ? element.offsetParent : null
+  const parentName =
+    ancestors.find((entry) => entry.element === parent)?.label ??
+    parent?.getAttribute("data-slot") ??
+    parent?.localName
+  const context = parentName
+    ? `${parentName} padding edge`
+    : mode === "relative"
+      ? "Normal position"
+      : mode === "sticky"
+        ? "Nearest scrollport"
+        : mode === "fixed"
+          ? "Fixed containing block"
+          : mode === "absolute"
+            ? "Containing block"
+            : "Normal flow"
+  const slots: MetricValueSlot[] = [
+    { key: "mode", label: "", value: mode, sourceId: "position", colorIndex: 0 },
+  ]
+  const sources: MetricSource[] = [
+    { id: "position", appliesTo: ["from"], kind: "rule", label: context, colorIndex: 0 },
+  ]
+  if (mode !== "static") {
+    const rtl = computed.direction === "rtl"
+    const logical = {
+      top: "block-start",
+      right: rtl ? "inline-start" : "inline-end",
+      bottom: "block-end",
+      left: rtl ? "inline-end" : "inline-start",
+    }
+    // getComputedStyle resolves even auto insets to pixel distances. Only
+    // display the edges used to position the element, not the opposite edges.
+    const styleMap = element.computedStyleMap?.()
+    const parentStyle = parent && getComputedStyle(parent)
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      const axis = logical[side].split("-")[0]
+      const trace =
+        traces.get(side) ??
+        traces.get("inset-" + logical[side]) ??
+        traces.get("inset-" + axis) ??
+        traces.get("inset")
+      const value = computed[side]
+      if (value === "auto" || styleMap?.get(side)?.toString() === "auto" || (!styleMap && !trace))
+        continue
+      const info = sourceInfoFromTrace(trace)
+      const border = parsePx(parentStyle?.getPropertyValue(`border-${side}-width`) ?? "0")
+      const detail =
+        border > 0 && value.endsWith("px")
+          ? `${value} · ${formatPx(parsePx(value) + border)}px incl. ${formatPx(border)}px border`
+          : info?.detail
+      let source = sources.find(
+        (s) => s.label === info?.label && s.detail === detail && s.id !== "position",
+      )
+      if (!source) {
+        source = {
+          id: "position-" + side,
+          appliesTo: [],
+          colorIndex: sources.length,
+          kind: info?.kind ?? "rule",
+          label: info?.label ?? value,
+          token: info?.token,
+          detail,
+        }
+        sources.push(source)
+      }
+      source.appliesTo.push(side)
+      slots.push({
+        key: side,
+        label: side.toUpperCase(),
+        value,
+        sourceId: source.id,
+        colorIndex: source.colorIndex,
+      })
+    }
+  }
+  return {
+    id: "position",
+    label: "Position",
+    accent: "neutral",
+    slots,
+    sources,
+    value: slots.map((slot) => [slot.label, slot.value].filter(Boolean).join(" ")).join(" · "),
+    relatedProperties: POSITION_PROPERTIES,
   }
 }
 
@@ -998,6 +1093,51 @@ export function buildOverviewMetrics(
     }
   }
 
+  function appearanceMetric(
+    id: "background" | "shadow",
+    label: string,
+    relatedProperties: string[],
+    values: [string, string, PropertyTrace | undefined][],
+  ): OverviewMetric {
+    const slots: MetricValueSlot[] = []
+    const sources: MetricSource[] = []
+    for (const [key, value, trace] of values) {
+      const info = sourceInfoFromTrace(trace)
+      const sourceId = id + "-" + key
+      const colorIndex = info ? slots.length : -1
+      // Tailwind fills unused shadow layers with transparent zero-length shadows.
+      // Keep the complete computed value in the copied spec and tooltip.
+      const summary =
+        id === "shadow"
+          ? value
+              .split(/, (?![^()]*\))/)
+              .filter((layer) => layer !== "rgba(0, 0, 0, 0) 0px 0px 0px 0px")
+              .join(", ") || "none"
+          : value
+      slots.push({ key, label: "", value: summary, sourceId, colorIndex })
+      sources.push({
+        id: sourceId,
+        appliesTo: [key],
+        colorIndex,
+        kind: info?.kind ?? "auto",
+        label: info?.label ?? "default",
+        token: info?.token,
+        detail: info?.detail === value ? undefined : info?.detail,
+      })
+    }
+    return {
+      id,
+      label,
+      relatedProperties,
+      slots,
+      sources,
+      accent: "neutral",
+      value: values.map(([, value]) => value).join(" · "),
+    }
+  }
+
+  const backgroundColor =
+    computed.backgroundColor === "rgba(0, 0, 0, 0)" ? "transparent" : computed.backgroundColor
   const gapValue = !hasGap
     ? "—"
     : geometry.gap.row === geometry.gap.column
@@ -1095,5 +1235,23 @@ export function buildOverviewMetrics(
         "border-left-width",
       ],
     },
+    positionMetric(element, computed, byProp, ancestors),
+    appearanceMetric(
+      "background",
+      "Background",
+      ["background-color", "background-image", "background"],
+      computed.backgroundImage === "none"
+        ? [["color", backgroundColor, findFirst(["background-color", "background"])]]
+        : [
+            ["color", backgroundColor, findFirst(["background-color", "background"])],
+            ["image", computed.backgroundImage, findFirst(["background-image", "background"])],
+          ],
+    ),
+    appearanceMetric(
+      "shadow",
+      "Shadow",
+      ["box-shadow"],
+      [["box", computed.boxShadow, byProp.get("box-shadow")]],
+    ),
   ]
 }

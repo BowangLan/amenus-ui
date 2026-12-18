@@ -131,7 +131,16 @@ export interface MetricSource {
 }
 
 export interface OverviewMetric {
-  id: "size" | "padding" | "gap" | "radius" | "type" | "border"
+  id:
+    | "size"
+    | "padding"
+    | "gap"
+    | "radius"
+    | "type"
+    | "border"
+    | "background"
+    | "shadow"
+    | "position"
   label: string
   value: string
   accent: "blue" | "emerald" | "orange" | "neutral"

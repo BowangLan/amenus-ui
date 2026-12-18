@@ -229,6 +229,38 @@ async function checkMenu(page, id, expectStyle) {
   }
 }
 
+async function checkSheetMeasurements(page) {
+  const close = page.locator("#anatomy button").filter({ hasText: "SheetClose" }).first()
+  await close.hover()
+  const labels = page.locator("#anatomy [data-measurement]")
+  await page.locator('#anatomy [data-measurement="height"]').waitFor()
+  const position = page.getByTitle("Filter property trace to position").locator("../..")
+  const summary = await position.innerText()
+  assert.match(summary, /absolute/)
+  assert.match(summary, /SheetContent padding edge/)
+  assert.match(summary, /TOP\s+12px\s+RIGHT\s+12px/i)
+  assert.match(summary, /--ui-space-section/)
+  const boxes = await labels.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { left, top, right, bottom } = node.getBoundingClientRect()
+      return { key: node.dataset.measurement, left, top, right, bottom }
+    }),
+  )
+  assert(boxes.some((box) => box.key === "width"))
+  assert(boxes.some((box) => box.key.startsWith("distance-")))
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      assert(
+        a.right + 2 <= b.left ||
+          b.right + 2 <= a.left ||
+          a.bottom + 2 <= b.top ||
+          b.bottom + 2 <= a.top,
+        `SheetClose measurements overlap: ${a.key} and ${b.key}`,
+      )
+    }
+  }
+}
+
 export async function checkCatalog(page, origin, profiles, ids) {
   const routes = ids ? ids.map((id) => "/components/" + id) : await catalogRoutes(page, origin)
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -262,6 +294,7 @@ async function checkRoutes(page, origin, profiles, routes) {
           await checkNavigation(page, id, check)
         if (id === "button-group" || id === "toggle-group")
           await checkJoinedControls(page, id, check)
+        if (id === "sheet" && system === "neutral") await checkSheetMeasurements(page)
         if (id === "button") {
           await check(".ui-button.ui-radius-action", {
             ...standard,

@@ -109,7 +109,7 @@ Each draft links to its own specification, including the original sources, desig
 - [ ] `dropdown-menu` — **In progress** (imported from shadcn `base-nova`). The preview includes a group heading, submenu, and checked option. Verified keyboard and pointer states at 1× and 2×. The trigger uses `--ui-popup-trigger-radius` independently of the popup panel. The portal wrapper owns scope and scroll containment.
 - [ ] `hover-card` — **In progress** (imported from shadcn `base-nova`). Scoped previews respect the available width.
 - [ ] `popover` — **In progress** (imported from shadcn `base-nova`). The opening button follows `--ui-popup-trigger-radius`. Flush content fits embedded pickers. Scoped content fits available width and balances short titles.
-- [ ] `sheet` — **In progress** (imported from shadcn `base-nova`). Added a padded body for reports. Scoped sheets slide from the edge and constrain scrolling on short screens.
+- [ ] `sheet` — **In progress** (imported from shadcn `base-nova`). Added a padded body for reports. Scoped sheets slide from the edge and constrain scrolling on short screens. The anatomy preview uses the shared close button inset formula and shows its positioning reference and offsets.
 - [ ] `tooltip` — **In progress** (imported from shadcn `base-nova`). Scoped tooltips warm up after 350ms and skip transitions for instant siblings.
 
 ### AI and conversation

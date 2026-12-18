@@ -1,7 +1,23 @@
 import systemMapData from "virtual:system-map"
 import type { IndexedRule, PropertyTrace, StylesheetIndex, TokenTraceStep } from "./types"
 
+export const POSITION_PROPERTIES = [
+  "position",
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "inset",
+  "inset-inline",
+  "inset-block",
+  "inset-inline-start",
+  "inset-inline-end",
+  "inset-block-start",
+  "inset-block-end",
+]
+
 const RELEVANT_PROPERTIES = new Set([
+  ...POSITION_PROPERTIES,
   "height",
   "min-height",
   "max-height",
@@ -31,6 +47,7 @@ const RELEVANT_PROPERTIES = new Set([
   "column-gap",
   "background",
   "background-color",
+  "background-image",
   "color",
   "border",
   "border-color",
@@ -61,6 +78,7 @@ const RELEVANT_PROPERTIES = new Set([
 ])
 
 export const PROPERTY_CATEGORIES: Record<string, PropertyTrace["category"]> = {
+  ...Object.fromEntries(POSITION_PROPERTIES.map((prop) => [prop, "Spacing"])),
   height: "Sizing",
   "min-height": "Sizing",
   "max-height": "Sizing",
@@ -90,6 +108,7 @@ export const PROPERTY_CATEGORIES: Record<string, PropertyTrace["category"]> = {
   "column-gap": "Spacing",
   background: "Color",
   "background-color": "Color",
+  "background-image": "Color",
   color: "Color",
   border: "Radius & Border",
   "border-color": "Color",

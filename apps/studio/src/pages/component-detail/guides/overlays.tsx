@@ -726,7 +726,7 @@ export function FilterPopover() {
           variant="ghost"
           size="icon-sm"
           aria-label="Close"
-          className="absolute top-3 end-3"
+          className="absolute top-[calc(var(--ui-space-section)-4px)] end-[calc(var(--ui-space-section)-4px)]"
         >
           <X />
         </Button>

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 import { formatPx } from "./css-tracer"
+import { placeMeasurements, type MeasurementLabel } from "./measurement-layout"
 import type {
+  DistanceBracket,
   CalloutLayout,
   CanvasHighlightTarget,
   ElementInspection,
@@ -98,108 +100,6 @@ export function AnatomySvgOverlay({
     : { top: 0, right: 0, bottom: 0, left: 0 }
   const ext = 11
 
-  // Relax 1D label coordinates so adjacent measurement readouts (e.g. left pad 10, gap 6, right pad 10
-  // on a narrow button) never collide with each other.
-  const relaxLabels = (
-    items: { key: string; pos: number; text: string; color: string }[],
-    minGap: number,
-  ) => {
-    if (items.length <= 1) return items.map((item) => ({ ...item, drawPos: item.pos }))
-    const sorted = [...items].sort((a, b) => a.pos - b.pos)
-    const coords = sorted.map((item) => item.pos)
-    for (let pass = 0; pass < 6; pass++) {
-      for (let i = 1; i < coords.length; i++) {
-        const diff = coords[i]! - coords[i - 1]!
-        if (diff < minGap) {
-          const shift = (minGap - diff) / 2
-          coords[i - 1]! -= shift
-          coords[i]! += shift
-        }
-      }
-    }
-    return sorted.map((item, i) => ({ ...item, drawPos: coords[i]! }))
-  }
-
-  const topReadouts = geom
-    ? relaxLabels(
-        [
-          ...(geom.padding.left > 0.5
-            ? [
-                {
-                  key: "pad-l",
-                  pos: geom.rect.x + bdrV.left + padV.left / 2,
-                  text: formatPx(geom.padding.left),
-                  color: palette.padStroke,
-                },
-              ]
-            : []),
-          ...geom.gapBands
-            .filter((b) => b.axis === "x")
-            .slice(0, 2)
-            .map((band, idx) => ({
-              key: `gap-x-${idx}`,
-              pos: band.x + band.width / 2,
-              text: formatPx(band.value),
-              color: palette.gapStroke,
-            })),
-          ...(geom.padding.right > 0.5
-            ? [
-                {
-                  key: "pad-r",
-                  pos: geom.rect.x + geom.rect.width - bdrV.right - padV.right / 2,
-                  text: formatPx(geom.padding.right),
-                  color: palette.padStroke,
-                },
-              ]
-            : []),
-        ],
-        20,
-      )
-    : []
-
-  const leftReadouts = geom
-    ? relaxLabels(
-        [
-          ...(geom.padding.top > 0.5
-            ? [
-                {
-                  key: "pad-t",
-                  pos: geom.rect.y + bdrV.top + padV.top / 2,
-                  text: formatPx(geom.padding.top),
-                  color: palette.padStroke,
-                },
-              ]
-            : []),
-          ...(geom.padding.bottom > 0.5
-            ? [
-                {
-                  key: "pad-b",
-                  pos: geom.rect.y + geom.rect.height - bdrV.bottom - padV.bottom / 2,
-                  text: formatPx(geom.padding.bottom),
-                  color: palette.padStroke,
-                },
-              ]
-            : []),
-        ],
-        14,
-      )
-    : []
-
-  const rightGapReadouts = geom
-    ? relaxLabels(
-        geom.gapBands
-          .filter((b) => b.axis === "y")
-          .slice(0, 2)
-          .map((band, idx) => ({
-            key: `gap-y-${idx}`,
-            pos: band.y + band.height / 2,
-            text: formatPx(band.value),
-            color: palette.gapStroke,
-          })),
-        14,
-      )
-    : []
-
   const calloutsHiddenByGuides = Boolean(showGuides && geom)
 
   const padSideOpacity = (side: "top" | "right" | "bottom" | "left") => {
@@ -239,6 +139,130 @@ export function AnatomySvgOverlay({
     if (key.startsWith("gap-y-")) return gapAxisOpacity("row")
     return 1
   }
+
+  const labels: MeasurementLabel[] = []
+  const brackets: (DistanceBracket & { key: string; color: string; opacity: number })[] = []
+  if (showGuides && geom) {
+    const { x, y, width: w, height: h } = geom.rect
+    const right = x + w
+    const bottom = y + h
+    // Small controls near a parent edge (for example, a close button) have
+    // more room outside that edge than on top of their siblings.
+    const parent = geom.parentRect
+    const above = parent && y >= parent.y && y - parent.y <= 24 && parent.y >= 60 && h <= 48
+    const outerRight = parent ? parent.x + parent.width : right
+    const rightInset = outerRight - right
+    function bracket(
+      key: string,
+      kind: "size" | "relative" | "distance",
+      line: DistanceBracket,
+      color: string,
+      opacity = 1,
+    ) {
+      brackets.push({ ...line, key, color, opacity })
+      if (kind === "distance" && line.value < 10) return
+      const anchorX = (line.x1 + line.x2) / 2
+      const anchorY = (line.y1 + line.y2) / 2
+      labels.push({
+        key,
+        kind,
+        text: line.label,
+        color,
+        opacity,
+        anchorX,
+        anchorY,
+        x:
+          anchorX +
+          (kind === "distance" && line.axis === "y" ? (above && line.y2 === y ? -16 : 16) : 0),
+        y: anchorY - (kind === "distance" && line.axis === "x" ? 12 : 0),
+      })
+    }
+    if (relativeMeasurement) {
+      relativeMeasurement.calipers.forEach((line, i) =>
+        bracket("relative-" + i, "relative", line, palette.caliperStroke),
+      )
+    } else {
+      if (w >= 14) {
+        const baseline = above ? Math.max(50, parent.y - 24) : Math.min(height - 11, bottom + 13)
+        bracket(
+          "width",
+          "size",
+          {
+            axis: "x",
+            x1: x,
+            x2: right,
+            y1: baseline,
+            y2: baseline,
+            value: geom.cssSize.width,
+            label: formatPx(geom.cssSize.width),
+          },
+          palette.boxStroke,
+          sizeAxisOpacity("width"),
+        )
+      }
+      if (h >= 14) {
+        const outside = rightInset >= 0 && rightInset <= 24 ? outerRight : right
+        const baseline = Math.min(width - 16, outside + 18)
+        bracket(
+          "height",
+          "size",
+          {
+            axis: "y",
+            x1: baseline,
+            x2: baseline,
+            y1: y,
+            y2: bottom,
+            value: geom.cssSize.height,
+            label: formatPx(geom.cssSize.height),
+          },
+          palette.boxStroke,
+          sizeAxisOpacity("height"),
+        )
+      }
+    }
+
+    function spacing(
+      key: string,
+      value: number,
+      anchorX: number,
+      anchorY: number,
+      side: "top" | "left" | "right",
+    ) {
+      const text = formatPx(value)
+      const offset = Math.max(11, text.length * 3.25 + 5) + 3
+      labels.push({
+        key,
+        text,
+        anchorX,
+        anchorY,
+        kind: "spacing",
+        opacity: readoutOpacity(key),
+        color: key.startsWith("pad") ? palette.padStroke : palette.gapStroke,
+        x: anchorX + (side === "top" ? 0 : side === "left" ? -offset : offset),
+        y: anchorY - (side === "top" ? 11 : 0),
+      })
+    }
+    const pad = geom.padding
+    if (pad.left > 0.5) spacing("pad-l", pad.left, x + bdrV.left + padV.left / 2, y - ext, "top")
+    if (pad.right > 0.5)
+      spacing("pad-r", pad.right, right - bdrV.right - padV.right / 2, y - ext, "top")
+    if (pad.top > 0.5) spacing("pad-t", pad.top, x - ext, y + bdrV.top + padV.top / 2, "left")
+    if (pad.bottom > 0.5)
+      spacing("pad-b", pad.bottom, x - ext, bottom - bdrV.bottom - padV.bottom / 2, "left")
+    const counts = { x: 0, y: 0 }
+    for (const band of geom.gapBands) {
+      const i = counts[band.axis]++
+      if (i >= 2) continue
+      if (band.axis === "x")
+        spacing("gap-x-" + i, band.value, band.x + band.width / 2, y - ext, "top")
+      else spacing("gap-y-" + i, band.value, right + ext, band.y + band.height / 2, "right")
+    }
+    if (!relativeMeasurement)
+      geom.distances.forEach((line, i) =>
+        bracket("distance-" + i, "distance", line, palette.bracketStroke),
+      )
+  }
+  const placed = geom ? placeMeasurements(labels, width, height, geom.rect) : []
 
   return (
     <svg
@@ -456,56 +480,6 @@ export function AnatomySvgOverlay({
             )
           })}
 
-          {/* Collision-free top/left/right measurement readouts */}
-          {topReadouts.map((item) => (
-            <text
-              key={item.key}
-              x={item.drawPos}
-              y={geom.rect.y - ext - 4}
-              textAnchor="middle"
-              fill={item.color}
-              opacity={readoutOpacity(item.key)}
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="var(--ui-mono)"
-              style={{ transition: "opacity 120ms ease-out" }}
-            >
-              {item.text}
-            </text>
-          ))}
-          {leftReadouts.map((item) => (
-            <text
-              key={item.key}
-              x={geom.rect.x - ext - 4}
-              y={item.drawPos + 3.5}
-              textAnchor="end"
-              fill={item.color}
-              opacity={readoutOpacity(item.key)}
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="var(--ui-mono)"
-              style={{ transition: "opacity 120ms ease-out" }}
-            >
-              {item.text}
-            </text>
-          ))}
-          {rightGapReadouts.map((item) => (
-            <text
-              key={item.key}
-              x={geom.rect.x + geom.rect.width + ext + 4}
-              y={item.drawPos + 3.5}
-              textAnchor="start"
-              fill={item.color}
-              opacity={readoutOpacity(item.key)}
-              fontSize="10"
-              fontWeight="700"
-              fontFamily="var(--ui-mono)"
-              style={{ transition: "opacity 120ms ease-out" }}
-            >
-              {item.text}
-            </text>
-          ))}
-
           {/* Outer element border box outline */}
           <rect
             x={geom.rect.x}
@@ -516,231 +490,6 @@ export function AnatomySvgOverlay({
             stroke={palette.boxStroke}
             strokeWidth="1.25"
           />
-
-          {/* Parent distance / inset brackets (Image 3 HIG-style I-bars; hidden during relative caliper measure) */}
-          {!relativeMeasurement &&
-            geom.distances.map((dist, idx) => (
-              <g key={`dist-${dist.axis}-${idx}`}>
-                <line
-                  x1={dist.x1}
-                  y1={dist.y1}
-                  x2={dist.x2}
-                  y2={dist.y2}
-                  stroke={palette.bracketStroke}
-                  strokeWidth="1"
-                />
-                {dist.axis === "x" ? (
-                  <>
-                    <line
-                      x1={dist.x1}
-                      y1={dist.y1 - 3.5}
-                      x2={dist.x1}
-                      y2={dist.y1 + 3.5}
-                      stroke={palette.bracketStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={dist.x2}
-                      y1={dist.y2 - 3.5}
-                      x2={dist.x2}
-                      y2={dist.y2 + 3.5}
-                      stroke={palette.bracketStroke}
-                      strokeWidth="1"
-                    />
-                    {dist.value >= 10 && (
-                      <g transform={`translate(${(dist.x1 + dist.x2) / 2}, ${dist.y1 - 8})`}>
-                        <rect
-                          x={-11}
-                          y={-7}
-                          width={22}
-                          height={13}
-                          rx={3}
-                          fill={palette.pillBg}
-                          stroke={palette.bracketStroke}
-                          strokeWidth="0.75"
-                        />
-                        <text
-                          x={0}
-                          y={2.5}
-                          textAnchor="middle"
-                          fill={palette.bracketStroke}
-                          fontSize="9"
-                          fontWeight="700"
-                          fontFamily="var(--ui-mono)"
-                        >
-                          {dist.label}
-                        </text>
-                      </g>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <line
-                      x1={dist.x1 - 3.5}
-                      y1={dist.y1}
-                      x2={dist.x1 + 3.5}
-                      y2={dist.y1}
-                      stroke={palette.bracketStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={dist.x2 - 3.5}
-                      y1={dist.y2}
-                      x2={dist.x2 + 3.5}
-                      y2={dist.y2}
-                      stroke={palette.bracketStroke}
-                      strokeWidth="1"
-                    />
-                    {dist.value >= 10 && (
-                      <g transform={`translate(${dist.x1 + 14}, ${(dist.y1 + dist.y2) / 2})`}>
-                        <rect
-                          x={-11}
-                          y={-6.5}
-                          width={22}
-                          height={13}
-                          rx={3}
-                          fill={palette.pillBg}
-                          stroke={palette.bracketStroke}
-                          strokeWidth="0.75"
-                        />
-                        <text
-                          x={0}
-                          y={3}
-                          textAnchor="middle"
-                          fill={palette.bracketStroke}
-                          fontSize="9"
-                          fontWeight="700"
-                          fontFamily="var(--ui-mono)"
-                        >
-                          {dist.label}
-                        </text>
-                      </g>
-                    )}
-                  </>
-                )}
-              </g>
-            ))}
-
-          {/* Outer width & height dimension brackets (hidden during relative caliper measure to prevent pill overlap) */}
-          {!relativeMeasurement && geom.rect.width >= 14 && (
-            <g opacity={sizeAxisOpacity("width")} style={{ transition: "opacity 120ms ease-out" }}>
-              {(() => {
-                const y = Math.min(height - 10, geom.rect.y + geom.rect.height + 12)
-                const midX = geom.rect.x + geom.rect.width / 2
-                const label = `${formatPx(geom.cssSize.width)}`
-                const pillW = Math.max(24, label.length * 6.5 + 10)
-                return (
-                  <>
-                    <line
-                      x1={geom.rect.x}
-                      y1={y}
-                      x2={geom.rect.x + geom.rect.width}
-                      y2={y}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={geom.rect.x}
-                      y1={y - 3.5}
-                      x2={geom.rect.x}
-                      y2={y + 3.5}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={geom.rect.x + geom.rect.width}
-                      y1={y - 3.5}
-                      x2={geom.rect.x + geom.rect.width}
-                      y2={y + 3.5}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <rect
-                      x={midX - pillW / 2}
-                      y={y - 7.5}
-                      width={pillW}
-                      height={15}
-                      rx={3.5}
-                      fill={palette.pillBg}
-                      stroke={palette.boxStroke}
-                      strokeWidth="0.85"
-                    />
-                    <text
-                      x={midX}
-                      y={y + 3}
-                      textAnchor="middle"
-                      fill={palette.pillText}
-                      fontSize="9.5"
-                      fontWeight="600"
-                      fontFamily="var(--ui-mono)"
-                    >
-                      {label}
-                    </text>
-                  </>
-                )
-              })()}
-            </g>
-          )}
-
-          {!relativeMeasurement && geom.rect.height >= 14 && (
-            <g opacity={sizeAxisOpacity("height")} style={{ transition: "opacity 120ms ease-out" }}>
-              {(() => {
-                const x = Math.min(width - 18, geom.rect.x + geom.rect.width + 12)
-                const midY = geom.rect.y + geom.rect.height / 2
-                const label = `${formatPx(geom.cssSize.height)}`
-                const pillW = Math.max(24, label.length * 6.5 + 10)
-                return (
-                  <>
-                    <line
-                      x1={x}
-                      y1={geom.rect.y}
-                      x2={x}
-                      y2={geom.rect.y + geom.rect.height}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={x - 3.5}
-                      y1={geom.rect.y}
-                      x2={x + 3.5}
-                      y2={geom.rect.y}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <line
-                      x1={x - 3.5}
-                      y1={geom.rect.y + geom.rect.height}
-                      x2={x + 3.5}
-                      y2={geom.rect.y + geom.rect.height}
-                      stroke={palette.boxStroke}
-                      strokeWidth="1"
-                    />
-                    <rect
-                      x={x - pillW / 2}
-                      y={midY - 7.5}
-                      width={pillW}
-                      height={15}
-                      rx={3.5}
-                      fill={palette.pillBg}
-                      stroke={palette.boxStroke}
-                      strokeWidth="0.85"
-                    />
-                    <text
-                      x={x}
-                      y={midY + 3}
-                      textAnchor="middle"
-                      fill={palette.pillText}
-                      fontSize="9.5"
-                      fontWeight="600"
-                      fontFamily="var(--ui-mono)"
-                    >
-                      {label}
-                    </text>
-                  </>
-                )
-              })()}
-            </g>
-          )}
 
           {/* Corner Radius Spotlight Arcs when hovering a Radius pill/row */}
           {canvasHighlight?.kind === "radius" && (
@@ -934,85 +683,68 @@ export function AnatomySvgOverlay({
               strokeDasharray="3 3"
             />
           ))}
-
-          {/* Precision rose distance calipers + solid high-contrast pixel pills */}
-          {relativeMeasurement.calipers.map((c, idx) => {
-            const midX = (c.x1 + c.x2) / 2
-            const midY = (c.y1 + c.y2) / 2
-            const pillW = Math.max(22, c.label.length * 6.2 + 8)
-            return (
-              <g key={`rel-cal-${idx}`}>
-                <line
-                  x1={c.x1}
-                  y1={c.y1}
-                  x2={c.x2}
-                  y2={c.y2}
-                  stroke={palette.caliperStroke}
-                  strokeWidth="1.25"
-                />
-                {c.axis === "x" ? (
-                  <>
-                    <line
-                      x1={c.x1}
-                      y1={c.y1 - 4}
-                      x2={c.x1}
-                      y2={c.y1 + 4}
-                      stroke={palette.caliperStroke}
-                      strokeWidth="1.25"
-                    />
-                    <line
-                      x1={c.x2}
-                      y1={c.y2 - 4}
-                      x2={c.x2}
-                      y2={c.y2 + 4}
-                      stroke={palette.caliperStroke}
-                      strokeWidth="1.25"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <line
-                      x1={c.x1 - 4}
-                      y1={c.y1}
-                      x2={c.x1 + 4}
-                      y2={c.y1}
-                      stroke={palette.caliperStroke}
-                      strokeWidth="1.25"
-                    />
-                    <line
-                      x1={c.x2 - 4}
-                      y1={c.y2}
-                      x2={c.x2 + 4}
-                      y2={c.y2}
-                      stroke={palette.caliperStroke}
-                      strokeWidth="1.25"
-                    />
-                  </>
-                )}
-                <rect
-                  x={midX - pillW / 2}
-                  y={midY - 7.5}
-                  width={pillW}
-                  height={15}
-                  rx={3.5}
-                  fill={palette.caliperFill}
-                />
-                <text
-                  x={midX}
-                  y={midY + 3.2}
-                  textAnchor="middle"
-                  fill="#ffffff"
-                  fontSize="9.5"
-                  fontWeight="700"
-                  fontFamily="var(--ui-mono)"
-                >
-                  {c.label}
-                </text>
-              </g>
-            )
-          })}
         </g>
       )}
+
+      {brackets.map(({ key, axis, x1, y1, x2, y2, color, opacity }) => (
+        <path
+          key={key}
+          d={
+            axis === "x"
+              ? `M ${x1} ${y1} H ${x2} M ${x1} ${y1 - 3.5} v 7 M ${x2} ${y2 - 3.5} v 7`
+              : `M ${x1} ${y1} V ${y2} M ${x1 - 3.5} ${y1} h 7 M ${x2 - 3.5} ${y2} h 7`
+          }
+          stroke={color}
+          strokeWidth={relativeMeasurement ? 1.25 : 1}
+          opacity={opacity}
+          fill="none"
+        />
+      ))}
+      {/* Draw leaders below every label so they never run through the text. */}
+      {placed.map(({ key, anchorX, anchorY, x, y, color, opacity, width: w, height: h }) =>
+        Math.abs(anchorX - x) > w / 2 + 4 || Math.abs(anchorY - y) > h / 2 + 4 ? (
+          <line
+            key={key}
+            x1={anchorX}
+            y1={anchorY}
+            x2={x}
+            y2={y}
+            stroke={color}
+            opacity={opacity}
+            strokeWidth="0.9"
+          />
+        ) : null,
+      )}
+      {placed.map(({ key, kind, text, x, y, width: w, height: h, color, opacity }) => (
+        <g
+          key={key}
+          data-measurement={key}
+          transform={`translate(${x} ${y})`}
+          opacity={opacity}
+          style={{ transition: "opacity 120ms ease-out" }}
+        >
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            rx={3.5}
+            fill={kind === "relative" ? palette.caliperFill : palette.pillBg}
+            stroke={kind === "spacing" || kind === "relative" ? "none" : color}
+            strokeWidth="0.85"
+          />
+          <text
+            y={3.2}
+            textAnchor="middle"
+            fill={kind === "size" ? palette.pillText : kind === "relative" ? "#ffffff" : color}
+            fontSize="9.5"
+            fontWeight="700"
+            fontFamily="var(--ui-mono)"
+          >
+            {text}
+          </text>
+        </g>
+      ))}
 
       {/* 2. Numbered Anatomy Callout Pins & Leader Lines (Image 2 EightShapes style)
           Automatically cross-fades out while active hover/pin measurement guides are shown so
