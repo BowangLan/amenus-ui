@@ -29,6 +29,41 @@ Keep the legacy comparison and reference files until those exceptions and the
 resulting cross-profile behavior have been reviewed. Schema/translation tests
 prove structure, not visual, browser, or registry parity.
 
+## Parity is the default
+
+For built-in profiles, preserve the existing visual treatment wherever it is
+compatible with component behavior and accessibility. Missing expressiveness
+in the JSON schema is migration work, not a reason to discard a treatment.
+Model typed component defaults, variant overrides and state overrides in the
+profile. Resolve the component default, then the variant, then the matching
+state (including variant-specific states). Specify and test precedence when
+states overlap. Keep arbitrary selectors, behavior, focus visibility, motion
+accessibility and interaction semantics out of profile data.
+
+For Button, the initial acceptance cases are Cult Soft's resting and hover
+shadows and Ghost hover; ChatGPT Outline's inset stroke, hover and pressed
+paints; and Framer Solid Accent's accent shadow and fill clipping. Verify
+Button and Button Group in both schemes, including hover, pressed,
+focus-visible and disabled combinations. Port these without profile-name
+branches; do not mark them done based on the existing role-count tests.
+
+Owner review is only required for a concrete visual or behavior conflict that
+cannot be resolved while preserving the legacy treatment. The mobile Neutral
+Button and Team access avatar differences need diagnosis first; they are not
+proposed redesigns.
+
+## Compatibility decision
+
+Should a consumer still be able to invent a new `data-design-system` ID with
+partial CSS alone? That older browser fixture passes only a few CSS variables
+and relies on defaults for the rest. It is distinct from CSS variable and
+selector overrides applied on top of a complete JSON theme, which remain
+supported. Recommendation: migrate CSS-only profiles to an explicit JSON
+base plus CSS overrides (or `withTokens()`), with a migration example. If
+existing consumers depend on the standalone CSS-only contract, retain a
+compatibility bridge without keeping the old compiler. Do not remove support
+or weaken the old fixture by accident before the decision.
+
 ## Build and review
 
 Run `AMENUS_PROFILE_ENGINE=json pnpm dev` to use the translator in the static CSS and registry builds. This is a review path, not the default or a published registry. Run `pnpm dev` for the legacy-to-JSON comparison at `/json-parity`. In JSON mode, the same page compares static CSS to the runtime provider. The existing CSS import paths and opt-in font sheets stay unchanged.
