@@ -106,6 +106,8 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
   const values: Record<string, string> = {
     // Mandatory surface, action, status & state alias policies
     ...resolveSurfaceAliases(t, intents, scheme),
+    // Keep simple public aliases live for CSS-level preview overrides.
+    "ui-action": "var(--primary)",
 
     // Enforced radius hierarchy + profile-selectable radius policies
     radius: radii.base,
@@ -113,15 +115,18 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
     "ui-radius-md": radii.md,
     "ui-panel-radius": radii.panel,
     "ui-dialog-radius": radii.dialog,
-    "ui-control-radius": radii.control,
+    "ui-control-radius": "var(--radius)",
     "ui-action-radius": radii.action,
-    "ui-picker-radius": radii.picker,
-    "ui-field-radius": radii.field,
+    "ui-picker-radius": "var(--ui-control-radius)",
+    "ui-field-radius": "var(--ui-picker-radius)",
     "ui-popup-trigger-radius": radii.secondary,
     "ui-toggle-radius": radii.secondary,
     "ui-tab-radius": radii.secondary,
     "ui-navigation-radius": radii.secondary,
-    "ui-button-group-radius": radii.secondary,
+    "ui-button-group-radius":
+      t.radius.secondaryControls === "action"
+        ? "var(--ui-action-radius)"
+        : "var(--ui-picker-radius)",
     "ui-popup-radius": radii.popup,
     "ui-menu-radius": radii.listItem,
 
