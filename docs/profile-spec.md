@@ -8,6 +8,27 @@ Write one `spec.md` per profile, beside its implementation in `packages/ui/src/s
 
 Keep each profile’s source evidence and review criteria in its existing `spec.md`. When using the opt-in JSON engine, edit `packages/ui/src/system/profiles/<id>.json`. It supplies complete decisions without an inherited Neutral profile. Use same-document references such as `{control.heights.default}`, structured expressions, and explicit light/dark or 1×/2× values instead of CSS strings. Group navigation and avatar styling with their component decisions; keep keyboard and composition behavior in the components and their shared tests. The [migration status](json-profile-migration-status.md) tracks the legacy rules still under review.
 
+For a runtime custom theme, fork a known complete profile rather than setting
+a made-up `data-design-system` value:
+
+```tsx
+import { cloneProfile, DesignSystem } from "@amenus/ui/system"
+import neutral from "@amenus/ui/system/profiles/neutral.json"
+
+const acme = cloneProfile(
+  neutral,
+  { id: "acme", name: "Acme" },
+  {
+    color: { primary: "#3855d6" },
+  },
+)
+// Render: <DesignSystem profile={acme}>...</DesignSystem>
+```
+
+The clone is schema-validated and independent of Neutral. The application
+may override emitted CSS variables on top of it; changes to linked JSON
+values should use a JSON edit so the translator recomputes references.
+
 ## What belongs where in the legacy build
 
 | Question                                       | Source of truth                                                                                                                                                          |

@@ -6,28 +6,21 @@ they do not load the legacy Neutral file or any other profile. Values shared
 with Neutral were made explicit at migration time. Profile reference evidence
 remains with the original specs linked in the [roadmap](roadmap.md).
 
-This slice ports palettes, named fonts, control dimensions, spacing, corner roles, avatars, sidebar and toolbar presentation, and compatible component frames. It does not establish visual parity. In particular, the current
-translator lacks dedicated fields for several original profile decisions:
+The JSON preview now includes typed recipes for Button states and size
+metrics, fields and focus halos, picker/menu details, Toggle/Tab treatment,
+Switch geometry and disabled/motion paint, Badge, Tooltip, Composer,
+Message, Sidebar, Questionnaire, tables, and compact/pressed surfaces.
+These declarations are validated and consumed by the same CSS translator
+in the runtime provider and optional static JSON build. The JSON inventory
+does not need the legacy profile inputs. No profile-specific selector or
+untyped CSS value is stored in profile data.
 
-| Profile | Legacy decisions still requiring a recipe or policy review                |
-| ------- | ------------------------------------------------------------------------- |
-| ChatGPT | Composer, message, sidebar, and per-size field typography                 |
-| Cult    | Soft/ghost button treatments, tab selection, and sidebar active treatment |
-| Cursor  | Composer, message, and sidebar treatments                                 |
-| Framer  | Badge style, pressed button states, and switch geometry                   |
-| Luma    | Badge, row, secondary press, and switch overrides                         |
-| Notion  | Sidebar, questionnaire, message, and table recipes                        |
-| Vercel  | Outer field halo and per-size control typography                          |
-
-Where legacy behavior is not expressible, the JSON takes an explicit available
-shape rather than silently applying a legacy override. Concrete examples:
-Framer's unitless body leading resolves from its font size, ChatGPT's selection
-tint uses the structured alpha expression, and Notion's legacy sRGB button
-states and relative-alpha control hover are represented as concrete colors.
-
-Keep the legacy comparison and reference files until those exceptions and the
-resulting cross-profile behavior have been reviewed. Schema/translation tests
-prove structure, not visual, browser, or registry parity.
+Remaining review includes ChatGPT menu/submenu alignment and offset,
+Linear hairline/navigation details, the browser interaction matrix, and
+visual comparison across the nine profiles and their relevant compositions.
+A typed field, a round-trip match, or an isolated assertion does not sign
+off the whole recipe. Keep reference specs and the legacy baseline until
+the differences are diagnosed and verified. Legacy remains the default.
 
 ## Parity is the default
 
@@ -40,12 +33,12 @@ state (including variant-specific states). Specify and test precedence when
 states overlap. Keep arbitrary selectors, behavior, focus visibility, motion
 accessibility and interaction semantics out of profile data.
 
-For Button, the initial acceptance cases are Cult Soft's resting and hover
+For Button, the initial cases implemented in typed JSON are Cult Soft's resting and hover
 shadows and Ghost hover; ChatGPT Outline's inset stroke, hover and pressed
 paints; and Framer Solid Accent's accent shadow and fill clipping. Verify
 Button and Button Group in both schemes, including hover, pressed,
 focus-visible and disabled combinations. Port these without profile-name
-branches; do not mark them done based on the existing role-count tests.
+branches; do not mark the visual review done based on role-count tests.
 
 Owner review is only required for a concrete visual or behavior conflict that
 cannot be resolved while preserving the legacy treatment. The mobile Neutral
@@ -57,6 +50,8 @@ proposed redesigns.
 Every active named profile must be a complete, schema-valid JSON profile.
 An app can create one on the fly by cloning Neutral, giving it a new ID,
 applying edits, and validating the resulting document before activation.
+Use `cloneProfile(neutral, { id: "acme", name: "Acme" }, overrides)` from
+`@amenus/ui/system`, then pass the result to `<DesignSystem profile={profile}>`.
 The clone is independent: it does not inherit at render time. With no
 profile selected, the default Neutral profile still works as before.
 

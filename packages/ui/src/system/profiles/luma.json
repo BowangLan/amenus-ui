@@ -496,6 +496,114 @@
       "badgeIcon": "14px",
       "badgeHeight": "24px",
       "keyHeight": "18px"
+    },
+    "detailAppearance": {
+      "secondaryPress": {
+        "tintMultiplier": 2,
+        "background": "#95959544",
+        "duration": "0ms"
+      },
+      "row": {
+        "pressedBackground": "#95959544"
+      },
+      "switch": {
+        "default": {
+          "inset": "2px"
+        },
+        "sm": {
+          "inset": "2px"
+        },
+        "uncheckedTrack": {
+          "light": "rgba(21, 21, 21, 0.16)",
+          "dark": "rgba(255, 255, 255, 0.25)"
+        }
+      },
+      "badge": {
+        "soft": {
+          "default": {
+            "background": {
+              "light": "#95959522",
+              "dark": "#9595953d"
+            },
+            "foreground": {
+              "light": "#555",
+              "dark": "#d4d4d4"
+            }
+          },
+          "accent": {
+            "background": {
+              "light": "#e9286d22",
+              "dark": "#e9286d4d"
+            },
+            "foreground": {
+              "light": "#b20d4f",
+              "dark": "#fc8db4"
+            }
+          },
+          "success": {
+            "background": {
+              "light": "#2cb55222",
+              "dark": "#2cb5524d"
+            },
+            "foreground": {
+              "light": "#188c3b",
+              "dark": "#7ee296"
+            }
+          },
+          "warning": {
+            "background": {
+              "light": "#eaad2429",
+              "dark": "#eaad244d"
+            },
+            "foreground": {
+              "light": "#9d7312",
+              "dark": "#f6cf74"
+            }
+          },
+          "danger": {
+            "background": {
+              "light": "#f23b3122",
+              "dark": "#f23b314d"
+            },
+            "foreground": {
+              "light": "#ba231d",
+              "dark": "#ff867c"
+            }
+          }
+        }
+      }
+    },
+    "controlSizeAppearance": {
+      "xs": {
+        "gutter": "8px",
+        "gap": "6px",
+        "controlText": "12px",
+        "field": {
+          "gutter": "8px",
+          "text": "12px",
+          "pickerText": "12px"
+        }
+      },
+      "sm": {
+        "gutter": "10px",
+        "gap": "6px",
+        "controlText": "14px",
+        "field": {
+          "gutter": "10px",
+          "text": "14px",
+          "pickerText": "14px"
+        }
+      },
+      "lg": {
+        "gutter": "18px",
+        "gap": "10px",
+        "controlText": "18px",
+        "field": {
+          "gutter": "18px",
+          "text": "18px",
+          "pickerText": "18px"
+        }
+      }
     }
   }
 }

@@ -1,3 +1,5 @@
+import type { DetailAppearance } from "./detail-appearance.js"
+
 export type DpiAdaptive<T> = {
   readonly "1x": T
   readonly "2x": T
@@ -62,7 +64,8 @@ export interface Profile {
 
   readonly color: {
     // Surfaces & foregrounds (Tailwind @theme inline contract).
-    // cardForeground & popoverForeground follow foreground; action* follow primary*;
+    // cardForeground & popoverForeground follow foreground;
+    // action* follow primary* unless explicitly set;
     // placeholder follows mutedForeground; status colors derive from intent.*;
     // selectionBg & disabled* derive from primary/muted/foreground/input.
     readonly background: ColorValue
@@ -73,6 +76,10 @@ export interface Profile {
     readonly primaryForeground: ColorValue
     readonly primaryHover: ColorValue
     readonly primaryActive: ColorValue
+    readonly action?: ColorValue
+    readonly actionHover?: ColorValue
+    readonly actionActive?: ColorValue
+    readonly actionForeground?: ColorValue
     readonly secondary: ColorValue
     readonly secondaryForeground: ColorValue
     readonly muted: ColorValue
@@ -183,11 +190,56 @@ export interface Profile {
   }
 
   readonly components: {
+    readonly controlSizeAppearance?: Readonly<
+      Partial<
+        Record<
+          "xs" | "sm" | "default" | "lg",
+          {
+            readonly radius?: DimensionValue
+            readonly controlRadius?: DimensionValue
+            readonly gutter?: DimensionValue
+            readonly gap?: DimensionValue
+            readonly controlText?: DimensionValue
+            readonly button?: {
+              readonly gutter?: DimensionValue
+              readonly gap?: DimensionValue
+              readonly text?: DimensionValue
+              readonly radius?: DimensionValue
+              readonly icon?: DimensionValue
+            }
+            readonly field?: {
+              readonly gutter?: DimensionValue
+              readonly gap?: DimensionValue
+              readonly text?: DimensionValue
+              readonly icon?: DimensionValue
+              readonly radius?: DimensionValue
+              readonly pickerGap?: DimensionValue
+              readonly pickerText?: DimensionValue
+            }
+          }
+        >
+      >
+    >
+    readonly detailAppearance?: DetailAppearance
     readonly button: ButtonConfig
     readonly field: FieldConfig
     readonly picker: PickerConfig
     readonly card: CardConfig
     readonly actionMenu: ActionMenuConfig
+    readonly tabsActive?: {
+      readonly fill?: ColorValue
+      readonly shadow?: ShadowValue
+      readonly strokeColor?: ColorValue
+      readonly strokeWidth?: DimensionValue
+      readonly weight?: NumberValue
+      readonly activeWeight?: NumberValue
+    }
+    readonly toggleAppearance?: {
+      readonly compactRadius?: DimensionValue
+      readonly defaultOutlineStroke?: DimensionValue
+      readonly pressedFill?: ColorValue
+      readonly pressedInk?: ColorValue
+    }
     readonly overlay: {
       readonly popupRing: DimensionValue
       readonly dialogWidth: DimensionValue
@@ -288,7 +340,27 @@ export interface IntentDefinition {
   readonly onSolid: ColorValue
 }
 
+export interface ButtonAppearance {
+  readonly nonOutlineBorderWidth?: DimensionValue
+  readonly solidShadow?: ShadowValue
+  readonly solidAccentShadow?: ShadowValue
+  readonly filledClip?: "border-box" | "padding-box"
+  readonly softFill?: ColorValue
+  readonly softShadow?: ShadowValue
+  readonly softHoverFill?: ColorValue
+  readonly softHoverShadow?: ShadowValue
+  readonly ghostHoverFill?: ColorValue
+  readonly ghostHoverInk?: ColorValue
+  readonly ghostPressedFill?: ColorValue
+  readonly outlineHoverStroke?: ColorValue
+  readonly outlineHoverFill?: ColorValue
+  readonly outlinePressedFill?: ColorValue
+  readonly pressedScale?: NumberValue
+  readonly quietFocusOffset?: DimensionValue
+}
+
 export interface ButtonConfig {
+  readonly appearance?: ButtonAppearance
   /** Frame width for default-size buttons and matching badges. Other sizes use the shared 1px edge. */
   readonly borderWidth: DimensionValue
   readonly outlineFrame:
@@ -312,6 +384,8 @@ export interface ButtonConfig {
 export interface FieldConfig {
   readonly gutter: DimensionValue
   readonly focusRingWidth: DimensionValue
+  readonly restBorderColor?: ColorValue
+  readonly focusHalo?: ShadowValue
   readonly frame:
     | {
         readonly mode: "border"
@@ -320,7 +394,7 @@ export interface FieldConfig {
         readonly focusBorderColor: ColorValue
       }
     | {
-        readonly mode: "inset"
+        readonly mode: "inset" | "outer"
         readonly strokeWidth: DimensionValue
         readonly hoverColor: ColorValue
         readonly focusColor: ColorValue
@@ -328,6 +402,12 @@ export interface FieldConfig {
 }
 
 export interface PickerConfig {
+  readonly appearance?: {
+    readonly placeholder?: ColorValue
+    readonly textRendering?: "auto" | "optimizeLegibility"
+    readonly alternatePaddingBlock?: DimensionValue
+    readonly alternateWeight?: NumberValue
+  }
   readonly gap: DimensionValue
   readonly largeLayout:
     | { readonly mode: "standard" }
@@ -373,6 +453,18 @@ export interface CardConfig {
 }
 
 export interface ActionMenuConfig {
+  readonly appearance?: {
+    readonly scrollPaddingBlock?: DimensionValue
+    readonly scrollbarWidth?: "auto" | "thin" | "none"
+    readonly itemWhiteSpace?: "normal" | "nowrap"
+    readonly itemPaddingEnd?: DimensionValue
+    readonly itemLineHeight?: "normal" | "1.5"
+    readonly checkStrokeWidth?: NumberValue
+    readonly checkEndSpacing?: DimensionValue
+    readonly labelWeight?: NumberValue
+    readonly labelSize?: DimensionValue
+    readonly labelLineHeight?: "normal" | "1.5"
+  }
   readonly corners:
     | { readonly mode: "concentric" }
     | { readonly mode: "independent"; readonly radius: DimensionValue }

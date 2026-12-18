@@ -37,6 +37,10 @@ Each draft links to its own specification, including the original sources, desig
 - [ ] [Cult UI](../packages/ui/src/styles/profiles/cult/spec.md) — **In progress**. [Source pages](../packages/ui/src/styles/profiles/cult/spec.md#sources-and-scope).
 - [ ] [Framer](../packages/ui/src/styles/profiles/framer/spec.md) — **In progress**. [Project dashboard and editor archives](../packages/ui/src/styles/profiles/framer/spec.md#sources-and-scope).
 
+The [JSON-profile migration](json-profile-migration-status.md) remains in
+progress. Typed component recipe ports and runtime profile cloning are on the
+draft branch; the installed profiles are not approved for cutover yet.
+
 ## Components
 
 ### Foundations

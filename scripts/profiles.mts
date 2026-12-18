@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -58,17 +58,25 @@ export function generateProfile(profile: ProfileConfig) {
 
 // Ordinary CSS consumers need neither a JS runtime nor a Vite plugin.
 export function generateProfileStyles(engine = process.env.AMENUS_PROFILE_ENGINE ?? "legacy") {
-  const profiles = discoverProfiles()
+  let profiles: ReadonlyArray<{
+    id: string
+    name: string
+    fonts?: ReadonlyArray<string>
+  }>
   if (engine === "json") {
-    const translated = renderJsonProfileStyles(profiles.map(({ id }) => id))
+    const translated = renderJsonProfileStyles()
     writeStyle(join(stylesDir, "base.generated.css"), translated.base)
-    for (const { profile, css } of translated.profiles)
-      writeStyle(join(profilesDir, profile.id, "profile.generated.css"), css)
-    for (const [i, { profile }] of translated.profiles.entries())
-      profiles[i] = { ...profiles[i]!, name: profile.name, fonts: [...profile.fonts] }
+    for (const { profile, css } of translated.profiles) {
+      const dir = join(profilesDir, profile.id)
+      mkdirSync(dir, { recursive: true })
+      writeStyle(join(dir, "profile.generated.css"), css)
+    }
+    profiles = translated.profiles.map(({ profile }) => profile)
   } else if (engine === "legacy") {
+    const legacy = discoverProfiles()
     generateBase()
-    for (const profile of profiles) generateProfile(profile)
+    for (const profile of legacy) generateProfile(profile)
+    profiles = legacy
   } else {
     throw new Error(`Unknown profile engine: ${engine}`)
   }

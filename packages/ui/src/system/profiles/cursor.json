@@ -449,6 +449,37 @@
       "badgeIcon": "14px",
       "badgeHeight": "24px",
       "keyHeight": "18px"
+    },
+    "detailAppearance": {
+      "sidebar": {
+        "leadingIcon": {
+          "marginEnd": "4px",
+          "strokeWidth": 1.6
+        }
+      },
+      "message": {
+        "incoming": {
+          "mode": "prose"
+        },
+        "outgoing": {
+          "radius": "20px",
+          "borderWidth": "0"
+        }
+      },
+      "composer": {
+        "iconButton": {
+          "borderWidth": "0",
+          "radius": "50%",
+          "ghost": {
+            "background": "{color.controlHover}",
+            "foreground": "{color.icon}"
+          },
+          "ghostHover": {
+            "background": "{color.input}",
+            "foreground": "{color.foreground}"
+          }
+        }
+      }
     }
   }
 }

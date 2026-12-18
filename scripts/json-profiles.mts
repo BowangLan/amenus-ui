@@ -27,10 +27,11 @@ export function discoverJsonProfiles(): Profile[] {
     })
 }
 
-export function renderJsonProfileStyles(expectedIds: readonly string[]) {
+export function renderJsonProfileStyles(expectedIds?: readonly string[]) {
   const profiles = discoverJsonProfiles()
   const byId = new Map(profiles.map((profile) => [profile.id, profile]))
-  const expected = new Set(["neutral", ...expectedIds])
+  const namedIds = expectedIds ?? profiles.filter(({ id }) => id !== "neutral").map(({ id }) => id)
+  const expected = new Set(["neutral", ...namedIds])
   const missing = [...expected].filter((id) => !byId.has(id))
   const extra = profiles.map(({ id }) => id).filter((id) => !expected.has(id))
   if (missing.length || extra.length)
@@ -42,7 +43,7 @@ export function renderJsonProfileStyles(expectedIds: readonly string[]) {
     translateProfile(profile, { scope: profile.id, documentRoot: true })
   return {
     base: translateProfile(neutral, { unscopedRoot: true }) + render(neutral),
-    profiles: expectedIds.map((id) => {
+    profiles: namedIds.map((id) => {
       const profile = byId.get(id)!
       return { profile, css: render(profile) }
     }),

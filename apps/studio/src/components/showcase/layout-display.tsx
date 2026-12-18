@@ -107,11 +107,22 @@ const CHART_BARS = [
   { month: "Jun", value: 94 },
 ]
 
+// This is sample data; keep server HTML, client hydration and screenshot
+// runs on the same calendar month regardless of the current date.
+const calendarSample = new Date(2026, 5, 15, 12)
+
 function CalendarDemo() {
-  const [date, setDate] = useState<Date | undefined>(() => new Date())
+  const [date, setDate] = useState<Date | undefined>(calendarSample)
   return (
     <div className="flex justify-center">
-      <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-lg border" />
+      <Calendar
+        mode="single"
+        today={calendarSample}
+        defaultMonth={calendarSample}
+        selected={date}
+        onSelect={setDate}
+        className="rounded-lg border"
+      />
     </div>
   )
 }
@@ -582,6 +593,8 @@ function CalendarMatrix() {
                           const props = {
                             buttonVariant,
                             captionLayout,
+                            today: calendarSample,
+                            defaultMonth: calendarSample,
                             showWeekNumber: weeks === "Visible",
                             showOutsideDays: outside,
                             disabled: days === "Disable weekends" ? weekend : undefined,

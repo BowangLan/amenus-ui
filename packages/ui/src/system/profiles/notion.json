@@ -257,6 +257,10 @@
       },
       "iconInset": {
         "mode": "uniform"
+      },
+      "appearance": {
+        "nonOutlineBorderWidth": "0px",
+        "ghostHoverInk": "{color.ghostForeground}"
       }
     },
     "field": {
@@ -445,6 +449,184 @@
       "badgeIcon": "14px",
       "badgeHeight": "20px",
       "keyHeight": "18px"
+    },
+    "detailAppearance": {
+      "secondaryPress": {
+        "tintMultiplier": 2,
+        "background": {
+          "light": "#211b171a",
+          "dark": "#ffffff1c"
+        },
+        "duration": "0ms"
+      },
+      "row": {
+        "pressedBackground": {
+          "light": "#211b171a",
+          "dark": "#ffffff1c"
+        }
+      },
+      "switch": {
+        "default": {
+          "inset": "2px"
+        },
+        "sm": {
+          "inset": "2px"
+        },
+        "uncheckedTrack": {
+          "light": "#8783784d",
+          "dark": "#caccce4d"
+        }
+      },
+      "badge": {
+        "radius": "4px",
+        "gap": "4px",
+        "paddingInline": "6px",
+        "fontSize": "14px",
+        "nonOutlineBorderWidth": "0",
+        "soft": {
+          "default": {
+            "background": {
+              "light": "#1c13011c",
+              "dark": "#fffceb4e"
+            },
+            "foreground": {
+              "light": "#494846",
+              "dark": "#f0efed"
+            }
+          },
+          "accent": {
+            "background": {
+              "light": "#0076d934",
+              "dark": "#51a6ff7e"
+            },
+            "foreground": {
+              "light": "#264a72",
+              "dark": "#e5f2fc"
+            }
+          },
+          "success": {
+            "background": {
+              "light": "#00602628",
+              "dark": "#71ffaf56"
+            },
+            "foreground": {
+              "light": "#2a533c",
+              "dark": "#e8f1ec"
+            }
+          },
+          "warning": {
+            "background": {
+              "light": "#d19c0048",
+              "dark": "#ffbc3575"
+            },
+            "foreground": {
+              "light": "#655121",
+              "dark": "#f9f3dc"
+            }
+          },
+          "danger": {
+            "background": {
+              "light": "#ce18002a",
+              "dark": "#ff746986"
+            },
+            "foreground": {
+              "light": "#6d3531",
+              "dark": "#fce9e7"
+            }
+          }
+        }
+      },
+      "sidebar": {
+        "item": {
+          "idleInk": "{components.sidebar.itemForeground}",
+          "pressedFill": {
+            "light": "#211b171a",
+            "dark": "#ffffff1c"
+          },
+          "selectedFeedback": {
+            "mode": "layered"
+          }
+        },
+        "insetEdge": {
+          "width": "1px",
+          "color": "{components.sidebar.border}"
+        },
+        "leadingIcon": {
+          "marginStart": "2px",
+          "marginEnd": "4px",
+          "strokeWidth": 1.75
+        }
+      },
+      "toolbar": {
+        "pressedAccent": {
+          "light": "#211b171a",
+          "dark": "#ffffff1c"
+        }
+      },
+      "intentBorders": {
+        "neutral": "{color.input}",
+        "accent": {
+          "light": "#cee3f7",
+          "dark": "#233850"
+        },
+        "success": {
+          "light": "#d7e6dd",
+          "dark": "#263d30"
+        },
+        "warning": {
+          "light": "#f2e3b7",
+          "dark": "#504425"
+        },
+        "danger": {
+          "light": "#f7d9d5",
+          "dark": "#502c29"
+        }
+      },
+      "choices": {
+        "checkedHoverBorder": "{color.primary}",
+        "uncheckedHoverTint": 1.5,
+        "uncheckedActiveTint": 2,
+        "questionnaireUncheckedBorder": "{components.choice.border}"
+      },
+      "message": {
+        "incoming": {
+          "mode": "flush"
+        }
+      },
+      "table": {
+        "header": {
+          "background": "{color.background}",
+          "foreground": "{color.mutedForeground}",
+          "weight": 400,
+          "radius": "0"
+        },
+        "grid": {
+          "width": "1px",
+          "color": {
+            "light": "#2a1c0012",
+            "dark": "#fffff315"
+          }
+        },
+        "paddingInline": "8px"
+      }
+    },
+    "controlSizeAppearance": {
+      "xs": {
+        "radius": "4px",
+        "controlText": "12px",
+        "field": {
+          "gutter": "6px",
+          "icon": "{control.icons.sm}",
+          "text": "12px",
+          "pickerText": "12px"
+        }
+      },
+      "lg": {
+        "radius": "8px",
+        "field": {
+          "gutter": "10px"
+        }
+      }
     }
   }
 }

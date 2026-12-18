@@ -240,18 +240,39 @@
         "sm": "6px",
         "default": "10px",
         "lg": "14px"
+      },
+      "appearance": {
+        "nonOutlineBorderWidth": "0px"
       }
     },
     "field": {
       "gutter": "12px",
       "focusRingWidth": "1px",
       "frame": {
-        "mode": "border",
-        "borderWidth": "1px",
-        "hoverBorderColor": {
-          "alpha": ["{color.foreground}", 0.25]
-        },
-        "focusBorderColor": "{color.ring}"
+        "mode": "outer",
+        "strokeWidth": "1px",
+        "hoverColor": "{color.input}",
+        "focusColor": "{color.ring}"
+      },
+      "focusHalo": {
+        "light": [
+          {
+            "x": "0",
+            "y": "0",
+            "blur": "0",
+            "spread": "4px",
+            "color": "rgb(0 0 0 / 16%)"
+          }
+        ],
+        "dark": [
+          {
+            "x": "0",
+            "y": "0",
+            "blur": "0",
+            "spread": "4px",
+            "color": "rgb(255 255 255 / 24%)"
+          }
+        ]
       }
     },
     "picker": {
@@ -440,6 +461,33 @@
       "badgeIcon": "14px",
       "badgeHeight": "24px",
       "keyHeight": "18px"
+    },
+    "controlSizeAppearance": {
+      "default": {
+        "field": {
+          "gutter": "12px"
+        }
+      },
+      "sm": {
+        "gutter": "12px",
+        "controlText": "14px",
+        "field": {
+          "gutter": "12px",
+          "text": "14px",
+          "pickerText": "14px"
+        }
+      },
+      "lg": {
+        "gutter": "20px",
+        "radius": "8px",
+        "controlRadius": "8px",
+        "controlText": "16px",
+        "field": {
+          "gutter": "12px",
+          "text": "16px",
+          "pickerText": "16px"
+        }
+      }
     }
   }
 }

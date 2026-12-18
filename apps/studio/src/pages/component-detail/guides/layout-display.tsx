@@ -58,13 +58,22 @@ import {
 
 import type { ComponentGuide } from "./types"
 
+const bookingDate = new Date(2026, 11, 16, 12)
+
 function CalendarBookingExample() {
-  const [date, setDate] = useState<Date | undefined>(new Date(2026, 11, 16))
+  const [date, setDate] = useState<Date | undefined>(bookingDate)
   return (
     <div className="grid justify-items-start gap-2">
-      <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-lg border" />
+      <Calendar
+        mode="single"
+        today={bookingDate}
+        defaultMonth={bookingDate}
+        selected={date}
+        onSelect={setDate}
+        className="rounded-lg border"
+      />
       <p className="text-xs text-muted-foreground">
-        Selected: {date ? date.toLocaleDateString() : "None"}
+        Selected: {date ? date.toLocaleDateString("en-US") : "None"}
       </p>
     </div>
   )

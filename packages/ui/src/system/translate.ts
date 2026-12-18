@@ -1,3 +1,4 @@
+import { detailAppearanceRules } from "#system/detail-appearance"
 import {
   controlSizeMetrics,
   deriveIntents,
@@ -41,6 +42,22 @@ export function withTokens(profile: Profile, overrides: DeepPartial<Profile>): P
   const result = merge(profile, overrides)
   assertValidProfile(result)
   return result
+}
+
+/** Fork a complete profile for a new ID. The result is independent of the
+ * source, including nested objects that the patch does not change. */
+export function cloneProfile(
+  source: Profile,
+  identity: Pick<Profile, "id" | "name">,
+  overrides: DeepPartial<Omit<Profile, "id" | "name">> = {},
+): Profile {
+  assertValidProfile(source)
+  if (identity.id === source.id) throw new TypeError("A profile clone requires a new ID")
+  return withTokens(structuredClone(source), {
+    ...structuredClone(overrides),
+    id: identity.id,
+    name: identity.name,
+  })
 }
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (ch) => "-" + ch.toLowerCase())
@@ -309,12 +326,32 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark") {
       ]),
     ) as T
   }
-  const { button, actionMenu } = t.components
+  const {
+    button,
+    actionMenu,
+    tabsActive,
+    toggleAppearance,
+    detailAppearance,
+    controlSizeAppearance,
+  } = t.components
   return {
     values,
     compactField: radii.compactField !== null,
     compactToggle: radii.compactToggle !== null,
-    components: bind({ button, field, picker, card, actionMenu }, "_ui"),
+    components: bind(
+      {
+        button,
+        field,
+        picker,
+        card,
+        actionMenu,
+        ...(tabsActive ? { tabsActive } : {}),
+        ...(toggleAppearance ? { toggleAppearance } : {}),
+      },
+      "_ui",
+    ),
+    detailAppearance: detailAppearance && bind(detailAppearance, "_detail"),
+    controlSizeAppearance: controlSizeAppearance && bind(controlSizeAppearance, "_size"),
     intent: bind(intents, "_intent"),
   }
 }
@@ -412,7 +449,14 @@ function baseRules(
   )
 }
 
-function controls({ components: { button }, intent, compactField, compactToggle }: Tokens) {
+function controls({
+  components: { button },
+  intent,
+  compactField,
+  compactToggle,
+  controlSizeAppearance,
+}: Tokens) {
+  const decl = (name: string, value?: string) => (value === undefined ? "" : `${name}: ${value};`)
   const ramps = Object.entries(intent)
     .map(
       ([name, ramp]) => `.ui-${name} {
@@ -426,6 +470,7 @@ function controls({ components: { button }, intent, compactField, compactToggle 
   const metrics = sizes
     .map((size) => {
       const m = controlSizeMetrics[size]
+      const v = controlSizeAppearance?.[size]
       const inset =
         button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? m.gutter) : m.gutter
       const compactFieldRadii =
@@ -441,25 +486,36 @@ function controls({ components: { button }, intent, compactField, compactToggle 
       return `
   .ui-control-${size} {
     --control-size: var(--ui-control${size === "default" ? "" : "-" + size});
+    ${decl("--ui-control-gutter", v?.gutter)}
+    ${decl("--ui-control-gap", v?.gap)}
+    ${decl("--ui-control-text", v?.controlText)}
+    ${decl("--control-radius", v?.controlRadius)}
+    ${decl("--ui-action-radius", v?.radius)}
+    ${decl("--ui-picker-radius", v?.radius)}
+    ${decl("--ui-field-radius", v?.radius)}
     --control-icon: var(--ui-icon${size === "xs" ? "-sm" : size === "lg" ? "-lg" : ""});
   }
   .ui-button.ui-control-${size} {
-    --ui-control-gutter: ${m.gutter};
+    --ui-control-gutter: ${v?.button?.gutter ?? v?.gutter ?? m.gutter};
+    ${decl("--control-radius", v?.button?.radius ?? v?.controlRadius)}
     &:not(.ui-control-icon) {
-      --ui-control-gap: ${m.gap};
-      --ui-control-text: ${m.fontSize};
-      --control-icon: ${m.labeledIcon};
+      --ui-control-gap: ${v?.button?.gap ?? v?.gap ?? m.gap};
+      --ui-control-text: ${v?.button?.text ?? v?.controlText ?? m.fontSize};
+      --control-icon: ${v?.button?.icon ?? m.labeledIcon};
       &:has(> [data-icon="inline-start"]) { padding-inline-start: ${inset}; }
       &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
     }
   }
   :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size}:not([data-slot="input-group-control"]) {${compactFieldRadii}
-    --ui-field-gutter: ${m.fieldGutter};
-    --ui-field-gap: var(--_control-gap);
-    --ui-field-text: ${m.fieldText};
-    --ui-picker-gutter: ${m.pickerGutter};
-    --ui-picker-gap: ${m.pickerGap};
-    --ui-picker-text: ${m.pickerText};
+    --ui-field-gutter: ${v?.field?.gutter ?? m.fieldGutter};
+    --ui-field-gap: ${v?.field?.gap ?? "var(--_control-gap)"};
+    --ui-field-text: ${v?.field?.text ?? m.fieldText};
+    ${decl("--ui-field-icon", v?.field?.icon)}
+    ${decl("--ui-field-radius", v?.field?.radius)}
+    ${decl("--ui-picker-radius", v?.field?.radius)}
+    --ui-picker-gutter: ${v?.field?.gutter ?? m.pickerGutter};
+    --ui-picker-gap: ${v?.field?.pickerGap ?? m.pickerGap};
+    --ui-picker-text: ${v?.field?.pickerText ?? m.pickerText};
   }${compactToggleRadius}`
     })
     .join("\n")
@@ -501,6 +557,10 @@ function controls({ components: { button }, intent, compactField, compactToggle 
 
 function buttonRules(b: Tokens["components"]["button"]) {
   const outline = b.outlineFrame
+  const look = b.appearance ?? {}
+  const decl = (name: string, value?: string) => (value === undefined ? "" : `${name}: ${value};`)
+  const fallback = (property: string, value?: string) =>
+    value === undefined ? `var(--${property})` : `var(--${property}, ${value})`
   return `
   .ui-badge { border-width: ${b.borderWidth}; }
   .ui-button {
@@ -517,21 +577,24 @@ function buttonRules(b: Tokens["components"]["button"]) {
     &:not(.ui-control-icon) { padding-inline: var(--ui-control-gutter); }
     &:focus-visible { outline: var(--ui-focus-width) solid var(--ring); outline-offset: var(--ui-focus-offset); }
     & svg:where(:not([class*="size-"])) { width: var(--control-icon); height: var(--control-icon); }
-    &:is(.ui-solid, .ui-soft) { background-clip: padding-box; }
+    &:is(.ui-solid, .ui-soft) { background-clip: ${look.filledClip ?? "padding-box"}; }
+    ${look.nonOutlineBorderWidth ? `&:not(.ui-outline) { border-width: ${look.nonOutlineBorderWidth}; }` : ""}
+    ${look.quietFocusOffset ? `&:is(.ui-outline, .ui-ghost):focus-visible { outline-offset: ${look.quietFocusOffset}; }` : ""}
     &.ui-solid {
       color: var(--on-intent, var(--ui-action-fg));
       background-color: var(--intent, var(--ui-action));
-      box-shadow: var(--control-shadow);
+      box-shadow: ${look.solidShadow ?? "var(--control-shadow)"};
+      ${look.solidAccentShadow ? `&:not(.ui-neutral, .ui-danger, .ui-success, .ui-warning) { box-shadow: ${look.solidAccentShadow}; }` : ""}
       &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-hover, var(--ui-action-hover)); }
       &:active { background-color: var(--intent-pressed, var(--ui-action-active)); }
     }
     &.ui-soft {
       border-color: var(--ui-control-border);
-      background-color: var(--intent-tint, var(--secondary));
+      background-color: ${fallback("intent-tint", look.softFill ?? "var(--secondary)")};
       color: var(--intent-ink, var(--secondary-foreground));
-      box-shadow: var(--control-shadow);
+      box-shadow: ${look.softShadow ?? "var(--control-shadow)"};
       &:is(.ui-success, .ui-warning, .ui-danger) { border-color: var(--intent-border); }
-      &:is(:hover, [aria-expanded="true"]) { background-color: var(--intent-highlight, var(--control-hover)); }
+      &:is(:hover, [aria-expanded="true"]) { background-color: ${fallback("intent-highlight", look.softHoverFill ?? "var(--control-hover)")}; ${decl("box-shadow", look.softHoverShadow)} }
       &.ui-danger { box-shadow: none; }
     }
     &.ui-outline {
@@ -549,26 +612,46 @@ function buttonRules(b: Tokens["components"]["button"]) {
       color: var(--intent-ink, var(--ui-ghost-fg));
       &:is(:hover, [aria-expanded="true"]) { color: var(--intent-ink, var(--accent-foreground)); }
     }
-    &:is(.ui-ghost, .ui-outline):is(:hover, [aria-expanded="true"]) { background-color: var(--intent-tint, var(--accent)); }
+    &.ui-ghost:is(:hover, [aria-expanded="true"]) {
+      background-color: ${fallback("intent-tint", look.ghostHoverFill ?? "var(--accent)")};
+      ${decl("color", look.ghostHoverInk && fallback("intent-ink", look.ghostHoverInk))}
+    }
+    &.ui-outline:is(:hover, [aria-expanded="true"]) {
+      background-color: ${fallback("intent-tint", look.outlineHoverFill ?? "var(--accent)")};
+      ${decl("--outline-color", look.outlineHoverStroke && fallback("intent-border", look.outlineHoverStroke))}
+    }
+    ${look.ghostPressedFill ? `&.ui-ghost:active { background-color: ${fallback("intent-tint", look.ghostPressedFill)}; }` : ""}
+    ${look.outlinePressedFill ? `&.ui-outline:active { background-color: ${fallback("intent-tint", look.outlinePressedFill)}; }` : ""}
     &.ui-link {
       color: var(--intent-ink, var(--ui-link));
       text-underline-offset: 0.2em;
       &:hover { text-decoration: underline; }
     }
   }
+  ${
+    look.pressedScale
+      ? `@media (prefers-reduced-motion: no-preference) {
+    .ui-button:active:not(:disabled, [aria-disabled="true"], [data-disabled]) { scale: ${look.pressedScale}; }
+  }`
+      : ""
+  }
   ${outline.mode === "inset" ? `.ui-button-group > .ui-button.ui-outline { border: ${outline.strokeWidth} solid var(--outline-color); box-shadow: none; }` : ""}
   `
 }
 
-function fieldRules({ field: { frame: f }, picker }: Tokens["components"]) {
+function fieldRules({
+  field: { frame: f, restBorderColor, focusHalo },
+  picker,
+}: Tokens["components"]) {
+  const edge = f.mode === "outer" ? "" : "inset "
   const focus =
     f.mode === "border"
-      ? `border-color: ${f.focusBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};`
-      : `box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.focusColor};`
+      ? `border-color: ${f.focusBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor}${focusHalo ? ", " + focusHalo : ""};`
+      : `box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${f.focusColor}${focusHalo ? ", " + focusHalo : ""};`
   const invalid =
     f.mode === "border"
       ? `border-color: var(--destructive); box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);`
-      : `box-shadow: inset 0 0 0 ${f.strokeWidth} var(--destructive);`
+      : `box-shadow: ${edge}0 0 0 ${f.strokeWidth} var(--destructive);`
   const pickerFocus =
     picker.frame.mode === "painted" && f.mode === "border"
       ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};`
@@ -601,14 +684,14 @@ function fieldRules({ field: { frame: f }, picker }: Tokens["components"]) {
     ${
       f.mode === "border"
         ? `
-    border: 1px solid var(--input);
+    border: 1px solid ${restBorderColor ?? "var(--input)"};
     &.ui-control-default { border-width: ${f.borderWidth}; }
     box-shadow: none;
     &:hover:not(:disabled, :has(:disabled), :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) { border-color: ${f.hoverBorderColor}; }`
         : `
     border: 0 solid transparent;
-    box-shadow: inset 0 0 0 ${f.strokeWidth} var(--input);
-    &:where(:hover:not(:disabled, :has(:disabled))) { box-shadow: inset 0 0 0 ${f.strokeWidth} ${f.hoverColor}; }`
+    box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${restBorderColor ?? "var(--input)"};
+    &:where(:hover:not(:disabled, :has(:disabled))) { box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${f.hoverColor}; }`
     }
   }
   :is(.ui-entry, .ui-field-group) {
@@ -630,6 +713,8 @@ function fieldRules({ field: { frame: f }, picker }: Tokens["components"]) {
 }
 
 function pickerRules(p: Tokens["components"]["picker"]) {
+  const appearance = p.appearance ?? {}
+  const placeholder = appearance.placeholder ?? "var(--ui-placeholder)"
   const frame = p.frame,
     layout = p.largeLayout,
     caret = p.caret
@@ -682,8 +767,10 @@ function pickerRules(p: Tokens["components"]["picker"]) {
     font-size: var(--ui-picker-text);
     color: ${foreground};
     &.ui-control-default { font-weight: var(--ui-medium); }
-    &:not(.ui-control-default) { font-weight: var(--ui-weight); }
-    &[data-placeholder] { --muted-foreground: var(--ui-placeholder); color: var(--ui-placeholder); }
+    &:not(.ui-control-default) { font-weight: ${appearance.alternateWeight ?? "var(--ui-weight)"}; }
+    ${appearance.alternatePaddingBlock ? `&:is(.ui-control-sm, .ui-control-lg) { padding-block: ${appearance.alternatePaddingBlock}; }` : ""}
+    ${appearance.textRendering ? `text-rendering: ${appearance.textRendering};` : ""}
+    &[data-placeholder] { --muted-foreground: ${placeholder}; color: ${placeholder}; }
     ${
       frame.mode === "painted"
         ? `
@@ -752,6 +839,7 @@ function cardRules({ frame }: Tokens["components"]["card"]) {
 
 function menuRules(m: Tokens["components"]["actionMenu"]) {
   const { surface, divider, label, motion, submenu } = m
+  const look = m.appearance ?? {}
   const custom = surface.mode === "custom"
   const bg = custom ? surface.background : "var(--popover)"
   const fg = custom ? surface.foreground : "var(--popover-foreground)"
@@ -805,6 +893,8 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     min-width: min(var(--ui-menu-width), var(--available-width, 100vw));
     max-width: min(var(--_menu-max), var(--available-width, 100vw));
     padding: var(--_menu-padding);
+    ${look.scrollPaddingBlock ? `scroll-padding-block: ${look.scrollPaddingBlock};` : ""}
+    ${look.scrollbarWidth ? `scrollbar-width: ${look.scrollbarWidth};` : ""}
     color: ${fg};
     ${
       motion.mode === "animate"
@@ -836,7 +926,7 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     & .ui-menu-label {
       height: ${label.height};
       padding: ${label.paddingBlock} var(--ui-menu-item-gutter);
-      font: var(--_menu-label-font);
+      font: ${look.labelWeight ?? "var(--ui-medium)"} ${look.labelSize ?? "var(--ui-text-xs)"}/${look.labelLineHeight ?? "1.5"} var(--ui-sans);
       color: var(--muted-foreground);
     }
     & .ui-menu-divider {
@@ -859,7 +949,11 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     }
     & .ui-menu-item {
       isolation: isolate;
-      font: var(--_menu-item-font);
+      font: var(--ui-weight) var(--ui-text)/${look.itemLineHeight ?? "1.5"} var(--ui-sans);
+      ${look.itemWhiteSpace ? `white-space: ${look.itemWhiteSpace};` : ""}
+      ${look.itemPaddingEnd ? `&:not(.ui-menu-choice-end) { padding-inline-end: ${look.itemPaddingEnd}; }` : ""}
+      ${look.checkStrokeWidth ? `& .ui-menu-check { --ui-icon-stroke: ${look.checkStrokeWidth}; }` : ""}
+      ${look.checkEndSpacing ? `&.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${look.checkEndSpacing}; }` : ""}
       padding-block: ${m.itemPaddingBlock};
       &[data-disabled] { color: ${custom ? mutedFg : "var(--ui-disabled-fg)"}; }
       &[data-variant="destructive"]:not([data-disabled]) {
@@ -900,6 +994,45 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
 }
 
 /** The declarations before selector, scheme, and density serialization. */
+function toggleAndTabRules({ tabsActive: tabs, toggleAppearance: toggle }: Tokens["components"]) {
+  const decl = (property: string, value?: string) => (value ? `${property}: ${value};` : "")
+  return `
+  ${
+    tabs
+      ? `
+  [data-slot="tabs-list"][data-variant="default"] .ui-tab {
+    ${tabs.strokeWidth ? `border: ${tabs.strokeWidth} solid transparent;` : ""}
+    ${decl("font-weight", tabs.weight)}
+  }
+  [data-slot="tabs-list"][data-variant="default"] .ui-tab[data-active] {
+    ${decl("background-color", tabs.fill)}
+    ${decl("box-shadow", tabs.shadow)}
+    ${decl("border-color", tabs.strokeColor)}
+    ${decl("font-weight", tabs.activeWeight)}
+  }`
+      : ""
+  }
+  ${
+    toggle
+      ? `
+  ${toggle.compactRadius ? `.ui-toggle.ui-control-sm { border-radius: ${toggle.compactRadius}; }` : ""}
+  ${
+    toggle.defaultOutlineStroke
+      ? `.ui-toggle-outline.ui-control-default:not([data-spacing="0"]) {
+    border-width: 0;
+    box-shadow: inset 0 0 0 ${toggle.defaultOutlineStroke} var(--input);
+  }`
+      : ""
+  }
+  .ui-toggle[aria-pressed="true"] {
+    ${toggle.pressedFill ? `background-color: var(--intent-tint, ${toggle.pressedFill});` : ""}
+    ${toggle.pressedInk ? `color: var(--intent-ink, ${toggle.pressedInk});` : ""}
+  }`
+      : ""
+  }
+  `
+}
+
 export function inspectProfileTokens(profile: Profile) {
   const resolved = resolveProfile(profile)
   const declarations = (scheme: "light" | "dark", density: "1x" | "2x") =>
@@ -953,6 +1086,8 @@ export function translateProfile(
     fieldRules(c) +
     cardRules(c.card) +
     menuRules(c.actionMenu) +
+    toggleAndTabRules(c) +
+    detailAppearanceRules(one.detailAppearance) +
     `
   @media (prefers-reduced-motion: reduce) {
     .ui-button, .ui-field, .ui-picker::after, [data-slot="native-select-wrapper"]::after, .ui-action-menu {

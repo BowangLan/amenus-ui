@@ -12,7 +12,11 @@ test("JSON builds use the runtime translator and reject an incomplete installed 
   const profiles = discoverJsonProfiles()
   const ids = profiles.map(({ id }) => id).filter((id) => id !== "neutral")
   assert.throws(() => renderJsonProfileStyles(ids.slice(1)), /catalog mismatch/)
-  const rendered = renderJsonProfileStyles(ids)
+  const rendered = renderJsonProfileStyles()
+  assert.deepEqual(
+    rendered.profiles.map(({ profile }) => profile.id),
+    ids,
+  )
   for (const { profile, css } of rendered.profiles) {
     assert.equal(css, translateProfile(profile, { scope: profile.id, documentRoot: true }))
     assert.match(css, new RegExp(`data-design-system="${profile.id}"`))

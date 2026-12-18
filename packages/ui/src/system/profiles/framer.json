@@ -235,6 +235,39 @@
       },
       "iconInset": {
         "mode": "uniform"
+      },
+      "appearance": {
+        "filledClip": "border-box",
+        "solidAccentShadow": {
+          "light": [
+            {
+              "x": "0",
+              "y": "1px",
+              "blur": "2px",
+              "color": "#0099ff26"
+            },
+            {
+              "x": "0",
+              "y": "2px",
+              "blur": "4px",
+              "color": "#09f3"
+            }
+          ],
+          "dark": [
+            {
+              "x": "0",
+              "y": "1px",
+              "blur": "2px",
+              "color": "transparent"
+            },
+            {
+              "x": "0",
+              "y": "2px",
+              "blur": "4px",
+              "color": "transparent"
+            }
+          ]
+        }
       }
     },
     "field": {
@@ -247,7 +280,8 @@
           "alpha": ["{color.foreground}", 0.25]
         },
         "focusBorderColor": "{color.ring}"
-      }
+      },
+      "restBorderColor": "transparent"
     },
     "picker": {
       "gap": "8px",
@@ -441,6 +475,25 @@
       "badgeIcon": "10px",
       "badgeHeight": "16px",
       "keyHeight": "18px"
+    },
+    "detailAppearance": {
+      "badge": {
+        "radius": "{radius.sm}",
+        "paddingInline": "4px",
+        "gap": "4px",
+        "fontSize": "10px"
+      },
+      "switch": {
+        "uncheckedTrack": {
+          "light": "#eee",
+          "dark": "#444"
+        }
+      }
+    },
+    "controlSizeAppearance": {
+      "xs": {
+        "controlRadius": "{radius.sm}"
+      }
     }
   }
 }

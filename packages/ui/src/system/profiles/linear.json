@@ -560,6 +560,12 @@
         "layout": "reserved",
         "width": "10px",
         "color": "{defs.raisedMuted}"
+      },
+      "appearance": {
+        "placeholder": "{defs.raisedMuted}",
+        "textRendering": "optimizeLegibility",
+        "alternatePaddingBlock": "1px",
+        "alternateWeight": "{typography.weights.normal}"
       }
     },
     "card": {
@@ -626,6 +632,18 @@
       "corners": {
         "mode": "independent",
         "radius": "8px"
+      },
+      "appearance": {
+        "scrollPaddingBlock": "8px",
+        "scrollbarWidth": "none",
+        "itemWhiteSpace": "nowrap",
+        "itemPaddingEnd": "18px",
+        "itemLineHeight": "normal",
+        "checkStrokeWidth": 2.25,
+        "checkEndSpacing": "1px",
+        "labelWeight": 500,
+        "labelSize": "12px",
+        "labelLineHeight": "normal"
       }
     },
     "overlay": {
@@ -747,6 +765,19 @@
       "badgeIcon": "14px",
       "badgeHeight": "24px",
       "keyHeight": "18px"
+    },
+    "detailAppearance": {
+      "badge": {
+        "borderWidth": "{defs.thinPixel}"
+      }
+    },
+    "tabsActive": {
+      "shadow": "none",
+      "strokeColor": "{color.input}",
+      "strokeWidth": "{defs.thinPixel}"
+    },
+    "toggleAppearance": {
+      "pressedFill": "{color.controlHover}"
     }
   }
 }

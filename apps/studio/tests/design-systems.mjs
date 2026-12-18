@@ -4,7 +4,6 @@ import { checkImpact } from "./impact.mjs"
 import { checkPlayground } from "./playground.mjs"
 import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
-import { randomUUID } from "node:crypto"
 import { indexSources } from "../index-system-map.ts"
 import { discoverProfiles } from "../../../scripts/profiles.mts"
 import { controlSizes, expectStyle as checkStyle, lengths } from "./styles.mjs"
@@ -195,6 +194,21 @@ async function checkSchemes(page) {
       "/components/button",
     ]) {
       await open(page, path, scheme)
+      if (path === "/") {
+        // The mounted gallery keeps the scroller at the top until the
+        // first user interaction. A locator's automatic scroll isn't one.
+        const gallery = '[data-slot="block-gallery"]'
+        await page.waitForFunction(
+          (selector) => document.querySelector(selector)?.style.gridAutoRows === "1px",
+          gallery,
+        )
+        const point = await page.locator(gallery).evaluate((grid) => {
+          const bounds = grid.parentElement.getBoundingClientRect()
+          return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
+        })
+        await page.mouse.move(point.x, point.y)
+        await page.mouse.wheel(0, 1)
+      }
       for (const profile of profiles) {
         await choose(page, profile)
         const check = (selector, expected) => checkStyle(selector, expected, page)
@@ -523,15 +537,18 @@ async function checkControls(page) {
 
 async function checkOverrides(page) {
   const expectStyle = (selector, expected) => checkStyle(selector, expected, page)
-  // An application can introduce an unknown profile without a React branch.
-  const unknown = "test-" + randomUUID()
+  // Public CSS roles remain overrideable after activating an installed profile.
+  const profile = "neutral"
   const openTestProfile = async (id) => {
-    await page.goto(origin + "/components/" + id)
+    await page.goto(origin + "/components/" + id + "?scheme=light")
+    await systemPicker(page).waitFor()
+    await choose(page, profile)
     await page.addStyleTag({
       content: `
-        :root[data-design-system="${unknown}"] {
+        :root[data-design-system="${profile}"] {
           --radius: 0px;
           --ui-panel-radius: 0px;
+          --ui-dialog-radius: 0px;
           --ui-focus-width: 5px;
           --ui-feedback-duration: 777ms;
           --ui-control: 42px;
@@ -539,6 +556,7 @@ async function checkOverrides(page) {
           --ui-action-radius: 21px;
           --ui-field-radius: 3px;
           --ui-picker-radius: 7px;
+          --ui-navigation-radius: 7px;
           --ui-toggle-radius: var(--ui-action-radius);
           --ui-popup-trigger-radius: var(--ui-action-radius);
           --ui-tab-radius: 11px;
@@ -548,14 +566,17 @@ async function checkOverrides(page) {
           --ui-space-section: 23px;
           --ui-space-group: 13px;
         }
-        @layer components {
-          :root[data-design-system="${unknown}"] .ui-button.ui-outline:hover { text-decoration: underline; }
+        :root[data-design-system="${profile}"] :is(.ui-control-default, .ui-field, .ui-picker) {
+          --ui-control-gutter: 17px;
+          --ui-control-gap: 9px;
+          --ui-field-gutter: 17px;
+          --ui-field-gap: 9px;
+          --ui-picker-gutter: 17px;
+          --ui-picker-gap: 9px;
         }
+        :root[data-design-system="${profile}"] .ui-button.ui-outline:hover { text-decoration: underline; }
       `,
     })
-    await page.evaluate((name) => {
-      document.documentElement.dataset.designSystem = name
-    }, unknown)
   }
   const frame = { height: "42px", borderRadius: "3px" }
   const control = { height: "42px", borderRadius: "7px", paddingInline: "17px", gap: "9px" }
@@ -565,7 +586,24 @@ async function checkOverrides(page) {
   const group = '.ui-field-group:has([aria-label="Username (default)"])'
   await expectStyle(invite, { ...frame, paddingInline: "17px" })
   await expectStyle(invite + " + button", command)
-  await expectStyle(group, { ...frame, transitionDuration: "0.777s, 0.777s" })
+  await expectStyle(group, frame)
+  // CSS repeats a short duration list across transition properties. Check
+  // effective timings, not how the browser serializes the list.
+  assert.deepEqual(
+    await page
+      .locator(group)
+      .first()
+      .evaluate((element) => {
+        const { transitionDuration, transitionProperty } = getComputedStyle(element)
+        const durations = transitionDuration.split(",").map((value) => value.trim())
+        const properties = transitionProperty.split(",").map((value) => value.trim())
+        return ["border-color", "background-color"].map((property) => {
+          const index = properties.indexOf(property)
+          return index === -1 ? null : durations[index % durations.length]
+        })
+      }),
+    ["0.777s", "0.777s"],
+  )
   await expectStyle(group + " [data-align=inline-start]", { paddingInlineStart: "17px" })
   await expectStyle(group + " input", { paddingInline: "9px 17px" })
   await expectStyle('[aria-label="Access (default)"]', control)

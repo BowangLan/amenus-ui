@@ -50,7 +50,7 @@ function fixture(t) {
     new URL("../packages/ui/package.json", import.meta.url),
     join(dir, "packages/ui/package.json"),
   )
-  for (const name of ["policies", "resolve", "schema", "translate", "types"])
+  for (const name of ["detail-appearance", "policies", "resolve", "schema", "translate", "types"])
     copyFileSync(
       new URL(`../packages/ui/src/system/${name}.ts`, import.meta.url),
       join(runtime, name + ".ts"),
