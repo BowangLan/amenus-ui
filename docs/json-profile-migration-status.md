@@ -52,17 +52,25 @@ cannot be resolved while preserving the legacy treatment. The mobile Neutral
 Button and Team access avatar differences need diagnosis first; they are not
 proposed redesigns.
 
-## Compatibility decision
+## Custom profile contract (decided)
 
-Should a consumer still be able to invent a new `data-design-system` ID with
-partial CSS alone? That older browser fixture passes only a few CSS variables
-and relies on defaults for the rest. It is distinct from CSS variable and
-selector overrides applied on top of a complete JSON theme, which remain
-supported. Recommendation: migrate CSS-only profiles to an explicit JSON
-base plus CSS overrides (or `withTokens()`), with a migration example. If
-existing consumers depend on the standalone CSS-only contract, retain a
-compatibility bridge without keeping the old compiler. Do not remove support
-or weaken the old fixture by accident before the decision.
+Every active named profile must be a complete, schema-valid JSON profile.
+An app can create one on the fly by cloning Neutral, giving it a new ID,
+applying edits, and validating the resulting document before activation.
+The clone is independent: it does not inherit at render time. With no
+profile selected, the default Neutral profile still works as before.
+
+An arbitrary `data-design-system` ID and a few CSS variables do not create
+a profile. Do not route an unknown ID through implicit Neutral inheritance
+or keep a CSS-only compatibility mode. Apps can still layer ordinary CSS
+overrides on top of a real profile; the overrides do not change the profile
+identity or recompute the JSON dependency graph.
+
+Before cutover, replace the legacy unknown-ID success fixture with coverage
+that rejects an unknown or incomplete profile at the activation boundary,
+accepts a valid on-the-fly Neutral clone, and proves CSS overrides still
+work on top of that valid profile. Include a migration example for anyone
+using the old shortcut.
 
 ## Build and review
 
