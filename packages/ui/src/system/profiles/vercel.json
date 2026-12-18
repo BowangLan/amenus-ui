@@ -1,0 +1,498 @@
+{
+  "$schema": "../profile.schema.json",
+  "version": 1,
+  "id": "vercel",
+  "name": "Vercel",
+  "fonts": ["geist"],
+  "color": {
+    "background": {
+      "light": "#fff",
+      "dark": "#0a0a0a"
+    },
+    "foreground": {
+      "light": "#171717",
+      "dark": "#ededed"
+    },
+    "card": {
+      "light": "#fff",
+      "dark": "#0a0a0a"
+    },
+    "popover": {
+      "light": "#fff",
+      "dark": "#171717"
+    },
+    "primary": {
+      "light": "#171717",
+      "dark": "#ededed"
+    },
+    "primaryForeground": {
+      "light": "#fff",
+      "dark": "#0a0a0a"
+    },
+    "primaryHover": {
+      "mix": ["{color.primary}", "{color.primaryForeground}", 0.88]
+    },
+    "primaryActive": {
+      "mix": ["{color.primary}", "{color.primaryForeground}", 0.78]
+    },
+    "secondary": {
+      "light": "#f2f2f2",
+      "dark": "#1f1f1f"
+    },
+    "secondaryForeground": {
+      "light": "#171717",
+      "dark": "#ededed"
+    },
+    "muted": {
+      "light": "#f2f2f2",
+      "dark": "#1f1f1f"
+    },
+    "mutedForeground": {
+      "light": "#666",
+      "dark": "#a1a1a1"
+    },
+    "accent": {
+      "light": "#f2f2f2",
+      "dark": "#1f1f1f"
+    },
+    "accentForeground": {
+      "light": "#18181b",
+      "dark": "#fafafa"
+    },
+    "border": {
+      "light": "#ebebeb",
+      "dark": "#1f1f1f"
+    },
+    "input": {
+      "light": "rgb(0 0 0 / 8%)",
+      "dark": "rgb(255 255 255 / 14%)"
+    },
+    "ring": {
+      "light": "#0070f3",
+      "dark": "#52a8ff"
+    },
+    "controlHover": {
+      "light": "#e4e4e7",
+      "dark": "#3f3f46"
+    },
+    "selected": {
+      "alpha": ["{color.primary}", 0.12]
+    },
+    "icon": {
+      "light": "#666",
+      "dark": "#a1a1a1"
+    },
+    "controlBorder": {
+      "light": "#ebebeb",
+      "dark": "#1f1f1f"
+    },
+    "ghostForeground": "{color.mutedForeground}",
+    "link": "{color.ring}",
+    "field": {
+      "light": "#fff",
+      "dark": "#0a0a0a"
+    },
+    "backdrop": "#0006",
+    "tooltip": "{color.popover}",
+    "tooltipForeground": "{color.foreground}",
+    "contentBorder": "{color.border}",
+    "rowHover": "{color.accent}"
+  },
+  "intent": {
+    "success": {
+      "solid": "#16a34a",
+      "ink": {
+        "light": "#116531",
+        "dark": "#4ade80"
+      },
+      "onSolid": "#001609"
+    },
+    "warning": {
+      "solid": "#eab308",
+      "ink": {
+        "light": "#804c05",
+        "dark": "#facc15"
+      },
+      "onSolid": "#171000"
+    },
+    "danger": {
+      "solid": "#dc2626",
+      "ink": {
+        "light": "#b71d1d",
+        "dark": "#ff9191"
+      },
+      "onSolid": "white"
+    }
+  },
+  "typography": {
+    "sans": ["Geist Variable", "Geist", "Geist Fallback", "system-ui", "sans-serif"],
+    "mono": ["Geist Mono Variable", "Geist Mono", "ui-monospace", "monospace"],
+    "textXs": {
+      "size": "0.75rem",
+      "lineHeight": "1rem"
+    },
+    "textSm": {
+      "size": "0.875rem",
+      "lineHeight": "1.25rem"
+    },
+    "body": {
+      "size": "{typography.textSm.size}",
+      "lineHeight": "{typography.textSm.lineHeight}"
+    },
+    "weights": {
+      "normal": 400,
+      "medium": 500,
+      "semibold": 600
+    },
+    "controlText": "14px"
+  },
+  "spacing": {
+    "detail": "4px",
+    "tight": "6px",
+    "inline": "8px",
+    "row": "10px",
+    "group": "12px",
+    "section": "16px",
+    "display": "24px"
+  },
+  "radius": {
+    "sm": "4px",
+    "control": "6px",
+    "action": "{radius.control}",
+    "panel": "12px",
+    "popup": "{radius.control}",
+    "secondaryControls": "control",
+    "compactControls": {
+      "mode": "inherit"
+    }
+  },
+  "shadow": {
+    "control": "none",
+    "popup": {
+      "light": [
+        {
+          "x": "0",
+          "y": "4px",
+          "blur": "12px",
+          "spread": "-4px",
+          "color": "#0002"
+        },
+        {
+          "x": "0",
+          "y": "12px",
+          "blur": "32px",
+          "spread": "-8px",
+          "color": "#0001"
+        }
+      ],
+      "dark": [
+        {
+          "x": "0",
+          "y": "4px",
+          "blur": "12px",
+          "spread": "-4px",
+          "color": "#0006"
+        },
+        {
+          "x": "0",
+          "y": "12px",
+          "blur": "32px",
+          "spread": "-8px",
+          "color": "#0008"
+        }
+      ]
+    }
+  },
+  "motion": {
+    "feedbackDuration": "150ms",
+    "rowHoverDuration": "{motion.feedbackDuration}",
+    "easeFeedback": "cubic-bezier(0.4, 0, 0.2, 1)"
+  },
+  "interaction": {
+    "cursor": "pointer",
+    "focusWidth": "2px",
+    "focusOffset": "2px",
+    "contentBorderWidth": "1px"
+  },
+  "control": {
+    "heights": {
+      "xs": "28px",
+      "sm": "32px",
+      "default": "36px",
+      "lg": "40px"
+    },
+    "gutter": "16px",
+    "gap": "6px",
+    "icons": {
+      "sm": "12px",
+      "default": "16px",
+      "lg": "18px"
+    }
+  },
+  "components": {
+    "button": {
+      "borderWidth": "1px",
+      "outlineFrame": {
+        "mode": "border"
+      },
+      "iconInset": {
+        "mode": "asymmetric",
+        "sm": "6px",
+        "default": "10px",
+        "lg": "14px"
+      },
+      "appearance": {
+        "nonOutlineBorderWidth": "0px"
+      }
+    },
+    "field": {
+      "gutter": "12px",
+      "focusRingWidth": "1px",
+      "frame": {
+        "mode": "outer",
+        "strokeWidth": "1px",
+        "hoverColor": {
+          "alpha": ["{color.foreground}", 0.25]
+        },
+        "focusColor": {
+          "light": "rgb(0 0 0 / 34%)",
+          "dark": "rgb(255 255 255 / 51%)"
+        }
+      },
+      "focusHalo": {
+        "light": [
+          {
+            "x": "0",
+            "y": "0",
+            "blur": "0",
+            "spread": "4px",
+            "color": "rgb(0 0 0 / 16%)"
+          }
+        ],
+        "dark": [
+          {
+            "x": "0",
+            "y": "0",
+            "blur": "0",
+            "spread": "4px",
+            "color": "rgb(255 255 255 / 24%)"
+          }
+        ]
+      }
+    },
+    "picker": {
+      "gap": "8px",
+      "largeLayout": {
+        "mode": "standard"
+      },
+      "frame": {
+        "mode": "field",
+        "background": "{color.secondary}",
+        "hoverBackground": "{color.controlHover}"
+      },
+      "caret": {
+        "layout": "inline",
+        "color": "{color.mutedForeground}"
+      }
+    },
+    "card": {
+      "frame": {
+        "mode": "ring",
+        "ringWidth": "1px",
+        "shadow": "none"
+      }
+    },
+    "actionMenu": {
+      "filter": "none",
+      "gutter": "4px",
+      "highlightInset": "0px",
+      "rowHeight": "32px",
+      "iconSize": "{control.icons.default}",
+      "itemGutter": "{spacing.inline}",
+      "itemPaddingBlock": "4px",
+      "width": "auto",
+      "maxWidth": "none",
+      "surface": {
+        "mode": "popover"
+      },
+      "motion": {
+        "mode": "animate"
+      },
+      "submenu": {
+        "alignment": "default",
+        "shadow": "{shadow.popup}",
+        "overlap": "0px"
+      },
+      "label": {
+        "layout": "standard",
+        "height": "auto",
+        "paddingBlock": "4px"
+      },
+      "divider": {
+        "layout": "line",
+        "color": "{color.border}",
+        "margin": "4px -4px"
+      },
+      "corners": {
+        "mode": "concentric"
+      }
+    },
+    "overlay": {
+      "popupRing": "1px",
+      "dialogWidth": "384px"
+    },
+    "choice": {
+      "border": {
+        "alpha": ["{color.foreground}", 0.3]
+      },
+      "hover": {
+        "alpha": ["{color.foreground}", 0.5]
+      },
+      "size": "14px",
+      "radioIndicator": "8px",
+      "checkRadius": "3px"
+    },
+    "table": {
+      "rowHeight": "44px",
+      "sectionHeight": "36px"
+    },
+    "toolbarHeight": "44px",
+    "sidebar": {
+      "surface": {
+        "light": "#fafafa",
+        "dark": "#18181b"
+      },
+      "foreground": {
+        "light": "#3f3f46",
+        "dark": "#d4d4d8"
+      },
+      "accent": {
+        "light": "#f4f4f5",
+        "dark": "#27272a"
+      },
+      "accentForeground": {
+        "light": "#18181b",
+        "dark": "#fafafa"
+      },
+      "border": "{color.border}",
+      "primary": "{color.primary}",
+      "primaryForeground": "{color.primaryForeground}",
+      "itemForeground": "{components.sidebar.foreground}",
+      "hover": "{components.sidebar.accent}",
+      "icon": "currentColor",
+      "labelForeground": "{color.mutedForeground}",
+      "width": "244px",
+      "inset": "0px",
+      "borderWidth": "0px",
+      "radius": "0px",
+      "gutter": "12px",
+      "row": "28px",
+      "gap": "1px",
+      "start": "8px",
+      "end": "9px",
+      "iconSize": "{control.icons.default}",
+      "labelSize": "12px",
+      "weight": "{typography.weights.medium}",
+      "shadow": "none"
+    },
+    "avatar": {
+      "sizes": {
+        "sm": "18px",
+        "default": "24px",
+        "lg": "32px"
+      },
+      "labelSizes": {
+        "sm": "9px",
+        "default": "11px",
+        "lg": "{typography.textSm.size}"
+      },
+      "tints": {
+        "first": "#2563eb33",
+        "second": "#eab30833",
+        "third": "#0891b233"
+      },
+      "overlap": "6px",
+      "ringWidth": "2px"
+    },
+    "chart": {
+      "first": "#2563eb",
+      "second": "#0891b2",
+      "third": "#16a34a",
+      "fourth": "#eab308",
+      "fifth": "#dc2626"
+    },
+    "combobox": {
+      "chipHover": {
+        "alpha": ["{color.foreground}", 0.25]
+      },
+      "searchBorder": {
+        "alpha": ["{color.input}", 0.3]
+      }
+    },
+    "slider": {
+      "track": "{color.input}",
+      "range": "{color.primary}"
+    },
+    "switch": {
+      "thumb": "#fff",
+      "checkedThumb": "{color.primaryForeground}"
+    },
+    "scrollArea": {
+      "thumb": {
+        "alpha": ["{color.foreground}", 0.2]
+      },
+      "hover": {
+        "alpha": ["{color.foreground}", 0.35]
+      },
+      "active": {
+        "alpha": ["{color.foreground}", 0.45]
+      }
+    },
+    "conversation": {
+      "outgoing": "{color.primary}",
+      "outgoingForeground": "{color.primaryForeground}",
+      "outgoingHover": "{color.primaryHover}",
+      "composerSurface": "{color.background}",
+      "composerRadius": "{radius.control}",
+      "composerGutter": "4px",
+      "textSize": "{typography.textSm.size}",
+      "leading": "20px",
+      "messageWidth": "80%"
+    },
+    "compact": {
+      "alertGap": "8px",
+      "itemIcon": "{control.icons.lg}",
+      "badgeIcon": "14px",
+      "badgeHeight": "24px",
+      "keyHeight": "18px",
+      "rowHeight": "32px"
+    },
+    "controlSizeAppearance": {
+      "default": {
+        "field": {
+          "gutter": "12px"
+        }
+      },
+      "sm": {
+        "gutter": "12px",
+        "controlText": "14px",
+        "field": {
+          "gutter": "12px",
+          "text": "14px",
+          "pickerText": "14px"
+        }
+      },
+      "lg": {
+        "gutter": "20px",
+        "radius": "8px",
+        "controlRadius": "8px",
+        "controlText": "16px",
+        "field": {
+          "gutter": "12px",
+          "text": "16px",
+          "pickerText": "16px"
+        }
+      }
+    }
+  }
+}

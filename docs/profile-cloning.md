@@ -11,7 +11,7 @@
 
 ## Create the profile package
 
-Under `packages/ui/src/styles/profiles/<id>/`, write `spec.md` and `profile.json`. Choose a unique lowercase ID beginning with a letter and containing only letters, digits and hyphens. Reserve `neutral` for the fallback. The directory and metadata ID must agree. The compiler generates the selector.
+Write a complete profile at `packages/ui/src/system/profiles/<id>.json` and its reference `spec.md` at `packages/ui/src/styles/profiles/<id>/`. Choose a unique lowercase ID beginning with a letter and containing only letters, digits and hyphens. Reserve `neutral` for the default. The file name and profile ID must agree. The translator generates the selector.
 
 ```json
 { "id": "studio", "name": "Studio", "tokens": { "standard": { "--ui-control": "30px" } } }
@@ -19,7 +19,7 @@ Under `packages/ui/src/styles/profiles/<id>/`, write `spec.md` and `profile.json
 
 If needed, add `fonts` as an array of stylesheet names without the `.css` extension from `packages/ui/src/styles/fonts/`. Consumers can also supply their own fonts.
 
-Start with [the neutral roles](../packages/ui/src/styles/neutral.json). Implement both schemes, then density, typography, spacing, states and elevation. Use the [JSON configuration fields](design-systems.md#configuration-fields) for component refinements. Extend the shared recipes when a setting is missing. Keep component and block code independent of profile IDs.
+Start with [the neutral roles](../packages/ui/src/system/profiles/neutral.json). Implement both schemes, then density, typography, spacing, states and elevation. Use the [JSON configuration fields](design-systems.md#configuration-fields) for component refinements. Extend the shared recipes when a setting is missing. Keep component and block code independent of profile IDs.
 
 Run `pnpm check:profiles --profile studio` and `pnpm registry:build` from the workspace root. Discovery reads profile metadata and the registry build assembles the stylesheet imports and `amenus-core` files. Check the picker, System map, Impact and generated registry payload. Keep generated lists out of hand-written configuration.
 

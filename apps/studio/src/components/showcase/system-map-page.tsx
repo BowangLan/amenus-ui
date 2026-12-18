@@ -44,7 +44,8 @@ const headings = [
 
 // A recipe can reference the palette directly. Follow role aliases until
 // reaching a token or a literal value, retaining intermediate names for inspection.
-function resolve(refs: string[], profile: Record<string, string>) {
+function resolve(refs: string[], profile: Record<string, string>, system: string) {
+  const dependencies = data.profileDependenciesByProfile[system] ?? data.profileDependencies
   const paths = new Map<string, string[]>()
   for (const ref of refs) {
     if (!Object.hasOwn(profile, ref) && !isToken(ref)) continue
@@ -53,7 +54,11 @@ function resolve(refs: string[], profile: Record<string, string>) {
     function follow(name: string) {
       if (path.includes(name)) return
       path.push(name)
-      for (const alias of profile[name]?.match(/--[\w-]+/g) ?? []) follow(alias)
+      for (const alias of [
+        ...(profile[name]?.match(/--[\w-]+/g) ?? []),
+        ...(dependencies[name] ?? []),
+      ])
+        follow(alias)
     }
     follow(ref)
     paths.set(role, path)
@@ -70,7 +75,7 @@ function buildCatalog(system: string) {
     if (scoped?.length) recipes["Profile styles"] = scoped
     const branches = Object.entries(recipes).map(([recipe, refs]) => ({
       recipe,
-      paths: resolve(refs, profile),
+      paths: resolve(refs, profile, system),
     }))
     return { ...item, ...source, branches, profile }
   })
@@ -421,6 +426,11 @@ export default function SystemMapPage({
       <footer className="map-inspector">
         <div>
           <h2>Source references</h2>
+          {data.profileSources[system] && (
+            <p>
+              Profile input · <code>{data.profileSources[system]}</code>
+            </p>
+          )}
           <nav aria-label="Inspect impact" className="flex flex-wrap gap-2">
             Impact
             {[item.id, ...component.helpers, recipe, role, token]

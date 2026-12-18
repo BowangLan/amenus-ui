@@ -935,9 +935,36 @@
       "required": ["solid", "ink", "onSolid"],
       "additionalProperties": false
     },
+    "ButtonAppearance": {
+      "type": "object",
+      "properties": {
+        "nonOutlineBorderWidth": { "$ref": "#/$defs/DimensionValue" },
+        "solidShadow": { "$ref": "#/$defs/ShadowValue" },
+        "solidAccentShadow": { "$ref": "#/$defs/ShadowValue" },
+        "filledClip": { "enum": ["border-box", "padding-box"] },
+        "softFill": { "$ref": "#/$defs/ColorValue" },
+        "softHoverFill": { "$ref": "#/$defs/ColorValue" },
+        "ghostHoverFill": { "$ref": "#/$defs/ColorValue" },
+        "ghostHoverInk": { "$ref": "#/$defs/ColorValue" },
+        "ghostPressedFill": { "$ref": "#/$defs/ColorValue" },
+        "outlineHoverStroke": { "$ref": "#/$defs/ColorValue" },
+        "outlineHoverFill": { "$ref": "#/$defs/ColorValue" },
+        "outlinePressedFill": { "$ref": "#/$defs/ColorValue" },
+        "iconOnlyGhostInk": { "$ref": "#/$defs/ColorValue" },
+        "softShadow": { "$ref": "#/$defs/ShadowValue" },
+        "softHoverShadow": { "$ref": "#/$defs/ShadowValue" },
+        "pressedScale": { "$ref": "#/$defs/NumberValue" },
+        "quietFocusOffset": { "$ref": "#/$defs/DimensionValue" },
+        "iconOnlySize": { "$ref": "#/$defs/DimensionValue" },
+        "iconOnlyXsSize": { "$ref": "#/$defs/DimensionValue" }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
     "ButtonConfig": {
       "type": "object",
       "properties": {
+        "appearance": { "$ref": "#/$defs/ButtonAppearance" },
         "borderWidth": { "$ref": "#/$defs/DimensionValue" },
         "outlineFrame": {
           "anyOf": [
@@ -990,6 +1017,8 @@
       "properties": {
         "gutter": { "$ref": "#/$defs/DimensionValue" },
         "focusRingWidth": { "$ref": "#/$defs/DimensionValue" },
+        "restBorderColor": { "$ref": "#/$defs/ColorValue" },
+        "focusHalo": { "$ref": "#/$defs/ShadowValue" },
         "frame": {
           "anyOf": [
             {
@@ -1006,7 +1035,7 @@
             {
               "type": "object",
               "properties": {
-                "mode": { "enum": ["inset"] },
+                "mode": { "enum": ["inset", "outer"] },
                 "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
                 "hoverColor": { "$ref": "#/$defs/ColorValue" },
                 "focusColor": { "$ref": "#/$defs/ColorValue" }
@@ -1023,6 +1052,17 @@
     "PickerConfig": {
       "type": "object",
       "properties": {
+        "appearance": {
+          "type": "object",
+          "properties": {
+            "placeholder": { "$ref": "#/$defs/ColorValue" },
+            "textRendering": { "enum": ["auto", "optimizeLegibility"] },
+            "alternatePaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "alternateWeight": { "$ref": "#/$defs/NumberValue" }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "gap": { "$ref": "#/$defs/DimensionValue" },
         "largeLayout": {
           "anyOf": [
@@ -1045,6 +1085,16 @@
         },
         "frame": {
           "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": { "enum": ["field"] },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "hoverBackground": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["mode", "background", "hoverBackground"],
+              "additionalProperties": false
+            },
             {
               "type": "object",
               "properties": {
@@ -1155,6 +1205,23 @@
     "ActionMenuConfig": {
       "type": "object",
       "properties": {
+        "appearance": {
+          "type": "object",
+          "properties": {
+            "scrollPaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "scrollbarWidth": { "enum": ["auto", "thin", "none"] },
+            "itemWhiteSpace": { "enum": ["normal", "nowrap"] },
+            "itemPaddingEnd": { "$ref": "#/$defs/DimensionValue" },
+            "itemLineHeight": { "enum": ["normal", "1.5"] },
+            "checkStrokeWidth": { "$ref": "#/$defs/NumberValue" },
+            "checkEndSpacing": { "$ref": "#/$defs/DimensionValue" },
+            "labelWeight": { "$ref": "#/$defs/NumberValue" },
+            "labelSize": { "$ref": "#/$defs/DimensionValue" },
+            "labelLineHeight": { "enum": ["normal", "1.5"] }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "filter": {
           "anyOf": [
             {
@@ -1489,6 +1556,10 @@
         "primaryForeground": { "$ref": "#/$defs/ColorValue" },
         "primaryHover": { "$ref": "#/$defs/ColorValue" },
         "primaryActive": { "$ref": "#/$defs/ColorValue" },
+        "action": { "$ref": "#/$defs/ColorValue" },
+        "actionHover": { "$ref": "#/$defs/ColorValue" },
+        "actionActive": { "$ref": "#/$defs/ColorValue" },
+        "actionForeground": { "$ref": "#/$defs/ColorValue" },
         "secondary": { "$ref": "#/$defs/ColorValue" },
         "secondaryForeground": { "$ref": "#/$defs/ColorValue" },
         "muted": { "$ref": "#/$defs/ColorValue" },
@@ -1812,11 +1883,213 @@
     "components": {
       "type": "object",
       "properties": {
+        "controlSizeAppearance": {
+          "type": "object",
+          "properties": {
+            "xs": {
+              "type": "object",
+              "properties": {
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "controlRadius": { "$ref": "#/$defs/DimensionValue" },
+                "gutter": { "$ref": "#/$defs/DimensionValue" },
+                "gap": { "$ref": "#/$defs/DimensionValue" },
+                "controlText": { "$ref": "#/$defs/DimensionValue" },
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "field": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerGap": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerText": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "sm": {
+              "type": "object",
+              "properties": {
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "controlRadius": { "$ref": "#/$defs/DimensionValue" },
+                "gutter": { "$ref": "#/$defs/DimensionValue" },
+                "gap": { "$ref": "#/$defs/DimensionValue" },
+                "controlText": { "$ref": "#/$defs/DimensionValue" },
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "field": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerGap": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerText": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "default": {
+              "type": "object",
+              "properties": {
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "controlRadius": { "$ref": "#/$defs/DimensionValue" },
+                "gutter": { "$ref": "#/$defs/DimensionValue" },
+                "gap": { "$ref": "#/$defs/DimensionValue" },
+                "controlText": { "$ref": "#/$defs/DimensionValue" },
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "field": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerGap": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerText": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "lg": {
+              "type": "object",
+              "properties": {
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "controlRadius": { "$ref": "#/$defs/DimensionValue" },
+                "gutter": { "$ref": "#/$defs/DimensionValue" },
+                "gap": { "$ref": "#/$defs/DimensionValue" },
+                "controlText": { "$ref": "#/$defs/DimensionValue" },
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "field": {
+                  "type": "object",
+                  "properties": {
+                    "gutter": { "$ref": "#/$defs/DimensionValue" },
+                    "gap": { "$ref": "#/$defs/DimensionValue" },
+                    "text": { "$ref": "#/$defs/DimensionValue" },
+                    "icon": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerGap": { "$ref": "#/$defs/DimensionValue" },
+                    "pickerText": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "button": { "$ref": "#/$defs/ButtonConfig" },
         "field": { "$ref": "#/$defs/FieldConfig" },
         "picker": { "$ref": "#/$defs/PickerConfig" },
         "card": { "$ref": "#/$defs/CardConfig" },
         "actionMenu": { "$ref": "#/$defs/ActionMenuConfig" },
+        "ordinaryMenu": {
+          "type": "object",
+          "properties": {
+            "submenu": {
+              "type": "object",
+              "properties": {
+                "offset": { "$ref": "#/$defs/DimensionValue" },
+                "contextOffset": { "$ref": "#/$defs/DimensionValue" },
+                "dropdownMinWidth": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["offset", "contextOffset", "dropdownMinWidth"],
+              "additionalProperties": false
+            },
+            "itemPaddingBlock": { "$ref": "#/$defs/DimensionValue" },
+            "selectedOptionWeight": { "$ref": "#/$defs/NumberValue" }
+          },
+          "required": ["submenu", "itemPaddingBlock", "selectedOptionWeight"],
+          "additionalProperties": false
+        },
+        "tabsActive": {
+          "type": "object",
+          "properties": {
+            "fill": { "$ref": "#/$defs/ColorValue" },
+            "shadow": { "$ref": "#/$defs/ShadowValue" },
+            "strokeColor": { "$ref": "#/$defs/ColorValue" },
+            "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+            "weight": { "$ref": "#/$defs/NumberValue" },
+            "activeWeight": { "$ref": "#/$defs/NumberValue" }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "toggleAppearance": {
+          "type": "object",
+          "properties": {
+            "compactRadius": { "$ref": "#/$defs/DimensionValue" },
+            "defaultOutlineStroke": { "$ref": "#/$defs/DimensionValue" },
+            "pressedFill": { "$ref": "#/$defs/ColorValue" },
+            "pressedInk": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "overlay": {
           "type": "object",
           "properties": {
@@ -1838,6 +2111,190 @@
           "required": ["border", "hover", "size", "radioIndicator", "checkRadius"],
           "additionalProperties": false
         },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "sizes": {
+              "type": "object",
+              "properties": {
+                "sm": { "$ref": "#/$defs/DimensionValue" },
+                "default": { "$ref": "#/$defs/DimensionValue" },
+                "lg": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["sm", "default", "lg"],
+              "additionalProperties": false
+            },
+            "labelSizes": {
+              "type": "object",
+              "properties": {
+                "sm": { "$ref": "#/$defs/DimensionValue" },
+                "default": { "$ref": "#/$defs/DimensionValue" },
+                "lg": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["sm", "default", "lg"],
+              "additionalProperties": false
+            },
+            "tints": {
+              "type": "object",
+              "properties": {
+                "first": { "$ref": "#/$defs/ColorValue" },
+                "second": { "$ref": "#/$defs/ColorValue" },
+                "third": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["first", "second", "third"],
+              "additionalProperties": false
+            },
+            "overlap": { "$ref": "#/$defs/DimensionValue" },
+            "ringWidth": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["sizes", "labelSizes", "tints", "overlap", "ringWidth"],
+          "additionalProperties": false
+        },
+        "chart": {
+          "type": "object",
+          "properties": {
+            "first": { "$ref": "#/$defs/ColorValue" },
+            "second": { "$ref": "#/$defs/ColorValue" },
+            "third": { "$ref": "#/$defs/ColorValue" },
+            "fourth": { "$ref": "#/$defs/ColorValue" },
+            "fifth": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["first", "second", "third", "fourth", "fifth"],
+          "additionalProperties": false
+        },
+        "combobox": {
+          "type": "object",
+          "properties": {
+            "chipHover": { "$ref": "#/$defs/ColorValue" },
+            "searchBorder": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["chipHover", "searchBorder"],
+          "additionalProperties": false
+        },
+        "slider": {
+          "type": "object",
+          "properties": {
+            "track": { "$ref": "#/$defs/ColorValue" },
+            "range": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["track", "range"],
+          "additionalProperties": false
+        },
+        "switch": {
+          "type": "object",
+          "properties": {
+            "thumb": { "$ref": "#/$defs/ColorValue" },
+            "checkedThumb": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["thumb", "checkedThumb"],
+          "additionalProperties": false
+        },
+        "scrollArea": {
+          "type": "object",
+          "properties": {
+            "thumb": { "$ref": "#/$defs/ColorValue" },
+            "hover": { "$ref": "#/$defs/ColorValue" },
+            "active": { "$ref": "#/$defs/ColorValue" }
+          },
+          "required": ["thumb", "hover", "active"],
+          "additionalProperties": false
+        },
+        "conversation": {
+          "type": "object",
+          "properties": {
+            "outgoing": { "$ref": "#/$defs/ColorValue" },
+            "outgoingForeground": { "$ref": "#/$defs/ColorValue" },
+            "outgoingHover": { "$ref": "#/$defs/ColorValue" },
+            "composerSurface": { "$ref": "#/$defs/ColorValue" },
+            "composerRadius": { "$ref": "#/$defs/DimensionValue" },
+            "composerGutter": { "$ref": "#/$defs/DimensionValue" },
+            "textSize": { "$ref": "#/$defs/DimensionValue" },
+            "leading": { "$ref": "#/$defs/DimensionValue" },
+            "messageWidth": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": [
+            "outgoing",
+            "outgoingForeground",
+            "outgoingHover",
+            "composerSurface",
+            "composerRadius",
+            "composerGutter",
+            "textSize",
+            "leading",
+            "messageWidth"
+          ],
+          "additionalProperties": false
+        },
+        "compact": {
+          "type": "object",
+          "properties": {
+            "alertGap": { "$ref": "#/$defs/DimensionValue" },
+            "itemIcon": { "$ref": "#/$defs/DimensionValue" },
+            "badgeIcon": { "$ref": "#/$defs/DimensionValue" },
+            "badgeHeight": { "$ref": "#/$defs/DimensionValue" },
+            "keyHeight": { "$ref": "#/$defs/DimensionValue" },
+            "rowHeight": { "$ref": "#/$defs/DimensionValue" }
+          },
+          "required": ["alertGap", "itemIcon", "badgeIcon", "badgeHeight", "keyHeight"],
+          "additionalProperties": false
+        },
+        "toolbarHeight": { "$ref": "#/$defs/DimensionValue" },
+        "sidebar": {
+          "type": "object",
+          "properties": {
+            "surface": { "$ref": "#/$defs/ColorValue" },
+            "foreground": { "$ref": "#/$defs/ColorValue" },
+            "accent": { "$ref": "#/$defs/ColorValue" },
+            "accentForeground": { "$ref": "#/$defs/ColorValue" },
+            "border": { "$ref": "#/$defs/ColorValue" },
+            "primary": { "$ref": "#/$defs/ColorValue" },
+            "primaryForeground": { "$ref": "#/$defs/ColorValue" },
+            "itemForeground": { "$ref": "#/$defs/ColorValue" },
+            "hover": { "$ref": "#/$defs/ColorValue" },
+            "icon": { "$ref": "#/$defs/ColorValue" },
+            "labelForeground": { "$ref": "#/$defs/ColorValue" },
+            "width": { "$ref": "#/$defs/DimensionValue" },
+            "inset": { "$ref": "#/$defs/DimensionValue" },
+            "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+            "radius": { "$ref": "#/$defs/DimensionValue" },
+            "gutter": { "$ref": "#/$defs/DimensionValue" },
+            "row": { "$ref": "#/$defs/DimensionValue" },
+            "gap": { "$ref": "#/$defs/DimensionValue" },
+            "start": { "$ref": "#/$defs/DimensionValue" },
+            "end": { "$ref": "#/$defs/DimensionValue" },
+            "iconSize": { "$ref": "#/$defs/DimensionValue" },
+            "labelSize": { "$ref": "#/$defs/DimensionValue" },
+            "weight": { "$ref": "#/$defs/NumberValue" },
+            "shadow": { "$ref": "#/$defs/ShadowValue" }
+          },
+          "required": [
+            "surface",
+            "foreground",
+            "accent",
+            "accentForeground",
+            "border",
+            "primary",
+            "primaryForeground",
+            "itemForeground",
+            "hover",
+            "icon",
+            "labelForeground",
+            "width",
+            "inset",
+            "borderWidth",
+            "radius",
+            "gutter",
+            "row",
+            "gap",
+            "start",
+            "end",
+            "iconSize",
+            "labelSize",
+            "weight",
+            "shadow"
+          ],
+          "additionalProperties": false
+        },
         "table": {
           "type": "object",
           "properties": {
@@ -1846,9 +2303,718 @@
           },
           "required": ["rowHeight", "sectionHeight"],
           "additionalProperties": false
+        },
+        "detailAppearance": {
+          "type": "object",
+          "properties": {
+            "switch": {
+              "type": "object",
+              "properties": {
+                "default": {
+                  "type": "object",
+                  "properties": {
+                    "trackHeight": { "$ref": "#/$defs/DimensionValue" },
+                    "inset": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "sm": {
+                  "type": "object",
+                  "properties": { "inset": { "$ref": "#/$defs/DimensionValue" } },
+                  "required": ["inset"],
+                  "additionalProperties": false
+                },
+                "uncheckedTrack": { "$ref": "#/$defs/ColorValue" },
+                "thumbShadow": { "$ref": "#/$defs/ShadowValue" },
+                "trackMotion": {
+                  "type": "object",
+                  "properties": {
+                    "duration": { "$ref": "#/$defs/DurationValue" },
+                    "easing": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                },
+                                { "$ref": "#/$defs/Ref" }
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "1x": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                "2x": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                }
+                              },
+                              "required": ["1x", "2x"],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "1x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    },
+                                    "2x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    }
+                                  },
+                                  "required": ["1x", "2x"],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "dark": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "1x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    },
+                                    "2x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    }
+                                  },
+                                  "required": ["1x", "2x"],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "delay": { "$ref": "#/$defs/DurationValue" }
+                  },
+                  "required": ["duration", "easing", "delay"],
+                  "additionalProperties": false
+                },
+                "thumbMotion": {
+                  "type": "object",
+                  "properties": {
+                    "duration": { "$ref": "#/$defs/DurationValue" },
+                    "easing": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                },
+                                { "$ref": "#/$defs/Ref" }
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "1x": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                "2x": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                }
+                              },
+                              "required": ["1x", "2x"],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "1x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    },
+                                    "2x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    }
+                                  },
+                                  "required": ["1x", "2x"],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "dark": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                    },
+                                    { "$ref": "#/$defs/Ref" }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "1x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    },
+                                    "2x": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^(?:linear|ease(?:-in|-out|-in-out)?|step-(?:start|end)|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*,\\s*(?:0(?:\\.\\d+)?|\\.\\d+|1(?:\\.0+)?)\\s*,\\s*[+-]?(?:\\d*\\.)?\\d+\\s*\\)|steps\\(\\s*[1-9]\\d*(?:\\s*,\\s*(?:start|end|jump-(?:start|end|none|both)))?\\s*\\))$"
+                                        },
+                                        { "$ref": "#/$defs/Ref" }
+                                      ]
+                                    }
+                                  },
+                                  "required": ["1x", "2x"],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "delay": { "$ref": "#/$defs/DurationValue" }
+                  },
+                  "required": ["duration", "easing", "delay"],
+                  "additionalProperties": false
+                },
+                "disabled": {
+                  "type": "object",
+                  "properties": {
+                    "opacity": { "$ref": "#/$defs/NumberValue" },
+                    "uncheckedTrack": { "$ref": "#/$defs/ColorValue" },
+                    "checkedTrack": { "$ref": "#/$defs/ColorValue" },
+                    "thumb": { "$ref": "#/$defs/ColorValue" },
+                    "thumbShadow": { "$ref": "#/$defs/ShadowValue" }
+                  },
+                  "required": ["opacity", "uncheckedTrack", "checkedTrack", "thumb", "thumbShadow"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "badge": {
+              "type": "object",
+              "properties": {
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "paddingInline": { "$ref": "#/$defs/DimensionValue" },
+                "gap": { "$ref": "#/$defs/DimensionValue" },
+                "fontSize": { "$ref": "#/$defs/DimensionValue" },
+                "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+                "nonOutlineBorderWidth": { "$ref": "#/$defs/DimensionValue" },
+                "outlineInsetWidth": { "$ref": "#/$defs/DimensionValue" },
+                "fontWeight": { "$ref": "#/$defs/NumberValue" },
+                "soft": {
+                  "type": "object",
+                  "properties": {
+                    "default": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    },
+                    "accent": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    },
+                    "success": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    },
+                    "warning": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    },
+                    "danger": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["default", "accent", "success", "warning", "danger"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "tooltip": {
+              "type": "object",
+              "properties": {
+                "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+                "paddingInline": { "$ref": "#/$defs/DimensionValue" },
+                "fontSize": { "$ref": "#/$defs/DimensionValue" },
+                "lineHeight": { "$ref": "#/$defs/DimensionValue" },
+                "letterSpacing": { "$ref": "#/$defs/DimensionValue" },
+                "radius": { "$ref": "#/$defs/DimensionValue" },
+                "strokeWidth": { "$ref": "#/$defs/DimensionValue" },
+                "fontWeight": { "$ref": "#/$defs/NumberValue" },
+                "strokeColor": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [
+                "paddingBlock",
+                "paddingInline",
+                "fontSize",
+                "lineHeight",
+                "letterSpacing",
+                "radius",
+                "strokeWidth",
+                "fontWeight",
+                "strokeColor"
+              ],
+              "additionalProperties": false
+            },
+            "alert": {
+              "type": "object",
+              "properties": {
+                "padding": { "$ref": "#/$defs/DimensionValue" },
+                "radius": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["padding", "radius"],
+              "additionalProperties": false
+            },
+            "composer": {
+              "type": "object",
+              "properties": {
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "iconSize": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "ghostInk": { "$ref": "#/$defs/ColorValue" },
+                    "ghostIconInk": { "$ref": "#/$defs/ColorValue" }
+                  },
+                  "required": ["iconSize", "radius", "ghostInk", "ghostIconInk"],
+                  "additionalProperties": false
+                },
+                "iconButton": {
+                  "type": "object",
+                  "properties": {
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "borderWidth": { "$ref": "#/$defs/DimensionValue" },
+                    "ghost": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    },
+                    "ghostHover": {
+                      "type": "object",
+                      "properties": {
+                        "background": { "$ref": "#/$defs/ColorValue" },
+                        "foreground": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["background", "foreground"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["radius", "borderWidth", "ghost", "ghostHover"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "message": {
+              "type": "object",
+              "properties": {
+                "incoming": {
+                  "type": "object",
+                  "properties": { "mode": { "enum": ["prose", "flush"] } },
+                  "required": ["mode"],
+                  "additionalProperties": false
+                },
+                "bubble": {
+                  "type": "object",
+                  "properties": {
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "borderWidth": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": ["radius", "borderWidth"],
+                  "additionalProperties": false
+                },
+                "outgoing": {
+                  "type": "object",
+                  "properties": {
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "borderWidth": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": ["radius", "borderWidth"],
+                  "additionalProperties": false
+                },
+                "footerButton": {
+                  "type": "object",
+                  "properties": {
+                    "size": { "$ref": "#/$defs/DimensionValue" },
+                    "iconSize": { "$ref": "#/$defs/DimensionValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" },
+                    "ink": { "$ref": "#/$defs/ColorValue" },
+                    "hoverInk": { "$ref": "#/$defs/ColorValue" }
+                  },
+                  "required": ["size", "iconSize", "radius", "ink", "hoverInk"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "sidebar": {
+              "type": "object",
+              "properties": {
+                "button": {
+                  "type": "object",
+                  "properties": {
+                    "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+                    "fontSize": { "$ref": "#/$defs/DimensionValue" },
+                    "insetFocusWidth": { "$ref": "#/$defs/DimensionValue" },
+                    "iconAlignment": {
+                      "type": "object",
+                      "properties": { "mode": { "enum": ["centerInSlot"] } },
+                      "required": ["mode"],
+                      "additionalProperties": false
+                    },
+                    "selected": {
+                      "type": "object",
+                      "properties": {
+                        "weight": { "$ref": "#/$defs/NumberValue" },
+                        "fill": { "$ref": "#/$defs/ColorValue" }
+                      },
+                      "required": ["weight", "fill"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "leadingIcon": {
+                  "type": "object",
+                  "properties": {
+                    "marginStart": { "$ref": "#/$defs/DimensionValue" },
+                    "marginEnd": { "$ref": "#/$defs/DimensionValue" },
+                    "strokeWidth": { "$ref": "#/$defs/NumberValue" }
+                  },
+                  "required": ["strokeWidth"],
+                  "additionalProperties": false
+                },
+                "item": {
+                  "type": "object",
+                  "properties": {
+                    "idleInk": { "$ref": "#/$defs/ColorValue" },
+                    "pressedFill": { "$ref": "#/$defs/ColorValue" },
+                    "selectedFeedback": {
+                      "type": "object",
+                      "properties": { "mode": { "enum": ["layered"] } },
+                      "required": ["mode"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["idleInk", "pressedFill", "selectedFeedback"],
+                  "additionalProperties": false
+                },
+                "insetEdge": {
+                  "type": "object",
+                  "properties": {
+                    "width": { "$ref": "#/$defs/DimensionValue" },
+                    "color": { "$ref": "#/$defs/ColorValue" }
+                  },
+                  "required": ["width", "color"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "table": {
+              "type": "object",
+              "properties": {
+                "header": {
+                  "type": "object",
+                  "properties": {
+                    "background": { "$ref": "#/$defs/ColorValue" },
+                    "foreground": { "$ref": "#/$defs/ColorValue" },
+                    "weight": { "$ref": "#/$defs/NumberValue" },
+                    "radius": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": ["background", "foreground", "weight", "radius"],
+                  "additionalProperties": false
+                },
+                "grid": {
+                  "type": "object",
+                  "properties": {
+                    "width": { "$ref": "#/$defs/DimensionValue" },
+                    "color": { "$ref": "#/$defs/ColorValue" }
+                  },
+                  "required": ["width", "color"],
+                  "additionalProperties": false
+                },
+                "paddingInline": { "$ref": "#/$defs/DimensionValue" }
+              },
+              "required": ["header", "grid", "paddingInline"],
+              "additionalProperties": false
+            },
+            "choices": {
+              "type": "object",
+              "properties": {
+                "checkedHoverBorder": { "$ref": "#/$defs/ColorValue" },
+                "questionnaireUncheckedBorder": { "$ref": "#/$defs/ColorValue" },
+                "uncheckedHoverTint": { "$ref": "#/$defs/NumberValue" },
+                "uncheckedActiveTint": { "$ref": "#/$defs/NumberValue" }
+              },
+              "required": [
+                "checkedHoverBorder",
+                "questionnaireUncheckedBorder",
+                "uncheckedHoverTint",
+                "uncheckedActiveTint"
+              ],
+              "additionalProperties": false
+            },
+            "intentBorders": {
+              "type": "object",
+              "properties": {
+                "neutral": { "$ref": "#/$defs/ColorValue" },
+                "accent": { "$ref": "#/$defs/ColorValue" },
+                "success": { "$ref": "#/$defs/ColorValue" },
+                "warning": { "$ref": "#/$defs/ColorValue" },
+                "danger": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["neutral", "accent", "success", "warning", "danger"],
+              "additionalProperties": false
+            },
+            "selection": {
+              "type": "object",
+              "properties": {
+                "idleForeground": { "$ref": "#/$defs/ColorValue" },
+                "selectedHoverFallback": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": ["idleForeground", "selectedHoverFallback"],
+              "additionalProperties": false
+            },
+            "dropdown": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "object",
+                  "properties": { "gap": { "$ref": "#/$defs/DimensionValue" } },
+                  "required": ["gap"],
+                  "additionalProperties": false
+                },
+                "label": {
+                  "type": "object",
+                  "properties": {
+                    "paddingBlock": { "$ref": "#/$defs/DimensionValue" },
+                    "marginBlockStart": { "$ref": "#/$defs/DimensionValue" },
+                    "marginBlockEnd": { "$ref": "#/$defs/DimensionValue" }
+                  },
+                  "required": ["paddingBlock", "marginBlockStart", "marginBlockEnd"],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "secondaryPress": {
+              "type": "object",
+              "properties": {
+                "tintMultiplier": { "$ref": "#/$defs/NumberValue" },
+                "background": { "$ref": "#/$defs/ColorValue" },
+                "duration": { "$ref": "#/$defs/DurationValue" }
+              },
+              "required": ["tintMultiplier", "background", "duration"],
+              "additionalProperties": false
+            },
+            "row": {
+              "type": "object",
+              "properties": { "pressedBackground": { "$ref": "#/$defs/ColorValue" } },
+              "required": ["pressedBackground"],
+              "additionalProperties": false
+            },
+            "controlFrame": {
+              "type": "object",
+              "properties": {
+                "defaultStroke": { "$ref": "#/$defs/DimensionValue" },
+                "navigationStroke": { "$ref": "#/$defs/DimensionValue" },
+                "plainToggleEdge": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "toolbar": {
+              "type": "object",
+              "properties": {
+                "iconGlyphSize": { "$ref": "#/$defs/DimensionValue" },
+                "pressedAccent": { "$ref": "#/$defs/ColorValue" }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         }
       },
-      "required": ["button", "field", "picker", "card", "actionMenu", "overlay", "choice", "table"],
+      "required": [
+        "button",
+        "field",
+        "picker",
+        "card",
+        "actionMenu",
+        "overlay",
+        "choice",
+        "avatar",
+        "chart",
+        "combobox",
+        "slider",
+        "switch",
+        "scrollArea",
+        "conversation",
+        "compact",
+        "toolbarHeight",
+        "sidebar",
+        "table"
+      ],
       "additionalProperties": false
     }
   },

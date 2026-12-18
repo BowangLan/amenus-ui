@@ -53,6 +53,7 @@ export function buildKey() {
     "index-component-meta.ts",
     "index-system-map.ts",
     "../../scripts/profiles.mts",
+    "../../scripts/json-profiles.mts",
     "../../package.json",
     "../../pnpm-lock.yaml",
     "../../packages/ui/package.json",

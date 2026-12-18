@@ -8,7 +8,7 @@ The [design system guide](docs/design-systems.md) explains how components consum
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 
-Start with the [foundation guides](http://localhost:3000/foundation/getting-started) in Studio (organized under **Overview** and **System foundations**) to set up the library, explore all four layers, try interactive playgrounds for color, spacing, geometry, overlays, and conversation surfaces, and author new components. See [mounting the guides](packages/foundation-docs/README.md) to reuse `@amenus/foundation-docs` in another workspace app.
+Start with the [foundation guides](http://localhost:3000/foundation/getting-started) in Studio (organized under **Overview** and **System foundations**) to set up the library, explore Profile JSON, the translator, and components, try interactive playgrounds for color, spacing, geometry, overlays, and conversation surfaces, and author new components. See [mounting the guides](packages/foundation-docs/README.md) to reuse `@amenus/foundation-docs` in another workspace app.
 
 The homepage shows interactive **Blocks**. Search by block or component name, then open **Source** to see the example, copy its TSX and visit its component previews. The sidebar lists individual components by category.
 
@@ -32,6 +32,15 @@ pnpm dev
 ```
 
 Studio runs at http://localhost:3000. To enable the React Scan overlay, use `pnpm dev:scan` in place of `pnpm dev`.
+
+### Review profile output
+
+Studio, registry generation and runtime providers use the same JSON translator.
+Studio’s profile picker, Playground, System Map, Impact, and Anatomy inspect
+the generated styles. Playground CSS edits are local previews; make durable
+design decisions in the independent profile JSON. Open `/json-parity` to compare
+prebuilt CSS with a runtime provider. See the
+[migration status](docs/json-profile-migration-status.md) for review status.
 
 Run the design system tests, lint, format verification, type checking, and React Doctor with `pnpm check`. The browser tests use Chrome or the executable at `CHROME_PATH`. Run them separately with `pnpm test:systems` on neutral or `pnpm test:systems --all-profiles` for all installed profiles. Use `pnpm format` to apply Oxfmt and `pnpm run doctor` to run React Doctor on its own. The scan runs locally with score uploads and dependency lookups disabled.
 

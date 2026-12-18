@@ -6,7 +6,7 @@ One finding has a known implementation gap: the chart’s custom scheme selector
 
 ## 01. Profile boundaries and runtime
 
-[Original findings](01-profile-engine-and-scoping.md) · [Compiler](../../scripts/profile-compiler.mts) · [Runtime provider](../../packages/ui/src/system/design-system.tsx) · [Translator](../../packages/ui/src/system/translate.ts)
+[Original findings](01-profile-engine-and-scoping.md) · [Compiler](https://github.com/BowangLan/amenus-ui/blob/b4883b94657dba6f3e01c20340b5d44f8a5bb433/scripts/profile-compiler.mts) · [Runtime provider](../../packages/ui/src/system/design-system.tsx) · [Translator](../../packages/ui/src/system/translate.ts)
 
 1. **Scheme precedence.** A dark ancestor can surround a light panel and another dark panel. Stop scheme rules at the next explicit boundary and rebind dependent aliases there. Light remains the default so an OS preference cannot flip an app without opt-in. **Gap** — [ChartStyle](../../packages/ui/src/components/chart.tsx) still emits an ancestor `.dark` selector for per-series themes. Test a themed series in a light panel inside a dark page and under OS-driven dark mode before claiming parity.
 2. **Portals.** A transformed or clipped parent can trap fixed overlays. Scoped providers mirror identity, scheme and direction on a body child. Keep `null` for a pending host and `undefined` for the document default to prevent a flash in the wrong theme. Explicit containers take priority.
@@ -24,7 +24,7 @@ Run `pnpm test:verification` for [provider nesting](../../scripts/check-profiles
 
 ## 02. Colors and surfaces
 
-[Original findings](02-color-and-surfaces.md) · [Neutral roles](../../packages/ui/src/styles/neutral.json) · [Recipes](../../packages/ui/src/styles/recipes.css) · [Rendered contrast checks](../../scripts/profile-contract.mjs)
+[Original findings](02-color-and-surfaces.md) · [Neutral roles](https://github.com/BowangLan/amenus-ui/blob/b4883b94657dba6f3e01c20340b5d44f8a5bb433/packages/ui/src/styles/neutral.json) · [Recipes](../../packages/ui/src/styles/recipes.css) · [Rendered contrast checks](../../scripts/profile-contract.mjs)
 
 1. **Intent colors.** A bright solid may need dark text. Pair each fill with its own foreground, hover and press values. A tinted label needs its own ink because the surface behind it differs.
 2. **Rendered contrast.** Alpha, local intent variables and state selectors change the final pair. Check composited ink and surface at rest, hover and press. A root swatch alone misses these failures.
@@ -85,7 +85,7 @@ Run `pnpm test:systems interactions controls`. Manually compare normal and reduc
 7. **Scroll containment.** Contain overscroll along the axis the element actually scrolls. A horizontal code sample should still allow vertical page movement.
 8. **Optical alignment.** Anchor tab lines to the list edge, command content to menu padding and close controls to the logical end gutter. The 4px close-button correction accounts for space around the glyph.
 9. **OTP and calendar.** Preserve shared slot seams while applying field colors. Logical start and end corners mirror calendar ranges in RTL. Check a range crossing a week boundary.
-10. **Nested corners.** A uniformly inset highlight derives its inner radius concentrically from `max(2px, calc(outer - inset))`. Both compiled ([neutral.json](../../packages/ui/src/styles/neutral.json)) and runtime ([policies.ts](../../packages/ui/src/system/policies.ts)) paths now compute neutral's `4px` inner radius from `8px` outer and `4px` padding. Measured exceptions that intentionally depart from concentric geometry (such as Linear's `8px` action-menu highlight inside `12px` outer corners with a `6px` inset) opt into `components.actionMenu.corners: { mode: "independent", radius }` in runtime JSON (while compiled Linear continues to use its separate `actionMenu.itemRadius` recipe field).
+10. **Nested corners.** A uniformly inset highlight derives its inner radius concentrically from `max(2px, calc(outer - inset))`. Both compiled ([neutral.json](https://github.com/BowangLan/amenus-ui/blob/b4883b94657dba6f3e01c20340b5d44f8a5bb433/packages/ui/src/styles/neutral.json)) and runtime ([policies.ts](../../packages/ui/src/system/policies.ts)) paths now compute neutral's `4px` inner radius from `8px` outer and `4px` padding. Measured exceptions that intentionally depart from concentric geometry (such as Linear's `8px` action-menu highlight inside `12px` outer corners with a `6px` inset) opt into `components.actionMenu.corners: { mode: "independent", radius }` in runtime JSON (while compiled Linear continues to use its separate `actionMenu.itemRadius` recipe field).
 11. **Button insets.** Explicit inline icon markers survive text nodes that CSS structural selectors ignore. A single inset per size avoids stacking two adjustments. Loading remains a separate [Button API task](../roadmap.md).
 12. **Collision bounds.** Constrain popups to available width so a configured minimum cannot push content off screen. Sheets enter and leave from their own edge. Check long labels and opposite viewport edges.
 

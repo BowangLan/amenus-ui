@@ -13,6 +13,12 @@ import {
   pickerTriggerVariants,
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
+import {
+  inspectProfilePaletteDependencies,
+  inspectProfileTokens,
+  profilePaletteDependencies,
+} from "../../packages/ui/src/system/translate.ts"
+import type { Profile } from "../../packages/ui/src/system/types.ts"
 import { generateProfileStyles } from "../../scripts/profiles.mts"
 
 type Properties = Record<string, string>
@@ -224,32 +230,43 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   const profileSheets = new Map<string, ReturnType<typeof parse>>()
 
   const systems = generateProfileStyles().map(({ id }) => id)
-  // 1. Parse neutral base contract.
-  const neutralSheet = parse(read("styles/base.generated.css"))
-  neutralSheet.walkAtRules("layer", (layer) => {
-    if (
-      layer.params !== "base" ||
-      (layer.parent?.type === "atrule" && layer.parent.name === "scope")
-    )
-      return
-    layer.walkRules((rule) => {
+  const profileSources: Record<string, string> = {}
+  const profileDependenciesByProfile: Record<string, Record<string, string[]>> = {}
+
+  function indexJsonProfile(system: string, sheet: ReturnType<typeof parse>) {
+    const file = `system/profiles/${system}.json`
+    const profile = JSON.parse(read(file)) as Profile
+    const declared = inspectProfileTokens(profile)
+    profileSources[system] = file
+    profileDependenciesByProfile[system] = inspectProfilePaletteDependencies(profile)
+    values[system] = declared.light
+    darkValues[system] = declared.dark
+    retina[system] = declared.retina
+    retinaDark[system] = declared.retinaDark
+    for (const [prop, value] of Object.entries(declared.light)) {
+      if (isRoleProp(prop)) {
+        roles.add(prop)
+        if (system === "neutral") base[prop] = value
+        else profiles[system]![prop] = value
+      } else {
+        tokens.add(prop)
+      }
+    }
+    sheet.walkRules((rule) => {
+      if (!selectorHookGroups(rule.selector).length) return
       for (const [prop, value] of Object.entries(declarations(rule))) {
-        const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
-        const dark =
-          rule.selector.includes(".dark") ||
-          (rule.parent?.type === "atrule" && rule.parent.name === "scope")
-        const table = dense ? (dark ? retinaDark : retina) : dark ? darkValues : values
-        ;(table.neutral ??= {})[prop] = value
-        if (dense || dark) continue
         if (isRoleProp(prop)) {
-          base[prop] = value
           roles.add(prop)
-        } else {
-          tokens.add(prop)
+          recordScoped(system, prop, value)
         }
       }
     })
-  })
+  }
+
+  // 1. Parse neutral base contract.
+  const neutralSheet = parse(read("styles/base.generated.css"))
+  indexJsonProfile("neutral", neutralSheet)
+  profileSheets.set("neutral", neutralSheet)
 
   // 2. Parse every installed profile.
   for (const system of systems) {
@@ -259,42 +276,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const relPath = `styles/profiles/${system}/profile.generated.css`
     const profileSheet = parse(read(relPath))
     profileSheets.set(system, profileSheet)
-    profileSheet.walkAtRules("layer", (layer) => {
-      if (
-        layer.parent?.type === "atrule" &&
-        layer.parent.name === "scope" &&
-        layer.params === "base"
-      )
-        return
-      if (layer.params === "base") {
-        layer.walkRules((rule) => {
-          const isDark =
-            rule.selector.includes(".dark") ||
-            (rule.parent?.type === "atrule" && rule.parent.name === "scope")
-          const dense = layer.parent?.type === "atrule" && layer.parent.params.includes("2dppx")
-          const table = dense ? (isDark ? retinaDark : retina) : isDark ? darkValues : values
-          const props = declarations(rule)
-          Object.assign((table[system] ??= {}), props)
-          for (const [prop, value] of Object.entries(props)) {
-            if (isRoleProp(prop)) {
-              roles.add(prop)
-              if (!isDark) profiles[system]![prop] = value
-            } else {
-              tokens.add(prop)
-            }
-          }
-        })
-      } else if (layer.params === "components") {
-        // Collect scoped --ui-* custom properties defined inside @layer components.
-        layer.walkDecls(/^--ui-/, (decl) => {
-          roles.add(decl.prop)
-          recordScoped(system, decl.prop, decl.value)
-          if (!Object.hasOwn(profiles[system]!, decl.prop) && !Object.hasOwn(base, decl.prop)) {
-            profiles[system]![decl.prop] = decl.value
-          }
-        })
-      }
-    })
+    indexJsonProfile(system, profileSheet)
   }
 
   // Parse recipes.css early so any scoped --ui-* declarations are registered as roles.
@@ -397,19 +379,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
       if (groups.length)
         rules.push({ groups, refs: values, impactRefs: collectRuleRefs(rule, true) })
     }
-    profileSheet.walkAtRules("layer", (layer) => {
-      if (layer.params !== "components") return
-      layer.each((node) => {
-        if (node.type !== "rule") return
-        if (selectorHookGroups(node.selector).length > 0) {
-          indexRefinement(node)
-          return
-        }
-        node.each((child) => {
-          if (child.type === "rule") indexRefinement(child)
-        })
-      })
-    })
+    profileSheet.walkRules(indexRefinement)
     overrides[system] = rules
   }
 
@@ -440,7 +410,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const scoped: Recipes = {}
     const refinements: Recipes = {}
     const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
-    for (const system of systems) {
+    for (const system of ["neutral", ...systems]) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
         const groups = rule.groups.filter((group) => group.every((hook) => keys.has(hook)))
@@ -516,7 +486,16 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     recipes: impactRecipes,
     blocks,
   }
-  return { base, profiles, components, tokens: [...tokens], impact }
+  return {
+    base,
+    profiles,
+    profileSources,
+    components,
+    tokens: [...tokens],
+    impact,
+    profileDependencies: profilePaletteDependencies,
+    profileDependenciesByProfile,
+  }
 }
 
 export type SystemMap = ReturnType<typeof indexSources>

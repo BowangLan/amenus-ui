@@ -315,10 +315,19 @@ function ImpactDetailPage({
         )}
         {view === "values" ? (
           <div className="space-y-5 p-4">
+            {data.profileSources[profile] && (
+              <p className="text-xs text-muted-foreground">
+                Profile input: <code>{data.profileSources[profile]}</code>
+              </p>
+            )}
             {(result.declared || scoped) && (
               <div>
                 <h3 className="font-medium">
-                  {scoped ? "Scoped declarations" : "Source declaration"}
+                  {scoped
+                    ? "Scoped declarations"
+                    : data.profileSources[profile]
+                      ? "Translated declaration"
+                      : "Source declaration"}
                 </h3>
                 {(scoped ?? [result.declared]).map((value) => (
                   <code className="block text-xs wrap-anywhere" key={value}>

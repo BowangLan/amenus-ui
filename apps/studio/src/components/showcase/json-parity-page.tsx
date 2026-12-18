@@ -52,12 +52,18 @@ import {
   withTokens,
   type Profile,
 } from "@amenus/ui/system"
-import linear from "@amenus/ui/system/profiles/linear.json"
-import neutral from "@amenus/ui/system/profiles/neutral.json"
 
-assertValidProfile(neutral)
-assertValidProfile(linear)
-const profiles: Record<"neutral" | "linear", Profile> = { neutral, linear }
+const profiles = new Map<string, Profile>()
+for (const profile of Object.values(
+  import.meta.glob("../../../../../packages/ui/src/system/profiles/*.json", {
+    eager: true,
+    import: "default",
+  }),
+)) {
+  assertValidProfile(profile)
+  profiles.set(profile.id, profile)
+}
+const initialProfile = profiles.get("neutral")!
 const sizes = ["xs", "sm", "default", "lg"] as const
 const variants = ["solid", "soft", "outline", "ghost", "link"] as const
 const intents = ["neutral", "accent", "success", "warning", "danger"] as const
@@ -249,13 +255,13 @@ function Examples({ title, popupRef }: PopupProps & { title: string }) {
 type PageProps = { dark: boolean; onToggleTheme: () => void }
 
 export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
-  const [id, setId] = useState<keyof typeof profiles>("neutral")
+  const [id, setId] = useState("neutral")
   const [branded, setBranded] = useState(false)
   const scope = `json-${id}${branded ? "-teal" : ""}`
   const activeProfile = useMemo(
     () =>
       branded
-        ? withTokens(profiles[id], {
+        ? withTokens(profiles.get(id) ?? initialProfile, {
             color: {
               primary: { light: "#0f766e", dark: "#5eead4" },
               primaryForeground: { light: "#fff", dark: "#042f2e" },
@@ -265,13 +271,13 @@ export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
             },
             radius: { action: "9999px" },
           })
-        : profiles[id],
+        : (profiles.get(id) ?? initialProfile),
     [id, branded],
   )
   const css = useMemo(() => translateProfile(activeProfile, { scope }), [activeProfile, scope])
 
   // Legacy popups go to the body. Give their positioner the same scope as the left column.
-  const legacyPopup: RefCallback<HTMLDivElement> = (popup) => {
+  const staticPopup: RefCallback<HTMLDivElement> = (popup) => {
     const positioner = popup?.parentElement
     if (!positioner) return
     positioner.dataset.designSystem = id
@@ -294,10 +300,16 @@ export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
           <select
             value={id}
             className="rounded-md border bg-background px-2 py-1"
-            onChange={(event) => setId(event.target.value === "linear" ? "linear" : "neutral")}
+            onChange={(event) => setId(event.target.value)}
           >
-            <option value="neutral">Neutral</option>
-            <option value="linear">Linear</option>
+            {[
+              initialProfile,
+              ...Array.from(profiles.values()).filter(({ id }) => id !== "neutral"),
+            ].map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
           </select>
         </label>
         <Button variant="outline" onClick={onToggleTheme}>
@@ -314,7 +326,7 @@ export default function JsonParityPage({ dark, onToggleTheme }: PageProps) {
       </header>
       <div className="grid gap-4 lg:grid-cols-2">
         <div data-design-system={id} className={column}>
-          <Examples title="Legacy CSS" popupRef={legacyPopup} />
+          <Examples title="Static JSON CSS" popupRef={staticPopup} />
         </div>
         <DesignSystem profile={activeProfile} scopeId={scope} className={column}>
           <Examples title="Runtime JSON" />

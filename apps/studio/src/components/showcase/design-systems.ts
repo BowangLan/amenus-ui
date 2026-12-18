@@ -27,6 +27,7 @@ export function restoreDesignSystem() {
 }
 
 export function applyDesignSystem(system: string) {
+  if (!Object.hasOwn(systems, system)) throw new TypeError("Unknown design system: " + system)
   ensureProfileAssets(system)
   document.documentElement.dataset.designSystem = system
   try {

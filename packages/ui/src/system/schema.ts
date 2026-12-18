@@ -91,6 +91,87 @@ const stack = ref("FontStack")
 const typeSize = object({ size: dim, lineHeight: dim })
 const dimensions = (names: string) => fields(names, dim)
 const colors = (names: string) => fields(names, color)
+const partial = (properties: Record<string, Rule>) => object(properties, Object.keys(properties))
+const paint = object(colors("background foreground"))
+const detailMotion = object({ duration, easing, delay: duration })
+const detailAppearance = partial({
+  switch: partial({
+    default: partial(dimensions("trackHeight inset")),
+    sm: object(dimensions("inset")),
+    uncheckedTrack: color,
+    thumbShadow: shadow,
+    trackMotion: detailMotion,
+    thumbMotion: detailMotion,
+    disabled: object({
+      opacity: numberValue,
+      ...colors("uncheckedTrack checkedTrack thumb"),
+      thumbShadow: shadow,
+    }),
+  }),
+  badge: partial({
+    ...dimensions(
+      "radius paddingInline gap fontSize borderWidth nonOutlineBorderWidth outlineInsetWidth",
+    ),
+    fontWeight: numberValue,
+    soft: object(fields("default accent success warning danger", paint)),
+  }),
+  tooltip: object({
+    ...dimensions(
+      "paddingBlock paddingInline fontSize lineHeight letterSpacing radius strokeWidth",
+    ),
+    fontWeight: numberValue,
+    strokeColor: color,
+  }),
+  alert: object(dimensions("padding radius")),
+  composer: partial({
+    button: object({ ...dimensions("iconSize radius"), ...colors("ghostInk ghostIconInk") }),
+    iconButton: object({ ...dimensions("radius borderWidth"), ghost: paint, ghostHover: paint }),
+  }),
+  message: partial({
+    incoming: object({ mode: choice("prose", "flush") }),
+    bubble: object(dimensions("radius borderWidth")),
+    outgoing: object(dimensions("radius borderWidth")),
+    footerButton: object({ ...dimensions("size iconSize radius"), ...colors("ink hoverInk") }),
+  }),
+  sidebar: partial({
+    button: partial({
+      ...dimensions("paddingBlock fontSize insetFocusWidth"),
+      iconAlignment: object({ mode: choice("centerInSlot") }),
+      selected: object({ weight: numberValue, fill: color }),
+    }),
+    leadingIcon: object({ ...dimensions("marginStart marginEnd"), strokeWidth: numberValue }, [
+      "marginStart",
+      "marginEnd",
+    ]),
+    item: object({
+      ...colors("idleInk pressedFill"),
+      selectedFeedback: object({ mode: choice("layered") }),
+    }),
+    insetEdge: object({ width: dim, color }),
+  }),
+  table: object({
+    header: object({ ...colors("background foreground"), weight: numberValue, radius: dim }),
+    grid: object({ width: dim, color }),
+    paddingInline: dim,
+  }),
+  choices: object({
+    ...colors("checkedHoverBorder questionnaireUncheckedBorder"),
+    ...fields("uncheckedHoverTint uncheckedActiveTint", numberValue),
+  }),
+  intentBorders: object(colors("neutral accent success warning danger")),
+  selection: object(colors("idleForeground selectedHoverFallback")),
+  dropdown: partial({
+    group: object(dimensions("gap")),
+    label: object(dimensions("paddingBlock marginBlockStart marginBlockEnd")),
+  }),
+  secondaryPress: object({ tintMultiplier: numberValue, background: color, duration }),
+  row: object(colors("pressedBackground")),
+  controlFrame: partial({
+    ...dimensions("defaultStroke navigationStroke"),
+    plainToggleEdge: color,
+  }),
+  toolbar: partial({ iconGlyphSize: dim, pressedAccent: color }),
+})
 
 const definitions: Record<string, Rule> = {
   Literal: literal,
@@ -130,58 +211,106 @@ const definitions: Record<string, Rule> = {
   ShadowValue: adaptive(ref("ShadowScalar")),
   FontStack: either(list(text), link),
   IntentDefinition: object(colors("solid ink onSolid")),
-  ButtonConfig: object({
-    borderWidth: dim,
-    outlineFrame: either(
-      object({ mode: choice("border") }),
-      object({ mode: choice("inset"), strokeWidth: dim, strokeFallback: color }),
+  ButtonAppearance: object(
+    {
+      nonOutlineBorderWidth: dim,
+      solidShadow: shadow,
+      solidAccentShadow: shadow,
+      filledClip: choice("border-box", "padding-box"),
+      ...colors(
+        "softFill softHoverFill ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill iconOnlyGhostInk",
+      ),
+      softShadow: shadow,
+      softHoverShadow: shadow,
+      pressedScale: numberValue,
+      quietFocusOffset: dim,
+      iconOnlySize: dim,
+      iconOnlyXsSize: dim,
+    },
+    "nonOutlineBorderWidth solidShadow solidAccentShadow filledClip softFill softShadow softHoverFill softHoverShadow ghostHoverFill ghostHoverInk ghostPressedFill outlineHoverStroke outlineHoverFill outlinePressedFill pressedScale quietFocusOffset iconOnlySize iconOnlyXsSize iconOnlyGhostInk".split(
+      " ",
     ),
-    iconInset: either(
-      object({ mode: choice("uniform") }),
-      object({ mode: choice("asymmetric"), ...dimensions("xs sm default lg") }, ["xs", "default"]),
-    ),
-  }),
-  FieldConfig: object({
-    gutter: dim,
-    focusRingWidth: dim,
-    frame: either(
-      object({
-        mode: choice("border"),
-        borderWidth: dim,
-        ...colors("hoverBorderColor focusBorderColor"),
-      }),
-      object({
-        mode: choice("inset"),
-        strokeWidth: dim,
-        ...colors("hoverColor focusColor"),
-      }),
-    ),
-  }),
-  PickerConfig: object({
-    gap: dim,
-    largeLayout: either(
-      object({ mode: choice("standard") }),
-      object({ mode: choice("inset"), margin: dim }),
-    ),
-    frame: either(
-      object({
-        mode: choice("border"),
-        ...colors("background hoverBackground"),
-        borderWidth: dim,
-      }),
-      object({
-        mode: choice("painted"),
-        ...colors("background foreground strokeColor hoverBackground hoverStrokeColor"),
-        strokeWidth: dim,
-        shadow,
-        hoverDuration: duration,
-      }),
-    ),
-    caret: either(
-      object({ layout: choice("inline"), color }),
-      object({ layout: choice("reserved"), width: dim, color }),
-    ),
-  }),
+  ),
+  ButtonConfig: object(
+    {
+      appearance: ref("ButtonAppearance"),
+      borderWidth: dim,
+      outlineFrame: either(
+        object({ mode: choice("border") }),
+        object({ mode: choice("inset"), strokeWidth: dim, strokeFallback: color }),
+      ),
+      iconInset: either(
+        object({ mode: choice("uniform") }),
+        object({ mode: choice("asymmetric"), ...dimensions("xs sm default lg") }, [
+          "xs",
+          "default",
+        ]),
+      ),
+    },
+    ["appearance"],
+  ),
+  FieldConfig: object(
+    {
+      gutter: dim,
+      focusRingWidth: dim,
+      restBorderColor: color,
+      focusHalo: shadow,
+      frame: either(
+        object({
+          mode: choice("border"),
+          borderWidth: dim,
+          ...colors("hoverBorderColor focusBorderColor"),
+        }),
+        object({
+          mode: choice("inset", "outer"),
+          strokeWidth: dim,
+          ...colors("hoverColor focusColor"),
+        }),
+      ),
+    },
+    ["restBorderColor", "focusHalo"],
+  ),
+  PickerConfig: object(
+    {
+      appearance: object(
+        {
+          placeholder: color,
+          textRendering: choice("auto", "optimizeLegibility"),
+          alternatePaddingBlock: dim,
+          alternateWeight: numberValue,
+        },
+        ["placeholder", "textRendering", "alternatePaddingBlock", "alternateWeight"],
+      ),
+      gap: dim,
+      largeLayout: either(
+        object({ mode: choice("standard") }),
+        object({ mode: choice("inset"), margin: dim }),
+      ),
+      frame: either(
+        object({
+          mode: choice("field"),
+          ...colors("background hoverBackground"),
+        }),
+        object({
+          mode: choice("border"),
+          ...colors("background hoverBackground"),
+          borderWidth: dim,
+        }),
+        object({
+          mode: choice("painted"),
+          ...colors("background foreground strokeColor hoverBackground hoverStrokeColor"),
+          strokeWidth: dim,
+          shadow,
+          hoverDuration: duration,
+        }),
+      ),
+      caret: either(
+        object({ layout: choice("inline"), color }),
+        object({ layout: choice("reserved"), width: dim, color }),
+      ),
+    },
+    ["appearance"],
+  ),
   CardConfig: object({
     frame: either(
       object({
@@ -199,68 +328,111 @@ const definitions: Record<string, Rule> = {
       }),
     ),
   }),
-  ActionMenuConfig: object({
-    filter: adaptive(
-      either(
-        choice("none"),
-        pattern(
-          String.raw`(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\([\d.]+(?:%|px|deg|rem)?\)`,
+  ActionMenuConfig: object(
+    {
+      appearance: object(
+        {
+          scrollPaddingBlock: dim,
+          scrollbarWidth: choice("auto", "thin", "none"),
+          itemWhiteSpace: choice("normal", "nowrap"),
+          itemPaddingEnd: dim,
+          itemLineHeight: choice("normal", "1.5"),
+          checkStrokeWidth: numberValue,
+          checkEndSpacing: dim,
+          labelWeight: numberValue,
+          labelSize: dim,
+          labelLineHeight: choice("normal", "1.5"),
+        },
+        "scrollPaddingBlock scrollbarWidth itemWhiteSpace itemPaddingEnd itemLineHeight checkStrokeWidth checkEndSpacing labelWeight labelSize labelLineHeight".split(
+          " ",
         ),
-        link,
       ),
-    ),
-    corners: either(
-      object({ mode: choice("concentric") }),
-      object({ mode: choice("independent"), radius: len }),
-    ),
-    gutter: len,
-    highlightInset: len,
-    ...dimensions("rowHeight iconSize itemGutter itemPaddingBlock width maxWidth"),
-    surface: either(
-      object({ mode: choice("popover") }),
-      object({
-        mode: choice("custom"),
-        ...colors(
-          "background strokeColor foreground focusForeground mutedForeground highlight openParentHighlight iconColor focusIconColor arrowColor",
+      filter: adaptive(
+        either(
+          choice("none"),
+          pattern(
+            String.raw`(?:blur|brightness|contrast|opacity|saturate|grayscale|invert|sepia|hue-rotate)\([\d.]+(?:%|px|deg|rem)?\)`,
+          ),
+          link,
         ),
-        shadow,
-        strokeWidth: dim,
-        radius: len,
-      }),
-    ),
-    motion: either(
-      object({ mode: choice("animate") }),
-      object({
-        mode: choice("scaleFade"),
-        scaleDuration: duration,
-        scaleEasing: ref("EasingValue"),
-        fadeDuration: duration,
-        fadeEasing: ref("EasingValue"),
-        endpointScale: numberValue,
-        exitDuration: duration,
-      }),
-    ),
-    submenu: object({ alignment: choice("default", "firstRow"), shadow, overlap: dim }),
-    label: object({
-      layout: choice("standard", "flushFirst"),
-      height: dim,
-      paddingBlock: dim,
-    }),
-    divider: either(
-      object({ layout: choice("line"), color, margin: ref("InsetValue") }),
-      object({
-        layout: choice("centered"),
+      ),
+      corners: either(
+        object({ mode: choice("concentric") }),
+        object({ mode: choice("independent"), radius: len }),
+      ),
+      gutter: len,
+      highlightInset: len,
+      ...dimensions("rowHeight iconSize itemGutter itemPaddingBlock width maxWidth"),
+      surface: either(
+        object({ mode: choice("popover") }),
+        object({
+          mode: choice("custom"),
+          ...colors(
+            "background strokeColor foreground focusForeground mutedForeground highlight openParentHighlight iconColor focusIconColor arrowColor",
+          ),
+          shadow,
+          strokeWidth: dim,
+          radius: len,
+        }),
+      ),
+      motion: either(
+        object({ mode: choice("animate") }),
+        object({
+          mode: choice("scaleFade"),
+          scaleDuration: duration,
+          scaleEasing: ref("EasingValue"),
+          fadeDuration: duration,
+          fadeEasing: ref("EasingValue"),
+          endpointScale: numberValue,
+          exitDuration: duration,
+        }),
+      ),
+      submenu: object({ alignment: choice("default", "firstRow"), shadow, overlap: dim }),
+      label: object({
+        layout: choice("standard", "flushFirst"),
         height: dim,
-        inset: dim,
-        strokeColor: color,
+        paddingBlock: dim,
       }),
-    ),
-  }),
+      divider: either(
+        object({ layout: choice("line"), color, margin: ref("InsetValue") }),
+        object({
+          layout: choice("centered"),
+          height: dim,
+          inset: dim,
+          strokeColor: color,
+        }),
+      ),
+    },
+    ["appearance"],
+  ),
   Definition: either(text, link, numeric, { type: "boolean" }, list(ref("Definition"), 0), {
     type: "object",
     additionalProperties: ref("Definition"),
   }),
 }
+
+const controlSizeAppearance = object(
+  {
+    ...dimensions("radius controlRadius gutter gap controlText"),
+    button: object(dimensions("gutter gap text radius icon"), [
+      "gutter",
+      "gap",
+      "text",
+      "radius",
+      "icon",
+    ]),
+    field: object(dimensions("gutter gap text icon radius pickerGap pickerText"), [
+      "gutter",
+      "gap",
+      "text",
+      "icon",
+      "radius",
+      "pickerGap",
+      "pickerText",
+    ]),
+  },
+  ["radius", "controlRadius", "gutter", "gap", "controlText", "button", "field"],
+)
 
 const profileRule = object(
   {
@@ -272,8 +444,9 @@ const profileRule = object(
     defs: { type: "object", additionalProperties: ref("Definition") },
     color: object(
       colors(
-        "background foreground card popover primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover selected icon controlBorder ghostForeground link field backdrop tooltip tooltipForeground contentBorder rowHover",
+        "background foreground card popover primary primaryForeground primaryHover primaryActive action actionHover actionActive actionForeground secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover selected icon controlBorder ghostForeground link field backdrop tooltip tooltipForeground contentBorder rowHover",
       ),
+      ["action", "actionHover", "actionActive", "actionForeground"],
     ),
     intent: object(fields("success warning danger", ref("IntentDefinition"))),
     typography: object({
@@ -309,19 +482,89 @@ const profileRule = object(
       gap: dim,
       icons: object(dimensions("sm default lg")),
     }),
-    components: object({
-      button: ref("ButtonConfig"),
-      field: ref("FieldConfig"),
-      picker: ref("PickerConfig"),
-      card: ref("CardConfig"),
-      actionMenu: ref("ActionMenuConfig"),
-      overlay: object(dimensions("popupRing dialogWidth")),
-      choice: object({
-        ...colors("border hover"),
-        ...dimensions("size radioIndicator checkRadius"),
-      }),
-      table: object(dimensions("rowHeight sectionHeight")),
-    }),
+    components: object(
+      {
+        controlSizeAppearance: object(fields("xs sm default lg", controlSizeAppearance), [
+          "xs",
+          "sm",
+          "default",
+          "lg",
+        ]),
+        button: ref("ButtonConfig"),
+        field: ref("FieldConfig"),
+        picker: ref("PickerConfig"),
+        card: ref("CardConfig"),
+        actionMenu: ref("ActionMenuConfig"),
+        ordinaryMenu: object({
+          submenu: object(dimensions("offset contextOffset dropdownMinWidth")),
+          itemPaddingBlock: dim,
+          selectedOptionWeight: numberValue,
+        }),
+        tabsActive: object(
+          {
+            fill: color,
+            shadow,
+            strokeColor: color,
+            strokeWidth: dim,
+            weight: numberValue,
+            activeWeight: numberValue,
+          },
+          ["fill", "shadow", "strokeColor", "strokeWidth", "weight", "activeWeight"],
+        ),
+        toggleAppearance: object(
+          {
+            compactRadius: dim,
+            defaultOutlineStroke: dim,
+            pressedFill: color,
+            pressedInk: color,
+          },
+          ["compactRadius", "defaultOutlineStroke", "pressedFill", "pressedInk"],
+        ),
+        overlay: object(dimensions("popupRing dialogWidth")),
+        choice: object({
+          ...colors("border hover"),
+          ...dimensions("size radioIndicator checkRadius"),
+        }),
+        avatar: object({
+          sizes: object(dimensions("sm default lg")),
+          labelSizes: object(dimensions("sm default lg")),
+          tints: object(colors("first second third")),
+          ...dimensions("overlap ringWidth"),
+        }),
+        chart: object({ ...colors("first second third fourth fifth") }),
+        combobox: object({ ...colors("chipHover searchBorder") }),
+        slider: object({ ...colors("track range") }),
+        switch: object({ ...colors("thumb checkedThumb") }),
+        scrollArea: object({ ...colors("thumb hover active") }),
+        conversation: object({
+          ...colors("outgoing outgoingForeground outgoingHover composerSurface"),
+          ...dimensions("composerRadius composerGutter textSize leading messageWidth"),
+        }),
+        compact: object(dimensions("alertGap itemIcon badgeIcon badgeHeight keyHeight rowHeight"), [
+          "rowHeight",
+        ]),
+        toolbarHeight: dim,
+        sidebar: object({
+          ...colors(
+            "surface foreground accent accentForeground border primary primaryForeground itemForeground hover icon labelForeground",
+          ),
+          ...dimensions(
+            "width inset borderWidth radius gutter row gap start end iconSize labelSize",
+          ),
+          weight: numberValue,
+          shadow,
+        }),
+        table: object(dimensions("rowHeight sectionHeight")),
+        detailAppearance,
+      },
+      [
+        "tabsActive",
+        "toggleAppearance",
+        "detailAppearance",
+        "controlSizeAppearance",
+        "ordinaryMenu",
+      ],
+    ),
   },
   ["$schema", "defs"],
 )

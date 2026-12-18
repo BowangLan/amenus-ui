@@ -94,6 +94,36 @@ const fixture = {
       ...repeat("border hover", "red"),
       ...repeat("size radioIndicator checkRadius", "8px"),
     },
+    avatar: {
+      sizes: repeat("sm default lg", "24px"),
+      labelSizes: repeat("sm default lg", "12px"),
+      tints: repeat("first second third", "#fff"),
+      overlap: "6px",
+      ringWidth: "2px",
+    },
+    chart: { ...repeat("first second third fourth fifth", "black") },
+    combobox: { ...repeat("chipHover searchBorder", "black") },
+    slider: { ...repeat("track range", "black") },
+    switch: { ...repeat("thumb checkedThumb", "black") },
+    scrollArea: { ...repeat("thumb hover active", "black") },
+    conversation: {
+      ...repeat("outgoing outgoingForeground outgoingHover composerSurface", "black"),
+      ...repeat("composerRadius composerGutter textSize leading messageWidth", "12px"),
+    },
+    compact: { ...repeat("alertGap itemIcon badgeIcon badgeHeight keyHeight", "12px") },
+    toolbarHeight: "44px",
+    sidebar: {
+      ...repeat(
+        "surface foreground accent accentForeground border primary primaryForeground itemForeground hover icon labelForeground",
+        "black",
+      ),
+      ...repeat(
+        "width inset borderWidth radius gutter row gap start end iconSize labelSize",
+        "12px",
+      ),
+      weight: 500,
+      shadow: "none",
+    },
     table: { rowHeight: "44px", sectionHeight: "36px" },
     button: {
       borderWidth: "1px",

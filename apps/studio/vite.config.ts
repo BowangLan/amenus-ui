@@ -5,7 +5,9 @@ import { studioSsrPlugin } from "./ssr-plugin.ts"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
-import { generateProfileStyles, profilesDir, neutralFile } from "../../scripts/profiles.mts"
+import { generateProfileStyles } from "../../scripts/profiles.mts"
+
+import { jsonProfilesDir } from "../../scripts/json-profiles.mts"
 
 function profilesPlugin(isBuild: boolean): Plugin {
   const profiles = generateProfileStyles()
@@ -45,10 +47,9 @@ function profilesPlugin(isBuild: boolean): Plugin {
       ].join("\n")
     },
     configureServer(server) {
-      server.watcher.add([profilesDir, neutralFile])
+      server.watcher.add(jsonProfilesDir)
       server.watcher.on("all", (_, path) => {
-        if (path === neutralFile || (path.startsWith(profilesDir) && path.endsWith("profile.json")))
-          void server.restart()
+        if (path.startsWith(jsonProfilesDir) && path.endsWith(".json")) void server.restart()
       })
     },
   }
@@ -79,9 +80,10 @@ export default defineConfig(({ command, mode }) => {
             load(source) {
               if (source === "\0virtual:profiles") {
                 const names = Object.fromEntries(profiles.map(({ id, name }) => [id, name]))
-                return (
-                  "export function loadProfileFonts() {}\nexport default " + JSON.stringify(names)
-                )
+                return [
+                  "export function loadProfileFonts() {}",
+                  "export default " + JSON.stringify(names),
+                ].join("\n")
               }
               if (source === "\0ssr-lazy-stub")
                 return "export default function Stub() { return null }"

@@ -359,6 +359,116 @@
     "table": {
       "rowHeight": "44px",
       "sectionHeight": "36px"
+    },
+    "toolbarHeight": "44px",
+    "sidebar": {
+      "surface": {
+        "light": "#fafafa",
+        "dark": "#18181b"
+      },
+      "foreground": {
+        "light": "#3f3f46",
+        "dark": "#d4d4d8"
+      },
+      "accent": {
+        "light": "#f4f4f5",
+        "dark": "#27272a"
+      },
+      "accentForeground": {
+        "light": "#18181b",
+        "dark": "#fafafa"
+      },
+      "border": "{color.border}",
+      "primary": "{color.primary}",
+      "primaryForeground": "{color.primaryForeground}",
+      "itemForeground": "{components.sidebar.foreground}",
+      "hover": "{components.sidebar.accent}",
+      "icon": "currentColor",
+      "labelForeground": "{color.mutedForeground}",
+      "width": "244px",
+      "inset": "0px",
+      "borderWidth": "0px",
+      "radius": "0px",
+      "gutter": "12px",
+      "row": "28px",
+      "gap": "1px",
+      "start": "8px",
+      "end": "9px",
+      "iconSize": "{control.icons.default}",
+      "labelSize": "12px",
+      "weight": "{typography.weights.medium}",
+      "shadow": "none"
+    },
+    "avatar": {
+      "sizes": {
+        "sm": "18px",
+        "default": "24px",
+        "lg": "32px"
+      },
+      "labelSizes": {
+        "sm": "9px",
+        "default": "11px",
+        "lg": "{typography.textSm.size}"
+      },
+      "tints": {
+        "first": "#2563eb33",
+        "second": "#eab30833",
+        "third": "#0891b233"
+      },
+      "overlap": "6px",
+      "ringWidth": "2px"
+    },
+    "chart": {
+      "first": "#2563eb",
+      "second": "#0891b2",
+      "third": "#16a34a",
+      "fourth": "#eab308",
+      "fifth": "#dc2626"
+    },
+    "combobox": {
+      "chipHover": {
+        "alpha": ["{color.foreground}", 0.25]
+      },
+      "searchBorder": {
+        "alpha": ["{color.input}", 0.3]
+      }
+    },
+    "slider": {
+      "track": "{color.input}",
+      "range": "{color.primary}"
+    },
+    "switch": {
+      "thumb": "#fff",
+      "checkedThumb": "{color.primaryForeground}"
+    },
+    "scrollArea": {
+      "thumb": {
+        "alpha": ["{color.foreground}", 0.2]
+      },
+      "hover": {
+        "alpha": ["{color.foreground}", 0.35]
+      },
+      "active": {
+        "alpha": ["{color.foreground}", 0.45]
+      }
+    },
+    "conversation": {
+      "outgoing": "{color.primary}",
+      "outgoingForeground": "{color.primaryForeground}",
+      "outgoingHover": "{color.primaryHover}",
+      "composerSurface": "{color.background}",
+      "composerRadius": "{radius.control}",
+      "composerGutter": "4px",
+      "textSize": "{typography.textSm.size}",
+      "leading": "20px",
+      "messageWidth": "80%"
+    },
+    "compact": {
+      "alertGap": "8px",
+      "itemIcon": "{control.icons.lg}",
+      "badgeIcon": "14px",
+      "badgeHeight": "24px",
+      "keyHeight": "18px"
     }
   }
 }

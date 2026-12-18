@@ -1,5 +1,5 @@
-import { darkScope, systemScope, schemeSelectors } from "./profile-compiler.mts"
-import { generateProfileStyles, profilesDir } from "./profiles.mts"
+import { renderJsonProfileStyles } from "./json-profiles.mts"
+import { generateProfileStyles } from "./profiles.mts"
 import { readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
@@ -130,93 +130,6 @@ function checkLayerIsolation() {
       }
     })
   }
-
-  // 2b. Profiles AST rules
-  for (const { id } of generateProfileStyles()) {
-    const filename = `${id}/profile.generated.css`
-    const filePath = join(profilesDir, filename)
-    const root = postcss.parse(readFileSync(filePath, "utf8"), { from: filePath })
-
-    const provider = `[data-design-system="${id}"]`
-    root.walkAtRules("scope", (scope) => {
-      if (
-        ![darkScope, systemScope, `(${provider}) to ([data-design-system])`].includes(scope.params)
-      )
-        fail("layer-isolation", `profiles/${filename} has unexpected @scope ${scope.params}`)
-    })
-
-    root.walkRules((rule) => {
-      const line = rule.source?.start?.line ?? "?"
-      const { layer, inRetinaMedia } = getAncestorInfo(rule)
-
-      let parent = rule.parent
-      while (parent?.name === "media") parent = parent.parent
-      const nestedScheme =
-        parent?.name === "layer" &&
-        parent.parent?.name === "scope" &&
-        parent.parent.params === `(${provider}) to ([data-design-system])` &&
-        [
-          schemeSelectors.dark,
-          schemeSelectors.system,
-          `${schemeSelectors.light}, ${schemeSelectors.system}`,
-        ].includes(rule.selector)
-      if (
-        layer === "base" &&
-        !nestedScheme &&
-        ![provider, `:where(:scope)${provider}, ${provider}`].includes(rule.selector)
-      )
-        fail(
-          "layer-isolation",
-          `profiles/${filename} has unexpected base selector ${rule.selector}`,
-        )
-
-      // Top-level rules (not nested inside another rule) must never touch bare :root or bare .dark
-      if (!nestedScheme && rule.parent?.type !== "rule") {
-        const bare = hasBareRootOrDark(rule.selector)
-        if (bare) {
-          const context = inRetinaMedia ? " inside @media (min-resolution: 2dppx)" : ""
-          fail("layer-isolation", `profiles/${filename}:${line} declares ${bare}${context}`)
-        }
-      }
-
-      // No svg.lucide selector overrides
-      if (/\bsvg\.lucide\b/.test(rule.selector)) {
-        fail(
-          "layer-isolation",
-          `profiles/${filename}:${line} uses forbidden selector "${rule.selector}"`,
-        )
-      }
-
-      // Every rule in a profile must live inside @layer base or @layer components
-      if (layer !== "base" && layer !== "components") {
-        fail(
-          "layer-isolation",
-          `profiles/${filename}:${line} rule "${rule.selector}" is outside @layer base / @layer components`,
-        )
-      }
-    })
-
-    root.walkDecls((decl) => {
-      const line = decl.source?.start?.line ?? "?"
-      const { layer } = getAncestorInfo(decl)
-
-      // No CSS d: path(...) rewrites
-      if (decl.prop === "d" && /\bpath\s*\(/i.test(decl.value)) {
-        fail(
-          "layer-isolation",
-          `profiles/${filename}:${line} uses forbidden CSS d: path(...) rewrite`,
-        )
-      }
-
-      // No custom properties outside @layer base or @layer components
-      if (decl.prop.startsWith("--") && layer !== "base" && layer !== "components") {
-        fail(
-          "layer-isolation",
-          `profiles/${filename}:${line} defines custom property "${decl.prop}" outside @layer base / @layer components`,
-        )
-      }
-    })
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -300,6 +213,40 @@ function checkBlockStyles() {
 checkBlockStyles()
 checkCnMerge()
 checkLayerIsolation()
+const translated = renderJsonProfileStyles()
+for (const { id, css } of [
+  { id: "neutral", css: translated.base },
+  ...translated.profiles.map(({ profile, css }) => ({ id: profile.id, css })),
+]) {
+  const document = postcss.parse(css)
+  const provider = `[data-design-system="${id}"]`
+  const boundaries = new Set([`(${provider}) to ([data-design-system])`])
+  if (id === "neutral")
+    boundaries.add("(:where(:root:not([data-design-system]))) to ([data-design-system])")
+  boundaries.add('(.dark:not(.light)) to (.light, :is(.system, [data-color-scheme="system"]))')
+  boundaries.add(
+    '(:is(.system, [data-color-scheme="system"]):not(.light, .dark)) to (.light, .dark)',
+  )
+  document.walkAtRules("scope", (atRule) => {
+    if (!boundaries.has(atRule.params))
+      fail("layer-isolation", `JSON profile ${id}: unexpected scope: ${atRule.params}`)
+  })
+  document.walkRules((rule) => {
+    if (getAncestorInfo(rule).layer !== "amenus")
+      fail("layer-isolation", `JSON profile ${id}: rule outside @layer amenus: ${rule.selector}`)
+    if (id !== "neutral" && hasBareRootOrDark(rule.selector)?.startsWith("bare :root"))
+      fail("layer-isolation", `JSON profile ${id}: root-scoped rule: ${rule.selector}`)
+    if (/\bsvg\.lucide\b/.test(rule.selector))
+      fail("layer-isolation", `JSON profile ${id}: forbidden selector: ${rule.selector}`)
+  })
+  document.walkDecls((declaration) => {
+    if (declaration.prop === "d" && /\bpath\s*\(/i.test(declaration.value))
+      fail("layer-isolation", `JSON profile ${id}: forbidden CSS path rewrite`)
+    if (declaration.prop.startsWith("--") && getAncestorInfo(declaration).layer !== "amenus")
+      fail("layer-isolation", `JSON profile ${id}: custom property outside @layer amenus`)
+  })
+}
+generateProfileStyles()
 checkComponentBypasses()
 
 if (failures.length > 0) {

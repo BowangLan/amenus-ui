@@ -4,15 +4,40 @@
 
 Write one `spec.md` per profile, beside its implementation in `packages/ui/src/styles/profiles/<id>/`. Use the [roadmap](roadmap.md#design-system-profiles) to find an existing spec. Use the [cloning workflow](profile-cloning.md) to gather evidence and implement a new one.
 
-## What belongs where
+## Authoring for the JSON preview
 
-| Question                                       | Source of truth                                                                                                                                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| What should this profile look like, and why?   | Its `spec.md` records decisions and review criteria that a person can verify independently.                                                                              |
-| What can the picker load?                      | `profile.json` supplies the ID, display name and optional font entries.                                                                                                  |
-| How does that design render?                   | The [JSON configuration](design-systems.md#configuration-fields) supplies tokens and component settings over [neutral defaults](../packages/ui/src/styles/neutral.json). |
-| Which source elements can we compare directly? | Optional `reference.json` maps a local reference to equivalent previews.                                                                                                 |
-| Does a role reach all its consumers?           | Shared tests follow configuration through [the four layers](design-systems.md#where-decisions-live). Use [Impact](impact.md) to review the result in context.            |
+Keep each profile’s source evidence and review criteria in its existing `spec.md`. When using the opt-in JSON engine, edit `packages/ui/src/system/profiles/<id>.json`. It supplies complete decisions without an inherited Neutral profile. Use same-document references such as `{control.heights.default}`, structured expressions, and explicit light/dark or 1×/2× values instead of CSS strings. Group navigation and avatar styling with their component decisions; keep keyboard and composition behavior in the components and their shared tests. The [migration status](json-profile-migration-status.md) tracks the legacy rules still under review.
+
+For a runtime custom theme, fork a known complete profile rather than setting
+a made-up `data-design-system` value:
+
+```tsx
+import { cloneProfile, DesignSystem } from "@amenus/ui/system"
+import neutral from "@amenus/ui/system/profiles/neutral.json"
+
+const acme = cloneProfile(
+  neutral,
+  { id: "acme", name: "Acme" },
+  {
+    color: { primary: "#3855d6" },
+  },
+)
+// Render: <DesignSystem profile={acme}>...</DesignSystem>
+```
+
+The clone is schema-validated and independent of Neutral. The application
+may override emitted CSS variables on top of it; changes to linked JSON
+values should use a JSON edit so the translator recomputes references.
+
+## What belongs where in the legacy build
+
+| Question                                       | Source of truth                                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What should this profile look like, and why?   | Its `spec.md` records decisions and review criteria that a person can verify independently.                                                                                                             |
+| What can the picker load?                      | The standalone JSON supplies the ID, display name and optional font entries.                                                                                                                            |
+| How does that design render?                   | The [JSON configuration](design-systems.md#configuration-fields) supplies its own tokens and component settings, with [Neutral](../packages/ui/src/system/profiles/neutral.json) as a complete example. |
+| Which source elements can we compare directly? | Optional `reference.json` maps a local reference to equivalent previews.                                                                                                                                |
+| Does a role reach all its consumers?           | Shared tests follow configuration through [the three parts](design-systems.md#where-decisions-live). Use [Impact](impact.md) to review the result in context.                                           |
 
 Keep product names, source selectors, target measurements and exceptions local to the profile. Shared docs can link to the specs. Shared tests should derive expected values from the active configuration or check a relationship that holds for every profile. For example, a test can verify that a row’s top-to-top distance equals its configured height plus its gap. Only the individual spec or an independent reference can establish whether that distance matches the intended design.
 

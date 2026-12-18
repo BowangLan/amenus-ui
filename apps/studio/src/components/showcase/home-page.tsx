@@ -338,10 +338,12 @@ function CatalogBreadcrumb({
   item,
   block,
   guide,
+  onReturnToBlock,
 }: {
   item?: CatalogItemMeta
   block?: BlockMetaItem
   guide?: FoundationPageMeta
+  onReturnToBlock: (href: string) => void
 }) {
   const detail = item ?? block ?? guide
   const Title = guide || item ? "div" : "h1"
@@ -351,6 +353,17 @@ function CatalogBreadcrumb({
         <BreadcrumbItem className="shrink-0">
           <BreadcrumbLink
             render={<Link to="/" />}
+            onClick={(event) => {
+              if (
+                block &&
+                !event.defaultPrevented &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.altKey &&
+                !event.shiftKey
+              )
+                onReturnToBlock("/blocks/" + block.id)
+            }}
             aria-label={detail ? "Back to blocks" : "Amenus UI home"}
             title="Amenus UI home"
             className="inline-flex min-h-(--ui-control) items-center"
@@ -417,12 +430,21 @@ export function CatalogPage({
         <header className="@container shrink-0">
           <div
             className={toolbarVariants({
+              // Keep the wide row at the profile toolbar height without shrinking
+              // its controls. Narrow, wrapping toolbars retain their usual padding.
               className:
-                "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5",
+                "ui-content-divider min-h-(--ui-toolbar-height) flex-wrap gap-2 px-2 py-2 sm:py-1.5 @3xl:py-[clamp(0px,calc((var(--ui-toolbar-height)_-_var(--ui-control)_-_var(--ui-content-border-width))_/_2),0.375rem)]",
             })}
           >
             <SidebarTrigger className="@max-3xl:me-auto" />
-            <CatalogBreadcrumb guide={guide} item={item} block={block} />
+            <CatalogBreadcrumb
+              guide={guide}
+              item={item}
+              block={block}
+              onReturnToBlock={(href) => {
+                returnLink.current = href
+              }}
+            />
             {!detail && (
               <InputGroup className="order-last w-full @3xl:order-none @3xl:w-44 @5xl:w-56">
                 <InputGroupInput

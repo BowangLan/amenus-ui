@@ -5,8 +5,9 @@ import { indexSources } from "../index-system-map.ts"
 export async function checkSystemMap(page, origin, profiles) {
   const button = (name) => page.getByRole("button", { name, exact: true })
   const node = (key) => page.locator(`[data-node="${key}"]`)
-  const active = async (key) =>
-    assert.equal(await node(key).getAttribute("aria-pressed"), "true", key)
+  const active = async (key) => {
+    await page.locator(`[data-node="${key}"][aria-pressed="true"]`).waitFor()
+  }
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(origin)
   const data = indexSources()
@@ -112,6 +113,7 @@ export async function checkSystemMap(page, origin, profiles) {
 
   await page.setViewportSize({ width: 375, height: 812 })
   await node("direction").click()
+  await active("direction")
   assert.equal(await page.locator('[aria-label="Recipes"] [data-node]').count(), 0)
   await node("status-badge").click()
   await node(".ui-success").click()

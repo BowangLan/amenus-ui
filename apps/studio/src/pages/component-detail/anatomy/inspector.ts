@@ -43,7 +43,8 @@ export function inspectElement(
   }
   const neutralMap = {
     ...systemMapData.impact.themeValues,
-    ...profileTokens(systemMapData, "neutral", dark, dpr),
+    ...(!systemMapData.profileSources[system] &&
+      profileTokens(systemMapData, "neutral", dark, dpr)),
   }
 
   // Collect scoped custom properties from ancestors up to specimenRoot (including live overrides on specimenRoot)

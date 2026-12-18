@@ -216,7 +216,7 @@ export function EditorMenubar() {
                     <NavigationMenuLink href="#docs" onClick={(e) => e.preventDefault()}>
                       <div className="font-medium">Foundation guides</div>
                       <p className="text-xs text-muted-foreground">
-                        Learn the four-layer styling architecture.
+                        See how Profile JSON becomes scoped styles for components.
                       </p>
                     </NavigationMenuLink>
                     <NavigationMenuLink href="#blocks" onClick={(e) => e.preventDefault()}>
