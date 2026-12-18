@@ -1,7 +1,7 @@
 import { memo, useRef } from "react"
 import { SidebarProvider } from "@amenus/ui/components/sidebar"
 import BlockGallery from "../../components/showcase/block-gallery"
-import { ComponentExamples } from "../../components/showcase/component-detail-page"
+import { ComponentExamples } from "../component-detail/page"
 import { getItemById } from "../../components/showcase"
 
 export const LivePreview = memo(function LivePreview({ id }: { id: string }) {

@@ -484,9 +484,12 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   const components = scan("components")
   const blocks = scan("blocks")
   const docsDir = fileURLToPath(new URL("./src/components/showcase/", import.meta.url))
+  const componentDetailDir = fileURLToPath(
+    new URL("./src/pages/component-detail/", import.meta.url),
+  )
   const docs = {
     catalog: inspect(read("home-page.tsx", docsDir)),
-    stage: inspect(read("component-detail-page.tsx", docsDir)),
+    stage: inspect(read("page.tsx", componentDetailDir)),
   }
   const previews = Object.fromEntries(
     readdirSync(docsDir)

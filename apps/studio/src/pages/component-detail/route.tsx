@@ -1,7 +1,10 @@
 import { use } from "react"
-import { getCatalogItemById, type CategoryId } from "./catalog-meta"
-import { getLoadedCategoryItem, loadCategoryBundle } from "./category-loaders"
-import { ComponentDetailPage } from "./component-detail-page"
+import { getCatalogItemById, type CategoryId } from "../../components/showcase/catalog-meta"
+import {
+  getLoadedCategoryItem,
+  loadCategoryBundle,
+} from "../../components/showcase/category-loaders"
+import { ComponentDetailPage } from "./page"
 
 function SuspendedComponentDetail({
   category,

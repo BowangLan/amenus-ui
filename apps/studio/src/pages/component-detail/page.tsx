@@ -10,17 +10,12 @@ import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { toolbarVariants } from "@amenus/ui/lib/foundation"
 import componentMetaMap from "virtual:component-meta"
 
-import { BLOCKS_META } from "./block-meta"
-import { CATALOG_ITEMS, getCategoryLabel } from "./catalog-meta"
-import { ComponentAnatomyInspector } from "./component-anatomy"
-import {
-  ApiPropsSection,
-  RelatedSection,
-  TokensSpecSection,
-  UseCasesSection,
-} from "./component-docs-sections"
+import { BLOCKS_META } from "../../components/showcase/block-meta"
+import { CATALOG_ITEMS, getCategoryLabel } from "../../components/showcase/catalog-meta"
+import { PREVIEW_SURFACES, type ShowcaseItem } from "../../components/showcase/showcase-card"
+import { ComponentAnatomyInspector } from "./anatomy"
 import type { ComponentGuide } from "./guides/types"
-import { PREVIEW_SURFACES, type ShowcaseItem } from "./showcase-card"
+import { ApiPropsSection, RelatedSection, TokensSpecSection, UseCasesSection } from "./sections"
 
 type ViewportPreset = "full" | "desktop" | "tablet" | "mobile"
 type SurfacePreset = keyof typeof PREVIEW_SURFACES

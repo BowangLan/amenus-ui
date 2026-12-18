@@ -23,10 +23,10 @@ import {
 } from "@amenus/ui/components/code-block"
 import systemMapData from "virtual:system-map"
 import type { ComponentMeta, ComponentPartInfo } from "../../../index-component-meta"
+import { BLOCKS_META } from "../../components/showcase/block-meta"
+import { getCatalogItemById } from "../../components/showcase/catalog-meta"
+import { systems } from "../../components/showcase/design-systems"
 import { impactUrl } from "../../lib/impact"
-import { BLOCKS_META } from "./block-meta"
-import { getCatalogItemById } from "./catalog-meta"
-import { systems } from "./design-systems"
 import type { ComponentUseCase } from "./guides/types"
 
 function useDesignSystemState() {

@@ -1,5 +1,5 @@
 import type { CategoryId, ShowcaseItem } from "./showcase-card"
-import type { ComponentGuide } from "./guides/types"
+import type { ComponentGuide } from "../../pages/component-detail/guides/types"
 
 interface CategoryBundle {
   items: ShowcaseItem[]
@@ -10,49 +10,49 @@ const loaders: Record<CategoryId, () => Promise<CategoryBundle>> = {
   foundations: async () => {
     const [{ foundationsItems }, { foundationsGuides }] = await Promise.all([
       import("./foundations"),
-      import("./guides/foundations"),
+      import("../../pages/component-detail/guides/foundations"),
     ])
     return { items: foundationsItems, guides: foundationsGuides }
   },
   forms: async () => {
     const [{ formsItems }, { formsGuides }] = await Promise.all([
       import("./forms"),
-      import("./guides/forms"),
+      import("../../pages/component-detail/guides/forms"),
     ])
     return { items: formsItems, guides: formsGuides }
   },
   feedback: async () => {
     const [{ feedbackItems }, { feedbackGuides }] = await Promise.all([
       import("./feedback"),
-      import("./guides/feedback"),
+      import("../../pages/component-detail/guides/feedback"),
     ])
     return { items: feedbackItems, guides: feedbackGuides }
   },
   layout: async () => {
     const [{ layoutItems }, { layoutDisplayGuides }] = await Promise.all([
       import("./layout-display"),
-      import("./guides/layout-display"),
+      import("../../pages/component-detail/guides/layout-display"),
     ])
     return { items: layoutItems, guides: layoutDisplayGuides }
   },
   navigation: async () => {
     const [{ navigationItems }, { navigationGuides }] = await Promise.all([
       import("./navigation"),
-      import("./guides/navigation"),
+      import("../../pages/component-detail/guides/navigation"),
     ])
     return { items: navigationItems, guides: navigationGuides }
   },
   overlays: async () => {
     const [{ overlaysItems }, { overlaysGuides }] = await Promise.all([
       import("./overlays"),
-      import("./guides/overlays"),
+      import("../../pages/component-detail/guides/overlays"),
     ])
     return { items: overlaysItems, guides: overlaysGuides }
   },
   conversation: async () => {
     const [{ conversationItems }, { conversationGuides }] = await Promise.all([
       import("./conversation"),
-      import("./guides/conversation"),
+      import("../../pages/component-detail/guides/conversation"),
     ])
     return { items: conversationItems, guides: conversationGuides }
   },

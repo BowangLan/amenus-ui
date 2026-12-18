@@ -63,7 +63,7 @@ export const blockGalleryRoute = preloadable(
   <p className="p-4 text-sm text-muted-foreground">Loading blocks…</p>,
 )
 export const componentDetailRoute = preloadable(
-  () => import("./component-detail-route"),
+  () => import("../../pages/component-detail/route"),
   <p className="p-4 text-sm text-muted-foreground">Loading component…</p>,
 )
 export const blockDetailRoute = preloadable(
