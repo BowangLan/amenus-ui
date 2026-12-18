@@ -47,6 +47,7 @@ export function createImpactGraph(data: SystemMap, profile: string, dark: boolea
     }
   }
   for (const [name, value] of Object.entries(properties)) add(name, value.match(/--[\w-]+/g) ?? [])
+  for (const [name, refs] of Object.entries(data.profileDependencies ?? {})) add(name, refs)
   for (const [name, choices] of Object.entries(scoped))
     add(name, choices.join(" ").match(/--[\w-]+/g) ?? [])
   for (const [name, refs] of Object.entries({ ...recipes, ...helpers })) add(name, refs)

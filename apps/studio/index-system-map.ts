@@ -13,7 +13,10 @@ import {
   pickerTriggerVariants,
   toolbarVariants,
 } from "../../packages/ui/src/lib/foundation.ts"
-import { inspectProfileTokens } from "../../packages/ui/src/system/translate.ts"
+import {
+  inspectProfileTokens,
+  profilePaletteDependencies,
+} from "../../packages/ui/src/system/translate.ts"
 import type { Profile } from "../../packages/ui/src/system/types.ts"
 import { generateProfileStyles } from "../../scripts/profiles.mts"
 
@@ -560,7 +563,15 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     recipes: impactRecipes,
     blocks,
   }
-  return { base, profiles, profileSources, components, tokens: [...tokens], impact }
+  return {
+    base,
+    profiles,
+    profileSources,
+    components,
+    tokens: [...tokens],
+    impact,
+    profileDependencies: jsonMode ? profilePaletteDependencies : {},
+  }
 }
 
 export type SystemMap = ReturnType<typeof indexSources>

@@ -133,6 +133,21 @@ export function destructiveMenuHighlight(intents: DerivedIntents, scheme: "light
   return alphaColor(intents.danger.ink, scheme === "dark" ? 20 : 10)
 }
 
+// Keep semantic alias provenance even after the translator resolves the values.
+export const surfacePaletteAliases = {
+  "card-foreground": "foreground",
+  "popover-foreground": "foreground",
+  "ui-action": "primary",
+  "ui-action-hover": "primaryHover",
+  "ui-action-active": "primaryActive",
+  "ui-action-fg": "primaryForeground",
+  "ui-placeholder": "mutedForeground",
+  "ui-menu-surface": "popover",
+  "ui-overlay-border": "input",
+  "ui-radio-selected": "primary",
+  "ui-radio-mark": "primaryForeground",
+} as const satisfies Record<string, keyof ResolvedTokens["color"]>
+
 /**
  * Evaluates mandatory surface/action/state color aliases from resolved tokens.
  */
@@ -148,25 +163,17 @@ export function resolveSurfaceAliases(
     field.frame.mode === "border" ? field.frame.focusBorderColor : field.frame.focusColor
 
   return {
-    "card-foreground": t.color.foreground,
-    "popover-foreground": t.color.foreground,
+    ...Object.fromEntries(
+      Object.entries(surfacePaletteAliases).map(([role, palette]) => [role, t.color[palette]]),
+    ),
     destructive: intents.danger.ink,
     "danger-solid": intents.danger.solid,
     success: intents.success.ink,
     "success-solid": intents.success.solid,
     warning: intents.warning.ink,
     "warning-solid": intents.warning.solid,
-    "ui-action": t.color.primary,
-    "ui-action-hover": t.color.primaryHover,
-    "ui-action-active": t.color.primaryActive,
-    "ui-action-fg": t.color.primaryForeground,
     "ui-field-hover": fieldHover,
     "ui-field-focus": fieldFocus,
-    "ui-placeholder": t.color.mutedForeground,
-    "ui-menu-surface": t.color.popover,
-    "ui-overlay-border": t.color.input,
-    "ui-radio-selected": t.color.primary,
-    "ui-radio-mark": t.color.primaryForeground,
     "ui-selection-bg": alphaColor(t.color.primary, 20),
     "ui-disabled-bg": alphaColor(t.color.muted, 65),
     "ui-disabled-fg": alphaColor(t.color.foreground, 45),

@@ -53,7 +53,11 @@ function resolve(refs: string[], profile: Record<string, string>) {
     function follow(name: string) {
       if (path.includes(name)) return
       path.push(name)
-      for (const alias of profile[name]?.match(/--[\w-]+/g) ?? []) follow(alias)
+      for (const alias of [
+        ...(profile[name]?.match(/--[\w-]+/g) ?? []),
+        ...(data.profileDependencies[name] ?? []),
+      ])
+        follow(alias)
     }
     follow(ref)
     paths.set(role, path)

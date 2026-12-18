@@ -6,6 +6,7 @@ import {
   resolveRadii,
   resolveSurfaceAliases,
   systemDefaults,
+  surfacePaletteAliases,
 } from "#system/policies"
 import { resolveProfile, type ResolvedTokens } from "#system/resolve"
 import { assertValidProfile } from "#system/schema"
@@ -47,6 +48,12 @@ const palette = new Set(
   "background foreground card popover primary primaryForeground primaryHover primaryActive secondary secondaryForeground muted mutedForeground accent accentForeground border input ring controlHover selected icon".split(
     " ",
   ),
+)
+export const profilePaletteDependencies = Object.fromEntries(
+  Object.entries(surfacePaletteAliases).map(([role, token]) => [
+    "--" + role,
+    ["--" + kebab(token)],
+  ]),
 )
 const sizes = ["xs", "sm", "default", "lg"] as const
 const intentNames = {

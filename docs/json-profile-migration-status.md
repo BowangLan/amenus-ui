@@ -36,3 +36,5 @@ Run `AMENUS_PROFILE_ENGINE=json pnpm dev` to use the translator in the static CS
 Profile switching and source lookup use JSON values on this path. The Playground still exports live CSS experiments, not edits to the profile document. Carry decisions back into the JSON before treating an experiment as a profile change.
 
 Before cutover, resolve the remaining component recipe gaps and verify the 64 component and 16 block composition matrix. Neutral geometry checks and spot comparisons are not a substitute for reviewing every profile and its interaction states. Do not remove the legacy engine or comparison until that review is complete.
+
+The Neutral review covered the Button, Button Group and Input previews plus Build monitor and Team access at 375px and 1440px in light and dark. Sixteen of twenty resting captures matched the legacy baseline. The remaining differences were in the mobile Button matrix and Team access avatar rendering. These are review observations, not sign-off on every state. The scoped parity fixture additionally exercises 1×/2× and nested or portaled content.
