@@ -332,15 +332,14 @@ function baseRules(
     }
     return [`--${name}: ${l};`, `--${name}: ${d};`] as const
   }
-  const base = root
-    ? ["color-scheme: light;"]
-    : [
-        "font-family: var(--ui-sans);",
-        "font-size: var(--ui-body-text);",
-        "line-height: var(--ui-body-leading);",
-        "font-weight: var(--ui-weight);",
-        "color: var(--foreground);",
-      ]
+  const scopedTypography = [
+    "font-family: var(--ui-sans);",
+    "font-size: var(--ui-body-text);",
+    "line-height: var(--ui-body-leading);",
+    "font-weight: var(--ui-weight);",
+    "color: var(--foreground);",
+  ]
+  const base = root ? ["color-scheme: light;"] : documentRoot ? [] : [...scopedTypography]
   const system = ':is(.system, [data-color-scheme="system"])'
   const boundaries = (light: string[], dark: string[]) => {
     if (!dark.length) return ""
@@ -379,6 +378,9 @@ function baseRules(
   const media = rule(scope, retina) + boundaries(retinaDay, retinaNight)
   return (
     rule(scope, base) +
+    // The body uses these roles in core.css. A named document profile must
+    // not apply body font size to <html> and rescale every rem in the app.
+    (!root && documentRoot ? rule(`${scope}:not(:root)`, scopedTypography) : "") +
     // Light-dark() inside custom properties needs an explicit used scheme
     // after production CSS lowering as well as in the browser-native path.
     (!root && documentRoot
@@ -469,6 +471,9 @@ function controls({ components: { button }, intent, compactField, compactToggle 
     height: var(--control-height);
   }
   ${metrics}
+  .ui-composer > :where(.ui-button, .ui-field):not(.ui-control-xs, .ui-control-sm, .ui-control-lg) {
+    --control-height: inherit;
+  }
   .ui-control-icon { width: var(--control-height); padding-inline: 0; }
   .ui-button { --control-radius: var(--ui-action-radius); }
   .ui-button:where([data-slot="pagination-link"], [data-slot="calendar"] nav *, .ui-toolbar :not(.ui-solid)) { --control-radius: var(--ui-navigation-radius); }

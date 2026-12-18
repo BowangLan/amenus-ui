@@ -73,9 +73,10 @@ test("static and runtime compose across named, nested, unscoped and portal roots
           const implicitLight = await page.evaluate(() => {
             document.documentElement.classList.remove("light")
             document.documentElement.dataset.designSystem = "linear"
-            return getComputedStyle(document.documentElement).colorScheme
+            const style = getComputedStyle(document.documentElement)
+            return [style.colorScheme, style.fontSize]
           })
-          assert.equal(implicitLight, "light")
+          assert.deepEqual(implicitLight, ["light", "16px"])
         }
       }
     } finally {
