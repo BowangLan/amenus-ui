@@ -262,6 +262,18 @@ export async function checkBlocks(page, origin, profiles) {
   await page.waitForFunction(
     () => document.activeElement?.getAttribute("href") === "/blocks/workspace-sidebar",
   )
+  // Open the block directly so there is no outgoing gallery ref to fall back on.
+  await page.goto(origin + "/blocks/workspace-sidebar")
+  await wrap.click()
+  await page.waitForFunction(
+    () =>
+      document.querySelector('button[aria-label="Wrap lines"]')?.getAttribute("aria-pressed") ===
+      "true",
+  )
+  await page.getByRole("link", { name: "Back to blocks" }).click()
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("href") === "/blocks/workspace-sidebar",
+  )
   const covered = new Set()
   for (const id of blocks) {
     await page.goto(origin + "/blocks/" + id)

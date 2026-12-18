@@ -31,7 +31,10 @@ export function BlockGallery({
       userInteracted = true
     }
     const wasPreScrolled = consumePreHydrationScroll()
-    const guardTop = !returnLink.current && scroller && !wasPreScrolled && query === ""
+    // The outgoing gallery may still be laying out while route work is queued.
+    // Only the gallery that mounted with a return target may consume it.
+    const returningHref = returnLink.current
+    const guardTop = !returningHref && scroller && !wasPreScrolled && query === ""
     const resetTop = () => {
       if (guardTop && !userInteracted && scroller.scrollTop !== 0) {
         scroller.scrollTop = 0
@@ -62,11 +65,13 @@ export function BlockGallery({
       document.getElementById("studio-masonry-runtime")?.remove()
       document.getElementById("studio-masonry-css")?.remove()
       // Restore keyboard focus and reading position after masonry has laid out.
-      if (returnLink.current) {
-        const link = gallery.querySelector<HTMLAnchorElement>(`a[href="${returnLink.current}"]`)
-        returnLink.current = null
+      if (returningHref && returnLink.current === returningHref) {
+        const link = gallery.querySelector<HTMLAnchorElement>(`a[href="${returningHref}"]`)
         link?.focus({ preventScroll: true })
-        link?.scrollIntoView({ block: "nearest" })
+        if (link && document.activeElement === link) {
+          returnLink.current = null
+          link.scrollIntoView({ block: "nearest" })
+        }
       } else {
         resetTop()
       }
