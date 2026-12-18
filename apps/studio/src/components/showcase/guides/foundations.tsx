@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   Pin,
+  Plus,
   Search,
   Star,
 } from "@amenus/ui/lib/icons"
@@ -253,6 +254,11 @@ export function Collaborators() {
   badge: {
     summary:
       "Inline metadata pill for categories, version tags, and tabular counters that adapts to each profile's radius and scale.",
+    anatomyPreview: () => (
+      <Badge variant="secondary">
+        <Check /> Verified
+      </Badge>
+    ),
     useCases: [
       {
         title: "Release tags and unread counters",
@@ -283,6 +289,11 @@ export function ReleaseTags() {
   button: {
     summary:
       "Primary command control supporting emphasis variants, semantic intents, paired control sizes, icon-only squares, and picker/inline sub-variants.",
+    anatomyPreview: () => (
+      <Button>
+        <Plus /> New project
+      </Button>
+    ),
     useCases: [
       {
         title: "Form action bar with async feedback",

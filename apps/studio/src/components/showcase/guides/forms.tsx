@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Mail, Search } from "@amenus/ui/lib/icons"
+import { Mail, Search, TriangleAlert } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { Checkbox } from "@amenus/ui/components/checkbox"
 import {
@@ -18,7 +18,12 @@ import {
   FieldLabel,
 } from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@amenus/ui/components/input-group"
 import {
   InputOTP,
   InputOTPGroup,
@@ -316,6 +321,25 @@ export function FrameworkPicker() {
   field: {
     summary:
       "Structured form field wrapper that aligns labels, controls, descriptions, and validation errors using the shared spacing scale.",
+    anatomyPreview: () => (
+      <Field data-invalid className="w-full max-w-xs">
+        <FieldLabel htmlFor="anatomy-field-input">Project slug</FieldLabel>
+        <InputGroup>
+          <InputGroupAddon align="inline-start">
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput id="anatomy-field-input" defaultValue="amenus-ui" aria-invalid />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton variant="ghost" size="xs">
+              Reset
+            </InputGroupButton>
+            <TriangleAlert className="text-destructive" />
+          </InputGroupAddon>
+        </InputGroup>
+        <FieldError>Slug is already taken in this workspace.</FieldError>
+        <FieldDescription>Lowercase letters, numbers, and hyphens only.</FieldDescription>
+      </Field>
+    ),
     useCases: [
       {
         title: "Grouped form fields with helper text",
@@ -392,6 +416,19 @@ export function InviteForm() {
   "input-group": {
     summary:
       "Composite field frame that attaches leading/trailing icons, text prefixes, or action buttons inside a single focus ring.",
+    anatomyPreview: () => (
+      <InputGroup className="w-full max-w-xs">
+        <InputGroupAddon align="inline-start">
+          <Search />
+        </InputGroupAddon>
+        <InputGroupInput type="search" defaultValue="Design tokens" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton variant="ghost" size="xs">
+            Clear
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    ),
     useCases: [
       {
         title: "Search and email prefixed inputs",
@@ -413,7 +450,12 @@ export function InviteForm() {
             </InputGroup>
           </div>
         ),
-        code: `import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
+        code: `import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@amenus/ui/components/input-group"
 import { Search } from "@amenus/ui/lib/icons"
 
 export function SearchField() {

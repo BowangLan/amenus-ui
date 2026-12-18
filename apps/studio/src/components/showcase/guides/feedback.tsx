@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { FolderOpen, Info, Plus, TriangleAlert } from "@amenus/ui/lib/icons"
-import { Alert, AlertDescription, AlertTitle } from "@amenus/ui/components/alert"
+import { CircleCheck, FolderOpen, Info, Plus, TriangleAlert, X } from "@amenus/ui/lib/icons"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@amenus/ui/components/alert"
 import { Button } from "@amenus/ui/components/button"
 import {
   Empty,
@@ -71,6 +71,20 @@ export const feedbackGuides: Record<string, ComponentGuide> = {
   alert: {
     summary:
       "Inline callout banner for important contextual notices, warnings, and destructive errors with automatic text wrapping.",
+    anatomyPreview: () => (
+      <Alert className="w-full max-w-sm">
+        <Info />
+        <AlertTitle>New profile tokens available</AlertTitle>
+        <AlertDescription>
+          Run pnpm check:profiles after updating neutral or profile role values.
+        </AlertDescription>
+        <AlertAction>
+          <Button size="xs" variant="outline">
+            Review
+          </Button>
+        </AlertAction>
+      </Alert>
+    ),
     useCases: [
       {
         title: "Contextual warning and error callouts",
@@ -255,6 +269,35 @@ export function SyncButton() {
   toast: {
     summary:
       "Non-blocking transient notification stack managed via Base UI's toastManager for confirmations and background updates.",
+    anatomyPreview: () => (
+      <div
+        data-slot="toast"
+        className="w-full max-w-sm rounded-xl border-(length:--ui-popup-ring) border-overlay-border bg-popover text-popover-foreground shadow-popup"
+      >
+        <div
+          data-slot="toast-content"
+          className="flex items-center gap-(--ui-space-row) overflow-hidden p-(--ui-space-group)"
+        >
+          <CircleCheck className="size-4 shrink-0 text-success" />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <div data-slot="toast-title" className="text-sm font-medium">
+              Deployment complete
+            </div>
+            <div data-slot="toast-description" className="text-xs text-muted-foreground">
+              Production build is live on all regions.
+            </div>
+          </div>
+          <Button
+            data-slot="toast-close"
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Dismiss notification"
+          >
+            <X />
+          </Button>
+        </div>
+      </div>
+    ),
     useCases: [
       {
         title: "Action confirmation toast",

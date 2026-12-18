@@ -1,5 +1,7 @@
 import { useState } from "react"
-import { Copy, MoreHorizontal, Settings, Share, SquarePen } from "@amenus/ui/lib/icons"
+import { Archive, Copy, MoreHorizontal, Settings, Share, SquarePen, X } from "@amenus/ui/lib/icons"
+import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
+import { Kbd } from "@amenus/ui/components/kbd"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,6 +10,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@amenus/ui/components/alert-dialog"
@@ -110,6 +113,32 @@ export const overlaysGuides: Record<string, ComponentGuide> = {
   "alert-dialog": {
     summary:
       "Interruptive confirmation modal requiring an explicit user decision before irreversible or destructive actions.",
+    anatomyPreview: () => (
+      <div
+        data-slot="alert-dialog-content"
+        className={`${overlayVariants({ surface: "dialog" })} grid w-full max-w-sm gap-(--ui-space-section) text-sm`}
+      >
+        <AlertDialogHeader>
+          <AlertDialogMedia>
+            <Archive />
+          </AlertDialogMedia>
+          <div data-slot="alert-dialog-title" className="text-base font-medium">
+            Delete workspace?
+          </div>
+          <div data-slot="alert-dialog-description" className="text-sm text-muted-foreground">
+            This permanently removes all projects and API keys.
+          </div>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <Button data-slot="alert-dialog-cancel" variant="outline">
+            Cancel
+          </Button>
+          <Button data-slot="alert-dialog-action" variant="destructive">
+            Delete
+          </Button>
+        </AlertDialogFooter>
+      </div>
+    ),
     useCases: [
       {
         title: "Destructive deletion confirmation",
@@ -142,6 +171,7 @@ export const overlaysGuides: Record<string, ComponentGuide> = {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@amenus/ui/components/alert-dialog"
@@ -224,6 +254,38 @@ export function QuickJump() {
   "context-menu": {
     summary:
       "Pointer right-click contextual menu sharing the unified action menu rows, dividers, and submenu styling.",
+    anatomyPreview: () => (
+      <div
+        data-slot="context-menu-content"
+        className={`${overlayVariants({ surface: "menu" })} w-56`}
+      >
+        <div data-slot="context-menu-label" className="ui-menu-label">
+          Actions
+        </div>
+        <div data-slot="context-menu-item" className={actionMenuItemVariants()}>
+          <Copy />
+          <span>Duplicate</span>
+          <span data-slot="context-menu-shortcut" className="ms-auto text-xs text-muted-foreground">
+            ⌘D
+          </span>
+        </div>
+        <div data-slot="context-menu-item" className={actionMenuItemVariants()}>
+          <Share />
+          <span>Share link</span>
+        </div>
+        <div
+          data-slot="context-menu-separator"
+          className="-mx-(--ui-menu-padding) my-1 h-px bg-border"
+        />
+        <div
+          data-slot="context-menu-item"
+          data-variant="destructive"
+          className={actionMenuItemVariants()}
+        >
+          <span>Delete</span>
+        </div>
+      </div>
+    ),
     useCases: [
       {
         title: "Canvas or file right-click menu",
@@ -276,6 +338,38 @@ export function FileContextMenu() {
   dialog: {
     summary:
       "Accessible modal overlay with backdrop, focus trapping, optional close button, and profile-scaled gutter and radius.",
+    anatomyPreview: () => (
+      <div
+        data-slot="dialog-content"
+        className={`${overlayVariants({ surface: "dialog" })} relative flex w-full max-w-sm flex-col gap-(--ui-space-section) text-sm`}
+      >
+        <DialogHeader className="pe-(--ui-control)">
+          <div data-slot="dialog-title" className="text-base font-medium leading-none">
+            Rename project
+          </div>
+          <div data-slot="dialog-description" className="text-sm text-muted-foreground">
+            Update the display name shown across your workspace.
+          </div>
+        </DialogHeader>
+        <div className="grid gap-1.5">
+          <Label htmlFor="anatomy-dialog-input">Project name</Label>
+          <Input id="anatomy-dialog-input" defaultValue="Design tokens" />
+        </div>
+        <DialogFooter>
+          <Button variant="outline">Cancel</Button>
+          <Button>Save</Button>
+        </DialogFooter>
+        <Button
+          data-slot="dialog-close"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close"
+          className="absolute top-[calc(var(--ui-space-section)-4px)] end-[calc(var(--ui-space-section)-4px)]"
+        >
+          <X />
+        </Button>
+      </div>
+    ),
     useCases: [
       {
         title: "Rename project modal form",
@@ -327,6 +421,26 @@ export function RenameProjectDialog() {
   drawer: {
     summary:
       "Touch-friendly edge sheet with drag-to-dismiss gestures built on Vaul for mobile actions and detail panels.",
+    anatomyPreview: () => (
+      <div
+        data-slot="drawer-content"
+        className="flex w-full max-w-sm flex-col rounded-t-xl border bg-background text-sm shadow-popup"
+      >
+        <div className="mx-auto mt-3 h-1.5 w-16 shrink-0 rounded-full bg-muted" />
+        <DrawerHeader>
+          <div data-slot="drawer-title" className="text-base font-medium text-foreground">
+            Export report
+          </div>
+          <div data-slot="drawer-description" className="text-sm text-muted-foreground">
+            Choose a format to download this month's usage.
+          </div>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button>Download CSV</Button>
+          <Button variant="outline">Cancel</Button>
+        </DrawerFooter>
+      </div>
+    ),
     useCases: [
       {
         title: "Mobile quick-action drawer",
@@ -384,6 +498,41 @@ export function ExportDrawer() {
   "dropdown-menu": {
     summary:
       "Button-triggered action menu supporting groups, icons, shortcuts, checkboxes, radio items, and nested submenus.",
+    anatomyPreview: () => (
+      <div
+        data-slot="dropdown-menu-content"
+        className={`${overlayVariants({ surface: "menu" })} w-56`}
+      >
+        <div data-slot="dropdown-menu-label" className="ui-menu-label">
+          Row actions
+        </div>
+        <div data-slot="dropdown-menu-item" className={actionMenuItemVariants()}>
+          <SquarePen />
+          <span>Edit</span>
+          <span
+            data-slot="dropdown-menu-shortcut"
+            className="ms-auto text-xs text-muted-foreground"
+          >
+            ⌘E
+          </span>
+        </div>
+        <div data-slot="dropdown-menu-item" className={actionMenuItemVariants()}>
+          <Copy />
+          <span>Duplicate</span>
+        </div>
+        <div
+          data-slot="dropdown-menu-separator"
+          className="-mx-(--ui-menu-padding) my-1 h-px bg-border"
+        />
+        <div
+          data-slot="dropdown-menu-item"
+          data-variant="destructive"
+          className={actionMenuItemVariants()}
+        >
+          <span>Delete</span>
+        </div>
+      </div>
+    ),
     useCases: [
       {
         title: "Table row overflow menu",
@@ -438,6 +587,17 @@ export function RowActionsMenu() {
   "hover-card": {
     summary:
       "Rich preview popup revealed on pointer hover or focus for inspecting linked profiles, commits, or metadata.",
+    anatomyPreview: () => (
+      <div
+        data-slot="hover-card-content"
+        className={`${overlayVariants({ surface: "popover" })} flex w-64 flex-col gap-(--ui-space-inline) p-(--ui-space-group) text-sm`}
+      >
+        <p className="font-semibold text-foreground">Amenus UI</p>
+        <p className="text-xs text-muted-foreground">
+          Multi-profile React component system built on Base UI and Tailwind CSS v4.
+        </p>
+      </div>
+    ),
     useCases: [
       {
         title: "Inline profile preview card",
@@ -481,6 +641,22 @@ export function RepoHoverCard() {
   popover: {
     summary:
       "Non-modal anchored floating panel for compact forms, filters, and pickers with independent trigger and popup radii.",
+    anatomyPreview: () => (
+      <div
+        data-slot="popover-content"
+        className={`${overlayVariants({ surface: "popover" })} flex w-68 flex-col gap-(--ui-space-row) p-(--ui-space-row) text-sm`}
+      >
+        <PopoverHeader>
+          <div data-slot="popover-title" className="font-medium">
+            Filter releases
+          </div>
+          <div data-slot="popover-description" className="text-muted-foreground">
+            Narrow results by environment or branch.
+          </div>
+        </PopoverHeader>
+        <Input placeholder="Branch name…" />
+      </div>
+    ),
     useCases: [
       {
         title: "Quick filter popover",
@@ -528,6 +704,34 @@ export function FilterPopover() {
   sheet: {
     summary:
       "Slide-over side panel anchored to any viewport edge for detail inspectors, navigation drawers, and multi-step forms.",
+    anatomyPreview: () => (
+      <div
+        data-slot="sheet-content"
+        className="relative flex w-full max-w-xs flex-col gap-(--ui-space-section) rounded-xl border bg-background text-sm shadow-popup"
+      >
+        <SheetHeader>
+          <div data-slot="sheet-title" className="text-base font-medium text-foreground">
+            Deployment details
+          </div>
+          <div data-slot="sheet-description" className="text-sm text-muted-foreground">
+            Inspect environment variables and build logs.
+          </div>
+        </SheetHeader>
+        <div className="grid gap-1.5 px-(--ui-space-section) pb-(--ui-space-section) text-xs text-muted-foreground">
+          <span>Region: us-east-1</span>
+          <span>Commit: 9a4f2c1</span>
+        </div>
+        <Button
+          data-slot="sheet-close"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close"
+          className="absolute top-3 end-3"
+        >
+          <X />
+        </Button>
+      </div>
+    ),
     useCases: [
       {
         title: "Right-side inspector sheet",
@@ -577,6 +781,20 @@ export function InspectorSheet() {
   tooltip: {
     summary:
       "Brief floating label revealed on hover or keyboard focus to explain icon-only controls and truncated text.",
+    anatomyPreview: () => (
+      <div className="flex flex-col items-center gap-2">
+        <div
+          data-slot="tooltip-content"
+          className="inline-flex w-fit items-center gap-1.5 ui-tooltip bg-tooltip text-tooltip-foreground shadow-tooltip ring-(length:--ui-popup-ring) ring-overlay-border has-data-[slot=kbd]:pe-1.5"
+        >
+          <span>Copy share link</span>
+          <Kbd>⌘C</Kbd>
+        </div>
+        <Button data-slot="tooltip-trigger" variant="outline" iconOnly aria-label="Copy link">
+          <Copy />
+        </Button>
+      </div>
+    ),
     useCases: [
       {
         title: "Icon button with accessible tooltip",

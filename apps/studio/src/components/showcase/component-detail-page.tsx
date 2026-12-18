@@ -12,8 +12,8 @@ import componentMetaMap from "virtual:component-meta"
 
 import { BLOCKS_META } from "./block-meta"
 import { CATALOG_ITEMS, getCategoryLabel } from "./catalog-meta"
+import { ComponentAnatomyInspector } from "./component-anatomy"
 import {
-  AnatomySection,
   ApiPropsSection,
   RelatedSection,
   TokensSpecSection,
@@ -66,12 +66,17 @@ export function ComponentDetailPage({ item, guide, onSelectComponent }: Componen
   ).length
   const hasRelated = usedInBlockCount > 0 || (meta?.componentDeps.length ?? 0) > 0
 
+  const anatomySpecimen =
+    guide?.anatomyPreview?.() ??
+    guide?.useCases[0]?.preview() ??
+    item.render?.() ??
+    item.variants?.[0]?.render(false) ??
+    null
+
   const jumpLinks = [
+    ...(anatomySpecimen ? [{ id: "anatomy", label: "Anatomy" }] : []),
     { id: "stage", label: "Stage" },
     ...(guide?.useCases.length ? [{ id: "use-cases", label: "Use cases" }] : []),
-    ...(meta?.parts.some((p) => p.kind === "component")
-      ? [{ id: "anatomy", label: "Anatomy" }]
-      : []),
     ...(meta ? [{ id: "api", label: "API & Props" }] : []),
     ...(meta ? [{ id: "tokens", label: "Tokens & Styling" }] : []),
     ...(hasRelated ? [{ id: "related", label: "Blocks & Deps" }] : []),
@@ -165,6 +170,15 @@ export function ComponentDetailPage({ item, guide, onSelectComponent }: Componen
           ))}
         </nav>
       </div>
+
+      {anatomySpecimen && (
+        <ComponentAnatomyInspector
+          key={item.id}
+          componentId={item.id}
+          meta={meta}
+          specimen={anatomySpecimen}
+        />
+      )}
 
       <div id="stage" className="grid min-w-0 scroll-mt-4 gap-2">
         <section
@@ -280,8 +294,6 @@ export function ComponentDetailPage({ item, guide, onSelectComponent }: Componen
       </div>
 
       {guide && <UseCasesSection useCases={guide.useCases} />}
-
-      {meta && <AnatomySection meta={meta} />}
 
       {meta && <ApiPropsSection meta={meta} />}
 

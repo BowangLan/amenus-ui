@@ -208,7 +208,8 @@ async function checkMenu(page, id, expectStyle) {
         button: id === "context-menu" ? "right" : "left",
       })
   }
-  await expectStyle(".ui-menu-item:visible", {
+  const menuItem = ".ui-menu-item:not(#anatomy .ui-menu-item)"
+  await expectStyle(`${menuItem}:visible`, {
     lineHeight: "--leading-normal",
     minHeight: "--ui-menu-row",
     borderRadius: "--ui-menu-radius",
@@ -216,13 +217,15 @@ async function checkMenu(page, id, expectStyle) {
     gap: "--ui-menu-item-gap",
   })
   if (id === "dropdown-menu") {
-    await expectStyle(".ui-menu-item > svg", { width: "--ui-menu-icon" })
+    await expectStyle(`${menuItem} > svg`, { width: "--ui-menu-icon" })
     await expectStyle("[role=menuitemcheckbox] svg", { width: "--ui-menu-indicator" })
-    await expectStyle(".ui-menu-divider", { margin: "--ui-menu-divider-margin" })
+    await expectStyle(".ui-menu-divider:not(#anatomy .ui-menu-divider)", {
+      margin: "--ui-menu-divider-margin",
+    })
   }
   if (trigger) {
     await page.keyboard.press("Escape")
-    await page.locator(".ui-menu-item").first().waitFor({ state: "hidden" })
+    await page.locator(menuItem).first().waitFor({ state: "hidden" })
   }
 }
 
@@ -376,19 +379,20 @@ async function checkRoutes(page, origin, profiles, routes) {
           await check("[data-slot=field][data-orientation=horizontal]", { gap: inline })
         }
         if (id === "dialog" || id === "alert-dialog") {
+          const portalDialog = ".ui-dialog:not(#anatomy .ui-dialog)"
           await stage.locator("button").first().click()
-          await check(".ui-dialog:visible", {
+          await check(`${portalDialog}:visible`, {
             width: "--ui-dialog-width",
             padding: "--ui-space-section",
             gap: section,
             borderRadius: "--ui-dialog-radius",
           })
           await page.keyboard.press("Escape")
-          await page.locator(".ui-dialog").first().waitFor({ state: "hidden" })
+          await page.locator(portalDialog).first().waitFor({ state: "hidden" })
         }
         if (id === "tooltip") {
           await stage.locator("button").first().hover()
-          await check(".ui-tooltip:visible", {
+          await check(".ui-tooltip:not(#anatomy .ui-tooltip):visible", {
             backgroundColor: "--ui-tooltip",
             color: "--ui-tooltip-fg",
           })
@@ -427,7 +431,7 @@ async function checkRoutes(page, origin, profiles, routes) {
         }
         if (id === "questionnaire") {
           const choice = "[data-slot=questionnaire-choice]"
-          const firstChoice = page.locator(choice).first()
+          const firstChoice = stage.locator(choice).first()
           await firstChoice.click()
           const offset = await firstChoice.evaluate((row) => {
             const mark = row

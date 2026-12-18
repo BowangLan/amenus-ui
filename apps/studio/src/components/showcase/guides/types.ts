@@ -9,5 +9,6 @@ export interface ComponentUseCase {
 
 export interface ComponentGuide {
   summary: string
+  anatomyPreview?: () => ReactNode
   useCases: ComponentUseCase[]
 }
