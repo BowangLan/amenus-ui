@@ -28,8 +28,11 @@ const motifs = {
 }
 
 function artwork(label: string, color: string, accent: string, motif: keyof typeof motifs) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="${accent}"/></linearGradient><linearGradient id="shade" x2="0" y2="1"><stop offset=".32" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".67"/></linearGradient><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".55" fill="#fff" opacity=".23"/></pattern></defs><rect width="640" height="360" fill="url(#bg)"/>${motifs[motif]}<rect width="640" height="360" fill="url(#dots)"/><rect width="640" height="360" fill="url(#shade)"/><text x="27" y="321" fill="#fff7e5" font-family="system-ui,sans-serif" font-size="${label.length > 13 ? 37 : 46}" font-weight="850" letter-spacing="-1.6">${label}</text></svg>`
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="${accent}"/></linearGradient><linearGradient id="shade" x2="0" y2="1"><stop offset=".32" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".67"/></linearGradient><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".55" fill="#fff" opacity=".23"/></pattern></defs><rect width="640" height="360" fill="url(#bg)"/>${motifs[motif]}<rect width="640" height="360" fill="url(#dots)"/><rect width="640" height="360" fill="url(#shade)"/>__FIXTURE_TITLE__</svg>`
+  const caption = `<text x="27" y="321" fill="#fff7e5" font-family="system-ui,sans-serif" font-size="${label.length > 13 ? 37 : 46}" font-weight="850" letter-spacing="-1.6">${label}</text>`
+  const dataUrl = (title = "") =>
+    `data:image/svg+xml,${encodeURIComponent(svg.replace("__FIXTURE_TITLE__", title))}`
+  return { image: dataUrl(caption), poster: dataUrl() }
 }
 
 export type Video = {
@@ -41,6 +44,7 @@ export type Video = {
   views: string
   age: string
   image: string
+  poster: string
   short?: boolean
   subscribed?: boolean
 }
@@ -54,7 +58,7 @@ export const videos: readonly Video[] = [
     duration: "18:42",
     views: "782K",
     age: "3 days ago",
-    image: artwork("THE SLOW ROUTE", "#526eaf", "#d58b8a", "mountain"),
+    ...artwork("THE SLOW ROUTE", "#526eaf", "#d58b8a", "mountain"),
     subscribed: true,
   },
   {
@@ -65,7 +69,7 @@ export const videos: readonly Video[] = [
     duration: "12:08",
     views: "146K",
     age: "1 week ago",
-    image: artwork("UI DETAILS", "#739c88", "#dbbf78", "monitor"),
+    ...artwork("UI DETAILS", "#739c88", "#dbbf78", "monitor"),
     subscribed: true,
   },
   {
@@ -76,7 +80,7 @@ export const videos: readonly Video[] = [
     duration: "56:24",
     views: "1.2M",
     age: "2 weeks ago",
-    image: artwork("AFTER HOURS", "#42244a", "#a95c9b", "record"),
+    ...artwork("AFTER HOURS", "#42244a", "#a95c9b", "record"),
   },
   {
     id: 4,
@@ -86,7 +90,7 @@ export const videos: readonly Video[] = [
     duration: "21:17",
     views: "311K",
     age: "4 days ago",
-    image: artwork("INSIDE THE RINGS", "#222f52", "#7a5a7f", "orbit"),
+    ...artwork("INSIDE THE RINGS", "#222f52", "#7a5a7f", "orbit"),
     subscribed: true,
   },
   {
@@ -97,7 +101,7 @@ export const videos: readonly Video[] = [
     duration: "15:04",
     views: "89K",
     age: "6 days ago",
-    image: artwork("TWO BUTTONS", "#323364", "#9e60aa", "game"),
+    ...artwork("TWO BUTTONS", "#323364", "#9e60aa", "game"),
   },
   {
     id: 6,
@@ -107,7 +111,7 @@ export const videos: readonly Video[] = [
     duration: "8:26",
     views: "208K",
     age: "2 weeks ago",
-    image: artwork("AFTER THE RAIN", "#384678", "#db766e", "city"),
+    ...artwork("AFTER THE RAIN", "#384678", "#db766e", "city"),
   },
   {
     id: 7,
@@ -117,7 +121,7 @@ export const videos: readonly Video[] = [
     duration: "10:19",
     views: "57K",
     age: "5 days ago",
-    image: artwork("ONE ROLL", "#658473", "#e9ad72", "lens"),
+    ...artwork("ONE ROLL", "#658473", "#e9ad72", "lens"),
   },
   {
     id: 8,
@@ -127,7 +131,7 @@ export const videos: readonly Video[] = [
     duration: "26:31",
     views: "74K",
     age: "3 days ago",
-    image: artwork("LOCAL FIRST", "#6c6f9b", "#93ba9e", "monitor"),
+    ...artwork("LOCAL FIRST", "#6c6f9b", "#93ba9e", "monitor"),
     subscribed: true,
   },
   {
@@ -138,7 +142,7 @@ export const videos: readonly Video[] = [
     duration: "13:52",
     views: "237K",
     age: "1 month ago",
-    image: artwork("PRINT ONLY", "#d36a49", "#e3ac68", "poster"),
+    ...artwork("PRINT ONLY", "#d36a49", "#e3ac68", "poster"),
   },
   {
     id: 10,
@@ -148,7 +152,7 @@ export const videos: readonly Video[] = [
     duration: "0:45",
     views: "35K",
     age: "2 days ago",
-    image: artwork("FIRST LIGHT", "#476d80", "#f2a66b", "city"),
+    ...artwork("FIRST LIGHT", "#476d80", "#f2a66b", "city"),
     short: true,
   },
   {
@@ -159,7 +163,7 @@ export const videos: readonly Video[] = [
     duration: "0:38",
     views: "62K",
     age: "1 week ago",
-    image: artwork("FOUR COLORS", "#9767a0", "#d58f75", "poster"),
+    ...artwork("FOUR COLORS", "#9767a0", "#d58f75", "poster"),
     short: true,
   },
   {
@@ -170,6 +174,6 @@ export const videos: readonly Video[] = [
     duration: "43:15",
     views: "95K",
     age: "4 weeks ago",
-    image: artwork("LISTENING ROOM", "#59589d", "#e19c64", "record"),
+    ...artwork("LISTENING ROOM", "#59589d", "#e19c64", "record"),
   },
 ]

@@ -111,15 +111,18 @@ function RecreationToolbar({
   onProfileChange: (id: string) => void
 }) {
   return (
-    <>
+    <div className="recreation-toolbar">
       <StudioLink floating />
       <div className="recreation-dock">
         <Menubar aria-label="Recreation pages" className="recreation-menubar">
           <MenubarMenu modal={false}>
             <MenubarTrigger size="sm" aria-label={`Switch recreation: ${recreation.name}`}>
               <Layers aria-hidden />
-              {recreation.name}
-              <ChevronDown aria-hidden />
+              <span className="recreation-trigger-label">
+                <span className="recreation-trigger-current">{recreation.name}</span>
+                <span className="recreation-trigger-purpose">Page</span>
+              </span>
+              <ChevronDown aria-hidden className="recreation-trigger-chevron" />
             </MenubarTrigger>
             <MenubarContent side="top" align="center" alignOffset={0}>
               <MenubarGroup>
@@ -141,8 +144,13 @@ function RecreationToolbar({
               aria-label={`Design profile: ${systems[profileId] ?? profileId}`}
             >
               <Palette aria-hidden />
-              {systems[profileId] ?? profileId}
-              <ChevronDown aria-hidden />
+              <span className="recreation-trigger-label">
+                <span className="recreation-trigger-current">
+                  {systems[profileId] ?? profileId}
+                </span>
+                <span className="recreation-trigger-purpose">Profile</span>
+              </span>
+              <ChevronDown aria-hidden className="recreation-trigger-chevron" />
             </MenubarTrigger>
             <MenubarContent side="top" align="center" alignOffset={0}>
               <MenubarGroup>
@@ -158,7 +166,7 @@ function RecreationToolbar({
           </MenubarMenu>
         </Menubar>
       </div>
-    </>
+    </div>
   )
 }
 

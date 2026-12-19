@@ -96,7 +96,7 @@ export function YoutubePlayer({
       <video
         ref={media}
         src={sourceUrls[`./clips/${video.id}.webm`]}
-        poster={video.image}
+        poster={video.poster}
         preload="metadata"
         playsInline
         aria-label={`Silent demo clip: ${video.title}`}
@@ -107,14 +107,18 @@ export function YoutubePlayer({
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
         onError={() => setError("This demo clip couldn’t load.")}
       />
-      {!playing && !error && (
+      {!error && (
         <Button
-          className="yt-player-start"
-          size="icon-lg"
-          aria-label={elapsed ? "Resume demo clip" : "Play demo clip"}
+          variant="ghost"
+          className="yt-player-surface"
+          aria-label={playing ? "Pause demo clip" : elapsed ? "Resume demo clip" : "Play demo clip"}
           onClick={togglePlayback}
         >
-          <PlayerIcon name="play" />
+          {!playing && (
+            <span className="yt-player-play-glyph">
+              <PlayerIcon name="play" />
+            </span>
+          )}
         </Button>
       )}
       {error && <output className="yt-player-error">{error}</output>}
@@ -135,7 +139,7 @@ export function YoutubePlayer({
         />
         <div className="yt-player-toolbar">
           <Button
-            size="icon-sm"
+            size="icon"
             variant="ghost"
             aria-label={playing ? "Pause" : "Play"}
             disabled={!!error}
@@ -143,17 +147,16 @@ export function YoutubePlayer({
           >
             <PlayerIcon name={playing ? "pause" : "play"} />
           </Button>
-          <Button size="icon-sm" variant="ghost" aria-label="Next video" onClick={onNext}>
+          <Button size="icon" variant="ghost" aria-label="Next video" onClick={onNext}>
             <PlayerIcon name="next" />
           </Button>
           <span className="yt-player-time">
             {timeLabel(elapsed)} / {timeLabel(duration)}
           </span>
-          <span className="yt-player-demo">Silent demo</span>
           <div className="yt-player-modes">
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<Button size="icon-sm" variant="ghost" aria-label="Playback settings" />}
+                render={<Button size="icon" variant="ghost" aria-label="Playback settings" />}
               >
                 <Settings />
               </DropdownMenuTrigger>
@@ -175,7 +178,7 @@ export function YoutubePlayer({
             </DropdownMenu>
             <Button
               className="yt-player-theater"
-              size="icon-sm"
+              size="icon"
               variant="ghost"
               aria-pressed={theater}
               aria-label="Theater mode"
@@ -183,12 +186,7 @@ export function YoutubePlayer({
             >
               <PlayerIcon name="theater" />
             </Button>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Full screen"
-              onClick={toggleFullscreen}
-            >
+            <Button size="icon" variant="ghost" aria-label="Full screen" onClick={toggleFullscreen}>
               <PlayerIcon name="fullscreen" />
             </Button>
           </div>

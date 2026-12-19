@@ -47,6 +47,38 @@ export async function checkRecreations(page, origin) {
   const playerBox = await player.boundingBox()
   const relatedBox = await related.boundingBox()
   assert.ok(playerBox && relatedBox && playerBox.x + playerBox.width < relatedBox.x)
+  const watchChrome = async () => {
+    const main = await page.getByRole("main", { name: "YouTube recreation" }).boundingBox()
+    const toolbar = await page.locator(".recreation-toolbar").boundingBox()
+    assert.ok(
+      main && toolbar && main.y + main.height <= toolbar.y + 1,
+      "Studio tools never overlay the watch content",
+    )
+  }
+  await watchChrome()
+  assert.equal(await player.getByText("Silent demo", { exact: true }).count(), 0)
+  assert.doesNotMatch(
+    decodeURIComponent(await player.locator("video").getAttribute("poster")),
+    /<text\b/,
+    "The watch poster does not bake a title under playback controls",
+  )
+  const pills = [
+    ["Subscribed", "borderTopLeftRadius"],
+    ["Share", "borderTopLeftRadius"],
+    ["Save", "borderTopLeftRadius"],
+    ["More video actions", "borderTopLeftRadius"],
+    ["Like video", "borderTopLeftRadius"],
+    ["Dislike video", "borderTopRightRadius"],
+  ]
+  for (const [name, edge] of pills) {
+    assert.equal(
+      await page
+        .getByRole("button", { name, exact: true })
+        .evaluate((button, key) => getComputedStyle(button)[key], edge),
+      "999px",
+      `${name} uses the watch action radius`,
+    )
+  }
   await page.getByRole("button", { name: "Play demo clip" }).click()
   await player.getByRole("button", { name: "Pause", exact: true }).waitFor()
   await page.waitForFunction(() => document.querySelector(".yt-player video").currentTime > 0)
@@ -273,6 +305,15 @@ export async function checkRecreations(page, origin) {
   await page.goto(origin + "/recreations/youtube?v=4&scheme=dark")
   await watchTitle.waitFor()
   assert.match(await stage.getAttribute("class"), /\bdark\b/)
+  await watchChrome()
+  await videoSearch.waitFor({ state: "hidden" })
+  const openSearch = page.getByRole("button", { name: "Open search" })
+  await openSearch.click()
+  await videoSearch.waitFor()
+  assert.equal(await videoSearch.evaluate((input) => document.activeElement === input), true)
+  await videoSearch.press("Escape")
+  await videoSearch.waitFor({ state: "hidden" })
+  assert.equal(await openSearch.evaluate((button) => document.activeElement === button), true)
   const compactPlayer = await player.boundingBox()
   const compactRelated = await related.boundingBox()
   assert.ok(

@@ -82,7 +82,7 @@ function WatchShare() {
         }
       }}
     >
-      <DialogTrigger render={<Button variant="secondary" />}>
+      <DialogTrigger render={<Button variant="secondary" radiusRole="action" />}>
         <Share /> Share
       </DialogTrigger>
       <DialogContent>
@@ -352,6 +352,7 @@ export function YoutubeWatch({
             </Button>
             <Button
               variant={subscribed ? "secondary" : "default"}
+              radiusRole="action"
               aria-pressed={subscribed}
               onClick={onSubscribe}
             >
@@ -363,6 +364,7 @@ export function YoutubeWatch({
               <Button
                 variant="secondary"
                 aria-label="Like video"
+                radiusRole="action"
                 aria-pressed={reaction === "like"}
                 onClick={() => onReact("like")}
               >
@@ -374,6 +376,7 @@ export function YoutubeWatch({
                 variant="secondary"
                 size="icon"
                 aria-label="Dislike video"
+                radiusRole="action"
                 aria-pressed={reaction === "dislike"}
                 onClick={() => onReact("dislike")}
               >
@@ -381,12 +384,19 @@ export function YoutubeWatch({
               </Button>
             </ButtonGroup>
             <WatchShare />
-            <Button variant="secondary" aria-pressed={saved} onClick={onSave}>
+            <Button variant="secondary" aria-pressed={saved} radiusRole="action" onClick={onSave}>
               <Folder /> {saved ? "Saved" : "Save"}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<Button size="icon" variant="secondary" aria-label="More video actions" />}
+                render={
+                  <Button
+                    size="icon"
+                    variant="secondary"
+                    aria-label="More video actions"
+                    radiusRole="action"
+                  />
+                }
               >
                 <MoreHorizontal />
               </DropdownMenuTrigger>

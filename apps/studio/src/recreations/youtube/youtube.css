@@ -290,3 +290,55 @@
   height: 21px;
   flex: none;
 }
+
+.yt-brand[data-slot="button"] {
+  color: var(--foreground);
+}
+
+.yt-header :is(.yt-compact-search, .yt-search-close)[data-slot="button"] {
+  display: none;
+}
+
+@media (max-width: 550px) {
+  .yt-app[data-watching="true"] .yt-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions";
+    column-gap: 4px;
+  }
+
+  .yt-app[data-watching="true"] .yt-header[data-search-open="true"] {
+    grid-template-areas: "brand actions" "search search";
+    row-gap: 0;
+    padding-bottom: 6px;
+  }
+
+  .yt-app[data-watching="true"] .yt-brand-wrap {
+    grid-area: brand;
+    gap: 4px;
+  }
+
+  .yt-app[data-watching="true"] .yt-brand span {
+    display: inline;
+  }
+
+  .yt-app[data-watching="true"] .yt-header-actions {
+    grid-area: actions;
+    gap: 4px;
+  }
+
+  .yt-app[data-watching="true"] .yt-search-area {
+    grid-area: search;
+    display: none;
+  }
+
+  .yt-app[data-watching="true"] .yt-header[data-search-open="true"] .yt-search-area {
+    display: flex;
+    margin-block-start: 4px;
+  }
+
+  .yt-app[data-watching="true"]
+    .yt-header
+    :is(.yt-compact-search, .yt-search-close)[data-slot="button"] {
+    display: inline-flex;
+  }
+}

@@ -131,6 +131,8 @@ function YoutubeHeader({
   railHidden,
   onHome,
   onPersonal,
+  compactWatch,
+  onCompactSearch,
 }: {
   draft: string
   setDraft: (value: string) => void
@@ -139,15 +141,33 @@ function YoutubeHeader({
   railHidden: boolean
   onHome: () => void
   onPersonal: () => void
+  compactWatch: boolean
+  onCompactSearch: () => void
 }) {
+  const [searchOpen, setSearchOpen] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
+  const openButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (searchOpen) field.current?.focus()
+  }, [searchOpen])
+
+  function closeSearch() {
+    setSearchOpen(false)
+    openButton.current?.focus()
+  }
+
   return (
-    <header className="yt-header">
+    <header className="yt-header" data-search-open={searchOpen}>
       <div className="yt-brand-wrap">
         <Button
           type="button"
           size="icon"
           variant="ghost"
-          onClick={onMenu}
+          onClick={() => {
+            setSearchOpen(false)
+            onMenu()
+          }}
           aria-label="Toggle YouTube sidebar"
           aria-controls="yt-sidebar"
           aria-expanded={!railHidden}
@@ -157,7 +177,10 @@ function YoutubeHeader({
         <Button
           type="button"
           variant="ghost"
-          onClick={onHome}
+          onClick={() => {
+            setSearchOpen(false)
+            onHome()
+          }}
           className="yt-brand"
           aria-label="YouTube home"
         >
@@ -168,10 +191,20 @@ function YoutubeHeader({
           <span>YouTube</span>
         </Button>
       </div>
-      <search className="yt-search-area">
-        <form className="yt-search" onSubmit={onSearch}>
+      <search className="yt-search-area" id="yt-header-search">
+        <form
+          className="yt-search"
+          onSubmit={(event) => {
+            onSearch(event)
+            setSearchOpen(false)
+          }}
+        >
           <Input
+            ref={field}
             type="search"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && searchOpen) closeSearch()
+            }}
             size="lg"
             aria-label="Search videos"
             placeholder="Search"
@@ -202,8 +235,39 @@ function YoutubeHeader({
             <DropdownMenuItem disabled>Not available in this preview</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {compactWatch && searchOpen && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="yt-search-close"
+            aria-label="Close search"
+            onClick={closeSearch}
+          >
+            <X />
+          </Button>
+        )}
       </search>
       <div className="yt-header-actions">
+        {compactWatch && (
+          <Button
+            ref={openButton}
+            variant="ghost"
+            size="icon"
+            className="yt-compact-search"
+            aria-label="Open search"
+            aria-expanded={searchOpen}
+            aria-controls="yt-header-search"
+            onClick={() => {
+              if (searchOpen) closeSearch()
+              else {
+                onCompactSearch()
+                setSearchOpen(true)
+              }
+            }}
+          >
+            <Search />
+          </Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant="secondary" className="yt-create" aria-label="Create" />}
@@ -546,6 +610,8 @@ export function YoutubeRecreation() {
         railHidden={effectiveRailHidden}
         onHome={() => navigate("Home")}
         onPersonal={() => navigate("Your channel")}
+        compactWatch={!!selected}
+        onCompactSearch={() => setWatchMenu(false)}
       />
       <YoutubeSidebar active={view} hidden={effectiveRailHidden} onNavigate={navigate} />
       {selected && watchMenu && (
