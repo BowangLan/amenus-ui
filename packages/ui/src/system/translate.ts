@@ -307,6 +307,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-sidebar-shadow": sidebar.shadow,
     "ui-row-height": table.rowHeight,
     "ui-section-height": table.sectionHeight,
+    "ui-command-input-height": toolbarHeight,
 
     // Private composed rules
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,

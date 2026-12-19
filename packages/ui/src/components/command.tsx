@@ -21,7 +21,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-(--ui-popup-radius) bg-popover p-(--ui-menu-padding) text-popover-foreground",
+        "flex size-full flex-col overflow-hidden rounded-(--ui-popup-radius) bg-popover text-popover-foreground",
         inline && "ui-inline-command h-auto border focus-within:ring-2 focus-within:ring-ring/50",
         className,
       )}
@@ -68,8 +68,8 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="shrink-0 p-(--ui-menu-padding) pb-0">
-      <InputGroup className="rounded-none! border-0 border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) bg-transparent shadow-none!">
+    <div data-slot="command-input-wrapper" className="shrink-0">
+      <InputGroup className="[--control-size:var(--ui-command-input-height)] rounded-none! border-0 border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) bg-transparent shadow-none!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
