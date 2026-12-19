@@ -2,6 +2,7 @@ import { verificationBuild } from "./verification-build.mjs"
 import { checkButtonStates } from "./button-states.mjs"
 import { checkImpact } from "./impact.mjs"
 import { checkPlayground } from "./playground.mjs"
+import { checkRecreations } from "./recreations.mjs"
 import { checkBlocks } from "./blocks.mjs"
 import assert from "node:assert/strict"
 import { indexSources } from "../index-system-map.ts"
@@ -711,6 +712,7 @@ const suites = {
   blocks: checkBlocks,
   impact: checkImpact,
   playground: checkPlayground,
+  recreations: checkRecreations,
   overrides: checkOverrides,
 }
 const requested = args.filter((arg) => arg !== "--all-profiles")

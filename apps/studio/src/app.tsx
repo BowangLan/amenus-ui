@@ -10,6 +10,13 @@ import { BLOCKS_META } from "./components/showcase/block-meta"
 import { getCatalogItemById } from "./components/showcase/catalog-meta"
 import { ensureProfileAssets, systems } from "./components/showcase/design-systems"
 
+import {
+  isRecreationsPath,
+  recreationPath,
+  recreations,
+  recreationsIndexPath,
+} from "./recreations/catalog"
+
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
 
 const playgroundRouteView = preloadable(
@@ -29,7 +36,25 @@ export const systemMapRouteView = preloadable(
   <p className="p-4">Loading system map…</p>,
 )
 
+export const recreationsIndexRouteView = preloadable(
+  async () => ({ default: (await import("./recreations/route")).RecreationsIndex }),
+  <output className="block p-4">Loading recreations…</output>,
+)
+export const recreationRouteView = preloadable(
+  async () => ({ default: (await import("./recreations/route")).RecreationRoute }),
+  <output className="block p-4">Loading recreation…</output>,
+)
+
 export function preloadRoute(pathname: string): Promise<void> {
+  if (isRecreationsPath(pathname)) {
+    const normalized = pathname.replace(/\/+$/, "")
+    if (normalized === recreationsIndexPath) return recreationsIndexRouteView.preload()
+    const recreation = recreations.find(({ id }) => recreationPath(id) === normalized)
+    return recreationRouteView.preload().then(async () => {
+      if (recreation)
+        await (await import("./recreations/route")).recreationViews[recreation.id].preload()
+    })
+  }
   if (/^\/playground\/?$/.test(pathname)) return playgroundRouteView.preload()
   if (/^\/json-parity\/?$/.test(pathname)) return jsonParityRouteView.preload()
   if (/^\/impact(?:\/[^/]+)?\/?$/.test(pathname)) return impactRouteView.preload()
@@ -158,6 +183,7 @@ export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
 
   // Sync URL ?profile= and ?scheme= params on SPA navigations (e.g. from Impact links).
   useEffect(() => {
+    if (isRecreationsPath(location.pathname)) return
     const params = new URLSearchParams(location.search)
     const profile = params.get("profile")
     if (profile && Object.hasOwn(systems, profile)) {
@@ -170,7 +196,7 @@ export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
       document.documentElement.classList.toggle("dark", nextDark)
       queueMicrotask(() => setDark((prev) => (prev === nextDark ? prev : nextDark)))
     }
-  }, [location.search])
+  }, [location.pathname, location.search])
 
   // Scroll to top on forward SPA navigations (skip Impact and POP history restores).
   useEffect(() => {
@@ -193,6 +219,8 @@ export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
     <TooltipProvider>
       <Toaster>
         <Routes>
+          <Route path="/recreations" element={<recreationsIndexRouteView.Component />} />
+          <Route path="/recreations/:id" element={<recreationRouteView.Component />} />
           <Route
             path="/json-parity"
             element={<jsonParityRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}

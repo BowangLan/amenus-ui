@@ -10,19 +10,22 @@ import {
   systems,
 } from "./components/showcase/design-systems"
 import { restorePlayground } from "./pages/playground/drafts"
+import { isRecreationsPath } from "./recreations/catalog"
 import "./index.css"
 
 restoreDesignSystem()
 restorePlayground()
 // Deep links from an impact review should not overwrite the saved catalog preference.
-const params = new URLSearchParams(location.search)
-const profile = params.get("profile")
-if (profile && Object.hasOwn(systems, profile)) {
-  document.documentElement.dataset.designSystem = profile
+if (!isRecreationsPath(location.pathname)) {
+  const params = new URLSearchParams(location.search)
+  const profile = params.get("profile")
+  if (profile && Object.hasOwn(systems, profile)) {
+    document.documentElement.dataset.designSystem = profile
+  }
+  const scheme = params.get("scheme")
+  if (scheme === "light" || scheme === "dark")
+    document.documentElement.classList.toggle("dark", scheme === "dark")
 }
-const scheme = params.get("scheme")
-if (scheme === "light" || scheme === "dark")
-  document.documentElement.classList.toggle("dark", scheme === "dark")
 
 ensureProfileAssets(document.documentElement.dataset.designSystem ?? "neutral")
 

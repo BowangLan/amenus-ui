@@ -3,7 +3,17 @@ import { renderToString } from "react-dom/server"
 import { StaticRouter } from "react-router"
 import { foundationPageMeta, foundationPages } from "@amenus/foundation-docs"
 
-import { App, jsonParityRouteView, systemMapRouteView } from "./app"
+import {
+  App,
+  jsonParityRouteView,
+  recreationRouteView,
+  recreationsIndexRouteView,
+  systemMapRouteView,
+} from "./app"
+import { recreationPath, recreations, recreationsIndexPath } from "./recreations/catalog"
+import { RecreationRoute, RecreationsIndex, recreationViews } from "./recreations/route"
+import { LinearRecreation } from "./recreations/linear/linear-recreation"
+import { YoutubeRecreation } from "./recreations/youtube/youtube-recreation"
 import {
   blockDetailRoute,
   blockGalleryRoute,
@@ -45,6 +55,10 @@ blockDetailRoute.register(BlockDetail)
 guideDetailRoute.register(GuideDetail)
 systemMapRouteView.register(SystemMapPage)
 jsonParityRouteView.register(JsonParityPage)
+recreationsIndexRouteView.register(RecreationsIndex)
+recreationRouteView.register(RecreationRoute)
+recreationViews.linear.register(LinearRecreation)
+recreationViews.youtube.register(YoutubeRecreation)
 
 registerCategorySync("foundations", { items: foundationsItems, guides: foundationsGuides })
 registerCategorySync("forms", { items: formsItems, guides: formsGuides })
@@ -91,6 +105,11 @@ export function isSsrRoute(pathname: string): boolean {
   const normalized = normalizePathname(pathname)
   if (normalized === "/") return true
   if (normalized === "/json-parity") return true
+  if (
+    normalized === recreationsIndexPath ||
+    recreations.some(({ id }) => normalized === recreationPath(id))
+  )
+    return true
   if (normalized === "/foundation") return true
   if (normalized === "/system-map") return true
 
@@ -119,6 +138,8 @@ export function getPrerenderRoutes(): string[] {
     "/system-map",
     ...CATALOG_ITEMS.map((item) => "/system-map/" + item.id),
     "/json-parity",
+    recreationsIndexPath,
+    ...recreations.map(({ id }) => recreationPath(id)),
   ]
 }
 

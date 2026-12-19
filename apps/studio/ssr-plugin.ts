@@ -13,6 +13,8 @@ import {
   type ViteDevServer,
 } from "vite"
 
+import { isRecreationsPath, recreationsIndexPath } from "./src/recreations/catalog"
+
 const rootDir = fileURLToPath(new URL("./", import.meta.url))
 const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|xml|wasm)|image\/svg\+xml)/i
 
@@ -56,6 +58,7 @@ function isCandidateSsrPath(pathname: string): boolean {
     return false
   }
   return (
+    isRecreationsPath(normalized) ||
     normalized === "/json-parity" ||
     normalized === "/foundation" ||
     normalized.startsWith("/foundation/") ||
@@ -181,9 +184,10 @@ function createCriticalCssExtractor(fullCss: string, activeProfile = "neutral") 
 function createBootScript(validProfiles: string[], expectedRoute: string, isProd: boolean): string {
   const profilesJson = JSON.stringify(validProfiles)
   const expectedJson = JSON.stringify(expectedRoute)
-  return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search),v=${profilesJson},s="neutral";try{var saved=localStorage.getItem("amenus.designSystem");if(saved&&v.indexOf(saved)!==-1)s=saved}catch(e){}var qp=p.get("profile");if(qp&&v.indexOf(qp)!==-1)s=qp;d.dataset.designSystem=s;var sc=p.get("scheme");if(sc==="light"||sc==="dark")d.classList.toggle("dark",sc==="dark");${
+  const recreationRootJson = JSON.stringify(recreationsIndexPath)
+  return `(function(){var d=document.documentElement,p=new URLSearchParams(location.search),v=${profilesJson},s="neutral",path=location.pathname,re=${recreationRootJson},study=path===re||path.indexOf(re+"/")===0;try{var saved=localStorage.getItem("amenus.designSystem");if(saved&&v.indexOf(saved)!==-1)s=saved}catch(e){}var qp=p.get("profile"),sc=p.get("scheme");if(!study&&qp&&v.indexOf(qp)!==-1)s=qp;d.dataset.designSystem=s;if(!study&&(sc==="light"||sc==="dark"))d.classList.toggle("dark",sc==="dark");if(study&&(qp||sc))d.dataset.ssrSkip="1";${
     isProd
-      ? `var np=location.pathname==="/index.html"?"/":location.pathname.replace(/\\/+$/,"")||"/";if(np!==${expectedJson})d.dataset.ssrSkip="1";`
+      ? `var np=path==="/index.html"?"/":path.replace(/\\/+$/,"")||"/";if(np!==${expectedJson})d.dataset.ssrSkip="1";`
       : ""
   }})()`
 }
@@ -508,9 +512,12 @@ export function studioSsrPlugin({
         if (!isCandidateSsrPath(normalized)) return html
 
         const schemeParam = parsed.searchParams.get("scheme")
-        const dark = schemeParam === "light" ? false : true
+        const dark = isRecreationsPath(normalized) || schemeParam !== "light"
         const profileParam = parsed.searchParams.get("profile")
-        const profile = profileParam && validProfileSet.has(profileParam) ? profileParam : "neutral"
+        const profile =
+          !isRecreationsPath(normalized) && profileParam && validProfileSet.has(profileParam)
+            ? profileParam
+            : "neutral"
 
         const cacheKey = `${normalized}:${dark ? "dark" : "light"}:${profile}`
         const cachedDoc = devRenderedHtmlCache.get(cacheKey)
