@@ -629,10 +629,6 @@
         "inset": "6px",
         "strokeColor": "{defs.menuDivider}"
       },
-      "corners": {
-        "mode": "independent",
-        "radius": "8px"
-      },
       "appearance": {
         "scrollPaddingBlock": "8px",
         "scrollbarWidth": "none",

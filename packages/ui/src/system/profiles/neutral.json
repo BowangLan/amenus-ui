@@ -336,9 +336,6 @@
         "layout": "line",
         "color": "{color.border}",
         "margin": "4px -4px"
-      },
-      "corners": {
-        "mode": "concentric"
       }
     },
     "overlay": {

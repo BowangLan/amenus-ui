@@ -174,8 +174,10 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
         ? "var(--ui-action-radius)"
         : "var(--ui-picker-radius)",
     "ui-popup-radius": radii.popup,
-    // Concentric with the container: popup radius minus the menu padding.
-    "ui-menu-radius": "max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding)))",
+    // Concentric with the container: the popup radius minus the distance
+    // from the container edge to the highlight (inline padding + inset).
+    "ui-menu-radius":
+      "max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding-inline) - var(--ui-menu-highlight-inset, 0px)))",
 
     // Typography
     "ui-sans": font.sans,
@@ -232,7 +234,8 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-menu-indicator": control.icons.default,
     "ui-menu-item-gutter": t.spacing.inline,
     "ui-menu-item-gap": t.spacing.inline,
-    "ui-menu-padding": menu.gutter,
+    "ui-menu-padding": "var(--_menu-padding)",
+    "ui-menu-padding-inline": "var(--_menu-padding-inline)",
     "ui-menu-divider-margin": menu.divider.layout === "line" ? menu.divider.margin : "0px",
     "ui-popup-ring": overlay.popupRing,
     "ui-dialog-width": overlay.dialogWidth,
@@ -309,12 +312,11 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-sidebar-shadow": sidebar.shadow,
     "ui-row-height": table.rowHeight,
     "ui-section-height": table.sectionHeight,
-    "ui-command-input-height": "calc(var(--ui-section-height) + var(--ui-menu-item-gutter))",
 
     // Private composed rules
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,
     "_menu-padding": isZeroLength(menu.highlightInset) ? menu.gutter : `${menu.gutter} 0`,
-    "_menu-item-radius": radii.actionMenuItem,
+    "_menu-padding-inline": isZeroLength(menu.highlightInset) ? menu.gutter : "0px",
     "_menu-destructive-highlight": destructiveMenuHighlight(intents, scheme),
     "_list-shadow": stackShadow(shadow.popup),
     "_menu-shadow": stackShadow(menuShadow),
@@ -352,7 +354,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     return Object.fromEntries(
       Object.entries(node as object).map(([key, value]) => [
         key,
-        ["mode", "layout", "alignment", "corners"].includes(key)
+        ["mode", "layout", "alignment"].includes(key)
           ? value
           : bind(value, path + "-" + kebab(key)),
       ]),
@@ -923,8 +925,10 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     --tw-shadow: var(--_list-shadow);
     box-shadow: var(--tw-ring-shadow, 0 0 transparent), var(--tw-shadow);
   }
-  .ui-action-menu {
-    --tw-shadow: var(--_menu-shadow);
+  /* Every menu shares one item treatment: action menus, picker lists
+     (.ui-menu) and command palettes (.ui-menu-scope). Only the container
+     layout of .ui-action-menu differs. */
+  :is(.ui-menu, .ui-menu-scope) {
     --ui-menu-highlight: ${highlight};
     --ui-menu-highlight-inset: ${m.highlightInset};
     --ui-menu-gutter: ${m.gutter};
@@ -934,8 +938,11 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     --ui-menu-item-gutter: ${m.itemGutter};
     --ui-menu-item-gap: var(--ui-space-inline);
     --ui-menu-padding: var(--_menu-padding);
+    --ui-menu-padding-inline: var(--_menu-padding-inline);
     --ui-menu-divider-margin: ${divider.layout === "line" ? divider.margin : "0px"};
-    --ui-menu-radius: var(--_menu-item-radius);
+    /* Redeclared in scope so a custom surface's popup radius feeds it. */
+    --ui-menu-radius: max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding-inline) - var(--ui-menu-highlight-inset)));
+    --ui-command-input-height: calc(var(--ui-menu-row) + var(--ui-menu-item-gutter));
     ${
       custom
         ? `--ui-menu-surface: ${bg};
@@ -947,6 +954,67 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     --muted-foreground: ${mutedFg};`
         : ""
     }
+    & :is(.ui-menu-label, [cmdk-group-heading]) {
+      height: ${label.height};
+      padding: ${label.paddingBlock} var(--ui-menu-item-gutter);
+      font: ${look.labelWeight ?? "var(--ui-medium)"} ${look.labelSize ?? "var(--ui-text-xs)"}/${look.labelLineHeight ?? "1.5"} var(--ui-sans);
+      color: var(--muted-foreground);
+    }
+    & .ui-menu-divider {
+      height: ${divider.layout === "line" ? "1px" : divider.height};
+      margin: var(--ui-menu-divider-margin);
+      ${
+        divider.layout === "line"
+          ? `padding-top: 0; background: ${divider.color};`
+          : `
+      padding-top: ${divider.inset};
+      background: transparent;
+      &::after { content: ""; display: block; border-bottom: ${dividerStroke} solid ${divider.strokeColor}; }`
+      }
+    }
+    & .ui-menu-shortcut {
+      margin-inline-start: auto;
+      font-size: var(--ui-text-xs);
+      letter-spacing: normal;
+      color: var(--muted-foreground);
+    }
+    & .ui-menu-item {
+      isolation: isolate;
+      font: var(--ui-weight) var(--ui-text)/${look.itemLineHeight ?? "1.5"} var(--ui-sans);
+      ${look.itemWhiteSpace ? `white-space: ${look.itemWhiteSpace};` : ""}
+      ${look.itemPaddingEnd ? `&:not(.ui-menu-choice-end) { padding-inline-end: ${look.itemPaddingEnd}; }` : ""}
+      ${look.checkStrokeWidth ? `& .ui-menu-check { --ui-icon-stroke: ${look.checkStrokeWidth}; }` : ""}
+      ${look.checkEndSpacing ? `&.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${look.checkEndSpacing}; }` : ""}
+      padding-block: ${m.itemPaddingBlock};
+      &[data-disabled]:not([data-disabled="false"]) { color: ${custom ? mutedFg : "var(--ui-disabled-fg)"}; }
+      &[data-variant="destructive"]:not([data-disabled]:not([data-disabled="false"])) {
+        color: var(--destructive);
+        --ui-menu-highlight: var(--_menu-destructive-highlight);
+      }
+      &:not([data-variant="destructive"]) svg { color: ${iconColor}; }
+      &:not([data-popup-open]) > .ui-menu-arrow { color: ${arrowColor}; }
+      &[data-popup-open] > .ui-menu-arrow { color: ${iconColor}; }
+      &:is(:focus, [data-highlighted], [cmdk-item][data-selected="true"]):not([data-disabled]:not([data-disabled="false"]), [data-variant="destructive"]) svg { color: ${focusIconColor}; }
+      &[data-popup-open]:not(:focus) { --ui-menu-highlight: ${openParentHighlight}; }
+      /* cmdk keeps focus in the input and marks the active row data-selected.
+         Base UI uses data-selected for the chosen value, hence [cmdk-item]. */
+      &:is(:focus, [data-highlighted], [cmdk-item][data-selected="true"], [data-popup-open], [data-open]):not([data-disabled]:not([data-disabled="false"])) {
+        &:not([data-variant="destructive"]) { color: var(--accent-foreground); }
+        &::before {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          inset: 0 var(--ui-menu-highlight-inset);
+          border-radius: var(--ui-menu-radius);
+          background-color: var(--ui-menu-highlight);
+        }
+        & .ui-menu-shortcut { color: inherit; }
+      }
+    }
+  }
+  /* The action menu container: shadow, stroke, width, padding and motion. */
+  .ui-action-menu {
+    --tw-shadow: var(--_menu-shadow);
     border: ${strokeWidth} solid ${strokeColor};
     width: ${m.width};
     min-width: min(var(--ui-menu-width), var(--available-width, 100vw));
@@ -982,61 +1050,6 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
       &.ui-join-submenu[data-side="left"] { left: ${submenu.overlap}; }
     }
     ${label.layout === "flushFirst" ? "&:has(> .ui-menu-label:first-child, > :first-child > .ui-menu-label:first-child) { padding-top: 0; }" : ""}
-    & .ui-menu-label {
-      height: ${label.height};
-      padding: ${label.paddingBlock} var(--ui-menu-item-gutter);
-      font: ${look.labelWeight ?? "var(--ui-medium)"} ${look.labelSize ?? "var(--ui-text-xs)"}/${look.labelLineHeight ?? "1.5"} var(--ui-sans);
-      color: var(--muted-foreground);
-    }
-    & .ui-menu-divider {
-      height: ${divider.layout === "line" ? "1px" : divider.height};
-      margin: var(--ui-menu-divider-margin);
-      ${
-        divider.layout === "line"
-          ? `padding-top: 0; background: ${divider.color};`
-          : `
-      padding-top: ${divider.inset};
-      background: transparent;
-      &::after { content: ""; display: block; border-bottom: ${dividerStroke} solid ${divider.strokeColor}; }`
-      }
-    }
-    & .ui-menu-shortcut {
-      margin-inline-start: auto;
-      font-size: var(--ui-text-xs);
-      letter-spacing: normal;
-      color: var(--muted-foreground);
-    }
-    & .ui-menu-item {
-      isolation: isolate;
-      font: var(--ui-weight) var(--ui-text)/${look.itemLineHeight ?? "1.5"} var(--ui-sans);
-      ${look.itemWhiteSpace ? `white-space: ${look.itemWhiteSpace};` : ""}
-      ${look.itemPaddingEnd ? `&:not(.ui-menu-choice-end) { padding-inline-end: ${look.itemPaddingEnd}; }` : ""}
-      ${look.checkStrokeWidth ? `& .ui-menu-check { --ui-icon-stroke: ${look.checkStrokeWidth}; }` : ""}
-      ${look.checkEndSpacing ? `&.ui-menu-choice-end .ui-menu-check { margin-inline-end: ${look.checkEndSpacing}; }` : ""}
-      padding-block: ${m.itemPaddingBlock};
-      &[data-disabled] { color: ${custom ? mutedFg : "var(--ui-disabled-fg)"}; }
-      &[data-variant="destructive"]:not([data-disabled]) {
-        color: var(--destructive);
-        --ui-menu-highlight: var(--_menu-destructive-highlight);
-      }
-      &:not([data-variant="destructive"]) svg { color: ${iconColor}; }
-      &:not([data-popup-open]) > .ui-menu-arrow { color: ${arrowColor}; }
-      &[data-popup-open] > .ui-menu-arrow { color: ${iconColor}; }
-      &:is(:focus, [data-highlighted]):not([data-disabled], [data-variant="destructive"]) svg { color: ${focusIconColor}; }
-      &[data-popup-open]:not(:focus) { --ui-menu-highlight: ${openParentHighlight}; }
-      &:is(:focus, [data-highlighted], [data-popup-open], [data-open]):not([data-disabled]) {
-        &:not([data-variant="destructive"]) { color: var(--accent-foreground); }
-        &::before {
-          content: "";
-          position: absolute;
-          z-index: -1;
-          inset: 0 var(--ui-menu-highlight-inset);
-          border-radius: var(--ui-menu-radius);
-          background-color: var(--ui-menu-highlight);
-        }
-        & .ui-menu-shortcut { color: inherit; }
-      }
-    }
   }
   .ui-menu-item {
     min-height: var(--ui-menu-row);
@@ -1066,7 +1079,7 @@ function ordinaryMenuRules(menu: Tokens["components"]["ordinaryMenu"]) {
   [data-slot="dropdown-menu-sub-content"]:not(.ui-action-menu) {
     min-width: min(${menu.submenu.dropdownMinWidth}, var(--available-width, 100vw));
   }
-  .ui-menu-item:not(.ui-action-menu *) {
+  .ui-menu-item:not(:is(.ui-menu, .ui-menu-scope) *) {
     padding-block: ${menu.itemPaddingBlock};
     &[role="option"][aria-selected="true"] { font-weight: ${menu.selectedOptionWeight}; }
   }

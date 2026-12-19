@@ -29,7 +29,7 @@ export const systemParts: readonly SystemPartMeta[] = [
       "A single self-contained JSON document declaring an entire design language — co-located light/dark and 1x/2x modes, profile-local defs, intra-profile links, expressions, and total discriminated-union component visuals.",
     owns: [
       "Semantic palette colors, status intent anchors, typography scale, spacing steps, core radii, shadow stacks, motion timing, and control metrics",
-      "Profile-selectable design policies (radius.secondaryControls, components.actionMenu.corners, radius.compactControls) alongside co-located adaptive values, intra-profile links, and expressions",
+      "Profile-selectable design policies (radius.secondaryControls, radius.compactControls) alongside co-located adaptive values, intra-profile links, and expressions",
       "Total discriminated-union component visuals (button, field, picker, card, actionMenu) with zero hidden defaults or cross-profile extends",
     ],
     whenToEdit:
@@ -52,7 +52,7 @@ export const systemParts: readonly SystemPartMeta[] = [
       "A zero-dependency TypeScript schema, 4-quadrant resolver, centralized shared design policy engine, pure translateProfile() emitter, and React 19 <DesignSystem> provider.",
     owns: [
       "Strict runtime validation (required keys, discriminated unions, cycle checks, unused defs, raw-CSS rejection) and Draft 2020-12 JSON Schema generation",
-      "Shared design policies: token/intent/radius derivations in policies.ts (radius.secondaryControls, components.actionMenu.corners, radius.compactControls) plus surface & geometry rules emitted by translate.ts",
+      "Shared design policies: token/intent/radius derivations in policies.ts (radius.secondaryControls, radius.compactControls) plus surface & geometry rules emitted by translate.ts",
       "4-quadrant resolution across (light | dark) × (1x | 2x) and scoped @layer amenus CSS emission with portal container context and withTokens()",
     ],
     whenToEdit:
@@ -445,10 +445,10 @@ export const radiusFamilyMeta: readonly RadiusFamilyMeta[] = [
     jsonPath: "derived ← max(2px, popup - spacing.detail)",
     token: "--ui-menu-radius",
     neutralValue: "4px (concentric)",
-    linearValue: "4px list · 8px actionMenu",
+    linearValue: "6px (concentric)",
     category: "overlay",
     appliesTo:
-      "Highlighted option plates inside list overlays (ActionMenu uses components.actionMenu.corners)",
+      "Highlighted item plates in every menu, concentric with the popup: popup radius minus inline padding and highlight inset",
   },
   {
     jsonPath: "derived ← radius.panel",
@@ -474,7 +474,7 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     classes: "ui-menu ui-action-menu",
     consumers: "DropdownMenu, ContextMenu, Menubar",
     jsonPaths:
-      "components.actionMenu.{surface, motion, submenu, label, divider}, components.actionMenu.corners",
+      "components.actionMenu.{surface, motion, submenu, label, divider}",
     notes:
       "Self-contained discriminated-union menu contract scoped strictly to .ui-action-menu so list pickers stay isolated.",
   },

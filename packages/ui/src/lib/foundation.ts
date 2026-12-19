@@ -82,22 +82,12 @@ export const surfaceVariants = {
   },
 }
 
-// Actions and choices share the same pointer and keyboard highlight. The
-// indicator column belongs to the row, even when the choice is unchecked.
+// Every menu item: actions, picker options and command results share one
+// row, pointer and keyboard highlight. The indicator column belongs to the
+// row, even when the choice is unchecked. cmdk always writes data-disabled
+// ("true" or "false"); Base UI writes it only when disabled.
 export const actionMenuItemVariants = cva(
-  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      indicator: { start: "ui-menu-choice-start", end: "ui-menu-choice-end" },
-    },
-  },
-)
-
-// Picker options and command results paint the highlight on the row itself.
-// cmdk always writes data-disabled ("true" or "false"); Base UI writes it only
-// when disabled. Text colours of descendants stay with the consumer.
-export const menuOptionVariants = cva(
-  "ui-menu-item ui-menu-option relative flex w-full cursor-(--ui-cursor) items-center text-sm outline-hidden select-none data-disabled:not-data-[disabled=false]:pointer-events-none data-disabled:not-data-[disabled=false]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:not-data-[disabled=false]:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       indicator: { start: "ui-menu-choice-start", end: "ui-menu-choice-end" },

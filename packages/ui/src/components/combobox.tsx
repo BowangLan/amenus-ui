@@ -5,7 +5,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import {
-  menuOptionVariants,
+  actionMenuItemVariants,
   overlayVariants,
   pickerTriggerVariants,
   type FieldSize,
@@ -149,7 +149,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-(--ui-menu-padding) data-empty:p-0",
+        "ui-menu-list no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] overflow-y-auto overscroll-contain data-empty:p-0",
         className,
       )}
       {...props}
@@ -161,20 +161,16 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
-      className={cn(
-        menuOptionVariants({ indicator: "end" }),
-        "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground",
-        className,
-      )}
+      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       {...props}
     >
       {children}
       <ComboboxPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute end-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center" />
+          <span className="ui-menu-indicator" />
         }
       >
-        <CheckIcon className="pointer-events-none size-(--ui-menu-indicator)" />
+        <CheckIcon className="ui-menu-check pointer-events-none size-(--ui-menu-indicator)" />
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   )
@@ -203,7 +199,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
     <ComboboxPrimitive.Empty
       data-slot="combobox-empty"
       className={cn(
-        "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex",
+        "ui-menu-empty hidden w-full justify-center group-data-empty/combobox-content:flex",
         className,
       )}
       {...props}

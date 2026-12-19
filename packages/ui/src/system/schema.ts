@@ -356,10 +356,6 @@ const definitions: Record<string, Rule> = {
           link,
         ),
       ),
-      corners: either(
-        object({ mode: choice("concentric") }),
-        object({ mode: choice("independent"), radius: len }),
-      ),
       gutter: len,
       highlightInset: len,
       ...dimensions("rowHeight iconSize itemGutter itemPaddingBlock width maxWidth"),

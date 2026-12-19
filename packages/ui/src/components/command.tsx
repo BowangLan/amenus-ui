@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "@amenus/ui/lib/utils"
-import { menuOptionVariants } from "@amenus/ui/lib/foundation"
+import { actionMenuItemVariants } from "@amenus/ui/lib/foundation"
 
 import {
   Dialog,
@@ -22,9 +22,10 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
+        // ui-menu-scope gives results the same items as every other menu.
         // Every column starts at one inset: the input's search icon, group
-        // headings and row content all sit at group padding + row gutter.
-        "[--ui-command-inset:calc(var(--ui-menu-padding)+var(--ui-menu-item-gutter))]",
+        // headings and row content sit at inline padding + row gutter.
+        "ui-menu-scope [--ui-command-inset:calc(var(--ui-menu-padding-inline)+var(--ui-menu-item-gutter))]",
         "flex size-full flex-col overflow-hidden rounded-(--ui-popup-radius) bg-popover text-popover-foreground",
         inline && "ui-inline-command h-auto border focus-within:ring-2 focus-within:ring-ring/50",
         className,
@@ -95,7 +96,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar in-[.ui-inline-command]:mt-1 in-[.ui-inline-command]:scroll-py-0 min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
+        "ui-menu-list no-scrollbar min-h-0 max-h-72 overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
         className,
       )}
       {...props}
@@ -111,7 +112,7 @@ function CommandEmpty({
     <CommandPrimitive.Empty
       data-slot="command-empty"
       className={cn(
-        "py-6 text-center text-sm in-[.ui-inline-command]:grid in-[.ui-inline-command]:h-full in-[.ui-inline-command]:place-content-center in-[.ui-inline-command]:gap-1",
+        "ui-menu-empty in-[.ui-inline-command]:grid in-[.ui-inline-command]:h-full in-[.ui-inline-command]:place-content-center in-[.ui-inline-command]:gap-1",
         className,
       )}
       {...props}
@@ -126,7 +127,7 @@ function CommandGroup({
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      className={cn("overflow-hidden p-(--ui-menu-padding)", className)}
+      className={cn("overflow-hidden", className)}
       {...props}
     />
   )
@@ -154,14 +155,17 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        menuOptionVariants(),
-        "group/command-item data-[checked=true]:font-medium",
+        actionMenuItemVariants({ indicator: "end" }),
+        // A shortcut takes the trailing column, so the row drops the check.
+        "group/command-item data-[checked=true]:font-medium has-data-[slot=command-shortcut]:pe-(--ui-menu-item-gutter)",
         className,
       )}
       {...props}
     >
       {children}
-      <CheckIcon className="ms-auto size-(--ui-menu-indicator) opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+      <span className="ui-menu-indicator opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100">
+        <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+      </span>
     </CommandPrimitive.Item>
   )
 }

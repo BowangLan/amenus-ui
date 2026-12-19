@@ -81,7 +81,6 @@ test("compiled and runtime profiles match computed styles for soft borders, comp
           surface: { radius: "10px" },
           gutter: "0",
           highlightInset: { light: "0", dark: "3px" },
-          corners: { mode: "concentric" },
         },
       },
     }),

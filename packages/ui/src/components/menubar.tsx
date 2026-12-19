@@ -109,7 +109,7 @@ function MenubarCheckboxItem({
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute start-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-menu-indicator)">
+      <span className="ui-menu-indicator">
         <MenuPrimitive.CheckboxItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -138,7 +138,7 @@ function MenubarRadioItem({
       className={cn(actionMenuItemVariants({ indicator: "start" }), className)}
       {...props}
     >
-      <span className="pointer-events-none absolute start-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center [&_svg:not([class*='size-'])]:size-(--ui-menu-indicator)">
+      <span className="ui-menu-indicator">
         <MenuPrimitive.RadioItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.RadioItemIndicator>

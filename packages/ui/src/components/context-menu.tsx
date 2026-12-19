@@ -171,7 +171,7 @@ function ContextMenuCheckboxItem({
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute end-(--ui-menu-item-gutter)">
+      <span className="ui-menu-indicator">
         <ContextMenuPrimitive.CheckboxItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
@@ -200,7 +200,7 @@ function ContextMenuRadioItem({
       className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
       {...props}
     >
-      <span className="pointer-events-none absolute end-(--ui-menu-item-gutter)">
+      <span className="ui-menu-indicator">
         <ContextMenuPrimitive.RadioItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </ContextMenuPrimitive.RadioItemIndicator>

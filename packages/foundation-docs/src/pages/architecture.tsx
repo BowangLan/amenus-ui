@@ -108,7 +108,6 @@ function formatPart1Json(profile: Profile): string {
     compactControls: profile.radius.compactControls,
   }
   excerpt.components = {
-    actionMenu: { corners: profile.components.actionMenu.corners },
     card: { frame: profile.components.card.frame },
     picker: {
       frame: profile.components.picker.frame,

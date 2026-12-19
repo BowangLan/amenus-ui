@@ -702,8 +702,7 @@
     backdrop-filter: var(--ui-menu-filter);
     @apply shadow-menu;
   }
-  /* A menu action can have a full-width hit target and an inset highlight.
-     Picker options and command results own their own selection states. */
+  /* The action menu container. Its items are styled with every other menu. */
   .ui-action-menu {
     min-width: min(var(--ui-menu-width), var(--available-width));
     padding: var(--ui-menu-padding);
@@ -712,21 +711,33 @@
     &[data-slot="menubar-content"] {
       width: var(--anchor-width);
     }
+  }
+  /* Every menu item looks the same: action menus, picker lists (.ui-menu)
+     and command palettes (.ui-menu-scope). cmdk keeps focus in the input and
+     marks the active row data-selected; Base UI uses data-selected for the
+     chosen value, hence [cmdk-item]. cmdk writes data-disabled="false". */
+  :is(.ui-menu, .ui-menu-scope) {
     & .ui-menu-item {
       @apply text-sm;
       isolation: isolate;
 
-      &[data-disabled] {
+      &[data-disabled]:not([data-disabled="false"]) {
         color: var(--ui-disabled-fg);
       }
-      &[data-variant="destructive"]:not([data-disabled]) {
+      &[data-variant="destructive"]:not([data-disabled]:not([data-disabled="false"])) {
         color: var(--destructive);
         --ui-menu-highlight: light-dark(
           color-mix(in oklab, var(--destructive) 10%, transparent),
           color-mix(in oklab, var(--destructive) 20%, transparent)
         );
       }
-      &:is(:focus, [data-highlighted], [data-popup-open], [data-open]):not([data-disabled]) {
+      &:is(
+          :focus,
+          [data-highlighted],
+          [cmdk-item][data-selected="true"],
+          [data-popup-open],
+          [data-open]
+        ):not([data-disabled]:not([data-disabled="false"])) {
         &:not([data-variant="destructive"]) {
           color: var(--accent-foreground);
         }
@@ -764,12 +775,10 @@
       height: var(--ui-menu-icon);
     }
   }
-  /* Picker options use Item's sm density: the section height, an 8-unit
-     media slot and the default title/description gap, with one truncated
-     line each and the row's own weight. Rows have a fixed height: one line
-     uses the section height, two lines the detail row. */
-  .ui-menu-option {
-    height: var(--ui-section-height);
+  /* Item content parts inside any menu item keep menu density: one
+     truncated line each, a compact media slot and the row's own weight.
+     A row with a description grows to the two-line detail row. */
+  .ui-menu-item {
     --ui-item-media-size: calc(var(--spacing) * 8);
     --ui-item-title-display: -webkit-box;
     --ui-item-title-weight: var(--font-weight-normal, 400);
@@ -778,22 +787,42 @@
       --ui-item-title-weight: var(--font-weight-medium, 500);
     }
     &:has([data-slot="item-description"]) {
-      height: var(--ui-menu-row-detail);
+      min-height: var(--ui-menu-row-detail);
       @apply py-0.5;
     }
   }
-  /* Picker options and command results paint the highlight on the row.
-     Base UI marks the chosen value with data-selected, so only cmdk's
-     data-selected means highlight. cmdk always writes data-disabled, as
-     "true" or "false"; Base UI writes it only when disabled. */
-  .ui-menu-option:is([data-highlighted], [cmdk-item][data-selected="true"]):not(
-      [data-disabled]:not([data-disabled="false"])
-    ) {
-    background-color: var(--ui-menu-highlight, var(--accent));
-    color: var(--accent-foreground);
-    & .ui-menu-shortcut {
-      color: inherit;
+  /* A scrolling list of menu items (Select, Combobox, Command) is padded
+     once, like an action menu popup. Keyboard scrolling keeps the block
+     padding clear. Groups add no spacing of their own. */
+  .ui-menu-list {
+    padding: var(--ui-menu-padding);
+    scroll-padding-block: var(--ui-menu-gutter);
+  }
+  /* The check or radio mark sits in the row's reserved indicator column:
+     the trailing one by default, the leading one with .ui-menu-choice-start. */
+  .ui-menu-indicator {
+    pointer-events: none;
+    position: absolute;
+    inset-inline-end: var(--ui-menu-item-gutter);
+    display: flex;
+    width: var(--ui-menu-indicator);
+    height: var(--ui-menu-indicator);
+    align-items: center;
+    justify-content: center;
+    & svg {
+      width: var(--ui-menu-indicator);
+      height: var(--ui-menu-indicator);
     }
+  }
+  .ui-menu-choice-start > .ui-menu-indicator {
+    inset-inline-start: var(--ui-menu-item-gutter);
+    inset-inline-end: auto;
+  }
+  /* No results, in a picker or a command palette. */
+  .ui-menu-empty {
+    padding: calc(var(--spacing) * 6) var(--ui-menu-item-gutter);
+    text-align: center;
+    @apply text-sm text-muted-foreground;
   }
   .ui-menu-choice-end {
     padding-inline-end: calc(

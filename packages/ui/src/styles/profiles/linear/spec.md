@@ -77,7 +77,7 @@ In the Dropdown menu preview the panel is 175px wide with 12px corners, 6px bott
 
 ## Other review targets
 
-- Picker options and command results retain 28px rows with a 6px radius, 8px start inset and 8px gap. Dialogs are 384px wide with a 12px radius and 16px padding and gap. Tooltips use 12px/16px type and 8px corners.
+- Picker options and command results match action menu items: 32px rows, a 14px start inset, an 8px gap and a 6px-inset highlight whose 6px radius is concentric with the 12px popup. Dialogs are 384px wide with a 12px radius and 16px padding and gap. Tooltips use 12px/16px type and 8px corners.
 - Checkbox, radio and questionnaire marks are 14px with 8px radio dots. Checkbox radius is 3px. Switch height is 18px. Keep 8px between radio choices.
 - Badges are 24px tall with 8px insets and a 6px gap. Avatar diameter/initials pairs are 18/9, 24/11 and 32/13px. Message bubbles use 13px/20px type and 12px corners.
 

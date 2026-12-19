@@ -283,7 +283,6 @@ export function AuthoringPage() {
                 <InlineCode>pickerTriggerVariants</InlineCode>,{" "}
                 <InlineCode>overlayVariants</InlineCode>,{" "}
                 <InlineCode>actionMenuItemVariants</InlineCode>,{" "}
-                <InlineCode>menuOptionVariants</InlineCode>,{" "}
                 <InlineCode>toolbarVariants</InlineCode>,{" "}
                 <InlineCode>joinedControlEdges</InlineCode>). These <InlineCode>.ui-*</InlineCode>{" "}
                 classes form the Component ↔ Translator contract; always merge caller{" "}

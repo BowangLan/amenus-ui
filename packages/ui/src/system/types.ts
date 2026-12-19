@@ -484,9 +484,6 @@ export interface ActionMenuConfig {
     readonly labelSize?: DimensionValue
     readonly labelLineHeight?: "normal" | "1.5"
   }
-  readonly corners:
-    | { readonly mode: "concentric" }
-    | { readonly mode: "independent"; readonly radius: DimensionValue }
   readonly filter: Adaptive<string>
   readonly gutter: DimensionValue
   readonly highlightInset: DimensionValue

@@ -173,9 +173,16 @@ Set these aliases on the profile root to choose a family for each use. The defau
 
 For a single exception, use `<Button radiusRole="action">` or `<Button radiusRole="picker">`. Either choice follows the active profile as it changes. It leaves height, padding, and emphasis intact.
 
-## Action menus
+## Menus
 
-`overlayVariants({ surface: "menu" })` applies `ui-action-menu` to dropdowns, context menus and menubar popups. `actionMenuItemVariants({ indicator: "start" })` reserves the leading column for a choice and `indicator: "end"` reserves the trailing column. The picker surface `overlayVariants({ surface: "list" })` and inline command results retain their own option geometry.
+Every menu shares one item treatment: dropdowns, context menus and menubars (`overlayVariants({ surface: "menu" })`), picker lists in Select and Combobox (`surface: "list"`) and command palettes (`ui-menu-scope`). Items use `actionMenuItemVariants`. Labels, dividers, shortcuts and checks use `ui-menu-label`, `ui-menu-divider`, `ui-menu-shortcut` and `ui-menu-indicator`. Scrolling lists pad once with `ui-menu-list`, and empty states use `ui-menu-empty`. Row corners are concentric with the popup: `--ui-menu-radius` is the popup radius minus the inline padding and the highlight inset. Only the container differs: `ui-action-menu` adds the menu's stroke, width, padding and motion.
+
+These differences are intended:
+
+- **Menubar checks lead.** Menubar choices use `indicator: "start"`, as in desktop menu bars. Every other menu reserves the trailing column with `indicator: "end"`.
+- **A command shortcut replaces the check.** A Command row with a shortcut hides its check and gives the trailing column to the shortcut.
+- **An empty Combobox list collapses.** It drops its padding with `data-empty:p-0`.
+- **Inline Command centres its empty state** to fill the inline container.
 
 ## List rows and content edges
 

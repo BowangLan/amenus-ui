@@ -31,7 +31,6 @@ interface ResolvedRadii {
   readonly field: string
   readonly secondary: string
   readonly popup: string
-  readonly actionMenuItem: string
   readonly compactField: string | null
   readonly compactToggle: string | null
 }
@@ -186,24 +185,12 @@ export function resolveSurfaceAliases(
 /**
  * Evaluates both mandatory radius relationships (md, dialog, picker/field, base
  * popup corners) and profile-selectable radius policies
- * for secondary controls, compact controls and action menu highlights.
+ * for secondary controls and compact controls. Menu item corners are
+ * concentric with the popup at runtime (see translate.ts).
  */
 export function resolveRadii(t: ResolvedTokens): ResolvedRadii {
-  const {
-    radius,
-    components: { actionMenu: menu },
-  } = t
+  const { radius } = t
   const secondary = radius.secondaryControls === "action" ? radius.action : radius.control
-  const actionMenuOuter = menu.surface.mode === "custom" ? menu.surface.radius : radius.popup
-  const gutter = lengthOperand(menu.gutter)
-  const effectiveMenuInset =
-    isZeroLength(menu.highlightInset) || menu.highlightInset.trim() === menu.gutter.trim()
-      ? gutter
-      : `max(${gutter}, ${menu.highlightInset})`
-  const actionMenuItem =
-    menu.corners.mode === "independent"
-      ? menu.corners.radius
-      : `max(2px, calc(${lengthOperand(actionMenuOuter)} - ${effectiveMenuInset}))`
   const compactField =
     radius.compactControls.mode === "explicit" ? radius.compactControls.radius : null
   const compactToggle =
@@ -221,7 +208,6 @@ export function resolveRadii(t: ResolvedTokens): ResolvedRadii {
     field: radius.control,
     secondary,
     popup: radius.popup,
-    actionMenuItem,
     compactField,
     compactToggle,
   }

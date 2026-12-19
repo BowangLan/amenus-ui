@@ -5,7 +5,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import {
-  menuOptionVariants,
+  actionMenuItemVariants,
   overlayVariants,
   pickerTriggerVariants,
   type FieldSize,
@@ -22,7 +22,7 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
-      className={cn("scroll-my-1", className)}
+      className={className}
       {...props}
     />
   )
@@ -100,7 +100,7 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List className="p-(--ui-menu-padding)">{children}</SelectPrimitive.List>
+          <SelectPrimitive.List className="ui-menu-list">{children}</SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -123,8 +123,8 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        menuOptionVariants({ indicator: "end" }),
-        "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
+        actionMenuItemVariants({ indicator: "end" }),
+        "*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
         className,
       )}
       {...props}
@@ -134,10 +134,10 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute end-(--ui-menu-item-gutter) flex size-(--ui-menu-indicator) items-center justify-center" />
+          <span className="ui-menu-indicator" />
         }
       >
-        <CheckIcon className="pointer-events-none size-(--ui-menu-indicator)" />
+        <CheckIcon className="ui-menu-check pointer-events-none size-(--ui-menu-indicator)" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -147,7 +147,7 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("pointer-events-none ui-menu-divider", className)}
+      className={cn("ui-menu-divider", className)}
       {...props}
     />
   )

@@ -34,7 +34,7 @@ Every visual or layout rule belongs to one of three explicit owners:
 Shared design policies are classified as either:
 
 - **Mandatory policies** — enforced identically across every profile. Token, intent, alias, radius, and size-step derivations live in `packages/ui/src/system/policies.ts`; structural CSS rules (shared control heights, square icon-only controls, soft status/danger intent borders, and danger shadow suppression) are enforced in `translate.ts` and `recipes.css`.
-- **Profile-selectable policies** — small, explicit union choices introduced only when legitimate visual languages require a different cross-token relationship (`radius.secondaryControls`, `components.actionMenu.corners`, `radius.compactControls`).
+- **Profile-selectable policies** — small, explicit union choices introduced only when legitimate visual languages require a different cross-token relationship (`radius.secondaryControls`, `radius.compactControls`).
 
 ### Three-Part Runtime Architecture
 
@@ -46,7 +46,7 @@ Shared design policies are classified as either:
 
 - **Zero runtime validation dependencies:** `@amenus/ui/system` ships with zero external runtime dependencies, keeping it compatible with workspace installs and future registry distribution (`registry.json` currently distributes the compiled stylesheets; bundling `src/system/*` into the registry is tracked separately).
 - **No cross-profile inheritance:** Changing `neutral.json` can never affect `linear.json`. Nesting `<DesignSystem profile={cursor}>` inside `<DesignSystem profile={linear} root>` never leaks tokens or rules from the ancestor.
-- **Total discriminated unions:** Every structural visual mode and selectable policy branch is a required discriminated union (e.g., `field.frame.mode: "border" | "inset"`, `components.actionMenu.corners.mode: "concentric" | "independent"`). There are no optional override fields whose omission activates hidden CSS.
+- **Total discriminated unions:** Every structural visual mode and selectable policy branch is a required discriminated union (e.g., `field.frame.mode: "border" | "inset"`, `radius.compactControls.mode: "inherit" | "explicit"`). There are no optional override fields whose omission activates hidden CSS.
 - **JSON-first brand customization:** Applications customize a profile by transforming the JSON object (`withTokens(linear, ...)`), while emitted semantic CSS custom properties (`--primary`, `--radius`, `--ui-space-section`, etc.) keep Tailwind `@theme inline` utilities (`bg-card`, `text-muted-foreground`, `gap-(--ui-space-section)`) working seamlessly.
 - **Pure-CSS dark mode & retina switching:** `<DesignSystem>` memoizes `translateProfile(profile, { scope })` per provider by `(profile, scope)` reference (not on theme toggles) and emits CSS-native `light-dark()` + `@media (min-resolution: 2dppx)` rules.
 
@@ -521,7 +521,6 @@ Default-size buttons and bordered fields use their configured border widths. Sma
 | Policy                          | Modes                                                       | Neutral                               | Linear                                                                                                                                                   |
 | ------------------------------- | ----------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `radius.secondaryControls`      | `"control" \| "action"`                                     | `"control"` (`8px`)                   | `"control"` (`8px`, while `action` is `9999px`)                                                                                                          |
-| `components.actionMenu.corners` | `{ mode: "concentric" } \| { mode: "independent", radius }` | `{ mode: "concentric" }` (`4px`)      | `{ mode: "independent", radius: "8px" }` (`12px` outer, `6px` inset, `8px` highlight)                                                                    |
 | `radius.compactControls`        | `{ mode: "inherit" } \| { mode: "explicit", radius }`       | `{ mode: "inherit" }` (`8px` at `sm`) | `{ mode: "explicit", radius: "6px" }` (`6px` at `sm` for pickers & fields, and `.ui-toggle.ui-control-sm` when `radius.secondaryControls === "control"`) |
 
 ---
@@ -566,7 +565,7 @@ export function translateProfile(profile: Profile, options?: TranslateOptions): 
      - **Field (`Input`):** `.ui-entry`, `.ui-field-group`, `field.frame` (`border` vs `inset`), invalid/focus/hover states, touch zoom guard, and placeholder color.
      - **Picker (`Select` / `NativeSelect`):** `.ui-picker`, `picker.frame` (`border` vs `painted` including `::after` overlay frame & transitions), `picker.caret` (`inline` vs `reserved`), and `picker.largeLayout` (`standard` vs `inset`).
      - **Card:** `.ui-card`, `card.frame` (`ring` vs `raised` — explicitly setting `box-shadow`, `outline`, `outline-offset`, `border-radius`, `background-color`, `color` so neither mode leaks legacy styling).
-     - **ActionMenu (`DropdownMenu`):** `.ui-action-menu`, `.ui-menu`, `.ui-menu-item`, `.ui-menu-label`, `.ui-menu-divider`, `.ui-menu-shortcut`, `.ui-submenu`, covering `surface` (`popover` vs `custom`), `motion` (`animate` vs `scaleFade`), `submenu.alignment` (`default` vs `firstRow`), `label.layout` (`standard` vs `flushFirst`), `divider.layout` (`line` vs `centered`), disabled vs. destructive item precedence, and highlight radius governed by `components.actionMenu.corners`.
+     - **ActionMenu (`DropdownMenu`):** `.ui-action-menu`, `.ui-menu`, `.ui-menu-item`, `.ui-menu-label`, `.ui-menu-divider`, `.ui-menu-shortcut`, `.ui-submenu`, covering `surface` (`popover` vs `custom`), `motion` (`animate` vs `scaleFade`), `submenu.alignment` (`default` vs `firstRow`), `label.layout` (`standard` vs `flushFirst`), `divider.layout` (`line` vs `centered`), disabled vs. destructive item precedence, and a highlight radius concentric with the popup (`--ui-menu-radius`). Picker lists (`.ui-menu`) and command palettes (`.ui-menu-scope`) share the same item rules.
    - Each provider owns its `@scope` up to the next provider. The `amenus` layer follows shared components and precedes states and utilities in either stylesheet insertion order.
 
 ---
@@ -625,8 +624,7 @@ export function withTokens(profile: Profile, overrides: DeepPartial<Profile>): P
 The v1 schema was simplified to remove redundant derived tokens and formalize shared design policies. Existing custom JSON profiles should migrate from [neutral](../packages/ui/src/system/profiles/neutral.json) or [Linear](../packages/ui/src/system/profiles/linear.json) and apply customizations with `withTokens()`:
 
 - Remove derived token fields now computed by `policies.ts`: `color.{cardForeground,popoverForeground,destructive,dangerSolid,success,successSolid,warning,warningSolid,action*,fieldHover,fieldFocus,placeholder,menuSurface,selectionBg,disabled*}`, `intent.{neutral,accent}` and the derived 5-step intent ramp fields, `typography.readingWidth`, `radius.{base,md,picker,field,popupTrigger,toggle,tab,navigation,buttonGroup,menu,dialog}`, `shadow.{menu,dialog,tooltip}`, `motion.{overlayDuration,easeOverlay}`, and `control.iconStroke`.
-- Keep `radius.secondaryControls` and add two required choices for compact controls and action menus. Use these settings for the neutral geometry.
-  - Set `components.actionMenu.corners` to `{ "mode": "concentric" }`.
+- Keep `radius.secondaryControls` and add a required choice for compact controls. Use these settings for the neutral geometry.
   - Set `radius.compactControls` to `{ "mode": "inherit" }`.
 - Remove eliminated per-component override fields (`components.button.{softDanger,sizes,...}`, `components.field.sizes`, `components.picker.{compactRadius,compactFieldRadius,...}`, `components.actionMenu.{itemRadius,item,...}`) and migrate `components.actionMenu.surface` to `{ mode: "popover" }` or `{ mode: "custom", ... }`.
 - Run `assertValidProfile()` on the result and verify rendered output in both schemes and densities. Compiled profile packages in `src/styles/profiles` use a separate contract.

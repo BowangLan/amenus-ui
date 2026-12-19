@@ -569,7 +569,7 @@ document.documentElement.classList.toggle("dark", isDark)`}
             ],
             [
               <InlineCode key="foundation">@amenus/ui/lib/foundation</InlineCode>,
-              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, joinedControlEdges, actionMenuItemVariants, menuOptionVariants, overlayVariants.",
+              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, joinedControlEdges, actionMenuItemVariants, overlayVariants.",
             ],
             [
               <InlineCode key="icons">@amenus/ui/lib/icons</InlineCode>,

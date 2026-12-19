@@ -158,7 +158,6 @@ const fixture = {
       },
     },
     actionMenu: {
-      corners: { mode: "concentric" },
       filter: "none",
       ...repeat(
         "gutter highlightInset rowHeight iconSize itemGutter itemPaddingBlock width maxWidth",
@@ -191,12 +190,7 @@ for (const [description, change] of Object.entries({
   insetKeyword: (p) => (p.components.actionMenu.highlightInset = "none"),
   detailKeyword: (p) => (p.spacing.detail = "fit-content"),
   secondaryControls: (p) => (p.radius.secondaryControls = "panel"),
-  actionMenuCornersMissingRadius: (p) =>
-    (p.components.actionMenu.corners = { mode: "independent" }),
-  actionMenuCornersExtraField: (p) =>
-    (p.components.actionMenu.corners = { mode: "concentric", radius: "8px" }),
-  actionMenuCornersKeywordRadius: (p) =>
-    (p.components.actionMenu.corners = { mode: "independent", radius: "none" }),
+  actionMenuCornersRemoved: (p) => (p.components.actionMenu.corners = { mode: "concentric" }),
   compactControlsMissing: (p) => (p.radius.compactControls = { mode: "explicit" }),
   compactControlsExtra: (p) => (p.radius.compactControls = { mode: "inherit", radius: "6px" }),
   compactControlsKeyword: (p) => (p.radius.compactControls = { mode: "explicit", radius: "auto" }),
@@ -306,48 +300,32 @@ test("withTokens switches policies in both directions and merges non-union tags"
     },
     components: {
       actionMenu: {
-        corners: { mode: "concentric" },
         label: { layout: "standard" },
         submenu: { alignment: "default" },
       },
     },
   })
-  assert.deepEqual(neutralLike.components.actionMenu.corners, { mode: "concentric" })
   assert.deepEqual(neutralLike.radius.compactControls, { mode: "inherit" })
   assert.equal(neutralLike.components.actionMenu.label.layout, "standard")
   assert.equal(neutralLike.components.actionMenu.label.height, "30px")
   assert.equal(neutralLike.components.actionMenu.label.paddingBlock, "8px")
   assert.equal(neutralLike.components.actionMenu.submenu.alignment, "default")
   assert.equal(neutralLike.components.actionMenu.submenu.overlap, "2px")
-  assert.equal(linearProfile.components.actionMenu.corners.mode, "independent")
 
   const adaptive = withTokens(fixture, {
-    components: {
-      actionMenu: {
-        corners: {
-          mode: "independent",
-          radius: { light: "7px", dark: { "1x": "8px", "2x": "6px" } },
-        },
-      },
-    },
     radius: { compactControls: { mode: "explicit", radius: { "1x": "6px", "2x": "5px" } } },
   })
   const resolved = resolveProfile(adaptive)
-  assert.equal(resolveRadii(resolved.light["1x"]).actionMenuItem, "7px")
-  assert.equal(resolveRadii(resolved.dark["1x"]).actionMenuItem, "8px")
-  assert.equal(resolveRadii(resolved.dark["2x"]).actionMenuItem, "6px")
   assert.equal(resolveRadii(resolved.light["1x"]).compactField, "6px")
   assert.equal(resolveRadii(resolved.light["2x"]).compactField, "5px")
   assert.equal(resolveRadii(resolved.light["1x"]).compactToggle, "6px")
 
-  // Unequal gutter and highlightInset clamp concentric subtraction to max(gutter, highlightInset).
-  const unequal = withTokens(fixture, {
-    radius: { popup: "12px" },
-    components: { actionMenu: { gutter: "6px", highlightInset: "4px" } },
-  })
-  assert.equal(
-    resolveRadii(resolveProfile(unequal).light["1x"]).actionMenuItem,
-    "max(2px, calc(12px - max(6px, 4px)))",
+  // Menu item corners are concentric at runtime: popup radius minus the
+  // container's inline padding and the highlight inset.
+  const css = translateProfile(withTokens(fixture, { radius: { popup: "12px" } }))
+  assert.match(
+    css,
+    /--ui-menu-radius: max\(2px, calc\(var\(--ui-popup-radius\) - var\(--ui-menu-padding-inline\) - var\(--ui-menu-highlight-inset\)\)\);/,
   )
 })
 
@@ -361,7 +339,6 @@ test("JSON overrides propagate through derived intents, radii and component slot
     },
     motion: { easeFeedback: "linear" },
     components: {
-      actionMenu: { corners: { mode: "independent", radius: "7px" } },
       choice: { size: "16px" },
       table: { rowHeight: "51px" },
     },
@@ -372,7 +349,6 @@ test("JSON overrides propagate through derived intents, radii and component slot
   assert.match(css, /--danger-hover: color-mix\(in oklab, #123456 92%, #000\);/)
   assert.match(css, /--ui-toggle-radius: 9999px;/)
   assert.match(css, /--ui-tab-radius: 9999px;/)
-  assert.match(css, /--_menu-item-radius: 7px;/)
   assert.match(css, /--_compact-field-radius: 6px;/)
   // Compact toggles stay unset when secondaryControls === "action".
   assert.doesNotMatch(css, /--_compact-toggle-radius:/)
