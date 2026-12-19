@@ -101,7 +101,7 @@ export const controlGroupsRecipe = defineRecipe({
       declarations: [["fill", "currentColor"]],
     },
     {
-      selector: `${toggleGroup}[data-vertical]`,
+      selector: `${toggleGroup}:is([data-vertical], [data-orientation="vertical"])`,
       declarations: [
         ["flex-direction", "column"],
         ["align-items", "stretch"],
@@ -128,8 +128,14 @@ export const controlGroupsRecipe = defineRecipe({
       declarations: [["width", "fit-content"]],
     },
     { selector: `${buttonGroup} > input`, declarations: [["flex", "1"]] },
-    { selector: `${separator}[data-horizontal]`, declarations: [["width", "auto"]] },
-    { selector: `${separator}[data-vertical]`, declarations: [["height", "auto"]] },
+    {
+      selector: `${separator}:is([data-horizontal], [data-orientation="horizontal"])`,
+      declarations: [["width", "auto"]],
+    },
+    {
+      selector: `${separator}:is([data-vertical], [data-orientation="vertical"])`,
+      declarations: [["height", "auto"]],
+    },
     ...(["horizontal", "vertical"] as const).flatMap((orientation) => {
       const axis = orientation === "horizontal"
       const group = `:is(${buttonGroup}, ${toggleGroup}[data-spacing="0"])[data-orientation="${orientation}"]`

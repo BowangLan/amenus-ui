@@ -61,14 +61,14 @@ export const separatorRecipe = defineRecipe({
   defaults: {},
   states: [
     {
-      selector: `${separator}[data-horizontal]`,
+      selector: `${separator}:is([data-horizontal], [data-orientation="horizontal"])`,
       declarations: [
         ["height", token("--ui-content-border-width")],
         ["width", "100%"],
       ],
     },
     {
-      selector: `${separator}[data-vertical]`,
+      selector: `${separator}:is([data-vertical], [data-orientation="vertical"])`,
       declarations: [
         ["width", token("--ui-content-border-width")],
         ["align-self", "stretch"],

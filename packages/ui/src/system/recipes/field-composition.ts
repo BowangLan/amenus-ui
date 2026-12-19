@@ -208,7 +208,9 @@ export const fieldCompositionRecipe = defineRecipe({
       ["box-shadow", "0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)"],
     ]),
     rule(`${label} > ${field}`, [row]),
-    rule(`${field}:has([data-horizontal]) ${description}`, [["text-wrap", "balance"]]),
+    rule(`${field}:has(:is([data-horizontal], [data-orientation="horizontal"])) ${description}`, [
+      ["text-wrap", "balance"],
+    ]),
     rule(`[data-variant="legend"] + ${description}`, [["margin-top", s(-1.5)]]),
     rule(`${description}:nth-last-child(2)`, [["margin-top", s(-1)]]),
     rule(`${description}:last-child`, [["margin-top", "0"]]),

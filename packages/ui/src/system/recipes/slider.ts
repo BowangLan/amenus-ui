@@ -64,21 +64,22 @@ export const sliderRecipe = defineRecipe({
   variants: {},
   defaults: {},
   states: [
-    rule(`${root}[data-horizontal], ${track}[data-horizontal], ${range}[data-vertical]`, [
-      ["width", "100%"],
-    ]),
     rule(
-      `${root}[data-vertical], ${control}[data-vertical], ${track}[data-vertical], ${range}[data-horizontal]`,
+      `${root}:is([data-horizontal], [data-orientation="horizontal"]), ${track}:is([data-horizontal], [data-orientation="horizontal"]), ${range}:is([data-vertical], [data-orientation="vertical"])`,
+      [["width", "100%"]],
+    ),
+    rule(
+      `${root}:is([data-vertical], [data-orientation="vertical"]), ${control}:is([data-vertical], [data-orientation="vertical"]), ${track}:is([data-vertical], [data-orientation="vertical"]), ${range}:is([data-horizontal], [data-orientation="horizontal"])`,
       [["height", "100%"]],
     ),
-    rule(`${control}[data-vertical]`, [
+    rule(`${control}:is([data-vertical], [data-orientation="vertical"])`, [
       ["min-height", s(40)],
       ["width", "auto"],
       ["flex-direction", "column"],
     ]),
     rule(`${control}[data-disabled], ${thumb}:disabled`, [["opacity", ".5"]]),
-    rule(`${track}[data-horizontal]`, [["height", s(1)]]),
-    rule(`${track}[data-vertical]`, [["width", s(1)]]),
+    rule(`${track}:is([data-horizontal], [data-orientation="horizontal"])`, [["height", s(1)]]),
+    rule(`${track}:is([data-vertical], [data-orientation="vertical"])`, [["width", s(1)]]),
     rule(`${thumb}:disabled`, [["pointer-events", "none"]]),
     rule(`${thumb}::after`, [
       ["content", '""'],

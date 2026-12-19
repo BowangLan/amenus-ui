@@ -404,7 +404,11 @@ async function checkControls(page) {
   await open(page, "/components/message")
   await page.waitForLoadState("networkidle")
   const input = page.getByRole("textbox", { name: "Preview message" })
-  await input.fill("Unsubmitted")
+  // Focus alone can land on server markup. Use keyboard events so selective
+  // hydration can activate the composer before changing controlled state.
+  await input.click()
+  await input.pressSequentially("Unsubmitted", { delay: 25 })
+  await page.locator('button[aria-label="Add preview message"]:enabled').waitFor()
   for (const profile of profiles) {
     await choose(page, profile)
     await expectStyle(".ui-outgoing > .ui-bubble-content", {
@@ -422,6 +426,8 @@ async function checkControls(page) {
     assert.equal(await input.inputValue(), "Unsubmitted")
   }
   await page.getByRole("button", { name: "Switch to light mode", exact: true }).click()
+  await page.locator('button[aria-label="Add preview message"]:enabled').waitFor()
+  await input.focus()
   await input.press("Enter")
   await page.getByText("Unsubmitted", { exact: true }).waitFor()
   await open(page, "/components/switch")
