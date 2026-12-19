@@ -4,7 +4,7 @@ import { indexSources } from "../index-system-map.ts"
 
 export async function checkSystemMap(page, origin, profiles) {
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const node = (key) => page.locator(`[data-node="${key}"]`)
+  const node = (key) => page.locator(`[data-node=${JSON.stringify(key)}]`)
   const active = async (key) => {
     await page.locator(`[data-node="${key}"][aria-pressed="true"]`).waitFor()
   }
