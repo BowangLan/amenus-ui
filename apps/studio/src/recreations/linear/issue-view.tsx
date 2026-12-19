@@ -49,7 +49,7 @@ export function IssueRow({
           <Item
             render={<li />}
             interactive
-            size="compact"
+            size="default"
             className="flex-wrap lg:flex-nowrap"
             data-linear-issue-row
           />
@@ -71,7 +71,7 @@ export function IssueRow({
           aria-label="Issue status and priority"
         >
           <IssuePropertyButton issue={issue} field="priority" onChange={onChange} />
-          <span>{issue.id}</span>
+          <span className="inline-block min-w-16">{issue.id}</span>
           <IssuePropertyButton issue={issue} field="status" onChange={onChange} />
         </div>
         <InlineButton

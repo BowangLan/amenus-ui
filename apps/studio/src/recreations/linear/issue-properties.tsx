@@ -125,7 +125,7 @@ function Person({ name }: { name: Issue["assignee"] }) {
 }
 
 function LabelDot({ label }: { label: Label }) {
-  return <CircleDot data-label={label} className="size-(--ui-icon-sm) shrink-0" aria-hidden />
+  return <CircleDot data-label={label} className="size-(--ui-icon) shrink-0" aria-hidden />
 }
 
 function ProjectIcon({ project }: { project: Issue["project"] }) {
@@ -279,7 +279,7 @@ export function IssuePropertyButton({
           <Button
             type="button"
             variant={pill ? "outline" : "ghost"}
-            size={presentation === "row" && !pill ? "icon-xs" : "xs"}
+            size={presentation === "row" && !pill ? "icon-sm" : "sm"}
             radiusRole={pill ? "action" : undefined}
             className={presentation === "detail" ? "w-full min-w-0 justify-start" : undefined}
             data-property={field}
@@ -302,6 +302,7 @@ export function IssuePropertyButton({
         align="start"
         side={labelPicker && presentation === "row" ? "left" : "bottom"}
         initialFocus={input}
+        className="w-[270px]"
       >
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
         <Command label={`Search ${field}`}>

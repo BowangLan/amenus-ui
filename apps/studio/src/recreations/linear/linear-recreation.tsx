@@ -335,7 +335,6 @@ export function LinearRecreation() {
               </div>
             </div>
 
-            <Separator />
             <TabsContent className="min-h-0 flex-1 overflow-auto pb-16" value={tab}>
               {filtered.length === 0 && (
                 <Empty>
