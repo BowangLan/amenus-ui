@@ -123,7 +123,6 @@ export const formControlsRecipe = defineRecipe({
           ["max-height", s(64)],
           ["min-width", "0"],
           ["resize", "vertical"],
-          ["padding", s(2)],
           ["line-height", "1.5"],
           ["text-underline-offset", "2px"],
         ],
@@ -132,6 +131,11 @@ export const formControlsRecipe = defineRecipe({
   },
   defaults: {},
   states: [
+    {
+      selector: `${textarea}[data-variant="editor"]`,
+      layer: "states",
+      declarations: [["padding-inline", s(2)]],
+    },
     rule(`${input}:is([type="number"], [inputmode="decimal"], [inputmode="numeric"])`, [
       ["font-variant-numeric", "tabular-nums"],
     ]),
