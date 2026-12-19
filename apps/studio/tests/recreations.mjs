@@ -1,6 +1,25 @@
 import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 
 export async function checkRecreations(page, origin) {
+  const linearSource = new URL("../src/recreations/linear/", import.meta.url)
+  for (const file of readdirSync(linearSource, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue
+    assert.doesNotMatch(
+      file.name,
+      /\.(css|scss|sass|less)$/i,
+      "Linear composes the design system without local stylesheets",
+    )
+    if (/\.[jt]sx?$/.test(file.name)) {
+      const source = readFileSync(join(file.parentPath, file.name), "utf8")
+      assert.doesNotMatch(
+        source,
+        /\bstyle\s*=|<style\b|(?:import|from)\s*["'][^"']+\.(?:css|scss|sass|less)(?:[?"'])/,
+        "No inline styles or stylesheet imports in the Linear recreation",
+      )
+    }
+  }
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(origin)
   await page.getByLabel("Design system", { exact: true }).selectOption("notion")
@@ -199,80 +218,15 @@ export async function checkRecreations(page, origin) {
 
   await page.goto(origin + "/recreations/linear")
   await page.locator('[data-issues-ready="true"]').waitFor()
-  const sidebar = page.locator(".lr-sidebar")
-  const nested = sidebar.getByRole("button", { name: "Studio issues", exact: true })
-  const link = sidebar.getByRole("button", { name: "My issues", exact: true })
-  await page.waitForFunction(() => {
-    const sidebar = document.querySelector('[data-lr-profile="linear"]')
-    return (
-      sidebar &&
-      [...sidebar.querySelectorAll("button")].some(
-        (button) =>
-          button.getAttribute("aria-label") === "Studio issues" &&
-          button.getBoundingClientRect().width > 100,
-      )
-    )
+  const sidebar = page.locator('[data-sidebar="sidebar"]').filter({
+    has: page.getByRole("button", { name: "My issues", exact: true }),
   })
-  await nested.waitFor()
-  await link.waitFor()
-  const [nestedBox, linkBox] = await Promise.all([nested.boundingBox(), link.boundingBox()])
-  assert.ok(nestedBox && linkBox)
-  assert.ok(Math.abs(nestedBox.x - linkBox.x) < 1, "Nested item uses the same row start")
-  assert.ok(
-    Math.abs(nestedBox.x + nestedBox.width - linkBox.x - linkBox.width) < 1,
-    "Nested row fills the sidebar",
-  )
-
-  const seededRow = page
-    .getByRole("button", { name: /^Open DES-128/ })
-    .locator("xpath=ancestor::li[1]")
-  assert.deepEqual(
-    await seededRow.locator(".lr-title").evaluate((el) => {
-      const css = getComputedStyle(el)
-      return [css.fontSize, css.lineHeight]
-    }),
-    ["13px", "normal"],
-  )
-  assert.equal(
-    await seededRow
-      .getByRole("button", { name: "Change labels for DES-128" })
-      .evaluate((el) => getComputedStyle(el).fontSize),
-    "12px",
-  )
+  await sidebar.getByRole("button", { name: "Studio issues", exact: true }).waitFor()
+  const titleHit = page.getByRole("button", { name: /^Open DES-128/ })
+  const seededRow = titleHit.locator("xpath=ancestor::li[1]")
+  assert.equal(await titleHit.evaluate((title) => getComputedStyle(title).fontSize), "13px")
+  assert.match(await seededRow.getAttribute("class"), /ui-interactive-row/)
   assert.equal(await seededRow.locator("button button").count(), 0)
-
-  const titleHit = seededRow.getByRole("button", { name: /^Open DES-128/ })
-  assert.deepEqual(
-    await seededRow.evaluate((row) => {
-      const css = getComputedStyle(row)
-      const inset =
-        row.getBoundingClientRect().left - row.parentElement.getBoundingClientRect().left
-      return [css.borderBlockEndWidth, css.backgroundColor, inset]
-    }),
-    ["0px", "rgba(0, 0, 0, 0)", 4],
-  )
-  await titleHit.hover()
-  assert.equal(
-    await titleHit.evaluate((el) => getComputedStyle(el).backgroundColor),
-    "rgba(0, 0, 0, 0)",
-  )
-  assert.notEqual(
-    await seededRow.evaluate((el) => getComputedStyle(el).backgroundColor),
-    "rgba(0, 0, 0, 0)",
-  )
-  const linearPills = seededRow.locator('.lr-property-button[data-pill="true"]')
-  assert.deepEqual(
-    await linearPills.evaluateAll((els) =>
-      els.map((el) => {
-        const css = getComputedStyle(el)
-        return [css.height, css.borderTopLeftRadius]
-      }),
-    ),
-    [
-      ["24px", "999px"],
-      ["24px", "999px"],
-    ],
-  )
   await titleHit.press("l")
   const labelsMenu = page.getByRole("dialog", { name: "Change labels for DES-128" })
   const labelSearch = labelsMenu.getByRole("combobox", { name: "Search labels" })
@@ -280,36 +234,9 @@ export async function checkRecreations(page, origin) {
   assert.equal(await labelSearch.getAttribute("placeholder"), "Change or add labels…")
   await labelsMenu.getByText("Suggestions", { exact: true }).waitFor()
   await labelsMenu.getByText("Team labels", { exact: true }).waitFor()
-  await labelsMenu.locator('.lr-label-selection[data-checked="true"]').waitFor()
-  assert.equal(
-    await labelsMenu
-      .locator('[data-slot="command-item"][data-selected="true"]')
-      .evaluate((el) => getComputedStyle(el, "::before").content),
-    "none",
-  )
-  const checked = labelsMenu.getByRole("option", { name: "Design, selected", exact: true })
-  const unchecked = labelsMenu.getByRole("option", { name: "Improvement", exact: true })
-  const boxColors = (item) =>
-    item.locator(".lr-label-selection").evaluate((el) => {
-      const css = getComputedStyle(el)
-      const mark = el.querySelector("svg")
-      return [css.backgroundColor, css.borderTopColor, mark && getComputedStyle(mark).color]
-    })
-  const checkedAtRest = await boxColors(checked)
-  const uncheckedAtRest = await boxColors(unchecked)
-  assert.notEqual(checkedAtRest[0], "rgba(0, 0, 0, 0)")
-  assert.notEqual(checkedAtRest[2], null)
-  assert.equal(uncheckedAtRest[1], "rgba(0, 0, 0, 0)")
-  await unchecked.hover()
-  assert.notEqual((await boxColors(unchecked))[1], uncheckedAtRest[1])
-  assert.deepEqual(await boxColors(checked), checkedAtRest)
-  await checked.hover()
-  assert.deepEqual(await boxColors(checked), checkedAtRest)
+  const selectedLabel = labelsMenu.getByRole("option", { name: "Design, selected", exact: true })
+  assert.equal(await selectedLabel.getAttribute("data-checked"), "true")
   await labelSearch.press("ArrowDown")
-  assert.equal(
-    await labelsMenu.locator('[data-slot="command"]').getAttribute("data-keyboard"),
-    "true",
-  )
   await labelSearch.press("Escape")
   await labelsMenu.waitFor({ state: "hidden" })
 
@@ -321,7 +248,9 @@ export async function checkRecreations(page, origin) {
     .fill("Confirm edits survive reloading the workspace.")
   await newIssue.getByRole("button", { name: "Create issue" }).click()
   await page.getByRole("heading", { name: "Verify local issue storage" }).waitFor()
-  const id = (await page.locator(".lr-header .lr-id").textContent()).trim()
+  const id = (
+    await page.locator("[data-linear-header] [data-linear-issue-id]").textContent()
+  ).trim()
   await page.getByRole("button", { name: "Back to issues" }).click()
 
   async function choose(field, option) {
@@ -416,6 +345,14 @@ export async function checkRecreations(page, origin) {
       })
       .waitFor()
     await page.getByRole("menubar", { name: "Recreation pages" }).waitFor()
+    if (id === "linear") {
+      await page.getByRole("button", { name: "Workspace navigation" }).click()
+      const navigationSheet = page.getByRole("dialog", { name: "Sidebar" })
+      await navigationSheet.getByRole("button", { name: "My issues", exact: true }).click()
+      await navigationSheet.waitFor({ state: "hidden" })
+      await page.getByRole("heading", { name: "My issues", exact: true }).waitFor()
+    }
+
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       375,

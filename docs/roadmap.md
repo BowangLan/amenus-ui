@@ -51,6 +51,8 @@ demo content. They are not standalone registry items.
 - [ ] YouTube home feed — Studio draft. Reference: [YouTube home](https://www.youtube.com/). Browse, search, and preview a fixture video.
 - [ ] YouTube watch page — Studio draft. Reference: [YouTube watch page](https://www.youtube.com/watch?v=aqz-KE-bpKQ), [desktop watch screenshot](https://9to5google.com/2025/10/15/what-do-you-think-of-youtubes-new-video-player-redesign-poll/), and [YouTube Up next](https://services.google.com/fh/files/misc/how-youtube-recommends-videos.pdf). Full-width shell, player and metadata beside related videos, mobile stacked layout, and silent local demo playback.
 - [ ] Linear issues workspace — Studio draft. Reference: [Linear issue views](https://linear.app/docs/issue-views). Browse grouped issues and open a local detail view.
+  - Keep the Linear recreation a consumer of the shared library and Linear profile. Compose layout with standard utilities; do not add recreation stylesheets, inline styles, or selectors that override component internals.
+  - Exposed gaps: `CommandItem` has a trailing selection check, not a leading checkbox with hover reveal; `SidebarMenuSubButton` does not use the same full-width hit area as top-level buttons; Linear's label/status colors and compact issue-row sizing are not exposed through shared, profile-driven components. Leave these visible until they can be addressed in the library or profile.
 
 ## Components
 

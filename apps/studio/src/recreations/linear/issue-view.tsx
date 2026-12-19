@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Button } from "@amenus/ui/components/button"
+import { Button, InlineButton } from "@amenus/ui/components/button"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -45,7 +45,15 @@ export function IssueRow({
   return (
     <ContextMenu>
       <ContextMenuTrigger
-        render={<Item render={<li />} className="lr-row" />}
+        render={
+          <Item
+            render={<li />}
+            interactive
+            size="compact"
+            className="flex-wrap lg:flex-nowrap"
+            data-linear-issue-row
+          />
+        }
         onKeyDown={(event) => {
           if (event.key.toLowerCase() !== "l" || event.metaKey || event.ctrlKey || event.altKey)
             return
@@ -58,35 +66,32 @@ export function IssueRow({
           }
         }}
       >
-        <div className="lr-row-leading" aria-label="Issue status and priority">
+        <div
+          className="flex shrink-0 items-center gap-(--ui-space-tight)"
+          aria-label="Issue status and priority"
+        >
           <IssuePropertyButton issue={issue} field="priority" onChange={onChange} />
-          <span className="lr-id">{issue.id}</span>
+          <span>{issue.id}</span>
           <IssuePropertyButton issue={issue} field="status" onChange={onChange} />
         </div>
-        <div className="lr-title-cell">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="lr-row-link"
-            aria-label={`Open ${issue.id}: ${issue.title}`}
-            onClick={onOpen}
-          />
-          <span className="lr-title">{issue.title}</span>
-        </div>
-        <div className="lr-row-trailing" aria-label="Project, labels and assignee">
+        <InlineButton
+          className="min-w-0 flex-1 truncate text-start"
+          aria-label={`Open ${issue.id}: ${issue.title}`}
+          onClick={onOpen}
+        >
+          {issue.title}
+        </InlineButton>
+        <div
+          className="flex w-full flex-wrap items-center gap-(--ui-space-tight) lg:w-auto lg:shrink-0"
+          aria-label="Project, labels and assignee"
+        >
           <IssuePropertyButton issue={issue} field="project" onChange={onChange} />
           <IssuePropertyButton issue={issue} field="labels" onChange={onChange} />
           <IssuePropertyButton issue={issue} field="assignee" onChange={onChange} />
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  iconOnly
-                  className="lr-row-actions"
-                  aria-label={`Actions for ${issue.id}`}
-                />
+                <Button variant="ghost" size="xs" iconOnly aria-label={`Actions for ${issue.id}`} />
               }
             >
               <MoreHorizontal />
@@ -103,7 +108,7 @@ export function IssueRow({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <span className="lr-date">{issue.date}</span>
+          <span className="hidden whitespace-nowrap lg:inline">{issue.date}</span>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent aria-label={`Issue actions for ${issue.id}`}>
@@ -137,14 +142,17 @@ export function IssueDetail({
     heading.current?.focus()
   }, [issue.id])
   return (
-    <div className="lr-detail" aria-label="Issue details">
-      <article className="lr-detail-body">
+    <div
+      className="grid min-h-0 flex-1 gap-(--ui-space-section) overflow-auto p-(--ui-space-section) lg:grid-cols-[minmax(0,1fr)_16rem]"
+      aria-label="Issue details"
+    >
+      <article className="grid min-w-0 content-start gap-(--ui-space-section)">
         <h1 tabIndex={-1} ref={heading}>
           {issue.title}
         </h1>
         <section aria-label="Description">
           <h2>Description</h2>
-          <p className="lr-description">
+          <p className="whitespace-pre-wrap break-words">
             {issue.description || "No additional description has been added."}
           </p>
           <Button variant="ghost" size="sm" onClick={onEdit}>
@@ -158,7 +166,7 @@ export function IssueDetail({
             Issue created <span>· {issue.date}</span>
           </p>
           {activity.map((entry, index) => (
-            <div className="lr-activity" key={index}>
+            <div className="mt-(--ui-space-inline)" key={index}>
               <p>
                 <strong>Maya Chen</strong> {entry}
               </p>
@@ -166,11 +174,14 @@ export function IssueDetail({
           ))}
         </section>
       </article>
-      <aside className="lr-detail-side" aria-label="Properties">
+      <aside className="grid content-start gap-(--ui-space-inline)" aria-label="Properties">
         <h2>Properties</h2>
-        <div className="lr-properties">
+        <div className="grid gap-(--ui-space-tight)">
           {fields.map((field) => (
-            <div className="lr-property-line" key={field}>
+            <div
+              className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-(--ui-space-tight)"
+              key={field}
+            >
               <span>{field}</span>
               <IssuePropertyButton
                 issue={issue}

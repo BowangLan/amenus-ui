@@ -34,23 +34,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@amenus/ui/com
 import { Input } from "@amenus/ui/components/input"
 import { Textarea } from "@amenus/ui/components/textarea"
 import { Item, ItemGroup } from "@amenus/ui/components/item"
-import { SidebarProvider } from "@amenus/ui/components/sidebar"
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@amenus/ui/components/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@amenus/ui/components/tabs"
-import {
-  ChevronRight,
-  Layers,
-  PanelLeft,
-  Plus,
-  SlidersHorizontal,
-  Star,
-  StarOff,
-} from "@amenus/ui/lib/icons"
+import { ChevronRight, Layers, Plus, SlidersHorizontal, Star, StarOff } from "@amenus/ui/lib/icons"
 import { IssueDetail, IssueRow } from "./issue-view"
 import { IssueStatusIcon as StatusIcon } from "./issue-properties"
 import { useIssueStore } from "./issue-store"
 import { LinearSidebar, type View } from "./linear-sidebar"
 import { priorityOptions, statuses, type Issue, type Status } from "./issues"
-import "./linear.css"
+import { Separator } from "@amenus/ui/components/separator"
 
 const tabs = ["All Issues", "Active", "Backlog"] as const
 type IssueTab = (typeof tabs)[number]
@@ -67,7 +59,7 @@ function IssueForm({
   const [description, setDescription] = useState(issue?.description ?? "")
   return (
     <form
-      className="lr-create-form"
+      className="grid gap-(--ui-space-row)"
       onSubmit={(event) => {
         event.preventDefault()
         if (title.trim()) onSave(title.trim(), description.trim())
@@ -107,7 +99,6 @@ export function LinearRecreation() {
   const [editor, setEditor] = useState<Editor | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [showNavigation, setShowNavigation] = useState(false)
   const [favorite, setFavorite] = useState(true)
   const issueTrigger = useRef<HTMLElement | null>(null)
   const selected = issues.find((issue) => issue.id === activeIssue)
@@ -144,7 +135,6 @@ export function LinearRecreation() {
     setTab("All Issues")
     setFilter("All statuses")
     setActiveIssue(null)
-    setShowNavigation(false)
   }
 
   function openIssue(id: string) {
@@ -233,10 +223,9 @@ export function LinearRecreation() {
   }
 
   return (
-    <SidebarProvider className="lr-workspace" data-issues-ready={ready}>
+    <SidebarProvider className="h-full min-h-0" data-issues-ready={ready}>
       <LinearSidebar
         view={view}
-        mobileOpen={showNavigation}
         favorite={favorite}
         onView={selectView}
         onSearch={() => {
@@ -245,20 +234,13 @@ export function LinearRecreation() {
         }}
         onCreate={() => startCreate("Todo")}
       />
-      <main className="lr-main" aria-label="Linear issue workspace">
-        <header className="lr-header">
-          <Button
-            className="lr-mobile-toggle"
-            variant="ghost"
-            size="sm"
-            iconOnly
-            aria-label="Workspace navigation"
-            aria-expanded={showNavigation}
-            onClick={() => setShowNavigation(!showNavigation)}
-          >
-            <PanelLeft />
-          </Button>
-          <Layers aria-hidden="true" className="lr-header-icon" />
+      <SidebarInset className="min-h-0 min-w-0 overflow-hidden" aria-label="Linear issue workspace">
+        <header
+          data-linear-header
+          className="flex items-center gap-(--ui-space-inline) p-(--ui-space-inline)"
+        >
+          <SidebarTrigger aria-label="Workspace navigation" />
+          <Layers aria-hidden="true" />
           {selected ? (
             <Button variant="ghost" size="sm" onClick={closeIssue} aria-label="Back to issues">
               {view}
@@ -268,13 +250,12 @@ export function LinearRecreation() {
           )}
           {selected && (
             <>
-              <ChevronRight className="lr-header-icon" aria-hidden="true" />
-              <span className="lr-id">{selected.id}</span>
+              <ChevronRight aria-hidden="true" />
+              <span data-linear-issue-id>{selected.id}</span>
             </>
           )}
           {!selected && (
             <Button
-              className="lr-favorite"
               variant="ghost"
               size="sm"
               iconOnly
@@ -286,7 +267,7 @@ export function LinearRecreation() {
             </Button>
           )}
           <Button
-            className="lr-create"
+            className="ms-auto"
             variant="ghost"
             size="sm"
             iconOnly
@@ -296,6 +277,7 @@ export function LinearRecreation() {
             <Plus />
           </Button>
         </header>
+        <Separator />
 
         {selected ? (
           <IssueDetail
@@ -306,7 +288,7 @@ export function LinearRecreation() {
           />
         ) : (
           <Tabs
-            className="lr-tabs"
+            className="flex min-h-0 flex-1 flex-col"
             value={tab}
             onValueChange={(value) => {
               const next = tabs.find((candidate) => candidate === value)
@@ -316,7 +298,7 @@ export function LinearRecreation() {
               }
             }}
           >
-            <div className="lr-toolbar">
+            <div className="flex flex-col items-start gap-(--ui-space-inline) p-(--ui-space-inline) sm:flex-row sm:items-center">
               <TabsList aria-label="Issue views">
                 {tabs.map((value) => (
                   <TabsTrigger key={value} value={value}>
@@ -324,37 +306,39 @@ export function LinearRecreation() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  className="lr-filter"
-                  render={<Button variant="ghost" size="sm" />}
-                >
-                  <SlidersHorizontal /> {filter === "All statuses" ? "Filter" : filter}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {(["All statuses", ...statuses] as const).map((option) => (
-                    <DropdownMenuItem key={option} onClick={() => setFilter(option)}>
-                      {option}
+              <div className="flex items-center gap-(--ui-space-inline) sm:ms-auto">
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
+                    <SlidersHorizontal /> {filter === "All statuses" ? "Filter" : filter}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {(["All statuses", ...statuses] as const).map((option) => (
+                      <DropdownMenuItem key={option} onClick={() => setFilter(option)}>
+                        {option}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+                    <SlidersHorizontal /> Display
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setByPriority(false)}>
+                      Default order
                     </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-                  <SlidersHorizontal /> Display
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setByPriority(false)}>
-                    Default order
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setByPriority(true)}>Priority</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <DropdownMenuItem onClick={() => setByPriority(true)}>
+                      Priority
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
 
-            <TabsContent className="lr-scroll" value={tab}>
+            <Separator />
+            <TabsContent className="min-h-0 flex-1 overflow-auto pb-16" value={tab}>
               {filtered.length === 0 && (
-                <Empty className="lr-empty">
+                <Empty>
                   <EmptyHeader>
                     <EmptyTitle>No matching issues</EmptyTitle>
                     <EmptyDescription>Try another status filter.</EmptyDescription>
@@ -367,14 +351,13 @@ export function LinearRecreation() {
                 return (
                   <section key={group} aria-label={group}>
                     <Collapsible defaultOpen>
-                      <div className="lr-group-heading">
+                      <div className="flex items-center justify-between px-(--ui-space-inline)">
                         <h2>
                           <CollapsibleTrigger
-                            className="lr-group-toggle"
                             aria-label={"Toggle " + group}
                             render={<Button variant="ghost" size="sm" />}
                           >
-                            <CollapsibleChevron className="lr-group-chevron" />
+                            <CollapsibleChevron />
                             <StatusIcon status={group} />
                             {group} <span>{groupIssues.length}</span>
                           </CollapsibleTrigger>
@@ -390,7 +373,7 @@ export function LinearRecreation() {
                         </Button>
                       </div>
                       <CollapsibleContent>
-                        <ItemGroup render={<ul />} className="lr-issue-rows">
+                        <ItemGroup render={<ul />} className="px-(--ui-space-tight)">
                           {groupIssues.map(renderIssue)}
                         </ItemGroup>
                       </CollapsibleContent>
@@ -401,7 +384,7 @@ export function LinearRecreation() {
             </TabsContent>
           </Tabs>
         )}
-      </main>
+      </SidebarInset>
 
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent>
@@ -416,18 +399,18 @@ export function LinearRecreation() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <ItemGroup render={<ul />} className="lr-search-results">
+          <ItemGroup render={<ul />} className="max-h-60 overflow-auto">
             {issues.filter(matchesSearch).map((issue) => (
               <Item key={issue.id} render={<li />} size="flush">
                 <Button
                   variant="ghost"
-                  className="lr-search-result"
+                  className="w-full min-w-0 justify-start"
                   aria-label={`Open ${issue.id}: ${issue.title}`}
                   onClick={() => openIssue(issue.id)}
                 >
                   <StatusIcon status={issue.status} />
                   <span>{issue.id}</span>
-                  <span>{issue.title}</span>
+                  <span className="truncate">{issue.title}</span>
                 </Button>
               </Item>
             ))}

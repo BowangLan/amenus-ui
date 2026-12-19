@@ -17,7 +17,6 @@ import {
   PopoverTrigger,
 } from "@amenus/ui/components/popover"
 import {
-  Check,
   CircleCheck,
   CircleDashed,
   CircleDot,
@@ -41,7 +40,6 @@ import {
   type Priority,
   type Status,
 } from "./issues"
-import "./issue-properties.css"
 
 type Field = keyof IssuePropertyPatch
 
@@ -64,7 +62,7 @@ export function IssueStatusIcon({ status }: { status: Status }) {
       <svg
         aria-hidden="true"
         viewBox="0 0 16 16"
-        className="lr-status lr-property-icon"
+        className="size-(--ui-icon) shrink-0"
         data-status={status}
         data-ui-icon=""
       >
@@ -81,16 +79,21 @@ export function IssueStatusIcon({ status }: { status: Status }) {
         : status === "Canceled"
           ? X
           : CircleDot
-  return <Icon className="lr-status lr-property-icon" data-status={status} />
+  return <Icon className="size-(--ui-icon) shrink-0" data-status={status} />
 }
 
 function PriorityIcon({ priority }: { priority: Priority }) {
   if (priority === "Urgent")
-    return <TriangleAlert className="lr-property-icon" data-priority={priority} />
-  if (priority === "No priority") return <MoreHorizontal className="lr-property-icon" />
+    return <TriangleAlert className="size-(--ui-icon) shrink-0" data-priority={priority} />
+  if (priority === "No priority") return <MoreHorizontal className="size-(--ui-icon) shrink-0" />
   const steps = priority === "High" ? 3 : priority === "Medium" ? 2 : 1
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="lr-property-icon" data-ui-icon="">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="size-(--ui-icon) shrink-0"
+      data-ui-icon=""
+    >
       {[5, 8, 11].map((height, index) => (
         <rect
           key={height}
@@ -108,9 +111,9 @@ function PriorityIcon({ priority }: { priority: Priority }) {
 }
 
 function Person({ name }: { name: Issue["assignee"] }) {
-  if (!name) return <UserRound className="lr-property-icon" />
+  if (!name) return <UserRound className="size-(--ui-icon) shrink-0" />
   return (
-    <Avatar size="sm" className="lr-property-avatar" aria-hidden>
+    <Avatar size="sm" aria-hidden>
       <AvatarFallback colorIndex={assignees.indexOf(name)}>
         {name
           .split(" ")
@@ -122,14 +125,14 @@ function Person({ name }: { name: Issue["assignee"] }) {
 }
 
 function LabelDot({ label }: { label: Label }) {
-  return <span className="lr-property-dot" data-label={label} aria-hidden />
+  return <CircleDot data-label={label} className="size-(--ui-icon-sm) shrink-0" aria-hidden />
 }
 
 function ProjectIcon({ project }: { project: Issue["project"] }) {
   return project ? (
-    <FolderKanban className="lr-property-icon" />
+    <FolderKanban className="size-(--ui-icon) shrink-0" />
   ) : (
-    <Minus className="lr-property-icon" />
+    <Minus className="size-(--ui-icon) shrink-0" />
   )
 }
 
@@ -137,7 +140,7 @@ function getProperty(issue: Issue, field: Field, detail: boolean): Property {
   const display = (icon: ReactNode, text: string) => (
     <>
       {icon}
-      {detail && <span className="lr-property-value">{text}</span>}
+      {detail && <span className="min-w-0 truncate">{text}</span>}
     </>
   )
 
@@ -185,13 +188,11 @@ function getProperty(issue: Issue, field: Field, detail: boolean): Property {
         content: first ? (
           <>
             <LabelDot label={first} />
-            <span className="lr-property-value">{detail ? summary : first}</span>
-            {!detail && rest.length > 0 && (
-              <span className="lr-property-label-count">+{rest.length}</span>
-            )}
+            <span className="min-w-0 truncate">{detail ? summary : first}</span>
+            {!detail && rest.length > 0 && <span>+{rest.length}</span>}
           </>
         ) : (
-          display(<Shapes className="lr-property-icon" />, summary)
+          display(<Shapes className="size-(--ui-icon) shrink-0" />, summary)
         ),
         options: labels.map((label) => {
           const checked = issue.labels.includes(label)
@@ -215,7 +216,7 @@ function getProperty(issue: Issue, field: Field, detail: boolean): Property {
         content: (
           <>
             <ProjectIcon project={issue.project} />
-            {(detail || issue.project) && <span className="lr-property-value">{summary}</span>}
+            {(detail || issue.project) && <span className="min-w-0 truncate">{summary}</span>}
           </>
         ),
         options: [null, ...projects].map((project) => ({
@@ -245,7 +246,6 @@ export function IssuePropertyButton({
   const description = useId()
   const { summary, content, options } = getProperty(issue, field, presentation === "detail")
   const label = `Change ${field} for ${issue.id}`
-  const [keyboard, setKeyboard] = useState(false)
   const labelPicker = field === "labels"
   const pill = field === "project" ? issue.project !== null : labelPicker && issue.labels.length > 0
   const selectedLabels = options.filter((option) => option.checked)
@@ -268,30 +268,20 @@ export function IssuePropertyButton({
           if (!labelPicker) setOpen(false)
         }}
       >
-        {labelPicker && (
-          <span className="lr-label-selection" data-checked={option.checked} aria-hidden="true">
-            {option.checked && <Check />}
-          </span>
-        )}
         {option.icon}
-        <span className="lr-option-text">{option.label}</span>
+        <span className="min-w-0 truncate">{option.label}</span>
       </CommandItem>
     ))
   return (
-    <Popover
-      open={open}
-      onOpenChange={(isOpen) => {
-        setOpen(isOpen)
-        if (!isOpen) setKeyboard(false)
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
-            className="lr-property-button"
+            variant={pill ? "outline" : "ghost"}
+            size={presentation === "row" && !pill ? "icon-xs" : "xs"}
+            radiusRole={pill ? "action" : undefined}
+            className={presentation === "detail" ? "w-full min-w-0 justify-start" : undefined}
             data-property={field}
             data-presentation={presentation}
             data-pill={pill}
@@ -311,31 +301,15 @@ export function IssuePropertyButton({
         flush
         align="start"
         side={labelPicker && presentation === "row" ? "left" : "bottom"}
-        className="lr-property-menu"
-        data-label-picker={labelPicker}
         initialFocus={input}
       >
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
-        <Command
-          label={`Search ${field}`}
-          data-keyboard={keyboard}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") setKeyboard(true)
-          }}
-          onPointerMove={() => {
-            if (keyboard) setKeyboard(false)
-          }}
-        >
+        <Command label={`Search ${field}`}>
           <CommandInput
             ref={input}
             aria-label={`Search ${field}`}
             placeholder={labelPicker ? "Change or add labels…" : `Search ${field}…`}
           />
-          {labelPicker && presentation === "row" && (
-            <kbd className="lr-picker-key" aria-hidden="true">
-              L
-            </kbd>
-          )}
           <CommandList>
             <CommandEmpty>No matching results.</CommandEmpty>
             {labelPicker ? (

@@ -25,6 +25,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@amenus/ui/components/sidebar"
 import {
   Check,
@@ -38,9 +39,6 @@ import {
   Star,
   UserRound,
 } from "@amenus/ui/lib/icons"
-
-import { useDesignSystem } from "@amenus/ui/system"
-import "./linear-sidebar.css"
 
 const workspaceViews = [
   { name: "Inbox", icon: Mail },
@@ -56,43 +54,39 @@ export type View = (typeof workspaceViews)[number]["name"] | (typeof teamViews)[
 
 export function LinearSidebar({
   view,
-  mobileOpen,
   favorite,
   onView,
   onSearch,
   onCreate,
 }: {
   view: View
-  mobileOpen: boolean
   favorite: boolean
   onView: (value: View) => void
   onSearch: () => void
   onCreate: () => void
 }) {
-  const designSystem = useDesignSystem()
+  const { setOpenMobile } = useSidebar()
+  function navigate(value: View) {
+    onView(value)
+    setOpenMobile(false)
+  }
 
   return (
-    <Sidebar
-      collapsible="none"
-      className="lr-sidebar"
-      data-mobile-open={mobileOpen}
-      data-lr-profile={designSystem?.profile.id}
-    >
-      <SidebarHeader className="lr-sidebar-header">
+    <Sidebar variant="inset">
+      <SidebarHeader className="flex-row items-center justify-between">
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="lr-workspace-name"
             aria-label="Workspace selector"
             render={<Button variant="ghost" size="sm" />}
           >
-            <span className="lr-workspace-mark" aria-hidden="true">
-              A
-            </span>
+            <Avatar size="sm" aria-hidden="true">
+              <AvatarFallback>A</AvatarFallback>
+            </Avatar>
             <strong>Amenus</strong>
             <ChevronDown />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuItem onClick={() => onView("All issues")}>
+            <DropdownMenuItem onClick={() => navigate("All issues")}>
               <Check /> Amenus workspace
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -109,7 +103,7 @@ export function LinearSidebar({
           <SidebarMenu>
             {workspaceViews.map(({ name, icon: Icon }) => (
               <SidebarMenuItem key={name}>
-                <SidebarMenuButton isActive={view === name} onClick={() => onView(name)}>
+                <SidebarMenuButton isActive={view === name} onClick={() => navigate(name)}>
                   <Icon aria-hidden="true" />
                   <span>{name}</span>
                 </SidebarMenuButton>
@@ -122,7 +116,7 @@ export function LinearSidebar({
             <SidebarGroupLabel>Favorites</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => onView("All issues")}>
+                <SidebarMenuButton onClick={() => navigate("All issues")}>
                   <Star aria-hidden="true" />
                   <span>All Issues</span>
                 </SidebarMenuButton>
@@ -142,7 +136,7 @@ export function LinearSidebar({
                   >
                     <Icon aria-hidden="true" />
                     <span>{name}</span>
-                    <CollapsibleChevron className="lr-team-chevron" />
+                    <CollapsibleChevron className="ms-auto" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <SidebarMenuSub>
@@ -150,7 +144,7 @@ export function LinearSidebar({
                         <SidebarMenuSubButton
                           render={<button type="button" aria-label={`${name} issues`} />}
                           isActive={view === name}
-                          onClick={() => onView(name)}
+                          onClick={() => navigate(name)}
                         >
                           <Layers aria-hidden="true" />
                           <span>Issues</span>
@@ -164,8 +158,8 @@ export function LinearSidebar({
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="lr-account">
-        <Avatar size="sm" className="lr-avatar">
+      <SidebarFooter className="flex-row items-center md:pb-14">
+        <Avatar size="sm">
           <AvatarFallback colorIndex={0}>MC</AvatarFallback>
         </Avatar>
         <span>Maya Chen</span>
