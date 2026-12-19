@@ -1,8 +1,9 @@
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
@@ -92,7 +93,7 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn("group/dropdown-menu-item", actionMenuItemVariants(), className)}
+      className={cn("group/dropdown-menu-item", menuItemClass(), className)}
       {...props}
     />
   )
@@ -114,7 +115,7 @@ function DropdownMenuSubTrigger({
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
-      className={cn(actionMenuItemVariants(), className)}
+      className={cn(menuItemClass(), className)}
       {...props}
     >
       {children}
@@ -162,14 +163,11 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       checked={checked}
       {...props}
     >
-      <span
-        className="ui-menu-indicator"
-        data-slot="dropdown-menu-checkbox-item-indicator"
-      >
+      <span className="ui-menu-indicator" data-slot="dropdown-menu-checkbox-item-indicator">
         <MenuPrimitive.CheckboxItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -195,13 +193,10 @@ function DropdownMenuRadioItem({
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
-      <span
-        className="ui-menu-indicator"
-        data-slot="dropdown-menu-radio-item-indicator"
-      >
+      <span className="ui-menu-indicator" data-slot="dropdown-menu-radio-item-indicator">
         <MenuPrimitive.RadioItemIndicator>
           <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
         </MenuPrimitive.RadioItemIndicator>

@@ -1,15 +1,11 @@
-"use client"
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+;("use client")
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import {
-  actionMenuItemVariants,
-  overlayVariants,
-  pickerTriggerVariants,
-  type FieldSize,
-} from "@amenus/ui/lib/foundation"
+import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"
 import {
@@ -161,15 +157,11 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
       {children}
-      <ComboboxPrimitive.ItemIndicator
-        render={
-          <span className="ui-menu-indicator" />
-        }
-      >
+      <ComboboxPrimitive.ItemIndicator render={<span className="ui-menu-indicator" />}>
         <CheckIcon className="ui-menu-check pointer-events-none size-(--ui-menu-indicator)" />
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>

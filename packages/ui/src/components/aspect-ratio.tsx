@@ -1,5 +1,3 @@
-import { cn } from "@amenus/ui/lib/utils"
-
 function AspectRatio({
   ratio,
   className,
@@ -13,7 +11,7 @@ function AspectRatio({
           "--ratio": ratio,
         } as React.CSSProperties
       }
-      className={cn("relative aspect-(--ratio)", className)}
+      className={className}
       {...props}
     />
   )

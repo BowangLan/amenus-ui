@@ -558,7 +558,7 @@ function parseComponentFile(id: string, source: string): ComponentMeta {
       hooksSet.add(".ui-field")
       hooksSet.add(".ui-picker")
     }
-    if (bodyText.includes("actionMenuItemVariants")) hooksSet.add(".ui-menu-item")
+    if (bodyText.includes("menuItemClass")) hooksSet.add(".ui-menu-item")
     if (bodyText.includes("toolbarVariants")) hooksSet.add(".ui-toolbar")
     for (const [cvaName] of cvaMap) {
       if (bodyText.includes(cvaName)) {

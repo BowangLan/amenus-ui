@@ -18,3 +18,4 @@ coverage/
 /packages/ui/src/styles/profiles.generated.css
 /packages/ui/src/styles/base.generated.css
 /packages/ui/src/styles/profiles/*/profile.generated.css
+/packages/ui/src/styles/component-recipes.generated.css

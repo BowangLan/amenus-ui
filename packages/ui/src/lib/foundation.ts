@@ -82,19 +82,6 @@ export const surfaceVariants = {
   },
 }
 
-// Every menu item: actions, picker options and command results share one
-// row, pointer and keyboard highlight. The indicator column belongs to the
-// row, even when the choice is unchecked. cmdk always writes data-disabled
-// ("true" or "false"); Base UI writes it only when disabled.
-export const actionMenuItemVariants = cva(
-  "ui-menu-item relative flex cursor-(--ui-cursor) items-center outline-hidden select-none data-disabled:not-data-[disabled=false]:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      indicator: { start: "ui-menu-choice-start", end: "ui-menu-choice-end" },
-    },
-  },
-)
-
 // Lists own their scroll padding. Menus put it directly on the popup.
 // Positioning and available dimensions stay with the Base UI primitive.
 export const overlayVariants = cva(

@@ -1,15 +1,11 @@
-"use client"
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+;("use client")
 
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import {
-  actionMenuItemVariants,
-  overlayVariants,
-  pickerTriggerVariants,
-  type FieldSize,
-} from "@amenus/ui/lib/foundation"
+import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
 import {
   ChevronDown as ChevronDownIcon,
   Check as CheckIcon,
@@ -19,13 +15,7 @@ import {
 const Select = SelectPrimitive.Root
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
-  return (
-    <SelectPrimitive.Group
-      data-slot="select-group"
-      className={className}
-      {...props}
-    />
-  )
+  return <SelectPrimitive.Group data-slot="select-group" className={className} {...props} />
 }
 
 function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
@@ -122,21 +112,11 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(
-        actionMenuItemVariants({ indicator: "end" }),
-        "*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
-        className,
-      )}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-(--ui-menu-item-gap) whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator
-        render={
-          <span className="ui-menu-indicator" />
-        }
-      >
+      <SelectPrimitive.ItemText data-slot="select-item-text">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator render={<span className="ui-menu-indicator" />}>
         <CheckIcon className="ui-menu-check pointer-events-none size-(--ui-menu-indicator)" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>

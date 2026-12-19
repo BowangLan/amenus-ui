@@ -16,3 +16,10 @@ cloning. Do not add a parallel styling system or a recreation-only fallback.
   working. Build, architecture, profile, and behavior checks pass.
 - Compare the neutral preview catalog before and after, and sample override-heavy
   profiles and drop-down states. Report any intentional visual differences.
+
+## First implementation slice
+
+Status Badge is the smallest registry consumer: its neutral/success/warning
+paint, dot anatomy, and table-cell density must all resolve through its recipe.
+Using a registry component here lets us test the CSS packaging contract before
+the behavior-heavy menu and picker families move.

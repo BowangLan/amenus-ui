@@ -1,10 +1,11 @@
-"use client"
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+;("use client")
 
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants, controlLayout } from "@amenus/ui/lib/foundation"
+import { controlLayout } from "@amenus/ui/lib/foundation"
 
 import {
   DropdownMenu,
@@ -105,7 +106,7 @@ function MenubarCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "start" }), className)}
+      className={cn(menuItemClass({ indicator: "start" }), className)}
       checked={checked}
       {...props}
     >
@@ -135,7 +136,7 @@ function MenubarRadioItem({
     <MenuPrimitive.RadioItem
       data-slot="menubar-radio-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "start" }), className)}
+      className={cn(menuItemClass({ indicator: "start" }), className)}
       {...props}
     >
       <span className="ui-menu-indicator">

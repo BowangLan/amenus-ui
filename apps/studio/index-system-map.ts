@@ -1,10 +1,10 @@
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import { previewSources } from "./index-previews.ts"
 import { readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { parse, type Container, type Rule } from "postcss"
 import type { Plugin } from "vite"
 import {
-  actionMenuItemVariants,
   controlSizes,
   emphasis,
   fieldVariants,
@@ -171,9 +171,9 @@ function sharedClasses(source: string) {
     if (source.includes(`overlayVariants({ surface: "${surface}"`))
       classes.push(overlayVariants({ surface }))
   }
-  if (source.includes("actionMenuItemVariants")) {
+  if (source.includes("menuItemClass")) {
     classes.push(
-      actionMenuItemVariants({
+      menuItemClass({
         indicator: source.includes('indicator: "start"') ? "start" : "end",
       }),
     )
@@ -281,6 +281,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
 
   // Parse recipes.css early so any scoped --ui-* declarations are registered as roles.
   const recipesSheet = parse(read("styles/recipes.css"))
+  recipesSheet.append(parse(read("styles/component-recipes.generated.css")))
   neutralSheet.walkAtRules("layer", (layer) => {
     if (layer.params === "components") recipesSheet.append(layer.clone())
   })

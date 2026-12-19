@@ -5,6 +5,7 @@
 
 @import "./base.generated.css";
 @import "./recipes.css";
+@import "./component-recipes.generated.css";
 
 @source "../";
 /* Token strings such as ease-out are values, never utility candidates. */

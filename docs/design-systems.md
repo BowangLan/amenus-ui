@@ -175,7 +175,7 @@ For a single exception, use `<Button radiusRole="action">` or `<Button radiusRol
 
 ## Menus
 
-Every menu shares one item treatment: dropdowns, context menus and menubars (`overlayVariants({ surface: "menu" })`), picker lists in Select and Combobox (`surface: "list"`) and command palettes (`ui-menu-scope`). Items use `actionMenuItemVariants`. Labels, dividers, shortcuts and checks use `ui-menu-label`, `ui-menu-divider`, `ui-menu-shortcut` and `ui-menu-indicator`. Scrolling lists pad once with `ui-menu-list`, and empty states use `ui-menu-empty`. Row corners are concentric with the popup: `--ui-menu-radius` is the popup radius minus the inline padding and the highlight inset. Only the container differs: `ui-action-menu` adds the menu's stroke, width, padding and motion.
+Every menu shares one item treatment: dropdowns, context menus and menubars (`overlayVariants({ surface: "menu" })`), picker lists in Select and Combobox (`surface: "list"`) and command palettes (`ui-menu-scope`). Items use the shared typed MenuItem recipe and its `menuItemClass` hook helper. Labels, dividers, shortcuts and checks use `ui-menu-label`, `ui-menu-divider`, `ui-menu-shortcut` and `ui-menu-indicator`. Scrolling lists pad once with `ui-menu-list`, and empty states use `ui-menu-empty`. Row corners are concentric with the popup: `--ui-menu-radius` is the popup radius minus the inline padding and the highlight inset. Only the container differs: `ui-action-menu` adds the menu's stroke, width, padding and motion.
 
 These differences are intended:
 

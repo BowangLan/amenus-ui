@@ -1,0 +1,171 @@
+import { defineRecipe, token } from "#system/recipes/define"
+
+const slot = (name: string) => `[data-slot="${name}"]`
+const space = (n: number) => `calc(var(--spacing) * ${n})`
+
+export const skeletonRecipe = defineRecipe({
+  slots: {
+    root: {
+      selector: slot("skeleton"),
+      base: [
+        ["border-radius", token("--ui-radius-md")],
+        ["background-color", token("--muted")],
+      ],
+    },
+  },
+  variants: {
+    variant: {
+      slot: "root",
+      attribute: "data-variant",
+      options: {
+        default: [],
+        value: [
+          ["height", space(3)],
+          ["width", space(6)],
+        ],
+      },
+    },
+  },
+  defaults: { variant: "default" },
+  keyframes: [
+    {
+      name: "amenus-skeleton-pulse",
+      frames: [{ selector: "50%", declarations: [["opacity", ".5"]] }],
+    },
+  ],
+  states: [
+    {
+      media: "(prefers-reduced-motion: no-preference)",
+      selector: slot("skeleton"),
+      declarations: [
+        ["animation", "amenus-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+      ],
+    },
+  ],
+})
+
+export const separatorRecipe = defineRecipe({
+  slots: {
+    root: {
+      selector: slot("separator"),
+      base: [
+        ["flex-shrink", "0"],
+        ["background-color", token("--ui-content-border")],
+      ],
+    },
+  },
+  variants: {},
+  defaults: {},
+  states: [
+    {
+      selector: `${slot("separator")}[data-horizontal]`,
+      declarations: [
+        ["height", token("--ui-content-border-width")],
+        ["width", "100%"],
+      ],
+    },
+    {
+      selector: `${slot("separator")}[data-vertical]`,
+      declarations: [
+        ["width", token("--ui-content-border-width")],
+        ["align-self", "stretch"],
+      ],
+    },
+  ],
+})
+
+export const spinnerRecipe = defineRecipe({
+  slots: {
+    root: {
+      selector: slot("spinner"),
+      base: [
+        ["width", space(4)],
+        ["height", space(4)],
+      ],
+    },
+  },
+  variants: {},
+  defaults: {},
+  keyframes: [
+    {
+      name: "amenus-spinner-spin",
+      frames: [{ selector: "to", declarations: [["transform", "rotate(360deg)"]] }],
+    },
+  ],
+  states: [
+    {
+      media: "(prefers-reduced-motion: no-preference)",
+      selector: slot("spinner"),
+      declarations: [["animation", "amenus-spinner-spin 1s linear infinite"]],
+    },
+  ],
+})
+
+export const progressRecipe = defineRecipe({
+  slots: {
+    root: {
+      selector: slot("progress"),
+      base: [
+        ["display", "flex"],
+        ["flex-wrap", "wrap"],
+        ["gap", token("--ui-space-inline")],
+      ],
+    },
+    track: {
+      selector: slot("progress-track"),
+      base: [
+        ["position", "relative"],
+        ["display", "flex"],
+        ["height", space(1)],
+        ["width", "100%"],
+        ["align-items", "center"],
+        ["overflow-x", "hidden"],
+        ["border-radius", "9999px"],
+        ["background-color", token("--input")],
+      ],
+    },
+    indicator: {
+      selector: slot("progress-indicator"),
+      base: [
+        ["height", "100%"],
+        ["background-color", token("--primary")],
+      ],
+    },
+    label: {
+      selector: slot("progress-label"),
+      base: [
+        ["font-size", token("--ui-text")],
+        ["line-height", token("--ui-leading")],
+        ["font-weight", token("--ui-medium")],
+      ],
+    },
+    value: {
+      selector: slot("progress-value"),
+      base: [
+        ["margin-left", "auto"],
+        ["font-size", token("--ui-text-xs")],
+        ["line-height", token("--ui-text-xs-leading")],
+        ["color", token("--muted-foreground")],
+        ["font-variant-numeric", "tabular-nums"],
+      ],
+    },
+  },
+  variants: {},
+  defaults: {},
+  states: [
+    {
+      selector: `${slot("progress")}[data-highlight-complete][data-complete] ${slot("progress-indicator")}`,
+      declarations: [["background-color", token("--success")]],
+    },
+    {
+      media: "(prefers-reduced-motion: no-preference)",
+      selector: slot("progress-indicator"),
+      declarations: [
+        [
+          "transition",
+          "all var(--default-transition-duration, 150ms) var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1))",
+        ],
+      ],
+    },
+  ],
+})

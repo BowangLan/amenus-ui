@@ -1,10 +1,11 @@
-"use client"
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+;("use client")
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/lib/foundation"
 import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
@@ -100,7 +101,7 @@ function ContextMenuItem({
       data-slot="context-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn("group/context-menu-item", actionMenuItemVariants(), className)}
+      className={cn("group/context-menu-item", menuItemClass(), className)}
       {...props}
     />
   )
@@ -122,7 +123,7 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubmenuTrigger
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      className={cn(actionMenuItemVariants(), className)}
+      className={cn(menuItemClass(), className)}
       {...props}
     >
       {children}
@@ -167,7 +168,7 @@ function ContextMenuCheckboxItem({
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       checked={checked}
       {...props}
     >
@@ -197,7 +198,7 @@ function ContextMenuRadioItem({
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
       <span className="ui-menu-indicator">

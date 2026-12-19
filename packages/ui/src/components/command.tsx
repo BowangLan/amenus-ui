@@ -1,7 +1,7 @@
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants } from "@amenus/ui/lib/foundation"
 
 import {
   Dialog,
@@ -154,17 +154,12 @@ function CommandItem({
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
-      className={cn(
-        actionMenuItemVariants({ indicator: "end" }),
-        // A shortcut takes the trailing column, so the row drops the check.
-        "group/command-item data-[checked=true]:font-medium has-data-[slot=command-shortcut]:pe-(--ui-menu-item-gutter)",
-        className,
-      )}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
       {children}
-      <span className="ui-menu-indicator opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100">
-        <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+      <span className="ui-menu-indicator">
+        <CheckIcon className="ui-menu-check" />
       </span>
     </CommandPrimitive.Item>
   )
@@ -172,11 +167,7 @@ function CommandItem({
 
 function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <span
-      data-slot="command-shortcut"
-      className={cn("ui-menu-shortcut", className)}
-      {...props}
-    />
+    <span data-slot="command-shortcut" className={cn("ui-menu-shortcut", className)} {...props} />
   )
 }
 
