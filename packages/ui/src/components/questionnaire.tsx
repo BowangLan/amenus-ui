@@ -90,8 +90,11 @@ function QuestionnaireChoice({
       {...props}
     >
       <QuestionnairePrimitive.ChoiceInput data-slot="questionnaire-choice-input" />
-      <span aria-hidden="true" data-slot="questionnaire-choice-indicator">
+      <span
+        aria-hidden="true"
+        data-slot="questionnaire-choice-indicator"
         className="ui-choice-indicator"
+      >
         <span data-slot="questionnaire-choice-indicator-dot" />
         <CheckIcon data-slot="questionnaire-choice-indicator-check" />
       </span>
