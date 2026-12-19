@@ -667,15 +667,33 @@
     },
     "toolbarHeight": "44px",
     "sidebar": {
-      "surface": "#efeff0",
-      "foreground": "#35363a",
-      "accent": "lch(89.54% 0.5 282)",
-      "accentForeground": "lch(9.444% 0 282)",
+      "surface": {
+        "light": "#efeff0",
+        "dark": "lch(2.595% 0.4 272)"
+      },
+      "foreground": {
+        "light": "#35363a",
+        "dark": "#d0d1d4"
+      },
+      "accent": {
+        "light": "lch(89.54% 0.5 282)",
+        "dark": "lch(13.845% 1.3 272)"
+      },
+      "accentForeground": {
+        "light": "lch(9.444% 0 282)",
+        "dark": "#fff"
+      },
       "border": "{color.border}",
       "primary": "{color.primary}",
       "primaryForeground": "{color.primaryForeground}",
-      "itemForeground": "lch(37.776% 1.25 282)",
-      "hover": "lch(91.64% 0.5 282)",
+      "itemForeground": {
+        "light": "lch(37.776% 1.25 282)",
+        "dark": "lch(60.621% 1.2 272)"
+      },
+      "hover": {
+        "light": "lch(91.64% 0.5 282)",
+        "dark": "lch(8.445% 1.3 272)"
+      },
       "icon": "currentColor",
       "labelForeground": "{color.mutedForeground}",
       "width": "244px",
