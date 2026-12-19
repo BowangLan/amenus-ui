@@ -54,7 +54,7 @@ function InlineButton({ className, ...props }: React.ComponentProps<"button">) {
       type="button"
       data-slot="inline-button"
       className={cn(
-        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-(length:--ui-focus-width) focus-visible:ring-ring",
+        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none focus-visible:ring-(length:--ui-focus-width) focus-visible:ring-ring",
         className,
       )}
       {...props}
