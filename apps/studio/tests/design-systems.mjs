@@ -404,10 +404,12 @@ async function checkControls(page) {
   await open(page, "/components/message")
   await page.waitForLoadState("networkidle")
   const input = page.getByRole("textbox", { name: "Preview message" })
-  // Focus alone can land on server markup. Use keyboard events so selective
-  // hydration can activate the composer before changing controlled state.
-  await input.click()
-  await input.pressSequentially("Unsubmitted", { delay: 25 })
+  // Exercise the rendered composer before setting draft text. Waiting for
+  // an interactive menu action distinguishes hydration from server markup.
+  await page.getByRole("button", { name: "Insert a sample prompt" }).click()
+  await page.getByRole("menuitem", { name: "Suggest a shorter headline." }).click()
+  assert.equal(await input.inputValue(), "Suggest a shorter headline.")
+  await input.fill("Unsubmitted")
   await page.locator('button[aria-label="Add preview message"]:enabled').waitFor()
   for (const profile of profiles) {
     await choose(page, profile)

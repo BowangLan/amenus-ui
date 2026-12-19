@@ -232,7 +232,7 @@ export const itemRecipe = defineRecipe({
       declarations: [["padding", "0"]],
     },
     {
-      selector: `${group}[data-inset="true"]`,
+      selector: `${group}[data-inset]:not([data-inset="false"])`,
       declarations: [["padding", token("--ui-space-tight")]],
     },
     {
