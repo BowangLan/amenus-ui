@@ -1,5 +1,6 @@
+"use client"
+
 import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
-;("use client")
 
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
