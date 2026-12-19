@@ -60,6 +60,7 @@ function SheetContent({
         data-side={side}
         className={className}
         {...props}
+        data-recipe-sheet-content=""
       >
         {children}
         {showCloseButton && (

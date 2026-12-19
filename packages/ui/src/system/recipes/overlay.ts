@@ -254,7 +254,9 @@ export const dialogRecipe = defineRecipe({
   ],
 })
 
-const sheetSide = (side: string) => `${slot("sheet-content")}[data-side="${side}"]`
+// Sidebar composes Sheet with its own public slot; keep the panel's behavior.
+const sheetContent = `:is(${slot("sheet-content")}, [data-recipe-sheet-content])`
+const sheetSide = (side: string) => `${sheetContent}[data-side="${side}"]`
 const sheetBorder = "var(--ui-content-border-width) solid var(--ui-content-border)"
 const sheetVertical: Declaration[] = [
   ["inset-inline", "0"],
@@ -269,7 +271,7 @@ export const sheetRecipe = defineRecipe({
   slots: {
     overlay: { selector: slot("sheet-overlay"), base: backdrop },
     content: {
-      selector: slot("sheet-content"),
+      selector: sheetContent,
       base: [
         ["position", "fixed"],
         ["z-index", overlay],
@@ -285,7 +287,7 @@ export const sheetRecipe = defineRecipe({
         ["overscroll-behavior-y", "contain"],
       ],
     },
-    close: { selector: `${slot("sheet-content")} > ${slot("sheet-close")}`, base: close },
+    close: { selector: `${sheetContent} > ${slot("sheet-close")}`, base: close },
     header: {
       selector: slot("sheet-header"),
       base: [...column, ["gap", "calc(var(--spacing) * .5)"], ["padding", section]],
@@ -326,12 +328,12 @@ export const sheetRecipe = defineRecipe({
   states: [
     ...overlayMotion(slot("sheet-overlay"), false),
     {
-      selector: slot("sheet-content"),
+      selector: sheetContent,
       media: motion,
       declarations: [["transition", "translate 200ms var(--ui-ease-overlay)"]],
     },
     {
-      selector: `${slot("sheet-content")}:has(> ${slot("sheet-close")}) > ${slot("sheet-header")}`,
+      selector: `${sheetContent}:has(> ${slot("sheet-close")}) > ${slot("sheet-header")}`,
       declarations: [["padding-inline-end", "calc(var(--ui-space-section) + var(--ui-control))"]],
     },
     {

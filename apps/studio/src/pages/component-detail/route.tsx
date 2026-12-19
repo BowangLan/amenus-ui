@@ -6,27 +6,6 @@ import {
 } from "../../components/showcase/category-loaders"
 import { ComponentDetailPage } from "./page"
 
-function SuspendedComponentDetail({
-  category,
-  componentId,
-  onSelectComponent,
-}: {
-  category: CategoryId
-  componentId: string
-  onSelectComponent: (id: string) => void
-}) {
-  const bundle = use(loadCategoryBundle(category))
-  const item = bundle.items.find((entry) => entry.id === componentId)
-  if (!item) return null
-  return (
-    <ComponentDetailPage
-      item={item}
-      guide={bundle.guides[componentId]}
-      onSelectComponent={onSelectComponent}
-    />
-  )
-}
-
 export default function ComponentDetailRoute({
   componentId,
   onSelectComponent,
@@ -36,21 +15,17 @@ export default function ComponentDetailRoute({
 }) {
   const meta = getCatalogItemById(componentId)
   if (!meta) return null
+  // The server has a registered bundle; client navigation may suspend while
+  // loading it. Both paths must keep the same React tree once mounted so a
+  // theme change cannot reset an in-progress preview.
   const syncData = getLoadedCategoryItem(meta.category, componentId)
-  if (syncData) {
-    return (
-      <ComponentDetailPage
-        item={syncData.item}
-        guide={syncData.guide}
-        onSelectComponent={onSelectComponent}
-      />
-    )
+  let item = syncData?.item
+  let guide = syncData?.guide
+  if (!syncData) {
+    const bundle = use(loadCategoryBundle(meta.category))
+    item = bundle.items.find((entry) => entry.id === componentId)
+    guide = bundle.guides[componentId]
   }
-  return (
-    <SuspendedComponentDetail
-      category={meta.category}
-      componentId={componentId}
-      onSelectComponent={onSelectComponent}
-    />
-  )
+  if (!item) return null
+  return <ComponentDetailPage item={item} guide={guide} onSelectComponent={onSelectComponent} />
 }
