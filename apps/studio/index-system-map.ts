@@ -353,6 +353,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   // source reference map, not an attempt to simulate the browser cascade.
   const selectors: Recipes = {}
   const impactRecipes: Recipes = {}
+  const contextualRecipes = new Map<string, string[][][]>()
   const globalRefs: string[] = []
   core.walkAtRules("layer", (layer) => {
     if (layer.params === "base") globalRefs.push(...collectRuleRefs(layer, true))
@@ -368,11 +369,24 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     if (rule.parent?.type !== "atrule" || rule.parent.name !== "layer") return
     const values = collectRuleRefs(rule)
     const impactRefs = collectRuleRefs(rule, true)
-    for (const group of selectorHookGroups(rule.selector)) {
-      for (const key of group) addRule(key, impactRefs, impactRecipes)
-      const owners = group.filter((hook) => !modifierHooks.has(hook))
-      const targets = owners.length > 0 ? owners : group
-      for (const key of targets) addRule(key, values)
+    for (const branch of splitTopLevel(rule.selector, ",")) {
+      const cleaned = stripFunctionalPseudos(branch, /^:(?:not|has)\(/)
+      const compounds = splitTopLevel(cleaned, "combinator")
+        .map((compound) => expandCompound(compound).filter((group) => group.length))
+        .filter((groups) => groups.length)
+      if (compounds.length > 1) {
+        // A parent-qualified style is not a dependency of the bare child slot.
+        contextualRecipes.set(branch, compounds)
+        addRule(branch, impactRefs, impactRecipes)
+        addRule(branch, values)
+        continue
+      }
+      for (const group of compounds[0] ?? []) {
+        for (const key of group) addRule(key, impactRefs, impactRecipes)
+        const owners = group.filter((hook) => !modifierHooks.has(hook))
+        const targets = owners.length > 0 ? owners : group
+        for (const key of targets) addRule(key, values)
+      }
     }
   })
 
@@ -401,10 +415,8 @@ export function indexSources(watch: (path: string) => void = () => {}) {
       .filter((name) => name !== match[1] && new RegExp("\\b" + name + "\\b").test(body))
   }
 
-  function inspect(source: string) {
-    const classes = sharedClasses(source) + " " + source
-    const recipes: Recipes = {}
-    const keys = new Set([
+  function sourceHooks(source: string, classes = sharedClasses(source) + " " + source) {
+    return new Set([
       ...(classes.match(/(?<![\w-])ui-[\w-]+/g) ?? []).map((key) => "." + key),
       ...(
         source.match(/data-(?:(?:slot|sidebar)="[\w-]+"|recipe-[\w-]+(?:="[\w-]+")?)/g) ?? []
@@ -413,12 +425,42 @@ export function indexSources(watch: (path: string) => void = () => {}) {
         (match) => `[data-${match[1]}="${match[2]}"]`,
       ),
     ])
+  }
+  const componentHooks = new Map<string, Set<string>>()
+  const componentFiles = readdirSync(root + "components").filter((file) => file.endsWith(".tsx"))
+  for (const file of componentFiles)
+    componentHooks.set(file.slice(0, -4), sourceHooks(read("components/" + file)))
+
+  function inspect(source: string) {
+    const classes = sharedClasses(source) + " " + source
+    const keys = sourceHooks(source, classes)
+    const recipes: Recipes = {}
+    const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
+    const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(
+      (match) => match[1]!,
+    )
+    const visibleHooks = new Set([
+      ...keys,
+      ...imports.flatMap((id) => [...(componentHooks.get(id) ?? [])]),
+    ])
+    for (const [selector, [scope, ...descendants]] of contextualRecipes) {
+      // Attribute the combined rule to the composition that declares its scope,
+      // not separately to the implementations of its children.
+      if (
+        scope?.some((group) => group.every((hook) => keys.has(hook))) &&
+        descendants.every((alternatives) =>
+          alternatives.some((group) => group.every((hook) => visibleHooks.has(hook))),
+        )
+      ) {
+        keys.add(selector)
+        hooks.add(selector)
+      }
+    }
     for (const name of keys) {
       if (selectors[name]?.length) recipes[name] = selectors[name]
     }
     const scoped: Recipes = {}
     const refinements: Recipes = {}
-    const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
     for (const system of ["neutral", ...systems]) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
@@ -439,9 +481,6 @@ export function indexSources(watch: (path: string) => void = () => {}) {
         .filter((name) => name && !name.startsWith("type ")) ?? []
     const direct = refs(classes)
     if (direct.length) recipes["Utilities"] = direct
-    const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(
-      (match) => match[1]!,
-    )
     return {
       imports,
       helpers,
