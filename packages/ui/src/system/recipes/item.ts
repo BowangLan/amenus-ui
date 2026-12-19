@@ -5,7 +5,7 @@ const group = '[data-slot="item-group"]'
 const media = '[data-slot="item-media"]'
 const content = '[data-slot="item-content"]'
 const description = '[data-slot="item-description"]'
-const button = '[data-slot="item-button"]'
+const button = "[data-recipe-item-button]"
 const actions = '[data-slot="item-actions"]'
 const timeline = '[data-slot="timeline-item"]'
 const label = '[data-slot="item-task-label"]'

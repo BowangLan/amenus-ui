@@ -61,7 +61,15 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
 }
 
 function AvatarButton({ className, ...props }: React.ComponentProps<"button">) {
-  return <button data-slot="avatar-button" type="button" className={className} {...props} />
+  return (
+    <button
+      data-slot="avatar-button"
+      data-recipe-avatar-button=""
+      type="button"
+      className={className}
+      {...props}
+    />
+  )
 }
 
 function AvatarDetails({ name, description }: { name: string; description: string }) {

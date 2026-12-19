@@ -77,7 +77,7 @@ export const avatarRecipe = defineRecipe({
       ],
     },
     button: {
-      selector: slot("button"),
+      selector: "[data-recipe-avatar-button]",
       base: [
         ["display", "flex"],
         ["min-width", "0"],
@@ -198,7 +198,7 @@ export const avatarRecipe = defineRecipe({
       },
     ]),
     {
-      selector: `${slot("button")}:focus-visible`,
+      selector: `${"[data-recipe-avatar-button]"}:focus-visible`,
       declarations: [["outline-color", token("--ring")]],
     },
   ],

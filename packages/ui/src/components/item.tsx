@@ -127,6 +127,7 @@ function ItemButton({
     <button
       type="button"
       data-slot="item-button"
+      data-recipe-item-button=""
       data-tone={tone ?? undefined}
       className={cn("ui-compact-row", className)}
       {...props}
