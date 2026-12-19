@@ -1,17 +1,40 @@
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Card, CardDescription } from "@amenus/ui/components/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuGroup,
+  DropdownMenuTrigger,
+} from "@amenus/ui/components/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@amenus/ui/components/empty"
 import { Input } from "@amenus/ui/components/input"
 import { Separator } from "@amenus/ui/components/separator"
 import { SidebarMenu, SidebarMenuItem } from "@amenus/ui/components/sidebar"
-import { ArrowLeft, PanelLeft, RotateCcw, Search, X } from "@amenus/ui/lib/icons"
+import {
+  ArrowDown,
+  ArrowLeft,
+  ChevronRight,
+  Folder,
+  Heart,
+  MoreHorizontal,
+  Plus,
+  RotateCcw,
+  Search,
+  UserRound,
+  X,
+} from "@amenus/ui/lib/icons"
 import { categories, videos, type Video } from "./videos"
 import "./youtube.css"
 
 const glyphs = {
+  menu: "M4 6h16M4 12h16M4 18h16",
+  bell: "M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9m-8 12a2 2 0 0 0 4 0",
+  mic: "M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm7-4v1a7 7 0 0 1-14 0v-1m7 8v3m-3 0h6",
   home: "m3 10 9-7 9 7v10h-6v-6H9v6H3z",
   shorts:
     "m9 9 6 3-6 3zM20 7a5 5 0 0 1-2.5 4.4l-1 .6 1 .6a4.5 4.5 0 0 1-4.5 7.8l-8-4.5A4.5 4.5 0 0 1 7 7.6l6.5-3.8A4.4 4.4 0 0 1 20 7Z",
@@ -22,10 +45,14 @@ const glyphs = {
   play: "m8 5 13 7-13 7z",
 } as const
 
-type Glyph = keyof typeof glyphs | "clock"
+type Glyph = keyof typeof glyphs | "clock" | "folder" | "heart" | "user" | "download"
 
 function Icon({ name }: { name: Glyph }) {
   if (name === "clock") return <RotateCcw />
+  if (name === "folder") return <Folder />
+  if (name === "heart") return <Heart />
+  if (name === "user") return <UserRound />
+  if (name === "download") return <ArrowDown />
   return (
     <svg
       aria-hidden="true"
@@ -44,24 +71,56 @@ function Icon({ name }: { name: Glyph }) {
   )
 }
 
-type Feed = "Home" | "Shorts" | "Subscriptions" | "History" | "Watch later"
-type View = Feed | "Music" | "Gaming"
-
-const navigation: readonly { label: View; icon: Glyph }[][] = [
-  [
-    { label: "Home", icon: "home" },
-    { label: "Shorts", icon: "shorts" },
-    { label: "Subscriptions", icon: "subs" },
-  ],
-  [
-    { label: "History", icon: "clock" },
-    { label: "Watch later", icon: "saved" },
-  ],
-  [
-    { label: "Music", icon: "music" },
-    { label: "Gaming", icon: "game" },
-  ],
+const subscribedChannels = [
+  ...new Set(videos.filter((video) => video.subscribed).map((video) => video.channel)),
 ]
+
+type View =
+  | "Home"
+  | "Shorts"
+  | "Subscriptions"
+  | "History"
+  | "Watch later"
+  | "Your channel"
+  | "Playlists"
+  | "Your videos"
+  | "Liked videos"
+  | "Downloads"
+  | "Music"
+  | "Gaming"
+  | "Film"
+  | "Science"
+  | "Travel"
+  | "Coding"
+  | `channel:${string}`
+
+type SidebarEntry = { label: View; icon: Glyph }
+const primaryNavigation: readonly SidebarEntry[] = [
+  { label: "Home", icon: "home" },
+  { label: "Shorts", icon: "shorts" },
+  { label: "Subscriptions", icon: "subs" },
+]
+const personalNavigation: readonly SidebarEntry[] = [
+  { label: "Your channel", icon: "user" },
+  { label: "History", icon: "clock" },
+  { label: "Playlists", icon: "folder" },
+  { label: "Your videos", icon: "play" },
+  { label: "Watch later", icon: "saved" },
+  { label: "Liked videos", icon: "heart" },
+  { label: "Downloads", icon: "download" },
+]
+const exploreNavigation: readonly SidebarEntry[] = [
+  { label: "Music", icon: "music" },
+  { label: "Film", icon: "play" },
+  { label: "Gaming", icon: "game" },
+  { label: "Science", icon: "folder" },
+  { label: "Travel", icon: "folder" },
+  { label: "Coding", icon: "folder" },
+]
+
+function viewTitle(view: View) {
+  return view.startsWith("channel:") ? view.slice("channel:".length) : view
+}
 
 function YoutubeHeader({
   draft,
@@ -70,6 +129,7 @@ function YoutubeHeader({
   onMenu,
   railHidden,
   onHome,
+  onPersonal,
 }: {
   draft: string
   setDraft: (value: string) => void
@@ -77,6 +137,7 @@ function YoutubeHeader({
   onMenu: () => void
   railHidden: boolean
   onHome: () => void
+  onPersonal: () => void
 }) {
   return (
     <header className="yt-header">
@@ -90,7 +151,7 @@ function YoutubeHeader({
           aria-controls="yt-sidebar"
           aria-expanded={!railHidden}
         >
-          <PanelLeft />
+          <Icon name="menu" />
         </Button>
         <Button
           type="button"
@@ -106,7 +167,7 @@ function YoutubeHeader({
           <span>YouTube</span>
         </Button>
       </div>
-      <search>
+      <search className="yt-search-area">
         <form className="yt-search" onSubmit={onSearch}>
           <Input
             type="search"
@@ -119,10 +180,83 @@ function YoutubeHeader({
             <Search />
           </Button>
         </form>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="secondary"
+                size="icon"
+                className="yt-mic"
+                aria-label="Search with your voice"
+              />
+            }
+          >
+            <Icon name="mic" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Voice search</DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuItem disabled>Not available in this preview</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </search>
-      <Avatar className="yt-account" aria-hidden="true">
-        <AvatarFallback colorIndex={2}>J</AvatarFallback>
-      </Avatar>
+      <div className="yt-header-actions">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="secondary" className="yt-create" aria-label="Create" />}
+          >
+            <Plus />
+            <span>Create</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem disabled>Upload video</DropdownMenuItem>
+            <DropdownMenuItem disabled>Go live</DropdownMenuItem>
+            <DropdownMenuItem disabled>Create post</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="yt-notifications"
+                aria-label="Notifications"
+              />
+            }
+          >
+            <Icon name="bell" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuItem disabled>You're all caught up</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="yt-account"
+                aria-label="YouTube account"
+              />
+            }
+          >
+            <Avatar aria-hidden="true">
+              <AvatarFallback colorIndex={2}>J</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onPersonal}>
+              <UserRound /> Your channel
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </header>
   )
 }
@@ -136,33 +270,112 @@ function YoutubeSidebar({
   hidden: boolean
   onNavigate: (view: View) => void
 }) {
+  function renderNavigation(entries: readonly SidebarEntry[]) {
+    return (
+      <SidebarMenu>
+        {entries.map(({ label, icon }) => (
+          <SidebarMenuItem key={label}>
+            <Button
+              type="button"
+              variant={active === label ? "secondary" : "ghost"}
+              aria-label={label}
+              aria-current={active === label ? "page" : undefined}
+              onClick={() => onNavigate(label)}
+            >
+              <Icon name={icon} />
+              <span>{label === "Film" ? "Movies & TV" : label}</span>
+            </Button>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+    )
+  }
+
   return (
     <aside id="yt-sidebar" className="yt-sidebar" hidden={hidden}>
       <nav aria-label="YouTube navigation">
-        {navigation.map((group, index) => (
-          <div className="yt-nav-group" key={group[0]?.label}>
-            {index !== 0 && <Separator />}
-            {index !== 0 && <p className="yt-nav-heading">{index === 1 ? "You" : "Explore"}</p>}
-            <SidebarMenu>
-              {group.map(({ label, icon }) => (
-                <SidebarMenuItem key={label}>
+        <div className="yt-nav-group">{renderNavigation(primaryNavigation)}</div>
+        <div className="yt-nav-group">
+          <Separator />
+          <p className="yt-nav-heading">
+            You <ChevronRight />
+          </p>
+          {renderNavigation(personalNavigation)}
+        </div>
+        <div className="yt-nav-group yt-channel-group">
+          <Separator />
+          <p className="yt-nav-heading">Subscriptions</p>
+          <SidebarMenu>
+            {subscribedChannels.map((channel, index) => {
+              const destination: View = `channel:${channel}`
+              return (
+                <SidebarMenuItem key={channel}>
                   <Button
                     type="button"
-                    variant={active === label ? "secondary" : "ghost"}
-                    aria-label={label}
-                    aria-current={active === label ? "page" : undefined}
-                    onClick={() => onNavigate(label)}
+                    variant={active === destination ? "secondary" : "ghost"}
+                    aria-label={channel}
+                    aria-current={active === destination ? "page" : undefined}
+                    onClick={() => onNavigate(destination)}
                   >
-                    <Icon name={icon} />
-                    <span>{label}</span>
+                    <Avatar size="sm" aria-hidden="true">
+                      <AvatarFallback colorIndex={index}>{channel.slice(0, 1)}</AvatarFallback>
+                    </Avatar>
+                    <span>{channel}</span>
                   </Button>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </div>
-        ))}
+              )
+            })}
+          </SidebarMenu>
+        </div>
+        <div className="yt-nav-group">
+          <Separator />
+          <p className="yt-nav-heading">Explore</p>
+          {renderNavigation(exploreNavigation)}
+        </div>
       </nav>
     </aside>
+  )
+}
+
+function YoutubeTopics({
+  category,
+  onSelect,
+}: {
+  category: string
+  onSelect: (value: string) => void
+}) {
+  const topics = useRef<HTMLFieldSetElement>(null)
+  return (
+    <div className="yt-topic-strip">
+      <fieldset className="yt-topics" ref={topics} aria-label="Video topics">
+        {categories.map((topic) => (
+          <Button
+            type="button"
+            key={topic}
+            variant={category === topic ? "default" : "secondary"}
+            aria-pressed={category === topic}
+            onClick={() => onSelect(topic)}
+          >
+            {topic}
+          </Button>
+        ))}
+      </fieldset>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="yt-topic-next"
+        aria-label="Scroll video topics"
+        onClick={() => {
+          const strip = topics.current
+          if (!strip) return
+          const atEnd = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 1
+          strip.scrollTo({ left: atEnd ? 0 : strip.scrollLeft + strip.clientWidth / 2 })
+        }}
+      >
+        <ChevronRight />
+      </Button>
+    </div>
   )
 }
 
@@ -171,11 +384,15 @@ function VideoCard({
   onOpen,
   onSave,
   isSaved,
+  onLike,
+  isLiked,
 }: {
   video: Video
   onOpen: () => void
   onSave: () => void
   isSaved: boolean
+  onLike: () => void
+  isLiked: boolean
 }) {
   return (
     <Card variant="flush" className="yt-card">
@@ -203,21 +420,31 @@ function VideoCard({
             {video.views} views · {video.age}
           </CardDescription>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          className="yt-save"
-          aria-label={
-            isSaved
-              ? `Remove ${video.title} from Watch later`
-              : `Save ${video.title} to Watch later`
-          }
-          aria-pressed={isSaved}
-          onClick={onSave}
-        >
-          <Icon name="saved" />
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="yt-video-menu"
+                aria-label={`More actions for ${video.title}`}
+              />
+            }
+          >
+            <MoreHorizontal />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onSave}>
+              <Icon name="saved" />
+              {isSaved ? "Remove from Watch later" : "Save to Watch later"}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onLike}>
+              <Heart />
+              {isLiked ? "Remove like" : "Like this video"}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </Card>
   )
@@ -230,6 +457,7 @@ export function YoutubeRecreation() {
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<Video | null>(null)
   const [saved, setSaved] = useState<number[]>([])
+  const [liked, setLiked] = useState<number[]>([])
   const [history, setHistory] = useState<number[]>([])
   const [railHidden, setRailHidden] = useState(false)
   const filtered = videos.filter((video) => {
@@ -238,7 +466,9 @@ export function YoutubeRecreation() {
       (view === "Shorts" && video.short) ||
       (view === "Subscriptions" && video.subscribed) ||
       (view === "History" && history.includes(video.id)) ||
-      (view === "Watch later" && saved.includes(video.id)) ||
+      ((view === "Watch later" || view === "Playlists") && saved.includes(video.id)) ||
+      (view === "Liked videos" && liked.includes(video.id)) ||
+      (view.startsWith("channel:") && viewTitle(view) === video.channel) ||
       view === video.category
     const matchesQuery = `${video.title} ${video.channel} ${video.category}`
       .toLowerCase()
@@ -280,6 +510,7 @@ export function YoutubeRecreation() {
         onMenu={() => setRailHidden((hidden) => !hidden)}
         railHidden={railHidden}
         onHome={() => navigate("Home")}
+        onPersonal={() => navigate("Your channel")}
       />
       <YoutubeSidebar active={view} hidden={railHidden} onNavigate={navigate} />
       <main aria-label="YouTube recreation" className="yt-main">
@@ -300,23 +531,11 @@ export function YoutubeRecreation() {
         ) : (
           <>
             {view === "Home" && !query && (
-              <fieldset className="yt-topics" aria-label="Video topics">
-                {categories.map((topic) => (
-                  <Button
-                    type="button"
-                    key={topic}
-                    variant={category === topic ? "default" : "secondary"}
-                    aria-pressed={category === topic}
-                    onClick={() => setCategory(topic)}
-                  >
-                    {topic}
-                  </Button>
-                ))}
-              </fieldset>
+              <YoutubeTopics category={category} onSelect={setCategory} />
             )}
             {(query || view !== "Home") && (
               <div className="yt-view-heading">
-                <h1>{query ? `Results for “${query}”` : view}</h1>
+                <h1>{query ? `Results for “${query}”` : viewTitle(view)}</h1>
                 {query && (
                   <Button
                     type="button"
@@ -338,6 +557,14 @@ export function YoutubeRecreation() {
                     onOpen={() => preview(video)}
                     onSave={() => toggleSaved(video.id)}
                     isSaved={saved.includes(video.id)}
+                    onLike={() =>
+                      setLiked((ids) =>
+                        ids.includes(video.id)
+                          ? ids.filter((id) => id !== video.id)
+                          : [...ids, video.id],
+                      )
+                    }
+                    isLiked={liked.includes(video.id)}
                   />
                 ))}
               </section>
@@ -350,7 +577,9 @@ export function YoutubeRecreation() {
                       ? "Save a video from Home to see it here."
                       : view === "History"
                         ? "Preview a video to add it to your history."
-                        : "Try another topic or search term."}
+                        : view === "Downloads"
+                          ? "Downloads are unavailable in this preview."
+                          : "Try another topic or search term."}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
