@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useSearchParams } from "react-router"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
@@ -17,7 +18,6 @@ import { Separator } from "@amenus/ui/components/separator"
 import { SidebarMenu, SidebarMenuItem } from "@amenus/ui/components/sidebar"
 import {
   ArrowDown,
-  ArrowLeft,
   ChevronRight,
   Folder,
   Heart,
@@ -29,6 +29,7 @@ import {
   X,
 } from "@amenus/ui/lib/icons"
 import { categories, videos, type Video } from "./videos"
+import { YoutubeWatch } from "./youtube-watch"
 import "./youtube.css"
 
 const glyphs = {
@@ -459,19 +460,47 @@ export function YoutubeRecreation() {
   const [category, setCategory] = useState("All")
   const [draft, setDraft] = useState("")
   const [query, setQuery] = useState("")
-  const [selected, setSelected] = useState<Video | null>(null)
+  const [params, setParams] = useSearchParams()
+  const selected = videos.find((video) => String(video.id) === params.get("v"))
+  const selectedId = selected?.id
+  const [watchMenu, setWatchMenu] = useState(false)
+  const [theater, setTheater] = useState(false)
+  const [comments, setComments] = useState<Partial<Record<number, readonly string[]>>>({})
+  const [subscribed, setSubscribed] = useState(subscribedChannels)
+  const main = useRef<HTMLElement>(null)
   const [saved, setSaved] = useState<number[]>([])
-  const [liked, setLiked] = useState<number[]>([])
-  const [history, setHistory] = useState<number[]>([])
+  const [reactions, setReactions] = useState<Partial<Record<number, "like" | "dislike">>>({})
+  const [history, setHistory] = useState<number[]>(() =>
+    selectedId === undefined ? [] : [selectedId],
+  )
   const [railHidden, setRailHidden] = useState(false)
+  const effectiveRailHidden = selected ? !watchMenu : railHidden
+
+  useEffect(() => {
+    main.current?.scrollTo(0, 0)
+  }, [selectedId])
+
+  function setVideo(id?: number) {
+    if (id === undefined && !params.has("v")) return
+    const next = new URLSearchParams(params)
+    if (id === undefined) next.delete("v")
+    else next.set("v", String(id))
+    setParams(next, { preventScrollReset: true })
+    setWatchMenu(false)
+  }
+
+  function toggleReaction(id: number, choice: "like" | "dislike") {
+    setReactions((current) => ({ ...current, [id]: current[id] === choice ? undefined : choice }))
+  }
+
   const filtered = videos.filter((video) => {
     const inView =
       view === "Home" ||
       (view === "Shorts" && video.short) ||
-      (view === "Subscriptions" && video.subscribed) ||
+      (view === "Subscriptions" && subscribed.includes(video.channel)) ||
       (view === "History" && history.includes(video.id)) ||
       ((view === "Watch later" || view === "Playlists") && saved.includes(video.id)) ||
-      (view === "Liked videos" && liked.includes(video.id)) ||
+      (view === "Liked videos" && reactions[video.id] === "like") ||
       (view.startsWith("channel:") && viewTitle(view) === video.channel) ||
       view === video.category
     const matchesQuery = `${video.title} ${video.channel} ${video.category}`
@@ -485,7 +514,7 @@ export function YoutubeRecreation() {
     setCategory("All")
     setDraft("")
     setQuery("")
-    setSelected(null)
+    setVideo()
   }
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -493,12 +522,12 @@ export function YoutubeRecreation() {
     setView("Home")
     setCategory("All")
     setQuery(draft.trim())
-    setSelected(null)
+    setVideo()
   }
 
   function preview(video: Video) {
-    setSelected(video)
     setHistory((ids) => (ids.includes(video.id) ? ids : [...ids, video.id]))
+    setVideo(video.id)
   }
 
   function toggleSaved(id: number) {
@@ -506,32 +535,56 @@ export function YoutubeRecreation() {
   }
 
   return (
-    <div className="yt-app" data-rail-hidden={railHidden}>
+    <div className="yt-app" data-rail-hidden={effectiveRailHidden} data-watching={!!selected}>
       <YoutubeHeader
         draft={draft}
         setDraft={setDraft}
         onSearch={search}
-        onMenu={() => setRailHidden((hidden) => !hidden)}
-        railHidden={railHidden}
+        onMenu={() =>
+          selected ? setWatchMenu((open) => !open) : setRailHidden((hidden) => !hidden)
+        }
+        railHidden={effectiveRailHidden}
         onHome={() => navigate("Home")}
         onPersonal={() => navigate("Your channel")}
       />
-      <YoutubeSidebar active={view} hidden={railHidden} onNavigate={navigate} />
-      <main aria-label="YouTube recreation" className="yt-main">
+      <YoutubeSidebar active={view} hidden={effectiveRailHidden} onNavigate={navigate} />
+      {selected && watchMenu && (
+        <Button
+          variant="ghost"
+          className="yt-watch-backdrop"
+          aria-label="Close YouTube sidebar"
+          onClick={() => setWatchMenu(false)}
+        />
+      )}
+      <main aria-label="YouTube recreation" className="yt-main" ref={main}>
         {selected ? (
-          <div className="yt-watch" key={selected.id}>
-            <Button type="button" variant="ghost" onClick={() => setSelected(null)}>
-              <ArrowLeft /> Back to videos
-            </Button>
-            <img src={selected.image} alt="" width="640" height="360" />
-            <h1>{selected.title}</h1>
-            <p>
-              {selected.channel} · {selected.views} views
-            </p>
-            <p className="yt-note">
-              Studio preview · This sample shows artwork, not video playback.
-            </p>
-          </div>
+          <YoutubeWatch
+            key={selected.id}
+            video={selected}
+            theater={theater}
+            onTheater={() => setTheater((enabled) => !enabled)}
+            reaction={reactions[selected.id]}
+            onReact={(choice) => toggleReaction(selected.id, choice)}
+            saved={saved.includes(selected.id)}
+            onSave={() => toggleSaved(selected.id)}
+            subscribed={subscribed.includes(selected.channel)}
+            onSubscribe={() =>
+              setSubscribed((channels) =>
+                channels.includes(selected.channel)
+                  ? channels.filter((channel) => channel !== selected.channel)
+                  : [...channels, selected.channel],
+              )
+            }
+            onOpen={preview}
+            onChannel={() => navigate(`channel:${selected.channel}`)}
+            comments={comments[selected.id] ?? []}
+            onComment={(comment) =>
+              setComments((current) => ({
+                ...current,
+                [selected.id]: [...(current[selected.id] ?? []), comment],
+              }))
+            }
+          />
         ) : (
           <>
             {view === "Home" && !query && (
@@ -561,14 +614,8 @@ export function YoutubeRecreation() {
                     onOpen={() => preview(video)}
                     onSave={() => toggleSaved(video.id)}
                     isSaved={saved.includes(video.id)}
-                    onLike={() =>
-                      setLiked((ids) =>
-                        ids.includes(video.id)
-                          ? ids.filter((id) => id !== video.id)
-                          : [...ids, video.id],
-                      )
-                    }
-                    isLiked={liked.includes(video.id)}
+                    onLike={() => toggleReaction(video.id, "like")}
+                    isLiked={reactions[video.id] === "like"}
                   />
                 ))}
               </section>

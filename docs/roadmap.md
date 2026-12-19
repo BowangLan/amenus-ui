@@ -49,6 +49,7 @@ Interactive page studies use the installed Amenus component library with local
 demo content. They are not standalone registry items.
 
 - [ ] YouTube home feed — Studio draft. Reference: [YouTube home](https://www.youtube.com/). Browse, search, and preview a fixture video.
+- [ ] YouTube watch page — Studio draft. Reference: [YouTube watch page](https://www.youtube.com/watch?v=aqz-KE-bpKQ), [desktop watch screenshot](https://9to5google.com/2025/10/15/what-do-you-think-of-youtubes-new-video-player-redesign-poll/), and [YouTube Up next](https://services.google.com/fh/files/misc/how-youtube-recommends-videos.pdf). Full-width shell, player and metadata beside related videos, mobile stacked layout, and silent local demo playback.
 - [ ] Linear issues workspace — Studio draft. Reference: [Linear issue views](https://linear.app/docs/issue-views). Browse grouped issues and open a local detail view.
 
 ## Components

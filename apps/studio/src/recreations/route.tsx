@@ -184,7 +184,9 @@ function RecreationStage({ recreation }: { recreation: Recreation }) {
   function switchPage(nextId: string) {
     const next = recreations.find((entry) => entry.id === nextId)
     if (next && next.id !== recreation.id) {
-      void navigate({ pathname: recreationPath(next.id), search: search.toString() })
+      const nextSearch = new URLSearchParams(search)
+      if (recreation.id === "youtube") nextSearch.delete("v")
+      void navigate({ pathname: recreationPath(next.id), search: nextSearch.toString() })
     }
   }
 

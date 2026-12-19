@@ -38,8 +38,58 @@ export async function checkRecreations(page, origin) {
   await saturn.waitFor()
   assert.equal(await page.locator(".yt-card").count(), 1)
   await saturn.click()
-  await page.getByText("This sample shows artwork", { exact: false }).waitFor()
-  await page.getByRole("button", { name: "Back to videos" }).click()
+  await page.waitForURL(/\/recreations\/youtube\?v=4$/)
+  const watchTitle = page.getByRole("heading", { name: /^How we know/, level: 1 })
+  await watchTitle.waitFor()
+  assert.equal(await navigation.isVisible(), false, "The watch page is not inset by the Home rail")
+  const player = page.getByRole("region", { name: "Video player" })
+  const related = page.getByRole("complementary", { name: "Recommended videos" })
+  const playerBox = await player.boundingBox()
+  const relatedBox = await related.boundingBox()
+  assert.ok(playerBox && relatedBox && playerBox.x + playerBox.width < relatedBox.x)
+  await page.getByRole("button", { name: "Play demo clip" }).click()
+  await player.getByRole("button", { name: "Pause", exact: true }).waitFor()
+  await page.waitForFunction(() => document.querySelector(".yt-player video").currentTime > 0)
+  await player.getByRole("button", { name: "Pause", exact: true }).click()
+  await player.getByRole("slider", { name: "Seek video" }).press("End")
+  await page.waitForFunction(() => {
+    const video = document.querySelector(".yt-player video")
+    return video.duration - video.currentTime < 0.2
+  })
+  await page.getByRole("button", { name: "Theater mode" }).click()
+  assert.equal(await page.locator(".yt-watch").getAttribute("data-theater"), "true")
+  await page.getByRole("button", { name: "Theater mode" }).click()
+  await page.getByRole("button", { name: "…more" }).click()
+  await page.getByText("The titles, channels, counts, and comments", { exact: false }).waitFor()
+  const like = page.getByRole("button", { name: "Like video", exact: true })
+  const dislike = page.getByRole("button", { name: "Dislike video", exact: true })
+  await like.click()
+  assert.equal(await like.getAttribute("aria-pressed"), "true")
+  await dislike.click()
+  assert.equal(await like.getAttribute("aria-pressed"), "false")
+  assert.equal(await dislike.getAttribute("aria-pressed"), "true")
+  await page.getByRole("button", { name: "Share", exact: true }).click()
+  assert.equal(
+    new URL(await page.getByRole("textbox", { name: "Watch link" }).inputValue()).searchParams.get(
+      "v",
+    ),
+    "4",
+  )
+  await page.keyboard.press("Escape")
+  await page
+    .getByRole("textbox", { name: "Add a comment" })
+    .fill("A comment from the recreation test")
+  await page.getByRole("button", { name: "Comment", exact: true }).click()
+  await page.getByText("A comment from the recreation test", { exact: true }).waitFor()
+  await related
+    .getByRole("button", { name: /^Watch / })
+    .first()
+    .click()
+  await page.waitForURL((url) => url.searchParams.get("v") !== "4")
+  await page.goBack()
+  await watchTitle.waitFor()
+  await page.getByText("A comment from the recreation test", { exact: true }).waitFor()
+  await page.goBack()
   await saturn.waitFor()
   await page.getByRole("button", { name: /^More actions for How we know/ }).click()
   await page.getByRole("menuitem", { name: "Save to Watch later" }).click()
@@ -218,6 +268,31 @@ export async function checkRecreations(page, origin) {
     .getByRole("button", { name: /^Open DES-.*Locally persisted issue \(copy\)$/ })
     .waitFor()
   assert.equal(await persisted.count(), 0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(origin + "/recreations/youtube?v=4&scheme=dark")
+  await watchTitle.waitFor()
+  assert.match(await stage.getAttribute("class"), /\bdark\b/)
+  const compactPlayer = await player.boundingBox()
+  const compactRelated = await related.boundingBox()
+  assert.ok(
+    compactPlayer && compactRelated && compactPlayer.y + compactPlayer.height < compactRelated.y,
+  )
+  assert.equal(
+    await page.locator(".yt-main").evaluate((el) => el.scrollWidth > el.clientWidth),
+    false,
+  )
+  await page.getByRole("button", { name: "Comments · 2", exact: true }).click()
+  assert.equal(
+    await page
+      .locator("#yt-comments-heading")
+      .evaluate((heading) => heading === document.activeElement),
+    true,
+  )
+  await page.getByRole("button", { name: "Toggle YouTube sidebar" }).click()
+  await navigation.getByRole("button", { name: "Home", exact: true }).waitFor()
+  await page.getByRole("button", { name: "Close YouTube sidebar" }).click()
+  await navigation.waitFor({ state: "hidden" })
 
   for (const id of ["youtube", "linear"]) {
     await page.setViewportSize({ width: 375, height: 800 })
