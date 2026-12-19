@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
-import { intents } from "@amenus/ui/lib/foundation"
+import { intents } from "@amenus/ui/system/recipes/hooks"
 
 import type { RecipeVariants } from "@amenus/ui/system/recipes/define"
 import type { alertRecipe } from "@amenus/ui/system/recipes/alert"

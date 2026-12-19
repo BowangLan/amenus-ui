@@ -12,7 +12,7 @@ import {
   overlayVariants,
   pickerTriggerVariants,
   toolbarVariants,
-} from "../../packages/ui/src/lib/foundation.ts"
+} from "../../packages/ui/src/system/recipes/hooks.ts"
 import {
   inspectProfilePaletteDependencies,
   inspectProfileTokens,
@@ -155,13 +155,13 @@ function sharedClasses(source: string) {
   if (source.includes("surfaceVariants")) classes.push(...Object.values(emphasis))
   if (/\b(surfaceVariants|intents)\b/.test(source)) classes.push(...Object.values(intents))
   if (source.includes("pickerTriggerVariants")) classes.push(pickerTriggerVariants())
-  if (/import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/lib\/foundation"/.test(source)) {
+  if (/import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)) {
     if (source.includes('surface: "picker"')) classes.push(fieldVariants({ surface: "picker" }))
     else if (source.includes("surface: variant"))
       classes.push(fieldVariants({ surface: "group" }), fieldVariants({ surface: "composer" }))
     else classes.push(fieldVariants())
   }
-  if (/import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/lib\/foundation"/.test(source)) {
+  if (/import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)) {
     classes.push(toolbarVariants(), ...Object.values(controlSizes))
   }
   if (source.includes("controlLayout")) classes.push("ui-control-icon")
@@ -279,9 +279,8 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     indexJsonProfile(system, profileSheet)
   }
 
-  // Parse recipes.css early so any scoped --ui-* declarations are registered as roles.
-  const recipesSheet = parse(read("styles/recipes.css"))
-  recipesSheet.append(parse(read("styles/component-recipes.generated.css")))
+  // Parse generated recipe rules early so any scoped --ui-* declarations are registered as roles.
+  const recipesSheet = parse(read("styles/component-recipes.generated.css"))
   neutralSheet.walkAtRules("layer", (layer) => {
     if (layer.params === "components") recipesSheet.append(layer.clone())
   })
@@ -385,7 +384,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   }
 
   // Follow internal foundation dependencies as well as imports in consumers.
-  const foundation = read("lib/foundation.ts").replace(/\/\/.*$/gm, "")
+  const foundation = read("system/recipes/hooks.ts").replace(/\/\/.*$/gm, "")
   const helpers: Recipes = {}
   const helperNames = [...foundation.matchAll(/^export (?:const|function) (\w+)/gm)]
   for (const [i, match] of helperNames.entries()) {
@@ -425,11 +424,10 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     }
     const helpers =
       source
-        .match(/import \{([^}]*)\} from "@amenus\/ui\/lib\/foundation"/)?.[1]
+        .match(/import \{([^}]*)\} from "@amenus\/ui\/system\/recipes\/hooks"/)?.[1]
         ?.split(",")
         .map((name) => name.trim())
         .filter((name) => name && !name.startsWith("type ")) ?? []
-    if (helpers.includes("joinedControlEdges")) recipes.joinedControlEdges = []
     const direct = refs(classes)
     if (direct.length) recipes["Utilities"] = direct
     const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(

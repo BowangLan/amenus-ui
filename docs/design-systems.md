@@ -77,7 +77,7 @@ Keep measured control, picker, sidebar and menu metrics on their dedicated roles
 
 ## Author a component
 
-Use Tailwind `leading-normal` (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `recipes.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
+Use Tailwind `leading-normal` (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `component-recipes.generated.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
 
 Choose the meaning, emphasis, and size independently. Omit `intent` when the surrounding surface should decide the default action. A toolbar action and a composer submission can resolve to different fills.
 
@@ -149,7 +149,7 @@ Omitting `size` and passing `size="default"` use the same `controlSizes.default`
 - `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
 - `SelectTrigger` and a standalone `ComboboxTrigger` with a label use `pickerTriggerVariants`. The default caret sits in the row like a trailing icon. A combobox with an inline search field already has an `InputGroup` frame. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
 - Icon-only actions center their icon in a square. Calendar month controls and pagination links with hidden labels use the same square dimensions.
-- `ButtonGroup` and `ToggleGroup` with `spacing={0}` share `joinedControlEdges`. The group keeps each control’s padding and flattens the corners where controls touch. The preceding control owns the divider unless a separator is present. Vertical groups cap the corner radius at half the row height to protect the label.
+- `ButtonGroup` and `ToggleGroup` with `spacing={0}` share the joined-control recipe. The group keeps each control’s padding and flattens the corners where controls touch. The preceding control owns the divider unless a separator is present. Vertical groups cap the corner radius at half the row height to protect the label.
 - `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. `--ui-menu-row` is a minimum so longer menu text can wrap.
 - Pair avatar diameters and fallback type sizes so two initials and the online indicator fit.
 - `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries.
@@ -202,7 +202,7 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 
 Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which resolves to the active profile’s default action token. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
-The Studio build indexes `base.generated.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
+The Studio build indexes `base.generated.css`, `core.css`, `component-recipes.generated.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
 
 ## Review downstream impact
 

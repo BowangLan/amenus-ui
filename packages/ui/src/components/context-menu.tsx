@@ -5,7 +5,7 @@ import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {

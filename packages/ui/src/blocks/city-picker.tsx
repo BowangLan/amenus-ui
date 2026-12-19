@@ -161,7 +161,7 @@ export default function CityPicker() {
                 data-checked={destination === city}
               >
                 {destination.flag && (
-                  <ItemMedia aria-hidden="true" className="text-lg">
+                  <ItemMedia aria-hidden="true" variant="glyph">
                     {destination.flag}
                   </ItemMedia>
                 )}

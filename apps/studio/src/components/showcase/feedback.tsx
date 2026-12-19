@@ -14,7 +14,7 @@ import { Spinner } from "@amenus/ui/components/spinner"
 import { toast } from "@amenus/ui/components/toast"
 
 import { Folder, Info, Plus } from "@amenus/ui/lib/icons"
-import { controlSizes, intents } from "@amenus/ui/lib/foundation"
+import { controlSizes, intents } from "@amenus/ui/system/recipes/hooks"
 import { PreviewCell, PreviewGrid, PreviewOptions } from "./preview-matrix"
 import type { ShowcaseItem } from "./showcase-card"
 

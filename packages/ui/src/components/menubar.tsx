@@ -5,7 +5,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "@amenus/ui/lib/utils"
-import { controlLayout } from "@amenus/ui/lib/foundation"
+import { controlLayout } from "@amenus/ui/system/recipes/hooks"
 
 import {
   DropdownMenu,

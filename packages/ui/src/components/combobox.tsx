@@ -5,7 +5,7 @@ import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 
 import { Button } from "@amenus/ui/components/button"
 import {

@@ -1,7 +1,7 @@
 import { defineRecipe, token, type Rule } from "#system/recipes/define"
 
-const input = '[data-slot="input"]'
-const textarea = '[data-slot="textarea"]'
+const input = ':is([data-slot="input"], input[data-slot="input-group-control"])'
+const textarea = ':is([data-slot="textarea"], textarea[data-slot="input-group-control"])'
 const check = '[data-slot="checkbox"]'
 const radio = '[data-slot="radio-group-item"]'
 const toggle = '[data-slot="switch"]'

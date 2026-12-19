@@ -4,7 +4,6 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"
 import { X as XIcon } from "@amenus/ui/lib/icons"
@@ -37,10 +36,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-(--ui-z-overlay) bg-(--ui-backdrop) ui-backdrop",
-        className,
-      )}
+      className={cn("ui-backdrop", className)}
       {...props}
     />
   )
@@ -59,11 +55,7 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-        className={cn(
-          overlayVariants({ surface: "dialog" }),
-          "fixed top-1/2 left-1/2 z-(--ui-z-overlay) flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-y-auto overscroll-y-contain [overflow-wrap:anywhere] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-(--ui-space-section) has-[>[data-slot=dialog-close]]:[&>[data-slot=dialog-header]]:pe-(--ui-control) text-sm outline-none sm:max-w-(--ui-dialog-width)",
-          className,
-        )}
+        className={cn("ui-dialog", className)}
         {...props}
       >
         {children}
@@ -73,7 +65,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-[calc(var(--ui-space-section)-4px)] end-[calc(var(--ui-space-section)-4px)]"
+
                 size="icon-sm"
               />
             }
@@ -88,13 +80,7 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-(--ui-space-inline)", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="dialog-header" className={className} {...props} />
 }
 
 function DialogFooter({
@@ -106,14 +92,7 @@ function DialogFooter({
   showCloseButton?: boolean
 }) {
   return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "-mx-(--ui-space-section) -mb-(--ui-space-section) flex flex-col-reverse gap-(--ui-space-inline) rounded-b-(--ui-dialog-radius) border-t-(length:--ui-content-border-width) border-t-(color:--ui-content-border) bg-muted/50 px-(--ui-space-section) py-(--ui-space-group) sm:flex-row sm:justify-end",
-        className,
-      )}
-      {...props}
-    >
+    <div data-slot="dialog-footer" className={className} {...props}>
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
@@ -123,25 +102,12 @@ function DialogFooter({
 }
 
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn("text-title text-balance font-semibold", className)}
-      {...props}
-    />
-  )
+  return <DialogPrimitive.Title data-slot="dialog-title" className={className} {...props} />
 }
 
 function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
   return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      className={cn(
-        "text-sm text-pretty text-muted-foreground *:[a]:underline *:[a]:decoration-current/40 *:[a]:hover:decoration-current *:[a]:underline-offset-4 *:[a]:hover:text-foreground",
-        className,
-      )}
-      {...props}
-    />
+    <DialogPrimitive.Description data-slot="dialog-description" className={className} {...props} />
   )
 }
 

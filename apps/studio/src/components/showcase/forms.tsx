@@ -62,7 +62,7 @@ import {
 import { Slider } from "@amenus/ui/components/slider"
 import { Switch } from "@amenus/ui/components/switch"
 import { Textarea } from "@amenus/ui/components/textarea"
-import { controlSizes, intents, surfaceVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { controlSizes, intents, surfaceVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 
 import { toast } from "@amenus/ui/components/toast"
 import { Mail, ArrowUp, UsersRound } from "@amenus/ui/lib/icons"

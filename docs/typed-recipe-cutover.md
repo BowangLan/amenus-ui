@@ -23,3 +23,22 @@ Status Badge is the smallest registry consumer: its neutral/success/warning
 paint, dot anatomy, and table-cell density must all resolve through its recipe.
 Using a registry component here lets us test the CSS packaging contract before
 the behavior-heavy menu and picker families move.
+
+## Where to edit
+
+1. A checked-in profile JSON controls design values and supported per-component
+   overrides. The existing validator and runtime profile cloning remain in use.
+2. The typed family recipe owns selectors, slots, public variants, and the
+   binding from a CSS property to a value or role. Shared control geometry,
+   intent paint, and field chrome live in named groups in `shared.ts`.
+3. Components render stable hooks for their anatomy and interaction state.
+   Values like slide position, a chart's series color, and a sidebar's width
+   are runtime data, not profile styling decisions.
+4. The recipe index generates the shared stylesheet. The profile translator
+   resolves profile values and invokes recipe-owned refinements within the
+   existing profile scope. The build, Studio and registry use the same output.
+   Caller-supplied classes and application layout utilities still work.
+
+The old authored `recipes.css` is removed. The former foundation import is
+an export-map compatibility alias to the recipe hook module; it is not a
+second stylesheet or authoring location.

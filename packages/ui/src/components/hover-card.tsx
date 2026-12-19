@@ -3,7 +3,6 @@
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
   return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />
@@ -31,15 +30,11 @@ function HoverCardContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-(--ui-z-overlay)"
+        data-slot="hover-card-positioner"
       >
         <PreviewCardPrimitive.Popup
           data-slot="hover-card-content"
-          className={cn(
-            overlayVariants({ surface: "popover" }),
-            "z-(--ui-z-overlay) w-64 max-w-(--available-width) origin-(--transform-origin) p-(--ui-space-row) text-sm outline-hidden",
-            className,
-          )}
+          className={cn("ui-popover", className)}
           {...props}
         />
       </PreviewCardPrimitive.Positioner>

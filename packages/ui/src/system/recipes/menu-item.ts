@@ -18,6 +18,14 @@ export function menuItemClass({ indicator }: { indicator?: keyof typeof leading 
 }
 
 const states: Rule[] = [
+  {
+    selector: row,
+    media: "(forced-colors: active)",
+    declarations: [
+      ["outline", "2px solid transparent"],
+      ["outline-offset", "2px"],
+    ],
+  },
   { selector: `${row}:is(${disabled})`, declarations: [["pointer-events", "none"]] },
   {
     selector: `${row} svg`,
@@ -156,8 +164,7 @@ export const menuItemRecipe = defineRecipe({
         ["display", "flex"],
         ["cursor", token("--ui-cursor")],
         ["align-items", "center"],
-        ["outline", "2px solid transparent"],
-        ["outline-offset", "2px"],
+        ["outline-style", "none"],
         ["user-select", "none"],
         ["min-height", token("--ui-menu-row")],
         ["border-radius", radius],

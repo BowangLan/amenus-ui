@@ -4,6 +4,8 @@ export type Declaration = readonly [property: `--${string}` | Lowercase<string>,
 export type Rule = {
   selector: string
   media?: string
+  container?: string
+  supports?: string
   scope?: string
   layer?: "states"
   declarations: readonly Declaration[]
@@ -38,10 +40,12 @@ export type RecipeVariants<Recipe extends { variants: Record<string, { options: 
   [Key in keyof Recipe["variants"]]?: (keyof Recipe["variants"][Key]["options"] & string) | null
 }
 
-export function renderRule({ selector, declarations, media, scope }: Rule) {
+export function renderRule({ selector, declarations, media, scope, container, supports }: Rule) {
   const rule = `${selector} {\n${declarations.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n}`
   const scoped = scope ? `@scope ${scope} {\n${rule}\n}` : rule
-  return media ? `@media ${media} {\n${scoped}\n}` : scoped
+  const contained = container ? `@container ${container} {\n${scoped}\n}` : scoped
+  const supported = supports ? `@supports ${supports} {\n${contained}\n}` : contained
+  return media ? `@media ${media} {\n${supported}\n}` : supported
 }
 
 export function renderRecipe(
@@ -80,4 +84,16 @@ export function renderRecipe(
       ({ name, frames }) => `@keyframes ${name} {\n${frames.map(renderRule).join("\n")}\n}`,
     ),
   ].join("\n")
+}
+
+/** A shared rule can preserve native CSS nesting without expanding selectors. */
+export type RuleTree =
+  | (Rule & { children?: readonly RuleTree[] })
+  | { condition: `@media ${string}` | `@supports ${string}`; rules: readonly RuleTree[] }
+
+export function renderRuleTree(node: RuleTree): string {
+  if ("condition" in node)
+    return `${node.condition} {\n${node.rules.map(renderRuleTree).join("\n")}\n}`
+  if (!node.children?.length) return renderRule(node)
+  return `${node.selector} {\n${node.declarations.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n${node.children.map(renderRuleTree).join("\n")}\n}`
 }

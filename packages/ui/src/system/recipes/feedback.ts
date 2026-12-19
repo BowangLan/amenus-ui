@@ -44,10 +44,13 @@ export const skeletonRecipe = defineRecipe({
   ],
 })
 
+const separator =
+  ":is([data-slot=separator], [data-slot=item-separator], [data-slot=button-group-separator], [data-slot=select-separator])"
+
 export const separatorRecipe = defineRecipe({
   slots: {
     root: {
-      selector: slot("separator"),
+      selector: separator,
       base: [
         ["flex-shrink", "0"],
         ["background-color", token("--ui-content-border")],
@@ -58,14 +61,14 @@ export const separatorRecipe = defineRecipe({
   defaults: {},
   states: [
     {
-      selector: `${slot("separator")}[data-horizontal]`,
+      selector: `${separator}[data-horizontal]`,
       declarations: [
         ["height", token("--ui-content-border-width")],
         ["width", "100%"],
       ],
     },
     {
-      selector: `${slot("separator")}[data-vertical]`,
+      selector: `${separator}[data-vertical]`,
       declarations: [
         ["width", token("--ui-content-border-width")],
         ["align-self", "stretch"],

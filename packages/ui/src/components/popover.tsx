@@ -2,7 +2,6 @@ import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -33,16 +32,12 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-(--ui-z-overlay)"
+        data-slot="popover-positioner"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          className={cn(
-            overlayVariants({ surface: "popover" }),
-            "z-(--ui-z-overlay) flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-(--ui-space-row) p-(--ui-space-row) text-sm outline-hidden",
-            flush && "w-auto p-0",
-            className,
-          )}
+          data-flush={flush || undefined}
+          className={cn("ui-popover", className)}
           {...props}
         />
       </PopoverPrimitive.Positioner>
@@ -51,30 +46,18 @@ function PopoverContent({
 }
 
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="popover-header"
-      className={cn("flex flex-col gap-0.5 text-sm", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="popover-header" className={className} {...props} />
 }
 
 function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-  return (
-    <PopoverPrimitive.Title
-      data-slot="popover-title"
-      className={cn("text-balance font-medium", className)}
-      {...props}
-    />
-  )
+  return <PopoverPrimitive.Title data-slot="popover-title" className={className} {...props} />
 }
 
 function PopoverDescription({ className, ...props }: PopoverPrimitive.Description.Props) {
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("text-pretty text-muted-foreground", className)}
+      className={className}
       {...props}
     />
   )

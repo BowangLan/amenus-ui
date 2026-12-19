@@ -35,7 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amenus/ui/components/select"
-import { systemParts } from "@amenus/ui/lib/foundation-meta"
+import { systemParts } from "@amenus/ui/system/recipes/hooks-meta"
 import { Archive, Check, Copy, MoreHorizontal, Plus, Share } from "@amenus/ui/lib/icons"
 import { assertValidProfile, DesignSystem, withTokens, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"
@@ -568,15 +568,15 @@ document.documentElement.classList.toggle("dark", isDark)`}
               "Part 3 React 19 + Base UI components (Button, Input, Field, Select, Card, Dialog, DropdownMenu, Badge, and more) wired to .ui-* hooks and scoped portal containers.",
             ],
             [
-              <InlineCode key="foundation">@amenus/ui/lib/foundation</InlineCode>,
-              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, joinedControlEdges, actionMenuItemVariants, overlayVariants.",
+              <InlineCode key="foundation">@amenus/ui/system/recipes/hooks</InlineCode>,
+              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, overlayVariants.",
             ],
             [
               <InlineCode key="icons">@amenus/ui/lib/icons</InlineCode>,
               "Hugeicons Free Stroke Rounded SVG wrappers with automatic aria-hidden and direct-child sizing for control icons.",
             ],
             [
-              <InlineCode key="meta">@amenus/ui/lib/foundation-meta</InlineCode>,
+              <InlineCode key="meta">@amenus/ui/system/recipes/hooks-meta</InlineCode>,
               "Typed 3-part system metadata covering systemParts, intents, emphasis surfaces, spacing steps, control sizes, purpose-split radius families, and overlay surfaces.",
             ],
             [

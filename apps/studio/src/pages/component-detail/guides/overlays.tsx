@@ -1,7 +1,7 @@
 import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import { useState } from "react"
 import { Archive, Copy, MoreHorizontal, Settings, Share, SquarePen, X } from "@amenus/ui/lib/icons"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { Kbd } from "@amenus/ui/components/kbd"
 import {
   AlertDialog,

@@ -8,7 +8,7 @@ import {
   intentMeta,
   type EmphasisKey,
   type IntentKey,
-} from "@amenus/ui/lib/foundation-meta"
+} from "@amenus/ui/system/recipes/hooks-meta"
 import { CircleCheck, Info, Star, TriangleAlert } from "@amenus/ui/lib/icons"
 import { assertValidProfile, DesignSystem, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"
@@ -543,7 +543,7 @@ export function ColorAndIntentPage() {
       >
         <p className="text-muted-foreground">
           <InlineCode>surfaceVariants</InlineCode> in{" "}
-          <InlineCode>@amenus/ui/lib/foundation</InlineCode> drives <InlineCode>Button</InlineCode>{" "}
+          <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode> drives <InlineCode>Button</InlineCode>{" "}
           and <InlineCode>Badge</InlineCode>, while <InlineCode>intents</InlineCode> also powers{" "}
           <InlineCode>Alert</InlineCode>, <InlineCode>Toggle</InlineCode>, and{" "}
           <InlineCode>ToggleGroup</InlineCode>. Always accompany color with text or an icon so

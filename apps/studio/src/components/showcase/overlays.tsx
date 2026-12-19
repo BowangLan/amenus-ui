@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { PreviewCell, PreviewGrid, PreviewOptions } from "./preview-matrix"
-import { controlSizes, surfaceVariants } from "@amenus/ui/lib/foundation"
+import { controlSizes, surfaceVariants } from "@amenus/ui/system/recipes/hooks"
 import { Kbd } from "@amenus/ui/components/kbd"
 import { Copy, Share, Archive, Link, Mail, Info, FileText, X } from "@amenus/ui/lib/icons"
 import {

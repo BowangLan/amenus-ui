@@ -7,7 +7,7 @@
       "name": "amenus-core",
       "type": "registry:lib",
       "title": "Amenus Core",
-      "description": "Shared utilities, foundation CVA variants, neutral base contract, core styles, recipes, and design system profiles.",
+      "description": "Shared utilities, recipe class hooks, neutral base contract, core styles, recipes, and design system profiles.",
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "clsx@^2.1.1",
@@ -21,7 +21,7 @@
           "target": "@lib/utils.ts"
         },
         {
-          "path": "packages/ui/src/lib/foundation.ts",
+          "path": "packages/ui/src/system/recipes/hooks.ts",
           "type": "registry:lib",
           "target": "@lib/foundation.ts"
         },
@@ -29,11 +29,6 @@
           "path": "packages/ui/src/styles/base.generated.css",
           "type": "registry:file",
           "target": "styles/amenus/base.generated.css"
-        },
-        {
-          "path": "packages/ui/src/styles/recipes.css",
-          "type": "registry:file",
-          "target": "styles/amenus/recipes.css"
         },
         {
           "path": "packages/ui/src/styles/core.css",

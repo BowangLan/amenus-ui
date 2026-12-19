@@ -6,7 +6,7 @@ import {
   fieldVariants,
   type FieldSize,
   surfaceVariants,
-} from "@amenus/ui/lib/foundation"
+} from "@amenus/ui/system/recipes/hooks"
 
 const buttonVariants = cva("group/button ui-button", {
   variants: {

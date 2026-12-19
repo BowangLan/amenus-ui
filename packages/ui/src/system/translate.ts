@@ -1,8 +1,11 @@
+import { controlSteps as sizes, renderControlProfile } from "#system/recipes/control-profile"
+import { renderFieldProfile, renderPickerProfile } from "#system/recipes/field-profile"
+import { renderCardProfile } from "#system/recipes/card"
+import { renderProfileToggleAndTabs } from "#system/recipes/control-groups"
 import { renderProfileButton } from "#system/recipes/button"
 import { detailAppearanceRules } from "#system/detail-appearance"
 import { renderOrdinaryMenuSurface, renderProfileMenuSurface } from "#system/recipes/menu-surface"
 import {
-  controlSizeMetrics,
   deriveIntents,
   destructiveMenuHighlight,
   isZeroLength,
@@ -100,17 +103,7 @@ export function inspectProfilePaletteDependencies(profile: Profile) {
   }
   return dependencies
 }
-const sizes = ["xs", "sm", "default", "lg"] as const
-const intentNames = {
-  solid: "intent",
-  ink: "intent-ink",
-  onSolid: "on-intent",
-  hover: "intent-hover",
-  pressed: "intent-pressed",
-  tint: "intent-tint",
-  highlight: "intent-highlight",
-  border: "intent-border",
-} as const
+
 const stackShadow = (value: string) => (value === "none" ? "0 0 transparent" : value)
 const shadowList = (value: string) => (value === "none" ? "" : ", " + value)
 
@@ -394,7 +387,8 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
   }
 }
 
-type Tokens = ReturnType<typeof tokens>
+export type CompiledProfileTokens = ReturnType<typeof tokens>
+type Tokens = CompiledProfileTokens
 function baseRules(
   scope: string,
   root: boolean,
@@ -487,371 +481,6 @@ function baseRules(
   )
 }
 
-function controls({
-  components: { button },
-  intent,
-  compactField,
-  compactToggle,
-  controlSizeAppearance,
-}: Tokens) {
-  const decl = (name: string, value?: string) => (value === undefined ? "" : `${name}: ${value};`)
-  const ramps = Object.entries(intent)
-    .map(
-      ([name, ramp]) => `.ui-${name} {
-    ${Object.entries(ramp)
-      .map(([key, value]) => `--${intentNames[key as keyof typeof intentNames]}: ${value};`)
-      .join("\n    ")}
-  }`,
-    )
-    .join("\n")
-
-  const metrics = sizes
-    .map((size) => {
-      const m = controlSizeMetrics[size]
-      const v = controlSizeAppearance?.[size]
-      const inset =
-        button.iconInset.mode === "asymmetric" ? (button.iconInset[size] ?? m.gutter) : m.gutter
-      const compactFieldRadii =
-        size === "sm" && compactField
-          ? `
-    --ui-picker-radius: var(--_compact-field-radius);
-    --ui-field-radius: var(--_compact-field-radius);`
-          : ""
-      const compactToggleRadius =
-        size === "sm" && compactToggle
-          ? `\n  .ui-toggle.ui-control-sm { --ui-toggle-radius: var(--_compact-toggle-radius); }`
-          : ""
-      return `
-  .ui-control-${size} {
-    --control-size: var(--ui-control${size === "default" ? "" : "-" + size});
-    ${decl("--ui-control-gutter", v?.gutter)}
-    ${decl("--ui-control-gap", v?.gap)}
-    ${decl("--ui-control-text", v?.controlText)}
-    ${decl("--control-radius", v?.controlRadius)}
-    ${decl("--ui-action-radius", v?.radius)}
-    ${decl("--ui-picker-radius", v?.radius)}
-    ${decl("--ui-field-radius", v?.radius)}
-    --control-icon: var(--ui-icon${size === "xs" ? "-sm" : size === "lg" ? "-lg" : ""});
-  }
-  .ui-button.ui-control-${size} {
-    --ui-control-gutter: ${v?.button?.gutter ?? v?.gutter ?? m.gutter};
-    ${decl("--control-radius", v?.button?.radius ?? v?.controlRadius)}
-    &:not(.ui-control-icon) {
-      --ui-control-gap: ${v?.button?.gap ?? v?.gap ?? m.gap};
-      --ui-control-text: ${v?.button?.text ?? v?.controlText ?? m.fontSize};
-      --control-icon: ${v?.button?.icon ?? m.labeledIcon};
-      &:has(> [data-icon="inline-start"]) { padding-inline-start: ${inset}; }
-      &:has(> [data-icon="inline-end"]) { padding-inline-end: ${inset}; }
-    }
-  }
-  :is(.ui-field, [data-slot="native-select-wrapper"]).ui-control-${size}:not([data-slot="input-group-control"]) {${compactFieldRadii}
-    --ui-field-gutter: ${v?.field?.gutter ?? m.fieldGutter};
-    --ui-field-gap: ${v?.field?.gap ?? "var(--_control-gap)"};
-    --ui-field-text: ${v?.field?.text ?? m.fieldText};
-    ${decl("--ui-field-icon", v?.field?.icon)}
-    ${decl("--ui-field-radius", v?.field?.radius)}
-    ${decl("--ui-picker-radius", v?.field?.radius)}
-    --ui-picker-gutter: ${v?.field?.gutter ?? m.pickerGutter};
-    --ui-picker-gap: ${v?.field?.pickerGap ?? m.pickerGap};
-    --ui-picker-text: ${v?.field?.pickerText ?? m.pickerText};
-  }${compactToggleRadius}`
-    })
-    .join("\n")
-
-  return `
-  :where(.ui-button, .ui-badge, .ui-alert, .ui-toggle, .ui-tab, .ui-picker) {
-    ${Object.values(intentNames)
-      .map((name) => `--${name}: initial;`)
-      .join("\n    ")}
-  }
-  ${ramps}
-  .ui-toolbar {
-    --control-size: var(--ui-control);
-    --toolbar-control-height: var(--control-size);
-    --ui-focus-offset: calc(-1 * var(--ui-focus-width));
-  }
-  .ui-button, .ui-field {
-    --control-size: var(--ui-control);
-    --control-height: var(--toolbar-control-height, var(--control-size));
-    --control-icon: var(--ui-icon);
-    height: var(--control-height);
-  }
-  ${metrics}
-  .ui-composer > :where(.ui-button, .ui-field):not(.ui-control-xs, .ui-control-sm, .ui-control-lg) {
-    --control-height: inherit;
-  }
-  .ui-control-icon { width: var(--control-height); padding-inline: 0; }
-  .ui-button { --control-radius: var(--ui-action-radius); }
-  .ui-button:where([data-slot="pagination-link"], [data-slot="calendar"] nav *, .ui-toolbar :not(.ui-solid)) { --control-radius: var(--ui-navigation-radius); }
-  .ui-button:where([aria-pressed]) { --control-radius: var(--ui-toggle-radius); }
-  :where(.ui-button-group) > .ui-button { --control-radius: var(--ui-button-group-radius); }
-  .ui-button:where([data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [aria-haspopup="menu"]) { --control-radius: var(--ui-popup-trigger-radius); }
-  .ui-button:where([data-slot="combobox-trigger"], [aria-haspopup="listbox"]) { --control-radius: var(--ui-picker-radius); }
-  :where(.ui-field-group) .ui-button { --control-radius: var(--ui-field-radius); }
-  .ui-button.ui-radius-action { --control-radius: var(--ui-action-radius); }
-  .ui-button.ui-radius-picker { --control-radius: var(--ui-picker-radius); }
-  `
-}
-
-function fieldRules({
-  field: { frame: f, restBorderColor, focusHalo },
-  picker,
-}: Tokens["components"]) {
-  const framed =
-    picker.frame.mode === "field"
-      ? ":is(.ui-entry, .ui-field-group, .ui-picker)"
-      : ":is(.ui-entry, .ui-field-group)"
-  const edge = f.mode === "outer" ? "" : "inset "
-  const focus =
-    f.mode === "border"
-      ? `border-color: ${f.focusBorderColor}; box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor}${focusHalo ? ", " + focusHalo : ""};`
-      : `box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${f.focusColor}${focusHalo ? ", " + focusHalo : ""};`
-  const invalid =
-    f.mode === "border"
-      ? `border-color: var(--destructive); box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);`
-      : `box-shadow: ${edge}0 0 0 ${f.strokeWidth} var(--destructive);`
-  const pickerFocus =
-    picker.frame.mode === "painted" && f.mode === "border"
-      ? `box-shadow: 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};`
-      : focus
-  const pickerInvalid =
-    picker.frame.mode === "painted" && f.mode === "border"
-      ? `box-shadow: 0 0 0 var(--ui-field-ring) var(--ui-invalid-ring);`
-      : invalid
-  return `
-  .ui-field-text { font-size: var(--ui-field-text, var(--ui-text)); }
-  .ui-composer .ui-field-text { --ui-field-text: var(--ui-chat-text); }
-  @media (pointer: coarse) and (hover: none) {
-    :is(input, textarea).ui-field-text:read-write {
-      font-size: max(1rem, var(--ui-field-text, var(--ui-text)));
-    }
-  }
-  .ui-field > .ui-field { height: 100%; }
-  .ui-entry {
-    padding-inline: var(--ui-field-gutter);
-    &::placeholder { color: var(--ui-placeholder); }
-  }
-  .ui-field:has(> [data-align="inline-start"]) > input { padding-inline-start: var(--ui-field-gap); }
-  .ui-field:has(> [data-align="inline-end"]) > input { padding-inline-end: var(--ui-field-gap); }
-  :is(.ui-entry, .ui-field-group) {
-    border-radius: var(--ui-field-radius);
-    background-color: var(--ui-field);
-  }
-  ${framed} {
-    outline: none;
-    transition-property: border-color, background-color;
-    transition-duration: var(--ui-feedback-duration);
-    transition-timing-function: var(--ui-ease-feedback);
-    ${
-      f.mode === "border"
-        ? `
-    border: 1px solid ${restBorderColor ?? "var(--input)"};
-    &.ui-control-default { border-width: ${f.borderWidth}; }
-    box-shadow: none;
-    &:hover:not(:disabled, :has(:disabled), :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) { border-color: ${f.hoverBorderColor}; }`
-        : `
-    border: 0 solid transparent;
-    box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${restBorderColor ?? "var(--input)"};
-    &:where(:hover:not(:disabled, :has(:disabled))) { box-shadow: ${edge}0 0 0 ${f.strokeWidth} ${f.hoverColor}; }`
-    }
-  }
-  ${framed} {
-    &:focus-visible, &:has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible)), &:has(> :focus-visible) { ${focus} }
-    &[aria-invalid="true"], &:has([data-slot][aria-invalid="true"]):not(:has([popover] [data-slot][aria-invalid="true"])), &:has(> [aria-invalid="true"]) { ${invalid} }
-  }
-  ${
-    picker.frame.mode !== "field"
-      ? `
-  .ui-picker {
-    &:focus-visible, &:has(> :focus-visible) { ${pickerFocus} }
-    &[aria-invalid="true"], &:has(> [aria-invalid="true"]) { ${pickerInvalid} }
-  }`
-      : ""
-  }
-  .ui-field:is([aria-invalid="true"], :has(> [aria-invalid="true"])):is(:focus-visible, :has(> :focus-visible)) {
-    outline: var(--ui-focus-width) solid var(--ring);
-    outline-offset: var(--ui-focus-offset);
-  }
-  .ui-toolbar .ui-field:not([aria-invalid="true"], :has([aria-invalid="true"])):is(:focus-visible, :has([data-slot="input-group-control"]:focus-visible):not(:has([popover] [data-slot="input-group-control"]:focus-visible))) {
-    ${f.mode === "border" ? `box-shadow: inset 0 0 0 var(--ui-field-ring) ${f.focusBorderColor};` : focus}
-  }
-  `
-}
-
-function pickerRules(p: Tokens["components"]["picker"]) {
-  const appearance = p.appearance ?? {}
-  const placeholder = appearance.placeholder ?? "var(--ui-placeholder)"
-  const frame = p.frame,
-    layout = p.largeLayout,
-    caret = p.caret
-  const width =
-    frame.mode === "painted"
-      ? frame.strokeWidth
-      : frame.mode === "border"
-        ? frame.borderWidth
-        : "0px"
-  const foreground = frame.mode === "painted" ? frame.foreground : "var(--foreground)"
-  return `
-  :is(.ui-picker, [data-slot="native-select-wrapper"]).ui-control-lg:not(.ui-toolbar *) {
-    ${
-      layout.mode === "inset"
-        ? `
-    --picker-margin: ${layout.margin};
-    --control-size: calc(var(--ui-control-lg) - 2 * var(--picker-margin));
-    &:not(select) { margin-block: var(--picker-margin); }`
-        : `
-    --control-size: var(--ui-control-lg);
-    margin-block: 0;`
-    }
-  }
-  ${
-    frame.mode === "painted"
-      ? `
-  :is(.ui-picker, [data-slot="native-select-wrapper"]):not(select) {
-    position: relative;
-    --picker-fill: ${frame.background};
-    --picker-edge: ${frame.strokeColor};
-    --picker-duration: var(--ui-feedback-duration);
-    &:is(:hover, :active):not(:disabled, :has(> :disabled)) {
-      --picker-fill: ${frame.hoverBackground};
-      --picker-edge: ${frame.hoverStrokeColor};
-      --picker-duration: ${frame.hoverDuration};
-    }
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      box-shadow: 0 0 0 ${width} var(--picker-edge), var(--_picker-shadow);
-      transition: box-shadow var(--picker-duration) var(--ui-ease-feedback);
-    }
-    &[data-slot="native-select-wrapper"]::after { inset: ${width}; border-radius: var(--ui-picker-radius); }
-  }`
-      : ""
-  }
-  .ui-picker {
-    outline: none;
-    border-radius: var(--ui-picker-radius);
-    padding-inline: var(--ui-picker-gutter);
-    gap: var(--ui-picker-gap);
-    font-size: var(--ui-picker-text);
-    color: ${foreground};
-    &.ui-control-default { font-weight: var(--ui-medium); }
-    &:not(.ui-control-default) { font-weight: ${appearance.alternateWeight ?? "var(--ui-weight)"}; }
-    ${appearance.alternatePaddingBlock ? `&:is(.ui-control-sm, .ui-control-lg) { padding-block: ${appearance.alternatePaddingBlock}; }` : ""}
-    ${appearance.textRendering ? `text-rendering: ${appearance.textRendering};` : ""}
-    &[data-placeholder] { --muted-foreground: ${placeholder}; color: ${placeholder}; }
-    ${
-      frame.mode === "painted"
-        ? `
-    border: ${width} solid transparent;
-    background: var(--picker-fill) padding-box;
-    transition-property: background-color, border, color;
-    transition-duration: var(--picker-duration);
-    transition-timing-function: var(--ui-ease-feedback);
-    &:hover { background-color: var(--picker-fill); }
-    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: none; }`
-        : `
-    background: ${frame.background};
-    &:hover:not(:disabled) { background-color: ${frame.hoverBackground}; }
-    ${
-      frame.mode === "border"
-        ? `
-    border: ${width} solid var(--input);
-    transition-property: border-color, background-color;
-    transition-duration: var(--ui-feedback-duration);
-    transition-timing-function: var(--ui-ease-feedback);
-    &:not(:focus-visible, [aria-invalid="true"]) { box-shadow: var(--control-shadow); }`
-        : ""
-    }`
-    }
-    ${
-      caret.layout === "reserved"
-        ? `
-    &:not(.ui-control-default) { position: relative; }
-    &:not(.ui-control-default) > .ui-picker-caret { position: absolute; }
-    &:is(select, :not(.ui-control-default)) { padding-inline-end: calc(var(--ui-picker-gutter) + var(--ui-picker-caret-width) + var(--ui-picker-gap)); }`
-        : `
-    & > .ui-picker-caret { position: static; }
-    &:is(select) { padding-inline-end: calc(var(--ui-picker-gutter) + var(--ui-field-icon) + var(--ui-picker-gap)); }`
-    }
-  }
-  .ui-picker-caret {
-    pointer-events: none;
-    inset-inline-end: var(--ui-picker-gutter);
-    color: ${caret.color};
-    ${
-      caret.layout === "reserved"
-        ? `width: ${caret.width}; height: 100%;
-    &[data-slot="native-select-icon"] { inset-inline-end: calc(var(--ui-picker-gutter) + ${width}); }`
-        : "width: var(--ui-field-icon); height: var(--ui-field-icon);"
-    }
-  }
-  `
-}
-
-function cardRules({ frame }: Tokens["components"]["card"]) {
-  return `
-  .ui-card {
-    border-radius: var(--ui-panel-radius);
-    ${
-      frame.mode === "ring"
-        ? `
-    background-color: var(--card);
-    color: var(--card-foreground);
-    outline: none;
-    outline-offset: 0;
-    box-shadow: var(--_card-ring);`
-        : `
-    background-color: ${frame.background};
-    color: ${frame.foreground};
-    outline: ${frame.strokeWidth} solid ${frame.strokeColor};
-    outline-offset: calc(-1 * ${frame.strokeWidth});
-    box-shadow: ${frame.shadow};`
-    }
-  }`
-}
-
-function toggleAndTabRules({ tabsActive: tabs, toggleAppearance: toggle }: Tokens["components"]) {
-  const decl = (property: string, value?: string) => (value ? `${property}: ${value};` : "")
-  return `
-  ${
-    tabs
-      ? `
-  [data-slot="tabs-list"][data-variant="default"] .ui-tab {
-    ${tabs.strokeWidth ? `border: ${tabs.strokeWidth} solid transparent;` : ""}
-    ${decl("font-weight", tabs.weight)}
-  }
-  [data-slot="tabs-list"][data-variant="default"] .ui-tab[data-active] {
-    ${decl("background-color", tabs.fill)}
-    ${decl("box-shadow", tabs.shadow)}
-    ${decl("border-color", tabs.strokeColor)}
-    ${decl("font-weight", tabs.activeWeight)}
-  }`
-      : ""
-  }
-  ${
-    toggle
-      ? `
-  ${toggle.compactRadius ? `.ui-toggle.ui-control-sm { border-radius: ${toggle.compactRadius}; }` : ""}
-  ${
-    toggle.defaultOutlineStroke
-      ? `.ui-toggle-outline.ui-control-default:not([data-spacing="0"]) {
-    border-width: 0;
-    box-shadow: inset 0 0 0 ${toggle.defaultOutlineStroke} var(--input);
-  }`
-      : ""
-  }
-  .ui-toggle[aria-pressed="true"] {
-    ${toggle.pressedFill ? `background-color: var(--intent-tint, ${toggle.pressedFill});` : ""}
-    ${toggle.pressedInk ? `color: var(--intent-ink, ${toggle.pressedInk});` : ""}
-  }`
-      : ""
-  }
-  `
-}
-
 export function inspectProfileTokens(profile: Profile) {
   const resolved = resolveProfile(profile)
   const declarations = (scheme: "light" | "dark", density: "1x" | "2x") =>
@@ -899,15 +528,15 @@ export function translateProfile(
   )
   const c = one.components
   const rules =
-    controls(one) +
+    renderControlProfile(one) +
     renderProfileButton(c.button) +
-    pickerRules(c.picker) +
-    fieldRules(c) +
-    cardRules(c.card) +
+    renderPickerProfile(c.picker) +
+    renderFieldProfile(c) +
+    renderCardProfile(c.card) +
     renderProfileMenuSurface(c.actionMenu) +
     renderOrdinaryMenuSurface(c.ordinaryMenu) +
     detailAppearanceRules(one.detailAppearance) +
-    toggleAndTabRules(c) +
+    renderProfileToggleAndTabs(c) +
     `
   @media (prefers-reduced-motion: reduce) {
     .ui-button, .ui-field, .ui-picker::after, [data-slot="native-select-wrapper"]::after, .ui-action-menu {

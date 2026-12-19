@@ -12,6 +12,7 @@
     "./profiles/*.css": "./src/styles/profiles/*/profile.generated.css",
     "./fonts/*": "./src/styles/fonts/*",
     "./lib/highlighter": "./src/lib/highlighter.tsx",
+    "./lib/foundation": "./src/system/recipes/hooks.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./blocks/*": "./src/blocks/*.tsx",

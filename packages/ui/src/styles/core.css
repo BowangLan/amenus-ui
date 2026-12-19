@@ -4,7 +4,6 @@
 @import "shadcn/tailwind.css";
 
 @import "./base.generated.css";
-@import "./recipes.css";
 @import "./component-recipes.generated.css";
 
 @source "../";

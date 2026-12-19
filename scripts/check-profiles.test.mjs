@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -49,10 +50,6 @@ function fixture(t) {
       new URL(`../packages/ui/src/system/${name}.ts`, import.meta.url),
       join(runtime, name + ".ts"),
     )
-  copyFileSync(
-    new URL("../packages/ui/src/styles/recipes.css", import.meta.url),
-    join(styles, "recipes.css"),
-  )
   mkdirSync(join(runtime, "profiles"))
   const neutral = JSON.parse(
     readFileSync(new URL("../packages/ui/src/system/profiles/neutral.json", import.meta.url)),

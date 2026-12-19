@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import type { RecipeVariants } from "@amenus/ui/system/recipes/define"
+import { inputGroupRecipe } from "@amenus/ui/system/recipes/input-group"
 import { cn } from "@amenus/ui/lib/utils"
-import { fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { fieldVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 
 import { Button } from "@amenus/ui/components/button"
 import { Input } from "@amenus/ui/components/input"
@@ -21,11 +22,8 @@ function InputGroup({
       data-variant={variant}
       role="group"
       className={cn(
-        "group/input-group relative w-full",
+        "group/input-group",
         fieldVariants({ size, surface: variant === "composer" ? "composer" : "group" }),
-        variant === "composer" && "has-[>input:first-child]:ps-3",
-        variant !== "composer" &&
-          "flex min-w-0 items-center has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3",
         className,
       )}
       {...props}
@@ -33,38 +31,17 @@ function InputGroup({
   )
 }
 
-const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 ui-field-text font-medium text-muted-foreground select-none [&>kbd]:rounded-[max(2px,calc(var(--radius)-5px))] [&>svg:not([class*='size-'])]:size-(--ui-field-icon)",
-  {
-    variants: {
-      align: {
-        "inline-start":
-          "order-first h-full py-0 ps-(--ui-field-gutter) has-[>button]:-ms-1 has-[>kbd]:-ms-0.5",
-        "inline-end":
-          "order-last h-full py-0 pe-(--ui-field-gutter) has-[>button]:-me-1 has-[>kbd]:-me-0.5",
-        "block-start":
-          "order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
-        "block-end":
-          "order-last w-full justify-start px-2.5 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
-      },
-    },
-    defaultVariants: {
-      align: "inline-start",
-    },
-  },
-)
-
 function InputGroupAddon({
   className,
-  align = "inline-start",
+  align = inputGroupRecipe.defaults.align,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+}: React.ComponentProps<"div"> & RecipeVariants<typeof inputGroupRecipe>) {
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
+      className={cn("ui-field-text", className)}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("button")) {
           return
@@ -90,48 +67,22 @@ function InputGroupButton({
       type={type}
       size={size}
       variant={variant}
-      className={cn("shadow-none", className)}
+      className={cn("ui-input-group-button", className)}
       {...props}
     />
   )
 }
 
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn(
-        "flex items-center gap-2 ui-field-text text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-(--ui-field-icon)",
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <span data-slot="input-group-text" className={cn("ui-field-text", className)} {...props} />
 }
 
 function InputGroupInput({ className, ...props }: React.ComponentProps<typeof Input>) {
-  return (
-    <Input
-      data-slot="input-group-control"
-      className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <Input data-slot="input-group-control" className={className} {...props} />
 }
 
 function InputGroupTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <Textarea
-      data-slot="input-group-control"
-      className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <Textarea data-slot="input-group-control" className={className} {...props} />
 }
 
 export {

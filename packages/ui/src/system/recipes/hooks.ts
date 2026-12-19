@@ -10,22 +10,13 @@ export const controlSizes = {
 }
 
 // A toolbar chooses one height for its controls, including those inside layout wrappers.
-export const toolbarVariants = cva("ui-toolbar flex items-center", {
+export const toolbarVariants = cva("ui-toolbar", {
   variants: { size: controlSizes },
 })
 
 export const controlLayout = {
   size: controlSizes,
   iconOnly: { true: "ui-control-icon" },
-}
-
-// Joined controls retain their outside corners and share one stroke at each seam.
-// Logical edges keep the first and last items correct in both writing directions.
-export const joinedControlEdges = {
-  horizontal:
-    "[&>[data-slot]:has(~[data-slot])]:rounded-e-none [&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
-  vertical:
-    "[&>[data-slot]:has(~[data-slot])]:rounded-b-none [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
 }
 
 export const fieldVariants = cva("", {
@@ -48,8 +39,7 @@ export function pickerTriggerVariants({ size }: { size?: FieldSize } = {}) {
   return fieldVariants({
     size,
     surface: "picker",
-    className:
-      "flex w-fit items-center justify-between whitespace-nowrap select-none disabled:cursor-not-allowed data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'],.ui-picker-caret)]:size-(--ui-field-icon)",
+    className: "ui-picker-value",
   })
 }
 
@@ -84,16 +74,13 @@ export const surfaceVariants = {
 
 // Lists own their scroll padding. Menus put it directly on the popup.
 // Positioning and available dimensions stay with the Base UI primitive.
-export const overlayVariants = cva(
-  "text-popover-foreground ring-(length:--ui-popup-ring) ring-overlay-border",
-  {
-    variants: {
-      surface: {
-        menu: "ui-menu ui-action-menu",
-        list: "ui-menu",
-        popover: "ui-popover",
-        dialog: "ui-dialog",
-      },
+export const overlayVariants = cva("ui-overlay", {
+  variants: {
+    surface: {
+      menu: "ui-menu ui-action-menu",
+      list: "ui-menu",
+      popover: "ui-popover",
+      dialog: "ui-dialog",
     },
   },
-)
+})

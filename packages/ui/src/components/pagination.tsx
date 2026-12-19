@@ -14,20 +14,14 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       role="navigation"
       aria-label="pagination"
       data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
+      className={className}
       {...props}
     />
   )
 }
 
 function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) {
-  return (
-    <ul
-      data-slot="pagination-content"
-      className={cn("flex items-center gap-0.5", className)}
-      {...props}
-    />
-  )
+  return <ul data-slot="pagination-content" className={className} {...props} />
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
@@ -35,6 +29,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 }
 
 type PaginationLinkProps = {
+  "data-pagination-step"?: ""
   isActive?: boolean
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
@@ -67,11 +62,12 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn("max-sm:w-(--control-height) max-sm:px-0", className)}
+      className={className}
+      data-pagination-step=""
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
-      <span className="hidden sm:block">{text}</span>
+      <ChevronLeftIcon data-icon="inline-start" />
+      <span data-slot="pagination-step-label">{text}</span>
     </PaginationLink>
   )
 }
@@ -85,11 +81,12 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn("max-sm:w-(--control-height) max-sm:px-0", className)}
+      className={className}
+      data-pagination-step=""
       {...props}
     >
-      <span className="hidden sm:block">{text}</span>
-      <ChevronRightIcon data-icon="inline-end" className="rtl:rotate-180" />
+      <span data-slot="pagination-step-label">{text}</span>
+      <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
 }
@@ -99,7 +96,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
     <span
       aria-hidden
       data-slot="pagination-ellipsis"
-      className={cn("ui-toolbar-item ui-control-icon flex items-center justify-center", className)}
+      className={cn("ui-toolbar-item ui-control-icon", className)}
       {...props}
     >
       <MoreHorizontalIcon />

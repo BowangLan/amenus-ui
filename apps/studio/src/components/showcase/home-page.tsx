@@ -37,7 +37,7 @@ import {
   useSidebar,
 } from "@amenus/ui/components/sidebar"
 import { Button, buttonVariants } from "@amenus/ui/components/button"
-import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import { toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import {
   foundationGroups,
   foundationPageMeta,

@@ -1,4 +1,4 @@
-import type { controlSizes, emphasis, intents, overlayVariants } from "@amenus/ui/lib/foundation"
+import type { controlSizes, emphasis, intents, overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import type { VariantProps } from "class-variance-authority"
 
 export type PartNumber = 1 | 2 | 3
@@ -65,7 +65,7 @@ export const systemParts: readonly SystemPartMeta[] = [
     runtimeRole: "Base UI + Tailwind layout & @theme inline + .ui-* hooks",
     sourcePaths: [
       "packages/ui/src/components/*.tsx",
-      "packages/ui/src/lib/foundation.ts",
+      "packages/ui/src/system/recipes/hooks.ts",
       "packages/ui/src/lib/icons.ts",
       "packages/ui/src/blocks/*.tsx",
     ],

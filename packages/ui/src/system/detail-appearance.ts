@@ -1,3 +1,4 @@
+import { renderMessageProfile } from "#system/recipes/conversation"
 import type {
   Adaptive,
   ColorValue,
@@ -263,43 +264,7 @@ export function detailAppearanceRules(appearance: ResolvedAppearance): string {
     })
   }
 
-  const msg = appearance.message
-  if (msg?.bubble)
-    add(".ui-bubble-content", {
-      "--ui-bubble-radius": msg.bubble.radius,
-      "border-width": msg.bubble.borderWidth,
-    })
-  if (msg?.incoming?.mode === "prose") {
-    add(".ui-incoming", { width: "100%", "max-width": "100%" })
-    add(".ui-incoming > .ui-bubble-content", {
-      width: "100%",
-      padding: "0",
-      background: "transparent",
-      "border-width": "0",
-      "border-radius": "0",
-    })
-  }
-  if (msg?.incoming?.mode === "flush")
-    add(".ui-incoming > .ui-bubble-content", {
-      "padding-inline": "0",
-      background: "transparent",
-    })
-  if (msg?.outgoing)
-    add(".ui-outgoing > .ui-bubble-content", {
-      "--ui-bubble-radius": msg.outgoing.radius,
-      "border-width": msg.outgoing.borderWidth,
-    })
-  if (msg?.footerButton) {
-    const b = msg.footerButton
-    const footer = '[data-slot="message-footer"] .ui-button'
-    add(footer, {
-      "--control-size": b.size,
-      "--control-icon": b.iconSize,
-      "border-radius": b.radius,
-      color: b.ink,
-    })
-    add(footer + ":hover", { color: b.hoverInk })
-  }
+  css += renderMessageProfile(appearance.message)
 
   const side = appearance.sidebar
   const sideButton = '[data-sidebar="menu-button"]'

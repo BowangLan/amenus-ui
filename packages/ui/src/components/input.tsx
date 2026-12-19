@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "@amenus/ui/lib/utils"
-import { fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { fieldVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 
 type InputProps = Omit<React.ComponentProps<"input">, "size"> & { size?: FieldSize | number }
 

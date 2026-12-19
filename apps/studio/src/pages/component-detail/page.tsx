@@ -7,7 +7,7 @@ import { CodeBlockCopyButton } from "@amenus/ui/components/code-block"
 import { DirectionProvider } from "@amenus/ui/components/direction"
 import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
-import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import { toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import componentMetaMap from "virtual:component-meta"
 
 import { BLOCKS_META } from "../../components/showcase/block-meta"

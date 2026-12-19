@@ -99,7 +99,7 @@ import {
 } from "@amenus/ui/components/trace"
 
 import { PreviewGrid, PreviewCell, PreviewOptions } from "./preview-matrix"
-import { controlSizes, surfaceVariants } from "@amenus/ui/lib/foundation"
+import { controlSizes, surfaceVariants } from "@amenus/ui/system/recipes/hooks"
 import type { ShowcaseItem } from "./showcase-card"
 
 const SAMPLE_SNIPPET = `export function Example() {

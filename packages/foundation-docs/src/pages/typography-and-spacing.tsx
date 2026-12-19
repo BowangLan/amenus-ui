@@ -11,7 +11,7 @@ import {
 } from "@amenus/ui/components/card"
 import { Field, FieldGroup, FieldLabel } from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
-import { spacingScaleMeta } from "@amenus/ui/lib/foundation-meta"
+import { spacingScaleMeta } from "@amenus/ui/system/recipes/hooks-meta"
 import { assertValidProfile, DesignSystem, withTokens, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"
 import neutralJson from "@amenus/ui/system/profiles/neutral.json"
@@ -362,7 +362,7 @@ export function TypographyAndSpacingPage() {
           <InlineCode>14px</InlineCode> to Linear&apos;s <InlineCode>12px</InlineCode>), changes{" "}
           <InlineCode>control.heights.*</InlineCode>, or wraps multi-word labels on narrow
           viewports. Because preventing clipping is a structural accessibility guarantee rather than
-          a brand preference, <InlineCode>recipes.css</InlineCode> applies{" "}
+          a brand preference, <InlineCode>shared.ts</InlineCode> applies{" "}
           <InlineCode>@apply leading-normal</InlineCode> across <InlineCode>.ui-button</InlineCode>,{" "}
           <InlineCode>.ui-field</InlineCode>, <InlineCode>.ui-field-text</InlineCode>,{" "}
           <InlineCode>.ui-item</InlineCode>, <InlineCode>.ui-badge</InlineCode>,{" "}

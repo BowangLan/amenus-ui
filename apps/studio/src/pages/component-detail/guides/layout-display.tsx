@@ -107,7 +107,7 @@ function CollapsibleChangelogExample() {
       </div>
       <CollapsibleContent className="mt-2 grid gap-1 border-t pt-2 font-mono text-xs text-muted-foreground">
         <span>packages/ui/src/components/button.tsx</span>
-        <span>packages/ui/src/styles/recipes.css</span>
+        <span>packages/ui/src/system/recipes/shared.ts</span>
         <span>docs/roadmap.md</span>
       </CollapsibleContent>
     </Collapsible>

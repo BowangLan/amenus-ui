@@ -2,8 +2,8 @@ import { useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Input } from "@amenus/ui/components/input"
-import { intents, surfaceVariants, toolbarVariants } from "@amenus/ui/lib/foundation"
-import { systemParts } from "@amenus/ui/lib/foundation-meta"
+import { intents, surfaceVariants, toolbarVariants } from "@amenus/ui/system/recipes/hooks"
+import { systemParts } from "@amenus/ui/system/recipes/hooks-meta"
 import {
   Check,
   CircleCheck,
@@ -130,7 +130,7 @@ function CustomComponentDemo() {
       code={`import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { surfaceVariants, toolbarVariants } from "@amenus/ui/lib/foundation"
+import { surfaceVariants, toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import { Plus, Search } from "@amenus/ui/lib/icons"
 import { cn } from "@amenus/ui/lib/utils"
 
@@ -277,7 +277,7 @@ export function AuthoringPage() {
               ".ui-* + data-slot + foundation.ts",
               <>
                 Every element declares <InlineCode>data-slot=&quot;...&quot;</InlineCode> and
-                composes CVA helpers from <InlineCode>@amenus/ui/lib/foundation</InlineCode> (
+                composes CVA helpers from <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode> (
                 <InlineCode>surfaceVariants</InlineCode>, <InlineCode>controlLayout</InlineCode>,{" "}
                 <InlineCode>fieldVariants</InlineCode>,{" "}
                 <InlineCode>pickerTriggerVariants</InlineCode>,{" "}
@@ -319,7 +319,7 @@ export function AuthoringPage() {
         <CodeSnippet
           title="Wiring Base UI render polymorphism & scoped portals"
           code={`import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { cn } from "@amenus/ui/lib/utils"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 
