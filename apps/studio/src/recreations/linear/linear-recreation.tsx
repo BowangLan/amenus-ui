@@ -390,7 +390,9 @@ export function LinearRecreation() {
                         </Button>
                       </div>
                       <CollapsibleContent>
-                        <ItemGroup render={<ul />}>{groupIssues.map(renderIssue)}</ItemGroup>
+                        <ItemGroup render={<ul />} className="lr-issue-rows">
+                          {groupIssues.map(renderIssue)}
+                        </ItemGroup>
                       </CollapsibleContent>
                     </Collapsible>
                   </section>

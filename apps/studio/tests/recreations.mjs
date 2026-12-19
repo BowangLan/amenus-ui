@@ -242,6 +242,15 @@ export async function checkRecreations(page, origin) {
   assert.equal(await seededRow.locator("button button").count(), 0)
 
   const titleHit = seededRow.getByRole("button", { name: /^Open DES-128/ })
+  assert.deepEqual(
+    await seededRow.evaluate((row) => {
+      const css = getComputedStyle(row)
+      const inset =
+        row.getBoundingClientRect().left - row.parentElement.getBoundingClientRect().left
+      return [css.borderBlockEndWidth, css.backgroundColor, inset]
+    }),
+    ["0px", "rgba(0, 0, 0, 0)", 4],
+  )
   await titleHit.hover()
   assert.equal(
     await titleHit.evaluate((el) => getComputedStyle(el).backgroundColor),
@@ -278,6 +287,24 @@ export async function checkRecreations(page, origin) {
       .evaluate((el) => getComputedStyle(el, "::before").content),
     "none",
   )
+  const checked = labelsMenu.getByRole("option", { name: "Design, selected", exact: true })
+  const unchecked = labelsMenu.getByRole("option", { name: "Improvement", exact: true })
+  const boxColors = (item) =>
+    item.locator(".lr-label-selection").evaluate((el) => {
+      const css = getComputedStyle(el)
+      const mark = el.querySelector("svg")
+      return [css.backgroundColor, css.borderTopColor, mark && getComputedStyle(mark).color]
+    })
+  const checkedAtRest = await boxColors(checked)
+  const uncheckedAtRest = await boxColors(unchecked)
+  assert.notEqual(checkedAtRest[0], "rgba(0, 0, 0, 0)")
+  assert.notEqual(checkedAtRest[2], null)
+  assert.equal(uncheckedAtRest[1], "rgba(0, 0, 0, 0)")
+  await unchecked.hover()
+  assert.notEqual((await boxColors(unchecked))[1], uncheckedAtRest[1])
+  assert.deepEqual(await boxColors(checked), checkedAtRest)
+  await checked.hover()
+  assert.deepEqual(await boxColors(checked), checkedAtRest)
   await labelSearch.press("ArrowDown")
   assert.equal(
     await labelsMenu.locator('[data-slot="command"]').getAttribute("data-keyboard"),

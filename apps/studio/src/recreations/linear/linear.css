@@ -137,14 +137,17 @@
 .lr-status[data-status="Done"] {
   color: var(--success, var(--foreground));
 }
+.lr-issue-rows {
+  padding: 2px 4px;
+}
+
 .lr-row {
   width: 100%;
+  min-height: 40px;
+  padding: 4px 11px;
   border: 0;
-  min-height: 38px;
-  border-block-end: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
-  border-radius: 0;
-  gap: 10px;
-  padding: 4px 15px;
+  border-radius: 7px;
+  background: transparent;
   text-align: left;
 }
 .lr-row:focus-visible {
@@ -220,7 +223,7 @@
   }
   .lr-row {
     gap: 6px;
-    padding-inline: 9px;
+    padding-inline: 5px;
   }
   .lr-id {
     min-width: 43px;
@@ -455,12 +458,6 @@
     grid-column: 1 / -1;
     flex-wrap: wrap;
   }
-}
-
-.lr-row {
-  min-height: 40px;
-  border-radius: 7px;
-  background: transparent;
 }
 
 .lr-row:is(:hover, :focus-within, :has([aria-expanded="true"])) {

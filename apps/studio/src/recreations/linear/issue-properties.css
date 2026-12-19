@@ -191,16 +191,27 @@
   width: 14px;
   height: 14px;
   place-items: center;
+  border: 1px solid transparent;
   border-radius: 3px;
   flex: none;
 }
 
 .lr-label-selection[data-checked="true"] {
+  border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.lr-label-selection svg {
+.lr-property-menu [data-slot="command-item"]:hover .lr-label-selection[data-checked="false"],
+.lr-property-menu
+  [data-keyboard="true"]
+  [data-slot="command-item"][data-selected="true"]
+  .lr-label-selection[data-checked="false"] {
+  border-color: var(--muted-foreground);
+}
+
+.lr-property-menu .lr-label-selection[data-checked="true"] svg {
+  color: var(--primary-foreground);
   width: 11px;
   height: 11px;
 }
