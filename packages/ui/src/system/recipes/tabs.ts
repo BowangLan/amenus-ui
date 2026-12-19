@@ -1,12 +1,12 @@
 import { defineRecipe, token } from "#system/recipes/define"
 
-const root = '[data-slot="tabs"]'
+const root = "[data-recipe-tabs]"
 const list = '[data-slot="tabs-list"]'
 const line = `${list}[data-variant="line"]`
 const indicator = '[data-slot="tabs-indicator"]'
 const trigger = '[data-slot="tabs-trigger"]'
-const vertical = `${root}[data-vertical]`
-const horizontal = `${root}[data-horizontal]`
+const vertical = '[data-recipe-tabs="vertical"]'
+const horizontal = '[data-recipe-tabs="horizontal"]'
 const detail = token("--ui-space-detail")
 const border = token("--ui-content-border-width")
 const supportStroke = `${border} solid var(--ui-content-border)`

@@ -93,11 +93,14 @@ export const inputGroupRecipe = defineRecipe({
     rule(`${group}[data-variant="composer"]:has(>input:first-child)`, [
       ["padding-inline-start", size(3)],
     ]),
-    rule(`${ordinary}:has(> [data-align="block-start"], > [data-align="block-end"])`, [
-      ["height", "auto"],
-      ["flex-direction", "column"],
-    ]),
-    rule(`${ordinary}:has(> textarea)`, [["height", "auto"]]),
+    {
+      ...rule(`${ordinary}:has(> [data-align="block-start"], > [data-align="block-end"])`, [
+        ["height", "auto"],
+        ["flex-direction", "column"],
+      ]),
+      layer: "states",
+    },
+    { ...rule(`${ordinary}:has(> textarea)`, [["height", "auto"]]), layer: "states" },
     rule(`${ordinary}:has(> [data-align="block-end"]) > input`, [["padding-top", size(3)]]),
     rule(`${ordinary}:has(> [data-align="block-start"]) > input`, [["padding-bottom", size(3)]]),
     rule(`${addon} > kbd`, [["border-radius", "max(2px, calc(var(--radius) - 5px))"]]),

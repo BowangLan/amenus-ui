@@ -1,8 +1,8 @@
 import { defineRecipe, token, type Declaration, type Rule } from "#system/recipes/define"
 
 const slot = (name: string) => `[data-slot="sidebar-${name}"]`
-const row = slot("menu-button")
-const sub = slot("menu-sub-button")
+const row = '[data-sidebar="menu-button"]'
+const sub = '[data-sidebar="menu-sub-button"]'
 const iconCollapse = '[data-slot="sidebar"][data-collapsible="icon"]'
 const focus: Declaration[] = [
   ["outline", "var(--ui-focus-width) solid transparent"],

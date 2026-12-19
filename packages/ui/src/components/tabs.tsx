@@ -12,6 +12,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
+      data-recipe-tabs={orientation}
       orientation={orientation}
       className={cn("group/tabs", className)}
       {...props}

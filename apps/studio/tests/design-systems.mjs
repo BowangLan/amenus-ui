@@ -402,6 +402,7 @@ async function checkControls(page) {
   assert.notEqual(await shadow(page.locator(navPopupLink + ":focus-visible")), "none")
   await page.keyboard.press("Escape")
   await open(page, "/components/message")
+  await page.waitForLoadState("networkidle")
   const input = page.getByRole("textbox", { name: "Preview message" })
   await input.fill("Unsubmitted")
   for (const profile of profiles) {

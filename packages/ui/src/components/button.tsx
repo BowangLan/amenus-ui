@@ -61,6 +61,7 @@ function PickerButton({
     <ButtonPrimitive
       type="button"
       data-slot="picker-button"
+      data-recipe-picker-button=""
       className={cn(fieldVariants({ size, surface: "entry" }), "ui-field-text", className)}
       {...props}
     >
@@ -92,6 +93,7 @@ function SwatchButton({
     <button
       type="button"
       data-slot="swatch-button"
+      data-recipe-swatch=""
       className={className}
       style={{ backgroundColor: color, color: swatchForeground(color), ...style }}
       {...props}

@@ -25,7 +25,8 @@ type Properties = Record<string, string>
 type Recipes = Record<string, string[]>
 type OverrideRule = { groups: string[][]; refs: string[]; impactRefs: string[] }
 
-const hookPattern = /\.ui-[\w-]+|\[data-(?:slot|sidebar)="[\w-]+"\]/g
+const hookPattern =
+  /\.ui-[\w-]+|\[data-(?:(?:slot|sidebar)="[\w-]+"|recipe-[\w-]+(?:="[\w-]+")?)\]/g
 const modifierHooks = new Set([
   ...Object.values(controlSizes).map((name) => "." + name),
   ".ui-control-icon",
@@ -405,7 +406,9 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     const recipes: Recipes = {}
     const keys = new Set([
       ...(classes.match(/(?<![\w-])ui-[\w-]+/g) ?? []).map((key) => "." + key),
-      ...(source.match(/data-(?:slot|sidebar)="[\w-]+"/g) ?? []).map((key) => "[" + key + "]"),
+      ...(
+        source.match(/data-(?:(?:slot|sidebar)="[\w-]+"|recipe-[\w-]+(?:="[\w-]+")?)/g) ?? []
+      ).map((key) => "[" + key + "]"),
       ...[...source.matchAll(/\b(slot|sidebar):\s*"([\w-]+)"/g)].map(
         (match) => `[data-${match[1]}="${match[2]}"]`,
       ),

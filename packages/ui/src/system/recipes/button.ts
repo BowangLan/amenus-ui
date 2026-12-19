@@ -2,9 +2,9 @@ import type { ResolvedTokens as Tokens } from "#system/resolve"
 import { defineRecipe, token } from "#system/recipes/define"
 
 const button = ".ui-button"
-const inline = '[data-slot="inline-button"]'
-const picker = '[data-slot="picker-button"]'
-const swatch = '[data-slot="swatch-button"]'
+const inline = "[data-recipe-inline-button]"
+const picker = "[data-recipe-picker-button]"
+const swatch = "[data-recipe-swatch]"
 
 export const buttonRecipe = defineRecipe({
   slots: {
