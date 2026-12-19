@@ -35,7 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amenus/ui/components/select"
-import { systemParts } from "@amenus/ui/system/recipes/hooks-meta"
+import { systemParts } from "@amenus/ui/lib/foundation-meta"
 import { Archive, Check, Copy, MoreHorizontal, Plus, Share } from "@amenus/ui/lib/icons"
 import { assertValidProfile, DesignSystem, withTokens, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"
@@ -576,7 +576,7 @@ document.documentElement.classList.toggle("dark", isDark)`}
               "Hugeicons Free Stroke Rounded SVG wrappers with automatic aria-hidden and direct-child sizing for control icons.",
             ],
             [
-              <InlineCode key="meta">@amenus/ui/system/recipes/hooks-meta</InlineCode>,
+              <InlineCode key="meta">@amenus/ui/lib/foundation-meta</InlineCode>,
               "Typed 3-part system metadata covering systemParts, intents, emphasis surfaces, spacing steps, control sizes, purpose-split radius families, and overlay surfaces.",
             ],
             [

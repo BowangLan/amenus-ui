@@ -46,7 +46,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPortal>
       <ContextMenuPrimitive.Positioner
-        className="isolate z-(--ui-z-overlay) outline-none"
+        data-slot="context-menu-positioner"
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -54,11 +54,7 @@ function ContextMenuContent({
       >
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
-          className={cn(
-            overlayVariants({ surface: "menu" }),
-            "z-(--ui-z-overlay) max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
-            className,
-          )}
+          className={cn(overlayVariants({ surface: "menu" }), className)}
           {...props}
         />
       </ContextMenuPrimitive.Positioner>
@@ -127,7 +123,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ui-menu-arrow ms-auto rtl:rotate-180" />
+      <ChevronRightIcon className="ui-menu-arrow" />
     </ContextMenuPrimitive.SubmenuTrigger>
   )
 }
@@ -174,7 +170,7 @@ function ContextMenuCheckboxItem({
     >
       <span className="ui-menu-indicator">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -203,7 +199,7 @@ function ContextMenuRadioItem({
     >
       <span className="ui-menu-indicator">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}

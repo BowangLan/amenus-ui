@@ -1,6 +1,6 @@
 import { renderJsonProfileStyles } from "./json-profiles.mts"
 import { generateProfileStyles } from "./profiles.mts"
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -144,6 +144,11 @@ function checkComponentBypasses() {
     .sort()
 
   const ts = studioRequire("typescript")
+  for (const obsolete of ["styles/recipes.css", "lib/foundation.ts"]) {
+    if (existsSync(join(componentsDir, "..", obsolete))) {
+      fail("component-bypass", `${obsolete} must not author component styles after the cutover`)
+    }
+  }
   let durationCount = 0
 
   for (const filename of files) {
@@ -166,6 +171,13 @@ function checkComponentBypasses() {
     function visit(node) {
       if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
         for (const token of node.text.split(/\s+/)) {
+          if (
+            /(?:^|[:\s])(?:bg|text|border|ring|shadow|rounded|gap|[pm][xysebt]?|size|min-[hw]|max-[hw]|[hw])-.*(?:--(?:ui-|_)[\w-]+|foreground|background|popover|muted)/.test(
+              token,
+            )
+          ) {
+            fail("component-bypass", `${filename} must bind ${token} through its recipe`)
+          }
           if (!/(?:^|:)dark:.+/.test(token)) continue
           // Blend mode is an image effect, not a profile color.
           if (filename === "avatar.tsx" && token === "dark:after:mix-blend-lighten") continue

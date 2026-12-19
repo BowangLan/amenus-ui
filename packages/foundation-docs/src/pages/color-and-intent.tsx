@@ -8,7 +8,7 @@ import {
   intentMeta,
   type EmphasisKey,
   type IntentKey,
-} from "@amenus/ui/system/recipes/hooks-meta"
+} from "@amenus/ui/lib/foundation-meta"
 import { CircleCheck, Info, Star, TriangleAlert } from "@amenus/ui/lib/icons"
 import { assertValidProfile, DesignSystem, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"

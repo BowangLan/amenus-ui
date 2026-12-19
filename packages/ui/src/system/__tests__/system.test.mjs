@@ -444,14 +444,14 @@ for (const id of ["neutral", "linear"]) {
         assert.match(css, /--picker-edge/)
         assert.match(css, /outline-offset: calc\(-1 \* var\(--_ui-card-frame-stroke-width\)/)
         assert.match(css, /data-starting-style/)
-        // Action menu list spacing must stay scoped to .ui-action-menu so Select lists keep 28px/4px roles.
+        // Menu-family spacing must stay scoped so ordinary controls keep their baseline roles.
         assert.equal(findDecls(css, ['[data-design-system="sample"]']).get("--ui-menu-row"), "28px")
         assert.equal(
           findDecls(css, ['[data-design-system="sample"]']).get("--ui-menu-padding"),
-          "4px",
+          "var(--_menu-padding)",
         )
         assert.equal(
-          findDecls(css, [".ui-action-menu"]).get("--ui-menu-row"),
+          findDecls(css, [":is(.ui-menu, .ui-menu-scope)"]).get("--ui-menu-row"),
           "var(--_ui-action-menu-row-height)",
         )
         // Painted picker invalid state keeps transparent border (only box-shadow ring).

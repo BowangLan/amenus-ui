@@ -3,7 +3,7 @@ import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Input } from "@amenus/ui/components/input"
 import { intents, surfaceVariants, toolbarVariants } from "@amenus/ui/system/recipes/hooks"
-import { systemParts } from "@amenus/ui/system/recipes/hooks-meta"
+import { systemParts } from "@amenus/ui/lib/foundation-meta"
 import {
   Check,
   CircleCheck,

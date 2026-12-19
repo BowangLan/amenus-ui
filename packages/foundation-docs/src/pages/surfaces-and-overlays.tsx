@@ -62,7 +62,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amenus/ui/components/select"
-import { overlaySurfaceMeta } from "@amenus/ui/system/recipes/hooks-meta"
+import { overlaySurfaceMeta } from "@amenus/ui/lib/foundation-meta"
 import {
   Archive,
   ArrowUp,

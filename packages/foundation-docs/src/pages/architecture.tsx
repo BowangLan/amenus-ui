@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amenus/ui/components/select"
-import { systemParts, type PartNumber } from "@amenus/ui/system/recipes/hooks-meta"
+import { systemParts, type PartNumber } from "@amenus/ui/lib/foundation-meta"
 import { ArrowRight, Layers, Plus } from "@amenus/ui/lib/icons"
 import {
   assertValidProfile,

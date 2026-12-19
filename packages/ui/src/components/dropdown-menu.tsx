@@ -38,7 +38,7 @@ function DropdownMenuContent({
   return (
     <DropdownMenuPortal>
       <MenuPrimitive.Positioner
-        className="isolate z-(--ui-z-overlay) outline-none"
+        data-slot="dropdown-menu-positioner"
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -46,11 +46,7 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          className={cn(
-            overlayVariants({ surface: "menu" }),
-            "z-(--ui-z-overlay) max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
-            className,
-          )}
+          className={cn(overlayVariants({ surface: "menu" }), className)}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -119,7 +115,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ui-menu-arrow ms-auto rtl:rotate-180" />
+      <ChevronRightIcon className="ui-menu-arrow" />
     </MenuPrimitive.SubmenuTrigger>
   )
 }
@@ -169,7 +165,7 @@ function DropdownMenuCheckboxItem({
     >
       <span className="ui-menu-indicator" data-slot="dropdown-menu-checkbox-item-indicator">
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -198,7 +194,7 @@ function DropdownMenuRadioItem({
     >
       <span className="ui-menu-indicator" data-slot="dropdown-menu-radio-item-indicator">
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

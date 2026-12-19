@@ -155,13 +155,19 @@ function sharedClasses(source: string) {
   if (source.includes("surfaceVariants")) classes.push(...Object.values(emphasis))
   if (/\b(surfaceVariants|intents)\b/.test(source)) classes.push(...Object.values(intents))
   if (source.includes("pickerTriggerVariants")) classes.push(pickerTriggerVariants())
-  if (/import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)) {
+  if (
+    /import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)
+  ) {
     if (source.includes('surface: "picker"')) classes.push(fieldVariants({ surface: "picker" }))
     else if (source.includes("surface: variant"))
       classes.push(fieldVariants({ surface: "group" }), fieldVariants({ surface: "composer" }))
     else classes.push(fieldVariants())
   }
-  if (/import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)) {
+  if (
+    /import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(
+      source,
+    )
+  ) {
     classes.push(toolbarVariants(), ...Object.values(controlSizes))
   }
   if (source.includes("controlLayout")) classes.push("ui-control-icon")

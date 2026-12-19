@@ -11,7 +11,7 @@ import {
 } from "@amenus/ui/components/card"
 import { Field, FieldGroup, FieldLabel } from "@amenus/ui/components/field"
 import { Input } from "@amenus/ui/components/input"
-import { spacingScaleMeta } from "@amenus/ui/system/recipes/hooks-meta"
+import { spacingScaleMeta } from "@amenus/ui/lib/foundation-meta"
 import { assertValidProfile, DesignSystem, withTokens, type Profile } from "@amenus/ui/system"
 import linearJson from "@amenus/ui/system/profiles/linear.json"
 import neutralJson from "@amenus/ui/system/profiles/neutral.json"

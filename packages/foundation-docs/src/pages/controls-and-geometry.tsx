@@ -22,7 +22,7 @@ import {
 import { Toggle } from "@amenus/ui/components/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
 import { toolbarVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
-import { controlSizeMeta, radiusFamilyMeta } from "@amenus/ui/system/recipes/hooks-meta"
+import { controlSizeMeta, radiusFamilyMeta } from "@amenus/ui/lib/foundation-meta"
 import {
   Bold,
   CalendarDays,

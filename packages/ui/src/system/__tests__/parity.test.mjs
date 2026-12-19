@@ -79,8 +79,8 @@ test("compiled and runtime profiles match computed styles for soft borders, comp
       components: {
         actionMenu: {
           surface: { radius: "10px" },
-          gutter: "0",
-          highlightInset: { light: "0", dark: "3px" },
+          gutter: "0px",
+          highlightInset: { light: "0px", dark: "3px" },
         },
       },
     }),
@@ -190,7 +190,7 @@ test("compiled and runtime profiles match computed styles for soft borders, comp
         assert.equal(result.runtimeNeutral.menuHighlightRadius, "4px")
         assert.equal(result.runtimeNeutral.pickerSmRadius, "8px")
         assert.equal(result.runtimeLinear.menuOuterRadius, "12px")
-        assert.equal(result.runtimeLinear.menuHighlightRadius, "8px")
+        assert.equal(result.runtimeLinear.menuHighlightRadius, "6px")
         assert.equal(result.runtimeLinear.menuHighlightLeft, "6px")
         assert.equal(result.runtimeLinear.pickerDefaultRadius, "8px")
         assert.equal(result.runtimeLinear.pickerSmRadius, "6px")

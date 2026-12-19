@@ -50,6 +50,9 @@ function fixture(t) {
       new URL(`../packages/ui/src/system/${name}.ts`, import.meta.url),
       join(runtime, name + ".ts"),
     )
+  cpSync(new URL("../packages/ui/src/system/recipes", import.meta.url), join(runtime, "recipes"), {
+    recursive: true,
+  })
   mkdirSync(join(runtime, "profiles"))
   const neutral = JSON.parse(
     readFileSync(new URL("../packages/ui/src/system/profiles/neutral.json", import.meta.url)),

@@ -38,6 +38,7 @@ import { resizableRecipe, carouselRecipe } from "#system/recipes/interactive-lay
 import { itemRecipe } from "#system/recipes/item"
 import { aspectRatioRecipe, scrollAreaRecipe } from "#system/recipes/layout"
 import { menuItemRecipe } from "#system/recipes/menu-item"
+import { menuCompositionRecipe } from "#system/recipes/menu-composition"
 import { menuSurfaceRecipe } from "#system/recipes/menu-surface"
 import {
   messageScrollerRecipe,
@@ -97,6 +98,7 @@ export const recipes = [
   aspectRatioRecipe,
   scrollAreaRecipe,
   menuItemRecipe,
+  menuCompositionRecipe,
   menuSurfaceRecipe,
   messageScrollerRecipe,
   navigationMenuRecipe,
