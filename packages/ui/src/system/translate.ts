@@ -942,7 +942,7 @@ function menuRules(m: Tokens["components"]["actionMenu"]) {
     --ui-menu-divider-margin: ${divider.layout === "line" ? divider.margin : "0px"};
     /* Redeclared in scope so a custom surface's popup radius feeds it. */
     --ui-menu-radius: max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding-inline) - var(--ui-menu-highlight-inset)));
-    --ui-command-input-height: calc(var(--ui-menu-row) + var(--ui-menu-item-gutter));
+    --ui-command-input-height: var(--ui-menu-row);
     ${
       custom
         ? `--ui-menu-surface: ${bg};
