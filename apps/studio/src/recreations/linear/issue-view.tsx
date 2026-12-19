@@ -44,7 +44,20 @@ export function IssueRow({
   ]
   return (
     <ContextMenu>
-      <ContextMenuTrigger render={<Item interactive render={<li />} className="lr-row" />}>
+      <ContextMenuTrigger
+        render={<Item render={<li />} className="lr-row" />}
+        onKeyDown={(event) => {
+          if (event.key.toLowerCase() !== "l" || event.metaKey || event.ctrlKey || event.altKey)
+            return
+          const row = event.currentTarget
+          if (!(event.target instanceof Node) || !row.contains(event.target)) return
+          const button = row.querySelector<HTMLButtonElement>('[data-property="labels"]')
+          if (button && button.getAttribute("aria-expanded") !== "true") {
+            event.preventDefault()
+            button.click()
+          }
+        }}
+      >
         <div className="lr-row-leading" aria-label="Issue status and priority">
           <IssuePropertyButton issue={issue} field="priority" onChange={onChange} />
           <span className="lr-id">{issue.id}</span>
@@ -63,12 +76,17 @@ export function IssueRow({
         <div className="lr-row-trailing" aria-label="Project, labels and assignee">
           <IssuePropertyButton issue={issue} field="project" onChange={onChange} />
           <IssuePropertyButton issue={issue} field="labels" onChange={onChange} />
-          <span className="lr-date">{issue.date}</span>
           <IssuePropertyButton issue={issue} field="assignee" onChange={onChange} />
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button variant="ghost" size="xs" iconOnly aria-label={`Actions for ${issue.id}`} />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
+                  className="lr-row-actions"
+                  aria-label={`Actions for ${issue.id}`}
+                />
               }
             >
               <MoreHorizontal />
@@ -85,6 +103,7 @@ export function IssueRow({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <span className="lr-date">{issue.date}</span>
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent aria-label={`Issue actions for ${issue.id}`}>

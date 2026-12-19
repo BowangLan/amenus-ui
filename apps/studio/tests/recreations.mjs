@@ -241,6 +241,51 @@ export async function checkRecreations(page, origin) {
   )
   assert.equal(await seededRow.locator("button button").count(), 0)
 
+  const titleHit = seededRow.getByRole("button", { name: /^Open DES-128/ })
+  await titleHit.hover()
+  assert.equal(
+    await titleHit.evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  )
+  assert.notEqual(
+    await seededRow.evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  )
+  const linearPills = seededRow.locator('.lr-property-button[data-pill="true"]')
+  assert.deepEqual(
+    await linearPills.evaluateAll((els) =>
+      els.map((el) => {
+        const css = getComputedStyle(el)
+        return [css.height, css.borderTopLeftRadius]
+      }),
+    ),
+    [
+      ["24px", "999px"],
+      ["24px", "999px"],
+    ],
+  )
+  await titleHit.press("l")
+  const labelsMenu = page.getByRole("dialog", { name: "Change labels for DES-128" })
+  const labelSearch = labelsMenu.getByRole("combobox", { name: "Search labels" })
+  await labelSearch.waitFor()
+  assert.equal(await labelSearch.getAttribute("placeholder"), "Change or add labels…")
+  await labelsMenu.getByText("Suggestions", { exact: true }).waitFor()
+  await labelsMenu.getByText("Team labels", { exact: true }).waitFor()
+  await labelsMenu.locator('.lr-label-selection[data-checked="true"]').waitFor()
+  assert.equal(
+    await labelsMenu
+      .locator('[data-slot="command-item"][data-selected="true"]')
+      .evaluate((el) => getComputedStyle(el, "::before").content),
+    "none",
+  )
+  await labelSearch.press("ArrowDown")
+  assert.equal(
+    await labelsMenu.locator('[data-slot="command"]').getAttribute("data-keyboard"),
+    "true",
+  )
+  await labelSearch.press("Escape")
+  await labelsMenu.waitFor({ state: "hidden" })
+
   await page.getByRole("button", { name: "Create issue", exact: true }).click()
   const newIssue = page.getByRole("dialog", { name: "New issue" })
   await newIssue.getByLabel("Issue title").fill("Verify local issue storage")
@@ -264,7 +309,7 @@ export async function checkRecreations(page, origin) {
   await choose("labels", "Bug")
   await page.getByRole("combobox", { name: "Search labels" }).fill("Accessibility")
   await page.getByRole("option", { name: "Accessibility", exact: true }).click()
-  await page.getByRole("button", { name: "Done", exact: true }).click()
+  await page.keyboard.press("Escape")
   await choose("status", "In Review")
 
   const title = page.getByRole("button", { name: `Open ${id}: Verify local issue storage` })

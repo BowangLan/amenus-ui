@@ -1,6 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
-import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import {
   Command,
@@ -9,6 +8,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "@amenus/ui/components/command"
 import {
   Popover,
@@ -17,6 +17,7 @@ import {
   PopoverTrigger,
 } from "@amenus/ui/components/popover"
 import {
+  Check,
   CircleCheck,
   CircleDashed,
   CircleDot,
@@ -58,6 +59,20 @@ type Property = {
 }
 
 export function IssueStatusIcon({ status }: { status: Status }) {
+  if (status === "In Progress" || status === "Todo") {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        className="lr-status lr-property-icon"
+        data-status={status}
+        data-ui-icon=""
+      >
+        <circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        {status === "In Progress" && <path d="M8 3a5 5 0 0 1 0 10Z" fill="currentColor" />}
+      </svg>
+    )
+  }
   const Icon =
     status === "Done"
       ? CircleCheck
@@ -168,17 +183,13 @@ function getProperty(issue: Issue, field: Field, detail: boolean): Property {
       return {
         summary,
         content: first ? (
-          <span className="lr-property-labels">
-            {(detail ? issue.labels : [first]).map((label) => (
-              <Badge key={label} className="lr-property-label" variant="outline">
-                <LabelDot label={label} />
-                {label}
-              </Badge>
-            ))}
+          <>
+            <LabelDot label={first} />
+            <span className="lr-property-value">{detail ? summary : first}</span>
             {!detail && rest.length > 0 && (
               <span className="lr-property-label-count">+{rest.length}</span>
             )}
-          </span>
+          </>
         ) : (
           display(<Shapes className="lr-property-icon" />, summary)
         ),
@@ -234,8 +245,46 @@ export function IssuePropertyButton({
   const description = useId()
   const { summary, content, options } = getProperty(issue, field, presentation === "detail")
   const label = `Change ${field} for ${issue.id}`
+  const [keyboard, setKeyboard] = useState(false)
+  const labelPicker = field === "labels"
+  const pill = field === "project" ? issue.project !== null : labelPicker && issue.labels.length > 0
+  const selectedLabels = options.filter((option) => option.checked)
+  const suggestions = ["Design", "Improvement", "Accessibility"]
+  const suggestedLabels = options.filter(
+    (option) => !option.checked && suggestions.includes(option.label),
+  )
+  const teamLabels = options.filter(
+    (option) => !option.checked && !suggestions.includes(option.label),
+  )
+  const renderOptions = (items: Option[]) =>
+    items.map((option) => (
+      <CommandItem
+        key={option.label}
+        value={option.label}
+        data-checked={option.checked}
+        aria-label={option.checked ? `${option.label}, selected` : option.label}
+        onSelect={() => {
+          if (!option.checked || labelPicker) onChange(option.change)
+          if (!labelPicker) setOpen(false)
+        }}
+      >
+        {labelPicker && (
+          <span className="lr-label-selection" data-checked={option.checked} aria-hidden="true">
+            {option.checked && <Check />}
+          </span>
+        )}
+        {option.icon}
+        <span className="lr-option-text">{option.label}</span>
+      </CommandItem>
+    ))
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen)
+        if (!isOpen) setKeyboard(false)
+      }}
+    >
       <PopoverTrigger
         render={
           <Button
@@ -245,8 +294,10 @@ export function IssuePropertyButton({
             className="lr-property-button"
             data-property={field}
             data-presentation={presentation}
+            data-pill={pill}
             aria-label={label}
             aria-describedby={description}
+            aria-keyshortcuts={labelPicker && presentation === "row" ? "L" : undefined}
             title={summary}
           />
         }
@@ -256,52 +307,61 @@ export function IssuePropertyButton({
           {summary}
         </span>
       </PopoverTrigger>
-      <PopoverContent flush align="start" className="lr-property-menu" initialFocus={input}>
+      <PopoverContent
+        flush
+        align="start"
+        side={labelPicker && presentation === "row" ? "left" : "bottom"}
+        className="lr-property-menu"
+        data-label-picker={labelPicker}
+        initialFocus={input}
+      >
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
-        <Command label={`Search ${field}`}>
+        <Command
+          label={`Search ${field}`}
+          data-keyboard={keyboard}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") setKeyboard(true)
+          }}
+          onPointerMove={() => {
+            if (keyboard) setKeyboard(false)
+          }}
+        >
           <CommandInput
             ref={input}
             aria-label={`Search ${field}`}
-            placeholder={`Search ${field}…`}
+            placeholder={labelPicker ? "Change or add labels…" : `Search ${field}…`}
           />
+          {labelPicker && presentation === "row" && (
+            <kbd className="lr-picker-key" aria-hidden="true">
+              L
+            </kbd>
+          )}
           <CommandList>
-            <CommandEmpty>
-              No matching{" "}
-              {field === "priority"
-                ? "priorities"
-                : field === "status"
-                  ? "statuses"
-                  : field === "labels"
-                    ? "labels"
-                    : field + "s"}
-              .
-            </CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.label}
-                  value={option.label}
-                  data-checked={option.checked}
-                  aria-label={option.checked ? `${option.label}, selected` : option.label}
-                  onSelect={() => {
-                    if (!option.checked || field === "labels") onChange(option.change)
-                    if (field !== "labels") setOpen(false)
-                  }}
-                >
-                  {option.icon}
-                  <span>{option.label}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            <CommandEmpty>No matching results.</CommandEmpty>
+            {labelPicker ? (
+              <>
+                {selectedLabels.length > 0 && (
+                  <CommandGroup aria-label="Selected labels">
+                    {renderOptions(selectedLabels)}
+                  </CommandGroup>
+                )}
+                {suggestedLabels.length > 0 && (
+                  <CommandGroup heading="Suggestions">
+                    {renderOptions(suggestedLabels)}
+                  </CommandGroup>
+                )}
+                {teamLabels.length > 0 && (
+                  <>
+                    <CommandSeparator />
+                    <CommandGroup heading="Team labels">{renderOptions(teamLabels)}</CommandGroup>
+                  </>
+                )}
+              </>
+            ) : (
+              <CommandGroup>{renderOptions(options)}</CommandGroup>
+            )}
           </CommandList>
         </Command>
-        {field === "labels" && (
-          <div className="lr-property-menu-footer">
-            <Button size="sm" type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Done
-            </Button>
-          </div>
-        )}
       </PopoverContent>
     </Popover>
   )

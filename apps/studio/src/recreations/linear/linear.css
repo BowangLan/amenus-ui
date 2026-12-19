@@ -456,3 +456,33 @@
     flex-wrap: wrap;
   }
 }
+
+.lr-row {
+  min-height: 40px;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.lr-row:is(:hover, :focus-within, :has([aria-expanded="true"])) {
+  background: color-mix(in srgb, var(--foreground) 4%, var(--background));
+}
+
+.lr-row
+  [data-slot="button"]:is(.lr-row-link, .lr-row-actions, .lr-property-button[data-pill="false"]) {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.lr-row-link[data-slot="button"]:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lr-row-actions[data-slot="button"]:hover {
+  color: var(--foreground);
+}
+
+.lr-status[data-status="In Progress"] {
+  color: var(--warning-solid);
+}
