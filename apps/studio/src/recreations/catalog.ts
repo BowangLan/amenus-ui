@@ -6,7 +6,7 @@ export const recreations = [
     name: "YouTube",
     title: "Home feed",
     description: "A video discovery surface with a browse feed, topic filters, and search.",
-    profile: "neutral",
+    profile: "youtube",
     scheme: "light",
     reference: "https://www.youtube.com/",
   },

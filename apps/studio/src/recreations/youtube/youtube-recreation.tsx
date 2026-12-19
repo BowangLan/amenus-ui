@@ -171,12 +171,13 @@ function YoutubeHeader({
         <form className="yt-search" onSubmit={onSearch}>
           <Input
             type="search"
+            size="lg"
             aria-label="Search videos"
             placeholder="Search"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <Button type="submit" variant="secondary" aria-label="Submit video search">
+          <Button type="submit" size="lg" variant="outline" aria-label="Submit video search">
             <Search />
           </Button>
         </form>
@@ -279,6 +280,7 @@ function YoutubeSidebar({
               type="button"
               variant={active === label ? "secondary" : "ghost"}
               aria-label={label}
+              radiusRole="picker"
               aria-current={active === label ? "page" : undefined}
               onClick={() => onNavigate(label)}
             >
@@ -314,6 +316,7 @@ function YoutubeSidebar({
                     type="button"
                     variant={active === destination ? "secondary" : "ghost"}
                     aria-label={channel}
+                    radiusRole="picker"
                     aria-current={active === destination ? "page" : undefined}
                     onClick={() => onNavigate(destination)}
                   >
@@ -352,6 +355,7 @@ function YoutubeTopics({
           <Button
             type="button"
             key={topic}
+            radiusRole="picker"
             variant={category === topic ? "default" : "secondary"}
             aria-pressed={category === topic}
             onClick={() => onSelect(topic)}

@@ -48,12 +48,29 @@ export async function checkRecreations(page, origin) {
   assert.equal(await cards.count(), 1)
 
   const surface = () => stage.evaluate((el) => getComputedStyle(el).backgroundColor)
-  const neutralSurface = await surface()
-  await page.getByRole("menuitem", { name: /^Design profile: Neutral/ }).click()
+  const youtubeSurface = await surface()
+  await page.getByRole("menuitem", { name: "Design profile: YouTube", exact: true }).waitFor()
+  assert.match(await stage.evaluate((el) => getComputedStyle(el).fontFamily), /Roboto/)
+  await page.evaluate(() => document.fonts.load("14px Roboto"))
+  assert.equal(
+    await page.evaluate(() =>
+      [...document.fonts].some((face) => face.family === "Roboto" && face.status === "loaded"),
+    ),
+    true,
+  )
+  const searchbox = page.getByRole("searchbox", { name: "Search videos" })
+  assert.deepEqual(
+    await searchbox.evaluate((el) => {
+      const css = getComputedStyle(el)
+      return [css.height, css.borderTopLeftRadius, css.borderTopRightRadius]
+    }),
+    ["40px", "999px", "0px"],
+  )
+  await page.getByRole("menuitem", { name: "Design profile: YouTube", exact: true }).click()
   await page.getByRole("menuitemradio", { name: "ChatGPT", exact: true }).click()
   await page.waitForURL(/\/recreations\/youtube\?profile=chatgpt$/)
   assert.equal(await page.locator("html").getAttribute("data-design-system"), "notion")
-  assert.notEqual(await surface(), neutralSurface, "Profile swap changes rendered tokens")
+  assert.notEqual(await surface(), youtubeSurface, "Profile swap changes rendered tokens")
   assert.equal(await page.evaluate(() => localStorage.getItem("amenus.designSystem")), "notion")
 
   await page.getByRole("menuitem", { name: "Switch recreation: YouTube" }).click()

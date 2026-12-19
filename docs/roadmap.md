@@ -24,7 +24,7 @@ The checklist uses the general-purpose items with `items[].type` set to `registr
 
 ## Design system profiles
 
-The [JSON migration preview](json-profile-migration-status.md) has independent inputs for all nine profiles. The legacy build remains the default until visual and consumer review is complete.
+The [JSON migration preview](json-profile-migration-status.md) documents the installed, standalone JSON profiles.
 
 Each draft links to its own specification, including the original sources, design decisions, measurements and remaining gaps. The catalog and System map use the profile packages in `packages/ui/src/styles/profiles/<id>/`. The registry build includes their styles in `amenus-core`. Profiles have no separate registry items. See the [design system guide](design-systems.md), [specification guide](profile-spec.md) and [cloning workflow](profile-cloning.md).
 
@@ -40,6 +40,8 @@ Each draft links to its own specification, including the original sources, desig
 The [JSON-profile migration](json-profile-migration-status.md) remains in
 progress. Typed component recipe ports and runtime profile cloning are on the
 draft branch; the installed profiles are not approved for cutover yet.
+
+- [ ] [YouTube](../packages/ui/src/styles/profiles/youtube/spec.md) — **In progress**. Desktop Home reference and scoped recreation; both color schemes are available.
 
 ## Studio recreations
 

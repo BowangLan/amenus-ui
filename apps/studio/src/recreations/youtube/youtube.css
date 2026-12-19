@@ -48,11 +48,15 @@
 }
 
 .yt-search > [data-slot="input"] {
+  border-start-start-radius: var(--ui-action-radius);
+  border-end-start-radius: var(--ui-action-radius);
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
 
 .yt-search > [data-slot="button"] {
+  background: var(--muted);
+  margin-inline-start: -1px;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -165,6 +169,7 @@
   isolation: isolate;
   background: var(--muted);
   aspect-ratio: 16 / 9;
+  border-radius: var(--ui-panel-radius);
 }
 
 .yt-thumbnail img,
