@@ -1,0 +1,35 @@
+.recreation-stage {
+  position: relative;
+  block-size: 100dvh;
+}
+
+.recreation-menubar,
+.recreation-back {
+  border: var(--ui-content-border-width) solid var(--border);
+  background-color: color-mix(in srgb, var(--background) 90%, transparent);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+}
+
+.recreation-dock,
+.recreation-back {
+  position: fixed;
+  z-index: 30;
+  inset-block-end: max(var(--ui-space-group), env(safe-area-inset-bottom, 0px));
+}
+
+.recreation-dock {
+  display: flex;
+  gap: var(--ui-space-tight);
+  inset-inline-end: max(var(--ui-space-group), env(safe-area-inset-right, 0px));
+  max-inline-size: calc(100vw - 4rem);
+}
+
+.recreation-menubar {
+  padding: var(--ui-space-detail);
+  border-radius: var(--ui-control-radius);
+}
+
+.recreation-back {
+  inset-inline-start: max(var(--ui-space-group), env(safe-area-inset-left, 0px));
+}

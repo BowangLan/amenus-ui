@@ -45,6 +45,7 @@ import {
   type FoundationPageMeta,
 } from "@amenus/foundation-docs/meta"
 import { preloadable } from "../../lib/preloadable"
+import { recreationsIndexPath } from "../../recreations/catalog"
 import { SystemPicker } from "./system-picker"
 import {
   CATALOG_ITEMS,
@@ -227,7 +228,7 @@ function CatalogSidebar({ currentId, guide }: { currentId?: string; guide?: Foun
               return (
                 <SidebarGroup key={group.id}>
                   <SidebarGroupLabel
-                    render={<button />}
+                    render={<button aria-label={group.label} />}
                     className="justify-between hover:text-foreground"
                     aria-expanded={!closed}
                     onClick={() => toggleGroup(group.id)}
@@ -460,6 +461,15 @@ export function CatalogPage({
                 </InputGroupAddon>
               </InputGroup>
             )}
+            <Link
+              to={recreationsIndexPath}
+              aria-label="Recreations"
+              title="Recreations"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              <Layers />
+              <span className="hidden xl:inline">Recreations</span>
+            </Link>
             <Link
               to="/playground"
               aria-label="Playground"

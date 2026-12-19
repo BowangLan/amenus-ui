@@ -41,6 +41,14 @@ The [JSON-profile migration](json-profile-migration-status.md) remains in
 progress. Typed component recipe ports and runtime profile cloning are on the
 draft branch; the installed profiles are not approved for cutover yet.
 
+## Studio recreations
+
+Interactive page studies use the installed Amenus component library with local
+demo content. They are not standalone registry items.
+
+- [ ] YouTube home feed — Studio draft. Reference: [YouTube home](https://www.youtube.com/). Browse, search, and preview a fixture video.
+- [ ] Linear issues workspace — Studio draft. Reference: [Linear issue views](https://linear.app/docs/issue-views). Browse grouped issues and open a local detail view.
+
 ## Components
 
 ### Foundations
