@@ -174,7 +174,8 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
         ? "var(--ui-action-radius)"
         : "var(--ui-picker-radius)",
     "ui-popup-radius": radii.popup,
-    "ui-menu-radius": radii.listItem,
+    // Concentric with the container: popup radius minus the menu padding.
+    "ui-menu-radius": "max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding)))",
 
     // Typography
     "ui-sans": font.sans,
@@ -226,11 +227,12 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-menu-filter": menu.filter,
     "ui-menu-width": defaults.defaultMenuWidth,
     "ui-menu-row": compact.rowHeight ?? control.heights.default,
+    "ui-menu-row-detail": defaults.menuDetailRow,
     "ui-menu-icon": control.icons.default,
     "ui-menu-indicator": control.icons.default,
     "ui-menu-item-gutter": t.spacing.inline,
     "ui-menu-item-gap": t.spacing.inline,
-    "ui-menu-padding": t.spacing.detail,
+    "ui-menu-padding": menu.gutter,
     "ui-menu-divider-margin": menu.divider.layout === "line" ? menu.divider.margin : "0px",
     "ui-popup-ring": overlay.popupRing,
     "ui-dialog-width": overlay.dialogWidth,
@@ -307,7 +309,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-sidebar-shadow": sidebar.shadow,
     "ui-row-height": table.rowHeight,
     "ui-section-height": table.sectionHeight,
-    "ui-command-input-height": toolbarHeight,
+    "ui-command-input-height": "calc(var(--ui-section-height) + var(--ui-menu-item-gutter))",
 
     // Private composed rules
     "_menu-max": menu.maxWidth === "none" ? "100vw" : menu.maxWidth,

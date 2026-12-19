@@ -9,6 +9,7 @@ import {
   emphasis,
   fieldVariants,
   intents,
+  menuOptionVariants,
   overlayVariants,
   pickerTriggerVariants,
   toolbarVariants,
@@ -177,6 +178,14 @@ function sharedClasses(source: string) {
         indicator: source.includes('indicator: "start"') ? "start" : "end",
       }),
     )
+  }
+  if (source.includes("menuOptionVariants")) {
+    const indicator = source.includes('indicator: "start"')
+      ? "start"
+      : source.includes('indicator: "end"')
+        ? "end"
+        : undefined
+    classes.push(menuOptionVariants({ indicator }))
   }
   if (
     /import \{[^}]*\btoggleVariants\b[^}]*\} from "@amenus\/ui\/components\/toggle"/.test(source)

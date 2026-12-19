@@ -4,7 +4,12 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import {
+  menuOptionVariants,
+  overlayVariants,
+  pickerTriggerVariants,
+  type FieldSize,
+} from "@amenus/ui/lib/foundation"
 import {
   ChevronDown as ChevronDownIcon,
   Check as CheckIcon,
@@ -107,7 +112,7 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-2 py-1 text-xs text-muted-foreground", className)}
+      className={cn("ui-menu-label", className)}
       {...props}
     />
   )
@@ -118,7 +123,8 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
+        menuOptionVariants({ indicator: "end" }),
+        "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
         className,
       )}
       {...props}
@@ -141,10 +147,7 @@ function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Prop
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn(
-        "pointer-events-none ui-menu-divider h-(--ui-content-border-width) bg-(--ui-content-border)",
-        className,
-      )}
+      className={cn("pointer-events-none ui-menu-divider", className)}
       {...props}
     />
   )

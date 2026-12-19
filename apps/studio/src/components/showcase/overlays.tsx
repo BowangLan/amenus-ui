@@ -21,7 +21,6 @@ import {
   CommandEmpty,
   CommandDialog,
   CommandShortcut,
-  CommandLabel,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -80,6 +79,7 @@ import {
   DropdownMenuTrigger,
 } from "@amenus/ui/components/dropdown-menu"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@amenus/ui/components/hover-card"
+import { ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@amenus/ui/components/item"
 import {
   Popover,
   PopoverContent,
@@ -610,12 +610,19 @@ function CommandExample({
               onSelect={() => setChecked(checked === name ? "" : name)}
             >
               {detail ? (
-                <CommandLabel
-                  description={description}
-                  icon={format !== "Text" && <Icon size={16} />}
-                >
-                  <span className={format === "Icon" ? "sr-only" : undefined}>{name}</span>
-                </CommandLabel>
+                <>
+                  {format !== "Text" && (
+                    <ItemMedia aria-hidden="true">
+                      <Icon size={16} />
+                    </ItemMedia>
+                  )}
+                  <ItemContent>
+                    <ItemTitle>
+                      <span className={format === "Icon" ? "sr-only" : undefined}>{name}</span>
+                    </ItemTitle>
+                    {description && <ItemDescription>{description}</ItemDescription>}
+                  </ItemContent>
+                </>
               ) : (
                 content(format, name, Icon)
               )}

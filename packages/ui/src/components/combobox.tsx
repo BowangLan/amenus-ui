@@ -4,7 +4,12 @@ import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { overlayVariants, pickerTriggerVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import {
+  menuOptionVariants,
+  overlayVariants,
+  pickerTriggerVariants,
+  type FieldSize,
+} from "@amenus/ui/lib/foundation"
 
 import { Button } from "@amenus/ui/components/button"
 import {
@@ -157,7 +162,8 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex w-full cursor-(--ui-cursor) items-center ui-menu-item ui-menu-choice-end text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        menuOptionVariants({ indicator: "end" }),
+        "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground",
         className,
       )}
       {...props}
@@ -182,7 +188,7 @@ function ComboboxLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Pro
   return (
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
+      className={cn("ui-menu-label", className)}
       {...props}
     />
   )
@@ -209,7 +215,7 @@ function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.
   return (
     <ComboboxPrimitive.Separator
       data-slot="combobox-separator"
-      className={cn("ui-menu-divider h-px bg-border", className)}
+      className={cn("ui-menu-divider", className)}
       {...props}
     />
   )

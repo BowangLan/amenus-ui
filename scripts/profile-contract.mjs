@@ -186,6 +186,7 @@ export const contract = {
     "--ui-dialog-width",
     "--ui-menu-width",
     "--ui-menu-row",
+    "--ui-menu-row-detail",
     "--ui-menu-icon",
     "--ui-menu-indicator",
     "--ui-row-height",

@@ -31,7 +31,6 @@ interface ResolvedRadii {
   readonly field: string
   readonly secondary: string
   readonly popup: string
-  readonly listItem: string
   readonly actionMenuItem: string
   readonly compactField: string | null
   readonly compactToggle: string | null
@@ -46,6 +45,8 @@ export const systemDefaults = {
   readingWidth: "68ch",
   iconStroke: "1.5",
   defaultMenuWidth: "175px",
+  // Two-line picker and command rows: a label above a description.
+  menuDetailRow: "44px",
 } as const
 
 export const isZeroLength = (value: string) => /^0(?:\.0+)?(?:[a-z%]+)?$/i.test(value.trim())
@@ -184,13 +185,12 @@ export function resolveSurfaceAliases(
 
 /**
  * Evaluates both mandatory radius relationships (md, dialog, picker/field, base
- * concentric list corners) and profile-selectable radius policies
+ * popup corners) and profile-selectable radius policies
  * for secondary controls, compact controls and action menu highlights.
  */
 export function resolveRadii(t: ResolvedTokens): ResolvedRadii {
   const {
     radius,
-    spacing,
     components: { actionMenu: menu },
   } = t
   const secondary = radius.secondaryControls === "action" ? radius.action : radius.control
@@ -221,7 +221,6 @@ export function resolveRadii(t: ResolvedTokens): ResolvedRadii {
     field: radius.control,
     secondary,
     popup: radius.popup,
-    listItem: `max(2px, calc(${lengthOperand(radius.popup)} - ${lengthOperand(spacing.detail)}))`,
     actionMenuItem,
     compactField,
     compactToggle,

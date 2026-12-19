@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "@amenus/ui/lib/utils"
+import { menuOptionVariants } from "@amenus/ui/lib/foundation"
 
 import {
   Dialog,
@@ -21,6 +22,9 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
+        // Every column starts at one inset: the input's search icon, group
+        // headings and row content all sit at group padding + row gutter.
+        "[--ui-command-inset:calc(var(--ui-menu-padding)+var(--ui-menu-item-gutter))]",
         "flex size-full flex-col overflow-hidden rounded-(--ui-popup-radius) bg-popover text-popover-foreground",
         inline && "ui-inline-command h-auto border focus-within:ring-2 focus-within:ring-ring/50",
         className,
@@ -69,7 +73,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="shrink-0">
-      <InputGroup className="[--control-size:var(--ui-command-input-height)] rounded-none! border-0 border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) bg-transparent shadow-none!">
+      <InputGroup className="[--control-size:var(--ui-command-input-height)] [--ui-field-gutter:var(--ui-command-inset)] [--ui-field-gap:var(--ui-menu-item-gap)] rounded-none! border-0 border-b-(length:--ui-content-border-width) border-b-(color:--ui-content-border) bg-transparent shadow-none!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -79,7 +83,7 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-(--ui-icon) shrink-0 opacity-50" />
+          <SearchIcon className="size-(--ui-menu-icon) shrink-0 opacity-50" />
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -122,10 +126,7 @@ function CommandGroup({
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      className={cn(
-        "overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-(--ui-menu-item-gutter) **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
-        className,
-      )}
+      className={cn("overflow-hidden p-(--ui-menu-padding)", className)}
       {...props}
     />
   )
@@ -138,10 +139,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn(
-        "ui-menu-divider h-(--ui-content-border-width) bg-(--ui-content-border)",
-        className,
-      )}
+      className={cn("ui-menu-divider", className)}
       {...props}
     />
   )
@@ -156,7 +154,8 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-(--ui-cursor) items-center ui-menu-item text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[selected=true]:text-foreground data-[checked=true]:font-medium has-[[data-slot=command-label]]:min-h-11 has-[[data-slot=command-label]]:py-0.5 has-[[data-slot=command-label]]:gap-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-selected:*:[svg]:text-foreground",
+        menuOptionVariants(),
+        "group/command-item data-[checked=true]:font-medium",
         className,
       )}
       {...props}
@@ -171,45 +170,13 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-normal text-muted-foreground group-data-selected/command-item:text-foreground",
-        className,
-      )}
+      className={cn("ui-menu-shortcut", className)}
       {...props}
     />
   )
 }
 
-function CommandLabel({
-  icon,
-  children,
-  description,
-}: {
-  icon?: React.ReactNode
-  children: React.ReactNode
-  description?: React.ReactNode
-}) {
-  return (
-    <>
-      {icon && (
-        <span aria-hidden="true" className="text-lg">
-          {icon}
-        </span>
-      )}
-      <span data-slot="command-label" className="grid min-w-0 leading-normal">
-        <span className="truncate">{children}</span>
-        {description && (
-          <span className="truncate text-xs leading-normal font-normal text-muted-foreground">
-            {description}
-          </span>
-        )}
-      </span>
-    </>
-  )
-}
-
 export {
-  CommandLabel,
   Command,
   CommandDialog,
   CommandInput,

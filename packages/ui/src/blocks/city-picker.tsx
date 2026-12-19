@@ -1,6 +1,13 @@
 "use client"
 
-import { Timeline, TimelineItem, ItemTitle } from "@amenus/ui/components/item"
+import {
+  Timeline,
+  TimelineItem,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@amenus/ui/components/item"
 
 import { useState } from "react"
 import { ArrowRight, MapPin } from "@amenus/ui/lib/icons"
@@ -13,7 +20,6 @@ import {
   CardTitle,
 } from "@amenus/ui/components/card"
 import {
-  CommandLabel,
   Command,
   CommandEmpty,
   CommandInput,
@@ -154,9 +160,17 @@ export default function CityPicker() {
                 onSelect={() => setCity(destination)}
                 data-checked={destination === city}
               >
-                <CommandLabel icon={destination.flag} description={destination.country}>
-                  {destination.name}
-                </CommandLabel>
+                {destination.flag && (
+                  <ItemMedia aria-hidden="true" className="text-lg">
+                    {destination.flag}
+                  </ItemMedia>
+                )}
+                <ItemContent>
+                  <ItemTitle>{destination.name}</ItemTitle>
+                  {destination.country && (
+                    <ItemDescription>{destination.country}</ItemDescription>
+                  )}
+                </ItemContent>
                 {destination === city && <span className="sr-only">Chosen</span>}
               </CommandItem>
             ))}

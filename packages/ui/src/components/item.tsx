@@ -56,8 +56,8 @@ const itemVariants = cva(
           "ui-compact-row flex-nowrap gap-(--ui-space-row) py-0.5 [&:is(label)]:cursor-(--ui-cursor) [&:is(label)]:select-none",
         default:
           "min-h-(--ui-row-height) gap-(--ui-space-inline) px-(--ui-space-section) py-(--ui-space-tight)",
-        sm: "min-h-(--ui-section-height) gap-(--ui-space-inline) px-(--ui-space-group) py-(--ui-space-detail)",
-        xs: "min-h-(--ui-control) gap-(--ui-space-tight) px-(--ui-space-row) py-0.5 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
+        sm: "min-h-(--ui-section-height) gap-(--ui-space-inline) px-(--ui-space-group) py-(--ui-space-detail) [--ui-item-media-size:--spacing(8)]",
+        xs: "min-h-(--ui-control) gap-(--ui-space-tight) px-(--ui-space-row) py-0.5 [--ui-item-content-gap:0px] [--ui-item-media-size:--spacing(6)] in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
       },
     },
     defaultVariants: {
@@ -93,14 +93,14 @@ function Item({
 }
 
 const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-(--ui-space-inline) group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
+  "flex shrink-0 items-center justify-center gap-(--ui-space-inline) [:has([data-slot=item-description])>&]:translate-y-0.5 [:has([data-slot=item-description])>&]:self-start [&_svg]:pointer-events-none",
   {
     variants: {
       variant: {
         default: "bg-transparent",
         icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
-          "size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+          "size-(--ui-item-media-size,--spacing(10)) overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {
@@ -129,7 +129,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-(--ui-space-detail) group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex min-w-0 flex-1 flex-col gap-(--ui-item-content-gap,var(--ui-space-detail)) [&+[data-slot=item-content]]:flex-none",
         className,
       )}
       {...props}
@@ -142,7 +142,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-(--ui-space-inline) text-sm leading-normal font-medium underline-offset-4",
+        "[display:var(--ui-item-title-display,flex)] w-fit items-center gap-(--ui-space-inline) overflow-hidden text-sm leading-normal [font-weight:var(--ui-item-title-weight,var(--font-weight-medium))] underline-offset-4 [-webkit-box-orient:vertical] [-webkit-line-clamp:1]",
         className,
       )}
       {...props}
@@ -155,7 +155,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-left text-xs leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "line-clamp-(--ui-item-description-lines,2) text-left text-xs leading-normal font-normal text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
       )}
       {...props}

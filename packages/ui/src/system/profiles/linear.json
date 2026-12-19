@@ -414,7 +414,7 @@
     "control": "8px",
     "action": "9999px",
     "panel": "10px",
-    "popup": "{radius.control}",
+    "popup": "12px",
     "secondaryControls": "control",
     "compactControls": {
       "mode": "explicit",
@@ -663,7 +663,7 @@
     },
     "table": {
       "rowHeight": "44px",
-      "sectionHeight": "36px"
+      "sectionHeight": "32px"
     },
     "toolbarHeight": "44px",
     "sidebar": {
