@@ -1,4 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState } from "react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@amenus/ui/components/alert-dialog"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import {
@@ -22,7 +32,8 @@ import {
 } from "@amenus/ui/components/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@amenus/ui/components/empty"
 import { Input } from "@amenus/ui/components/input"
-import { ItemGroup } from "@amenus/ui/components/item"
+import { Textarea } from "@amenus/ui/components/textarea"
+import { Item, ItemGroup } from "@amenus/ui/components/item"
 import { SidebarProvider } from "@amenus/ui/components/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@amenus/ui/components/tabs"
 import {
@@ -34,46 +45,99 @@ import {
   Star,
   StarOff,
 } from "@amenus/ui/lib/icons"
-import { IssueDetail, IssueRow, StatusIcon } from "./issue-view"
+import { IssueDetail, IssueRow } from "./issue-view"
+import { IssueStatusIcon as StatusIcon } from "./issue-properties"
+import { useIssueStore } from "./issue-store"
 import { LinearSidebar, type View } from "./linear-sidebar"
-import { issues as initialIssues, statuses, type Issue, type Status } from "./issues"
+import { priorityOptions, statuses, type Issue, type Status } from "./issues"
 import "./linear.css"
 
 const tabs = ["All Issues", "Active", "Backlog"] as const
 type IssueTab = (typeof tabs)[number]
-const priorities = { High: 0, Medium: 1, Low: 2 }
+type Editor = { mode: "create"; status: Status } | { mode: "edit"; id: string }
+
+function IssueForm({
+  issue,
+  onSave,
+}: {
+  issue?: Issue
+  onSave: (title: string, description: string) => void
+}) {
+  const [title, setTitle] = useState(issue?.title ?? "")
+  const [description, setDescription] = useState(issue?.description ?? "")
+  return (
+    <form
+      className="lr-create-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (title.trim()) onSave(title.trim(), description.trim())
+      }}
+    >
+      <Input
+        aria-label="Issue title"
+        placeholder="Issue title"
+        required
+        maxLength={180}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+      />
+      <Textarea
+        aria-label="Issue description"
+        placeholder="Add a description…"
+        rows={4}
+        maxLength={4000}
+        value={description}
+        onChange={(event) => setDescription(event.target.value)}
+      />
+      <Button type="submit" disabled={!title.trim()}>
+        {issue ? "Save changes" : "Create issue"}
+      </Button>
+    </form>
+  )
+}
 
 export function LinearRecreation() {
   const [view, setView] = useState<View>("All issues")
-  const [issues, setIssues] = useState<readonly Issue[]>(initialIssues)
+  const { ready, issues, activity, create, update, remove } = useIssueStore()
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Status | "All statuses">("All statuses")
   const [tab, setTab] = useState<IssueTab>("All Issues")
   const [byPriority, setByPriority] = useState(false)
   const [activeIssue, setActiveIssue] = useState<string | null>(null)
-  const [creating, setCreating] = useState<Status | null>(null)
+  const [editor, setEditor] = useState<Editor | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [showNavigation, setShowNavigation] = useState(false)
-  const [newTitle, setNewTitle] = useState("")
   const [favorite, setFavorite] = useState(true)
-  const [activity, setActivity] = useState<Record<string, string[]>>({})
   const issueTrigger = useRef<HTMLElement | null>(null)
   const selected = issues.find((issue) => issue.id === activeIssue)
+  const editing =
+    editor?.mode === "edit" ? issues.find((issue) => issue.id === editor.id) : undefined
+  const deleting = issues.find((issue) => issue.id === deletingId)
+  const startCreate = (status: Status) => setEditor({ mode: "create", status })
   const matchesSearch = (issue: Issue) =>
     (issue.id + " " + issue.title).toLowerCase().includes(query.trim().toLowerCase())
   const filtered = issues.filter(
     (issue) =>
       (view === "All issues" ||
         (view === "My issues" && issue.assignee === "Maya Chen") ||
-        (view === "Inbox" && issue.priority === "High" && issue.status !== "Done") ||
+        (view === "Inbox" &&
+          ["Urgent", "High"].includes(issue.priority) &&
+          issue.status !== "Done" &&
+          issue.status !== "Canceled") ||
         issue.project === view) &&
       (tab === "All Issues" ||
         (tab === "Backlog"
           ? issue.status === "Backlog"
-          : issue.status === "Todo" || issue.status === "In Progress")) &&
+          : issue.status === "Todo" ||
+            issue.status === "In Progress" ||
+            issue.status === "In Review")) &&
       (filter === "All statuses" || filter === issue.status),
   )
-  if (byPriority) filtered.sort((a, b) => priorities[a.priority] - priorities[b.priority])
+  if (byPriority)
+    filtered.sort(
+      (a, b) => priorityOptions.indexOf(a.priority) - priorityOptions.indexOf(b.priority),
+    )
 
   function selectView(next: View) {
     setView(next)
@@ -102,44 +166,74 @@ export function LinearRecreation() {
   useEffect(() => {
     if (!activeIssue) return
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented && !creating && !searchOpen)
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !editor &&
+        !searchOpen &&
+        !deletingId &&
+        !(event.target instanceof Element && event.target.closest("[data-design-system-portal]"))
+      )
         closeIssue()
     }
     window.addEventListener("keydown", onEscape)
     return () => window.removeEventListener("keydown", onEscape)
-  }, [activeIssue, creating, searchOpen])
+  }, [activeIssue, editor, searchOpen, deletingId])
 
-  function createIssue(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const title = newTitle.trim()
-    if (!title || !creating) return
-    const issue: Issue = {
-      id: "DES-" + (133 + issues.length - initialIssues.length),
-      title,
-      project: view === "Design System" ? "Design System" : "Studio",
-      status: creating,
-      priority: "Medium",
-      assignee: "Maya Chen",
-      date: "Today",
+  function saveIssue(title: string, description: string) {
+    if (!editor) return
+    if (editor.mode === "edit") {
+      update(editor.id, { title, description })
+    } else {
+      const id = create({
+        title,
+        description,
+        status: editor.status,
+        priority: "No priority",
+        assignee: null,
+        project: view === "Studio" || view === "Design System" ? view : null,
+        labels: [],
+      })
+      openIssue(id)
     }
-    setIssues((previous) => [issue, ...previous])
-    setCreating(null)
-    setNewTitle("")
-    openIssue(issue.id)
+    setEditor(null)
   }
 
-  function changeStatus(id: string, next: Status) {
-    setIssues((previous) =>
-      previous.map((issue) => (issue.id === id ? { ...issue, status: next } : issue)),
+  function duplicateIssue(issue: Issue) {
+    const id = create({
+      title: (issue.title + " (copy)").slice(0, 180),
+      description: issue.description,
+      status: issue.status,
+      priority: issue.priority,
+      assignee: issue.assignee,
+      project: issue.project,
+      labels: issue.labels,
+    })
+    openIssue(id)
+  }
+
+  function renderIssue(issue: Issue) {
+    return (
+      <IssueRow
+        key={issue.id}
+        issue={issue}
+        onOpen={() => openIssue(issue.id)}
+        onChange={(patch) => update(issue.id, patch)}
+        onEdit={() => {
+          setSearchOpen(false)
+          setEditor({ mode: "edit", id: issue.id })
+        }}
+        onDuplicate={() => duplicateIssue(issue)}
+        onDelete={() => {
+          setSearchOpen(false)
+          setDeletingId(issue.id)
+        }}
+      />
     )
-    setActivity((previous) => ({
-      ...previous,
-      [id]: [...(previous[id] ?? []), "changed the status to " + next],
-    }))
   }
 
   return (
-    <SidebarProvider className="lr-workspace">
+    <SidebarProvider className="lr-workspace" data-issues-ready={ready}>
       <LinearSidebar
         view={view}
         mobileOpen={showNavigation}
@@ -149,7 +243,7 @@ export function LinearRecreation() {
           setQuery("")
           setSearchOpen(true)
         }}
-        onCreate={() => setCreating("Todo")}
+        onCreate={() => startCreate("Todo")}
       />
       <main className="lr-main" aria-label="Linear issue workspace">
         <header className="lr-header">
@@ -197,7 +291,7 @@ export function LinearRecreation() {
             size="sm"
             iconOnly
             aria-label="Create issue"
-            onClick={() => setCreating(tab === "Backlog" ? "Backlog" : "Todo")}
+            onClick={() => startCreate(tab === "Backlog" ? "Backlog" : "Todo")}
           >
             <Plus />
           </Button>
@@ -207,7 +301,8 @@ export function LinearRecreation() {
           <IssueDetail
             issue={selected}
             activity={activity[selected.id] ?? []}
-            onStatus={(next) => changeStatus(selected.id, next)}
+            onChange={(patch) => update(selected.id, patch)}
+            onEdit={() => setEditor({ mode: "edit", id: selected.id })}
           />
         ) : (
           <Tabs
@@ -289,21 +384,13 @@ export function LinearRecreation() {
                           size="sm"
                           iconOnly
                           aria-label={`Add issue to ${group}`}
-                          onClick={() => setCreating(group)}
+                          onClick={() => startCreate(group)}
                         >
                           <Plus />
                         </Button>
                       </div>
                       <CollapsibleContent>
-                        <ItemGroup>
-                          {groupIssues.map((issue) => (
-                            <IssueRow
-                              key={issue.id}
-                              issue={issue}
-                              onOpen={() => openIssue(issue.id)}
-                            />
-                          ))}
-                        </ItemGroup>
+                        <ItemGroup render={<ul />}>{groupIssues.map(renderIssue)}</ItemGroup>
                       </CollapsibleContent>
                     </Collapsible>
                   </section>
@@ -327,43 +414,74 @@ export function LinearRecreation() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <ItemGroup className="lr-search-results">
+          <ItemGroup render={<ul />} className="lr-search-results">
             {issues.filter(matchesSearch).map((issue) => (
-              <IssueRow key={issue.id} issue={issue} onOpen={() => openIssue(issue.id)} />
+              <Item key={issue.id} render={<li />} size="flush">
+                <Button
+                  variant="ghost"
+                  className="lr-search-result"
+                  aria-label={`Open ${issue.id}: ${issue.title}`}
+                  onClick={() => openIssue(issue.id)}
+                >
+                  <StatusIcon status={issue.status} />
+                  <span>{issue.id}</span>
+                  <span>{issue.title}</span>
+                </Button>
+              </Item>
             ))}
           </ItemGroup>
         </DialogContent>
       </Dialog>
       <Dialog
-        open={creating !== null}
+        open={editor !== null}
         onOpenChange={(open) => {
-          if (!open) setCreating(null)
+          if (!open) setEditor(null)
         }}
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New issue</DialogTitle>
-            <DialogDescription>Add an issue to this demo workspace.</DialogDescription>
+            <DialogTitle>{editing ? "Edit issue" : "New issue"}</DialogTitle>
+            <DialogDescription>
+              {editing ? editing.id : "Add an issue to this local workspace."}
+            </DialogDescription>
           </DialogHeader>
-          {creating && (
+          {editor?.mode === "create" && (
             <Badge variant="outline">
-              <StatusIcon status={creating} /> {creating}
+              <StatusIcon status={editor.status} /> {editor.status}
             </Badge>
           )}
-          <form className="lr-create-form" onSubmit={createIssue}>
-            <Input
-              aria-label="Issue title"
-              placeholder="Issue title"
-              required
-              value={newTitle}
-              onChange={(event) => setNewTitle(event.target.value)}
-            />
-            <Button type="submit" disabled={!newTitle.trim()}>
-              Create issue
-            </Button>
-          </form>
+          {editor && <IssueForm key={editing?.id ?? "new"} issue={editing} onSave={saveIssue} />}
         </DialogContent>
       </Dialog>
+      <AlertDialog
+        open={deleting !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setDeletingId(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete issue?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleting?.id}: {deleting?.title} will be removed from this browser.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                if (!deleting) return
+                remove(deleting.id)
+                if (deleting.id === activeIssue) closeIssue()
+                setDeletingId(null)
+              }}
+            >
+              Delete issue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </SidebarProvider>
   )
 }

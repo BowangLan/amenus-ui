@@ -72,7 +72,7 @@ export async function checkRecreations(page, origin) {
   await page.getByRole("tab", { name: "All Issues", exact: true }).click()
   const inProgress = page.getByRole("region", { name: "In Progress" })
   const toggle = inProgress.getByRole("button", { name: "Toggle In Progress" })
-  const issueRow = inProgress.getByRole("button", { name: /DES-128/ })
+  const issueRow = inProgress.getByRole("button", { name: /^Open DES-128/ })
   await toggle.click()
   await issueRow.waitFor({ state: "hidden" })
   await toggle.click()
@@ -81,21 +81,126 @@ export async function checkRecreations(page, origin) {
   await page.getByRole("button", { name: "Workspace Search" }).click()
   const issueSearch = page.getByRole("dialog")
   await issueSearch.getByRole("searchbox", { name: "Search issues" }).fill("DES-128")
-  await issueSearch.getByText("Refine the command menu and keyboard shortcuts").click()
+  await issueSearch.getByRole("button", { name: /^Open DES-128/ }).click()
   await page
     .getByRole("heading", { name: "Refine the command menu and keyboard shortcuts" })
     .waitFor()
   await page.getByRole("heading", { name: "Activity" }).waitFor()
-  await page.getByLabel("Issue status").selectOption("Done")
+  await page.getByRole("button", { name: "Change status for DES-128" }).click()
+  await page.getByRole("option", { name: "Done", exact: true }).click()
   await page.getByRole("button", { name: "Back to issues" }).click()
   await page
     .getByRole("region", { name: "Done" })
-    .getByRole("button", { name: /DES-128/ })
+    .getByRole("button", { name: /^Open DES-128/ })
     .waitFor()
 
   await page.reload()
   await page.getByRole("menuitem", { name: "Design profile: ChatGPT" }).waitFor()
   assert.equal(await page.locator("html").getAttribute("data-design-system"), "notion")
+
+  await page.goto(origin + "/recreations/linear")
+  await page.locator('[data-issues-ready="true"]').waitFor()
+  const sidebar = page.locator(".lr-sidebar")
+  const nested = sidebar.getByRole("button", { name: "Studio issues", exact: true })
+  const link = sidebar.getByRole("button", { name: "My issues", exact: true })
+  await page.waitForFunction(() => {
+    const sidebar = document.querySelector('[data-lr-profile="linear"]')
+    return (
+      sidebar &&
+      [...sidebar.querySelectorAll("button")].some(
+        (button) =>
+          button.getAttribute("aria-label") === "Studio issues" &&
+          button.getBoundingClientRect().width > 100,
+      )
+    )
+  })
+  await nested.waitFor()
+  await link.waitFor()
+  const [nestedBox, linkBox] = await Promise.all([nested.boundingBox(), link.boundingBox()])
+  assert.ok(nestedBox && linkBox)
+  assert.ok(Math.abs(nestedBox.x - linkBox.x) < 1, "Nested item uses the same row start")
+  assert.ok(
+    Math.abs(nestedBox.x + nestedBox.width - linkBox.x - linkBox.width) < 1,
+    "Nested row fills the sidebar",
+  )
+
+  const seededRow = page
+    .getByRole("button", { name: /^Open DES-128/ })
+    .locator("xpath=ancestor::li[1]")
+  assert.deepEqual(
+    await seededRow.locator(".lr-title").evaluate((el) => {
+      const css = getComputedStyle(el)
+      return [css.fontSize, css.lineHeight]
+    }),
+    ["13px", "normal"],
+  )
+  assert.equal(
+    await seededRow
+      .getByRole("button", { name: "Change labels for DES-128" })
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "12px",
+  )
+  assert.equal(await seededRow.locator("button button").count(), 0)
+
+  await page.getByRole("button", { name: "Create issue", exact: true }).click()
+  const newIssue = page.getByRole("dialog", { name: "New issue" })
+  await newIssue.getByLabel("Issue title").fill("Verify local issue storage")
+  await newIssue
+    .getByLabel("Issue description")
+    .fill("Confirm edits survive reloading the workspace.")
+  await newIssue.getByRole("button", { name: "Create issue" }).click()
+  await page.getByRole("heading", { name: "Verify local issue storage" }).waitFor()
+  const id = (await page.locator(".lr-header .lr-id").textContent()).trim()
+  await page.getByRole("button", { name: "Back to issues" }).click()
+
+  async function choose(field, option) {
+    await page.getByRole("button", { name: `Change ${field} for ${id}` }).click()
+    const input = page.getByRole("combobox", { name: `Search ${field}` })
+    await input.fill(option)
+    await page.getByRole("option", { name: option, exact: true }).click()
+  }
+  await choose("priority", "Urgent")
+  await choose("assignee", "Priya Shah")
+  await choose("project", "Mobile Preview")
+  await choose("labels", "Bug")
+  await page.getByRole("combobox", { name: "Search labels" }).fill("Accessibility")
+  await page.getByRole("option", { name: "Accessibility", exact: true }).click()
+  await page.getByRole("button", { name: "Done", exact: true }).click()
+  await choose("status", "In Review")
+
+  const title = page.getByRole("button", { name: `Open ${id}: Verify local issue storage` })
+  await title.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Edit issue" }).click()
+  const edit = page.getByRole("dialog", { name: "Edit issue" })
+  await edit.getByLabel("Issue title").fill("Locally persisted issue")
+  await edit.getByRole("button", { name: "Save changes" }).click()
+  await page.reload()
+  const persisted = page.getByRole("button", { name: `Open ${id}: Locally persisted issue` })
+  await page.locator('[data-issues-ready="true"]').waitFor()
+  await persisted.waitFor()
+  for (const [field, value] of [
+    ["priority", "Urgent"],
+    ["assignee", "Priya Shah"],
+    ["project", "Mobile Preview"],
+    ["labels", "Bug, Accessibility"],
+  ]) {
+    const fieldButton = page.getByRole("button", { name: `Change ${field} for ${id}` })
+    const describedBy = await fieldButton.getAttribute("aria-describedby")
+    assert.match(await page.locator(`[id="${describedBy}"]`).textContent(), new RegExp(value))
+  }
+  await persisted.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Duplicate issue" }).click()
+  await page.getByRole("heading", { name: "Locally persisted issue (copy)" }).waitFor()
+  await page.getByRole("button", { name: "Back to issues" }).click()
+  await persisted.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Delete issue" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete issue" }).click()
+  await persisted.waitFor({ state: "hidden" })
+  await page.reload()
+  await page
+    .getByRole("button", { name: /^Open DES-.*Locally persisted issue \(copy\)$/ })
+    .waitFor()
+  assert.equal(await persisted.count(), 0)
 
   for (const id of ["youtube", "linear"]) {
     await page.setViewportSize({ width: 375, height: 800 })

@@ -39,6 +39,9 @@ import {
   UserRound,
 } from "@amenus/ui/lib/icons"
 
+import { useDesignSystem } from "@amenus/ui/system"
+import "./linear-sidebar.css"
+
 const workspaceViews = [
   { name: "Inbox", icon: Mail },
   { name: "My issues", icon: UserRound },
@@ -66,8 +69,15 @@ export function LinearSidebar({
   onSearch: () => void
   onCreate: () => void
 }) {
+  const designSystem = useDesignSystem()
+
   return (
-    <Sidebar collapsible="none" className="lr-sidebar" data-mobile-open={mobileOpen}>
+    <Sidebar
+      collapsible="none"
+      className="lr-sidebar"
+      data-mobile-open={mobileOpen}
+      data-lr-profile={designSystem?.profile.id}
+    >
       <SidebarHeader className="lr-sidebar-header">
         <DropdownMenu>
           <DropdownMenuTrigger

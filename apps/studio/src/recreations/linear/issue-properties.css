@@ -1,0 +1,100 @@
+.lr-property-button {
+  min-width: 0;
+  max-width: 100%;
+  justify-content: flex-start;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.lr-property-button[data-presentation="row"] {
+  height: 25px;
+  min-height: 25px;
+  padding-inline: 5px;
+}
+
+.lr-property-button[data-presentation="detail"] {
+  width: 100%;
+}
+
+.lr-property-button .lr-property-icon,
+.lr-property-menu .lr-property-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.lr-property-button .lr-property-avatar,
+.lr-property-menu .lr-property-avatar {
+  width: 19px;
+  height: 19px;
+}
+
+.lr-property-avatar [data-slot="avatar-fallback"] {
+  font-size: 8px;
+}
+
+.lr-property-icon[data-status="In Review"] {
+  color: var(--primary);
+}
+
+.lr-property-icon[data-priority="Urgent"] {
+  color: var(--destructive);
+}
+
+.lr-property-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lr-property-labels {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.lr-property-label[data-slot="badge"] {
+  max-width: 100%;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.lr-property-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.lr-property-dot[data-label="Bug"] {
+  background: var(--destructive);
+}
+.lr-property-dot[data-label="Design"] {
+  background: var(--primary);
+}
+.lr-property-dot[data-label="Improvement"] {
+  background: var(--success-solid);
+}
+.lr-property-dot[data-label="Accessibility"] {
+  background: var(--warning-solid);
+}
+
+.lr-property-label-count {
+  font-size: 12px;
+}
+
+.lr-property-menu {
+  width: 235px;
+  gap: 0;
+}
+
+.lr-property-menu-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-block-start: 1px solid var(--border);
+  padding: var(--ui-space-tight);
+}
