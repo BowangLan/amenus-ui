@@ -93,6 +93,8 @@ export const inputGroupRecipe = defineRecipe({
     rule(`${group}[data-variant="composer"]:has(>input:first-child)`, [
       ["padding-inline-start", size(3)],
     ]),
+    // Composer rows are toolbars of controls, packed tighter than an inline field adornment.
+    rule(`${group}[data-variant="composer"] > ${addon}`, [["gap", size(1)]]),
     {
       ...rule(`${ordinary}:has(> [data-align="block-start"], > [data-align="block-end"])`, [
         ["height", "auto"],
