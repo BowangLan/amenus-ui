@@ -32,14 +32,6 @@ import {
 } from "@amenus/ui/components/attachment"
 import { Button } from "@amenus/ui/components/button"
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@amenus/ui/components/command"
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuEmpty,
@@ -60,22 +52,8 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@amenus/ui/components/input-group"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemSeparator,
-  ItemTitle,
-} from "@amenus/ui/components/item"
+import { ItemContent, ItemDescription, ItemTitle } from "@amenus/ui/components/item"
 import { Kbd, KbdHint } from "@amenus/ui/components/kbd"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@amenus/ui/components/popover"
-import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
 
 type Model = {
   id: string
@@ -217,11 +195,9 @@ export default function AgentComposer() {
   const [context, setContext] = useState(sampleContext)
   const [modelId, setModelId] = useState(models[0]!.id)
   const [effort, setEffort] = useState<Effort>("medium")
-  const [modelOpen, setModelOpen] = useState(false)
   const [access, setAccess] = useState<Access>("ask")
   const [branch, setBranch] = useState(branches[1]!)
   const textarea = useRef<HTMLTextAreaElement>(null)
-  const modelSearch = useRef<HTMLInputElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
 
@@ -361,88 +337,51 @@ export default function AgentComposer() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Popover open={modelOpen} onOpenChange={setModelOpen}>
-            <PopoverTrigger
+          <DropdownMenu>
+            <DropdownMenuTrigger
               render={<InputGroupButton size="default" aria-label={"Model: " + model.name} />}
             >
               <model.icon />
               {model.name}
               {model.reasoning && <span className="hidden @md:inline">· {effortLabel}</span>}
               <ChevronDown />
-            </PopoverTrigger>
-            <PopoverContent
-              flush
-              side="top"
-              align="start"
-              initialFocus={modelSearch}
-              className="w-80"
-            >
-              <PopoverTitle className="sr-only">Model</PopoverTitle>
-              <Command label="Search models" defaultValue={model.name}>
-                <CommandInput
-                  ref={modelSearch}
-                  aria-label="Search models"
-                  placeholder="Search models…"
-                />
-                <CommandList>
-                  <CommandEmpty>No models found.</CommandEmpty>
-                  {modelGroups.map((group) => (
-                    <CommandGroup key={group.heading} heading={group.heading}>
-                      {group.models.map((option) => (
-                        <CommandItem
-                          key={option.id}
-                          value={option.name}
-                          keywords={[option.description]}
-                          data-checked={option.id === modelId}
-                          onSelect={() => {
-                            setModelId(option.id)
-                            setModelOpen(false)
-                          }}
-                        >
-                          <option.icon />
-                          <ItemContent>
-                            <ItemTitle>{option.name}</ItemTitle>
-                            <ItemDescription>{option.description}</ItemDescription>
-                          </ItemContent>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  ))}
-                </CommandList>
-              </Command>
-              <ItemSeparator />
-              <Item size="sm" className="[--ui-item-content-gap:0px]">
-                <ItemContent>
-                  <ItemTitle id="agent-composer-effort">Reasoning</ItemTitle>
-                  <ItemDescription>
-                    {model.reasoning
-                      ? "Higher effort thinks longer"
-                      : "Not supported by this model"}
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <ToggleGroup
-                    variant="outline"
-                    size="xs"
-                    spacing={0}
-                    aria-labelledby="agent-composer-effort"
-                    disabled={!model.reasoning}
-                    value={[effort]}
-                    onValueChange={(value) => {
-                      const next = value[0] as Effort | undefined
-                      if (next) setEffort(next)
-                    }}
-                  >
-                    {efforts.map((option) => (
-                      <ToggleGroupItem key={option.value} value={option.value}>
-                        {option.label}
-                      </ToggleGroupItem>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" className="w-72">
+              {modelGroups.map((group) => (
+                <DropdownMenuGroup key={group.heading}>
+                  <DropdownMenuLabel>{group.heading}</DropdownMenuLabel>
+                  <DropdownMenuRadioGroup value={modelId} onValueChange={setModelId}>
+                    {group.models.map((option) => (
+                      <DropdownMenuRadioItem key={option.id} value={option.id} closeOnClick>
+                        <option.icon />
+                        <ItemContent>
+                          <ItemTitle>{option.name}</ItemTitle>
+                          <ItemDescription>{option.description}</ItemDescription>
+                        </ItemContent>
+                      </DropdownMenuRadioItem>
                     ))}
-                  </ToggleGroup>
-                </ItemActions>
-              </Item>
-            </PopoverContent>
-          </Popover>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  {model.reasoning ? "Reasoning" : "Reasoning · not supported"}
+                </DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={effort}
+                  onValueChange={(value) => setEffort(value as Effort)}
+                  disabled={!model.reasoning}
+                >
+                  {efforts.map((option) => (
+                    <DropdownMenuRadioItem key={option.value} value={option.value} closeOnClick>
+                      {option.label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger
