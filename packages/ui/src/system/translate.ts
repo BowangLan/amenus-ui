@@ -240,6 +240,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-radio-indicator": choice.radioIndicator,
     "ui-check": choice.size,
     "ui-check-radius": choice.checkRadius,
+    "ui-choice-gap": choice.gap ?? t.spacing.tight,
     "chart-1": chart.first,
     "chart-2": chart.second,
     "chart-3": chart.third,

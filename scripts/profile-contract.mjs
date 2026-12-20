@@ -127,6 +127,7 @@ export const contract = {
     "--ui-picker-gap",
     "--ui-field-ring",
     "--ui-check-radius",
+    "--ui-choice-gap",
     "--ui-alert-gap",
     "--ui-avatar-overlap",
     "--ui-avatar-ring",

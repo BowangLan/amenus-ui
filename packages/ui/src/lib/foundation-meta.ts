@@ -274,7 +274,7 @@ export const spacingScaleMeta: readonly SpacingStepMeta[] = [
     neutralValue: "12px",
     spaciousValue: "16px",
     role: "Related content clusters",
-    examples: "Small card inset (--card-spacing), checkbox/radio groups, bubble padding",
+    examples: "Small card inset (--card-spacing), legend to option list, bubble padding",
   },
   {
     id: "section",

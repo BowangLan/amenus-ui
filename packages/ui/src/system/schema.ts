@@ -516,10 +516,13 @@ const profileRule = object(
           ["compactRadius", "defaultOutlineStroke", "pressedFill", "pressedInk"],
         ),
         overlay: object(dimensions("popupRing dialogWidth")),
-        choice: object({
-          ...colors("border hover"),
-          ...dimensions("size radioIndicator checkRadius"),
-        }),
+        choice: object(
+          {
+            ...colors("border hover"),
+            ...dimensions("size radioIndicator checkRadius gap"),
+          },
+          ["gap"],
+        ),
         avatar: object({
           sizes: object(dimensions("sm default lg")),
           labelSizes: object(dimensions("sm default lg")),

@@ -62,7 +62,7 @@ export const formControlsRecipe = defineRecipe({
       base: [
         ["display", "grid"],
         ["width", "100%"],
-        ["gap", token("--ui-space-inline")],
+        ["gap", token("--ui-choice-gap")],
       ],
     },
     switch: {

@@ -260,6 +260,8 @@ export interface Profile {
       readonly size: DimensionValue
       readonly radioIndicator: DimensionValue
       readonly checkRadius: DimensionValue
+      /** Gap between options in a radio or checkbox list. Defaults to `spacing.tight`. */
+      readonly gap?: DimensionValue
     }
     readonly avatar: {
       readonly sizes: Readonly<Record<"sm" | "default" | "lg", DimensionValue>>

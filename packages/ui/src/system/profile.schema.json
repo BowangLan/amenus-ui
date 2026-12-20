@@ -2086,7 +2086,8 @@
             "hover": { "$ref": "#/$defs/ColorValue" },
             "size": { "$ref": "#/$defs/DimensionValue" },
             "radioIndicator": { "$ref": "#/$defs/DimensionValue" },
-            "checkRadius": { "$ref": "#/$defs/DimensionValue" }
+            "checkRadius": { "$ref": "#/$defs/DimensionValue" },
+            "gap": { "$ref": "#/$defs/DimensionValue" }
           },
           "required": ["border", "hover", "size", "radioIndicator", "checkRadius"],
           "additionalProperties": false

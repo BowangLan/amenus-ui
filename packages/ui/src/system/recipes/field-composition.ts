@@ -170,10 +170,10 @@ export const fieldCompositionRecipe = defineRecipe({
     },
   },
   states: [
-    rule(
-      `${sel("field-set")}:has(> :is(${sel("checkbox-group")}, ${sel("radio-group")})), ${group}${sel("checkbox-group")}`,
-      [["gap", token("--ui-space-group")]],
-    ),
+    rule(`${sel("field-set")}:has(> :is(${sel("checkbox-group")}, ${sel("radio-group")}))`, [
+      ["gap", token("--ui-space-group")],
+    ]),
+    rule(`${group}${sel("checkbox-group")}`, [["gap", token("--ui-choice-gap")]]),
     rule(`${group} > ${sel("field-group")}`, [["gap", token("--ui-space-section")]]),
     rule(`${field}[data-invalid="true"]`, [["color", token("--destructive")]]),
     rule(`${field}:is([data-orientation="vertical"],[data-orientation="responsive"]) > *`, [
