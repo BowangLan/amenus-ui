@@ -28,7 +28,7 @@ The [JSON migration preview](json-profile-migration-status.md) documents the ins
 
 Each draft links to its own specification, including the original sources, design decisions, measurements and remaining gaps. The catalog and System map use the profile packages in `packages/ui/src/styles/profiles/<id>/`. The registry build includes their styles in `amenus-core`. Profiles have no separate registry items. See the [design system guide](design-systems.md), [specification guide](profile-spec.md) and [cloning workflow](profile-cloning.md).
 
-- [ ] [Vercel](../packages/ui/src/styles/profiles/vercel/spec.md) — **In progress**. Adapted from public Geist buttons, fields and menu triggers. Authenticated dashboard surfaces remain unverified.
+- [ ] [Vercel](../packages/ui/src/styles/profiles/vercel/spec.md) — **In progress**. Adapted from public Geist buttons, fields and menu triggers. Dark dashboard surfaces measured from a saved projects overview on 2026-12-20; the light scheme is recovered from its tokens.
 - [ ] [Linear](../packages/ui/src/styles/profiles/linear/spec.md) — **In progress**. [Source archives](../packages/ui/src/styles/profiles/linear/spec.md#sources-and-scope).
 - [ ] [ChatGPT](../packages/ui/src/styles/profiles/chatgpt/spec.md) — **In progress**. [Source archive and screenshot](../packages/ui/src/styles/profiles/chatgpt/spec.md#sources-and-scope).
 - [ ] [Cursor](../packages/ui/src/styles/profiles/cursor/spec.md) — **In progress**. [Desktop chat screenshot](../packages/ui/src/styles/profiles/cursor/spec.md#sources-and-scope).
