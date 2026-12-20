@@ -4,6 +4,7 @@ import {
   AtSign,
   Building2,
   Clock,
+  FileText,
   Inbox,
   ListFilter,
   Loader,
@@ -15,7 +16,6 @@ import {
   Workflow,
 } from "@amenus/ui/lib/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@amenus/ui/components/avatar"
-import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@amenus/ui/components/card"
 import {
@@ -38,11 +38,13 @@ import {
 } from "@amenus/ui/components/empty"
 import {
   Item,
-  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemIndicator,
   ItemMedia,
+  ItemMention,
+  ItemQuote,
   ItemSeparator,
   ItemTitle,
 } from "@amenus/ui/components/item"
@@ -69,8 +71,15 @@ type Type = (typeof types)[number]["value"]
 type Notification = {
   id: string
   type: Type
-  title: string
-  description: string
+  /** Bold lead of the title, usually the person who acted. */
+  actor?: string
+  action: string
+  /** Muted line under the title, such as the teamspace. */
+  detail?: string
+  /** The page the notification points to, shown as a quote. */
+  page?: string
+  mention?: string
+  message?: string
   time: string
   person?: string
   icon?: typeof Rocket
@@ -78,6 +87,7 @@ type Notification = {
   archived?: boolean
   /** Workspace activity that isn't addressed to you; only listed under All workspace updates. */
   broadcast?: boolean
+  reply?: boolean
   invite?: boolean
 }
 
@@ -86,17 +96,24 @@ const notifications: Notification[] = [
     id: "mention",
     type: "mention",
     person: "amy",
-    title: "Amy Chen mentioned you in Q1 roadmap",
-    description: "“Can you check the pricing section before Friday?”",
+    actor: "Amy Chen",
+    action: "commented on a page",
+    detail: "Marketing",
+    page: "Q1 roadmap",
+    mention: "Jordan",
+    message: "Can you check the pricing section before Friday?",
     time: "5m",
     unread: true,
+    reply: true,
   },
   {
     id: "invite",
     type: "access",
     person: "leo",
-    title: "Leo Park invited you to Design system",
-    description: "Join as an editor to see 24 pages.",
+    actor: "Leo Park",
+    action: "invited you to a teamspace",
+    page: "Design system",
+    message: "Join as an editor to see 24 pages.",
     time: "1h",
     unread: true,
     invite: true,
@@ -105,32 +122,38 @@ const notifications: Notification[] = [
     id: "deploy",
     type: "automation",
     icon: Rocket,
-    title: "Production deploy succeeded",
-    description: "main · 2c4f9a1 · 3 minutes 12 seconds",
+    actor: "Production deploy",
+    action: "succeeded",
+    detail: "main · 2c4f9a1 · 3 minutes 12 seconds",
     time: "2h",
   },
   {
     id: "reply",
     type: "discussion",
     person: "ana",
-    title: "Ana Souza replied to your comment",
-    description: "“Agreed, let's keep the shorter headline.”",
+    actor: "Ana Souza",
+    action: "replied to your comment",
+    detail: "Marketing",
+    page: "Launch headline",
+    message: "Agreed, let's keep the shorter headline.",
     time: "Yesterday",
+    reply: true,
   },
   {
     id: "usage",
     type: "workspace",
     icon: TriangleAlert,
-    title: "You've used 90% of your API requests",
-    description: "Upgrade or wait until the plan resets on January 1.",
+    action: "You've used 90% of your API requests",
+    detail: "Upgrade or wait until the plan resets on January 1.",
     time: "2d",
   },
   {
     id: "joined",
     type: "workspace",
     person: "maya",
-    title: "Maya Lee joined the workspace",
-    description: "Invited by Leo Park as a member.",
+    actor: "Maya Lee",
+    action: "joined the workspace",
+    detail: "Invited by Leo Park as a member",
     time: "3d",
     broadcast: true,
   },
@@ -138,8 +161,11 @@ const notifications: Notification[] = [
     id: "edited",
     type: "update",
     person: "leo",
-    title: "Leo Park edited Launch checklist",
-    description: "Added 4 tasks under Marketing.",
+    actor: "Leo Park",
+    action: "edited a page",
+    detail: "Marketing",
+    page: "Launch checklist",
+    message: "Added 4 tasks under Marketing.",
     time: "1w",
     archived: true,
   },
@@ -161,39 +187,65 @@ function matchesStatus(item: Notification, status: Status) {
 function NotificationList({ items }: { items: Notification[] }) {
   return (
     <ItemGroup>
-      {items.map(({ id, person, icon: Icon, title, description, time, unread, invite }, index) => (
-        <Fragment key={id}>
-          {index > 0 && <ItemSeparator />}
-          <Item size="sm">
-            <ItemMedia variant={Icon ? "icon" : "default"}>
-              {Icon ? (
-                <Icon />
-              ) : (
-                <Avatar size="sm">
-                  <AvatarImage src={"https://avatar.vercel.sh/" + person} alt="" />
-                  <AvatarFallback>{person?.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-              )}
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{title}</ItemTitle>
-              <ItemDescription>{description}</ItemDescription>
-              {invite && (
-                <div className="flex gap-(--ui-space-inline)">
-                  <Button size="sm">Accept</Button>
-                  <Button size="sm" variant="outline">
-                    Decline
-                  </Button>
+      {items.map((item, index) => {
+        const { id, person, icon: Icon, actor, action, detail, page, mention, message } = item
+        return (
+          <Fragment key={id}>
+            {index > 0 && <ItemSeparator />}
+            <Item size="sm">
+              <ItemMedia variant={Icon ? "icon" : "default"}>
+                {item.unread && <ItemIndicator />}
+                {Icon ? (
+                  <Icon />
+                ) : (
+                  <Avatar size="sm">
+                    <AvatarImage src={"https://avatar.vercel.sh/" + person} alt="" />
+                    <AvatarFallback>{person?.slice(0, 2).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                )}
+              </ItemMedia>
+              <ItemContent>
+                <div className="flex items-start justify-between gap-(--ui-space-inline)">
+                  <ItemTitle className="min-w-0">
+                    <span>
+                      {actor && <strong>{actor}</strong>} {action}
+                    </span>
+                  </ItemTitle>
+                  <ItemDescription className="shrink-0">{item.time}</ItemDescription>
                 </div>
-              )}
-            </ItemContent>
-            <ItemActions>
-              {unread && <Badge>New</Badge>}
-              <ItemDescription>{time}</ItemDescription>
-            </ItemActions>
-          </Item>
-        </Fragment>
-      ))}
+                {detail && <ItemDescription>{detail}</ItemDescription>}
+                {page && (
+                  <ItemQuote>
+                    <FileText />
+                    {page}
+                  </ItemQuote>
+                )}
+                {message && (
+                  <p>
+                    {mention && <ItemMention>@{mention}</ItemMention>} {message}
+                  </p>
+                )}
+                {(item.reply || item.invite) && (
+                  <div className="flex gap-(--ui-space-inline)">
+                    {item.invite ? (
+                      <>
+                        <Button size="sm">Accept</Button>
+                        <Button size="sm" variant="outline">
+                          Decline
+                        </Button>
+                      </>
+                    ) : (
+                      <Button size="sm" variant="outline">
+                        Reply
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </ItemContent>
+            </Item>
+          </Fragment>
+        )
+      })}
     </ItemGroup>
   )
 }
@@ -258,7 +310,7 @@ export default function Notifications() {
           </DropdownMenu>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent flush>
         {items.length > 0 ? (
           <NotificationList items={items} />
         ) : (

@@ -9,6 +9,8 @@ const button = "[data-recipe-item-button]"
 const actions = '[data-slot="item-actions"]'
 const timeline = '[data-slot="timeline-item"]'
 const label = '[data-slot="item-task-label"]'
+const indicator = '[data-slot="item-indicator"]'
+const quote = '[data-slot="item-quote"]'
 const step = (n: number) => `calc(var(--spacing) * ${n})`
 const small = [
   ["font-size", token("--ui-text")],
@@ -100,6 +102,39 @@ export const itemRecipe = defineRecipe({
     actions: { selector: actions, base: flex },
     header: { selector: '[data-slot="item-header"]', base: edge },
     footer: { selector: '[data-slot="item-footer"]', base: edge },
+    // Unread dot in the row's leading gutter, centered on the media beside it.
+    indicator: {
+      selector: indicator,
+      base: [
+        ["position", "absolute"],
+        ["inset-inline-end", `calc(100% + ${step(2)})`],
+        ["top", "50%"],
+        ["translate", "0 -50%"],
+        ["width", step(1.5)],
+        ["height", step(1.5)],
+        ["border-radius", "9999px"],
+        ["background-color", token("--primary")],
+      ],
+    },
+    quote: {
+      selector: quote,
+      base: [
+        ...flex,
+        ["padding-inline-start", token("--ui-space-group")],
+        ["border-inline-start", `${step(0.75)} solid ${token("--warning")}`],
+        ["font-weight", token("--ui-medium")],
+        ["color", token("--foreground")],
+      ],
+    },
+    mention: {
+      selector: '[data-slot="item-mention"]',
+      base: [
+        ["border-radius", token("--ui-radius-sm")],
+        ["padding-inline", step(0.5)],
+        ["background-color", "color-mix(in oklab, var(--warning) 16%, transparent)"],
+        ["color", "color-mix(in oklab, var(--warning) 60%, var(--foreground))"],
+      ],
+    },
     taskLabel: {
       selector: label,
       base: [
@@ -243,6 +278,11 @@ export const itemRecipe = defineRecipe({
       ],
     },
     { selector: `${media} svg`, declarations: [["pointer-events", "none"]] },
+    { selector: `${media}:has(> ${indicator})`, declarations: [["position", "relative"]] },
+    {
+      selector: `${quote} > svg`,
+      declarations: [...icon, ["flex-shrink", "0"], ["color", token("--muted-foreground")]],
+    },
     { selector: `${media}[data-variant="icon"] svg:not([class*="size-"])`, declarations: icon },
     {
       selector: `${media}[data-variant="image"] img`,

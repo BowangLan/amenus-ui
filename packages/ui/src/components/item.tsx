@@ -102,6 +102,28 @@ function ItemActions({
   return <div data-slot="item-actions" data-reveal={reveal} className={className} {...props} />
 }
 
+/** Unread dot; place it inside `ItemMedia` so it sits in the row's leading gutter. */
+function ItemIndicator({
+  className,
+  label = "Unread",
+  ...props
+}: React.ComponentProps<"span"> & { label?: string }) {
+  return (
+    <span data-slot="item-indicator" className={className} {...props}>
+      <span className="sr-only">{label}</span>
+    </span>
+  )
+}
+
+/** A quoted reference, such as the page a comment was left on. */
+function ItemQuote({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="item-quote" className={className} {...props} />
+}
+
+function ItemMention({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="item-mention" className={className} {...props} />
+}
+
 function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="item-header" className={className} {...props} />
 }
@@ -154,4 +176,7 @@ export {
   ItemDescription,
   ItemHeader,
   ItemFooter,
+  ItemIndicator,
+  ItemMention,
+  ItemQuote,
 }

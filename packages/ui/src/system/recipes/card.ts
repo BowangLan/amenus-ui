@@ -260,6 +260,11 @@ export const cardRecipe = defineRecipe({
       ],
     },
     { selector: `${content}[data-flush="true"]`, declarations: [["padding-inline", "0"]] },
+    // Rows in flush content keep the header's inset, so separators span the card edge to edge.
+    {
+      selector: `${content}[data-flush="true"] > [data-slot="item-group"] > [data-slot="item"]`,
+      declarations: [["padding-inline", token("--card-spacing")]],
+    },
     {
       selector: `${footer}[data-plain="true"]`,
       declarations: [
