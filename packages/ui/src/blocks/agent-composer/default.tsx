@@ -480,7 +480,8 @@ export default function AgentComposer() {
             size="default"
             variant="solid"
             iconOnly
-            className="ms-auto"
+            // The disabled state paints every variant, ghost-faint; keep a secondary fill while empty.
+            className="ms-auto disabled:bg-secondary"
             aria-label="Send"
             title="Send"
             disabled={!canSend}
@@ -493,7 +494,15 @@ export default function AgentComposer() {
       <div className="flex min-w-0 items-center justify-between gap-(--ui-space-inline)">
         <DropdownMenu searchable>
           <DropdownMenuTrigger
-            render={<Button variant="ghost" size="xs" aria-label={"Branch: " + branch} />}
+            render={
+              <Button
+                variant="ghost"
+                size="default"
+                // Lines the icon up with the + icon: composer gutter + centered icon inset − own gutter.
+                className="ms-[calc(var(--ui-composer-gutter)_+_(var(--control-height)_-_var(--control-icon))_/_2_-_var(--ui-control-gutter))]"
+                aria-label={"Branch: " + branch}
+              />
+            }
           >
             <GitBranch />
             <span className="min-w-0 truncate">{branch}</span>
