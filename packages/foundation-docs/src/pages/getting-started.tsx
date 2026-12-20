@@ -332,7 +332,7 @@ export function GettingStartedPage() {
       <Section
         id="what-is-amenus"
         title="What Amenus UI is"
-        description="Amenus UI is a React 19, Base UI, and Tailwind CSS 4 design system powered by a 3-part pure-JSON Profile architecture — one component tree can adopt radically different visual languages without changing JSX."
+        description="Amenus UI is a React 19 and Base UI design system with complete JSON profiles and typed component recipes — one component tree can adopt radically different visual languages without changing JSX."
       >
         <p className="text-muted-foreground">
           A design system in Amenus is a single complete JSON document with{" "}
@@ -340,9 +340,9 @@ export function GettingStartedPage() {
           <strong className="font-medium text-foreground">zero hidden defaults</strong>, and{" "}
           <strong className="font-medium text-foreground">zero CSS syntax</strong> inside profile
           files. A zero-dependency TypeScript validator and translator converts any profile into
-          layered CSS at runtime or during SSR, so both <InlineCode>@amenus/ui</InlineCode>{" "}
-          npm/workspace installs and shadcn copy-paste consumers run the exact same engine out of
-          the box.
+          layered CSS at build time or at runtime. The core stylesheet imports generated shared
+          recipe rules; mounted profiles supply scoped values and refinements. Use Tailwind in app
+          layouts, not as a second styling path inside shared components.
         </p>
 
         <div className="grid grid-cols-1 gap-(--ui-space-inline) @lg:grid-cols-3">
@@ -613,8 +613,8 @@ document.documentElement.classList.toggle("dark", isDark)`}
         <div className="flex flex-wrap items-center gap-(--ui-space-inline) rounded-lg border bg-muted/30 p-(--ui-space-section)">
           <Plus className="size-4 text-muted-foreground" />
           <p className="text-xs text-muted-foreground">
-            Want to trace how Profile JSON turns into layered CSS and powers components? Continue to{" "}
-            <strong className="font-medium text-foreground">Architecture</strong>.
+            Want to trace how profiles provide values and typed recipes bind them to components?
+            Continue to <strong className="font-medium text-foreground">Architecture</strong>.
           </p>
         </div>
       </Section>

@@ -57,11 +57,11 @@ export const systemParts: readonly SystemPartMeta[] = [
       "A zero-dependency TypeScript schema, 4-quadrant resolver, centralized shared design policy engine, pure translateProfile() emitter, and React 19 <DesignSystem> provider.",
     owns: [
       "Strict runtime validation (required keys, discriminated unions, cycle checks, unused defs, raw-CSS rejection) and Draft 2020-12 JSON Schema generation",
-      "Shared design policies: token/intent/radius derivations in policies.ts (radius.secondaryControls, radius.compactControls) plus surface & geometry rules emitted by translate.ts",
+      "Shared design policies: token/intent/radius derivations in policies.ts (radius.secondaryControls, radius.compactControls) with component refinements emitted by calling the owning recipe",
       "4-quadrant resolution across (light | dark) × (1x | 2x) and scoped @layer amenus CSS emission with portal container context and withTokens()",
     ],
     whenToEdit:
-      "Change Policies or the Translator when formalizing a cross-token relationship, adding a profile schema field or component visual mode, or refining CSS emission.",
+      "Change Policies or the Translator when formalizing a cross-token relationship, adding a profile schema field, or refining CSS emission. Bind component visual modes in the owning recipe.",
   },
   {
     number: 3,
@@ -82,7 +82,7 @@ export const systemParts: readonly SystemPartMeta[] = [
       "Hugeicons wrappers, RTL DirectionProvider, shadcn copy-paste compatibility, and composed product blocks",
     ],
     whenToEdit:
-      "Change Components when adding new interactive primitives, refining DOM/ARIA semantics, or composing product screens and blocks.",
+      "Change Components for behavior or semantics. Change the family recipe for visual bindings; never add a shared-token read to component JSX.",
   },
 ] as const
 

@@ -755,7 +755,7 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
       <Section
         id="cascade-and-tailwind"
         title="Cascade layers, Tailwind utilities & cross-cutting primitives"
-        description="Emitted CSS sits cleanly inside standard cascade layers so caller Tailwind utilities always win without !important."
+        description="Shared and profile-scoped recipe CSS use a defined cascade. Use Profile JSON for reusable customization, and caller utilities for application composition."
       >
         <ReferenceTable
           headers={["Order", "Layer / mechanism", "What lives here"]}
@@ -763,7 +763,7 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
             [
               "1",
               <InlineCode key="base">@layer base, components</InlineCode>,
-              "Compiled profile values, shared body styles and default component recipes.",
+              "Shared body styles and default component rules generated from typed recipes.",
             ],
             [
               "Build time",
@@ -779,7 +779,7 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
               "2",
               <InlineCode key="comp">@layer amenus</InlineCode>,
               <>
-                Runtime tokens and component styles emitted by{" "}
+                Profile values and recipe-owned refinements, emitted at build time or at runtime by{" "}
                 <InlineCode>translateProfile()</InlineCode> inside{" "}
                 <InlineCode>@scope (&lt;selector&gt;) to ([data-design-system])</InlineCode> for{" "}
                 <InlineCode>.ui-button</InlineCode>, <InlineCode>.ui-field</InlineCode>,{" "}
@@ -804,6 +804,15 @@ export function CustomPopover({ children }: { children: React.ReactNode }) {
             ],
           ]}
         />
+
+        <Callout title="Choose the right customization point">
+          <p>
+            Change a value or a supported component, variant, or state override in Profile JSON.
+            Change which property or state consumes that value in the owning typed recipe. Pass an
+            application layout class at the call site. Do not edit generated CSS or implement a new
+            shared variant with profile-backed Tailwind classes in component JSX.
+          </p>
+        </Callout>
 
         <Subsection title="Custom Tailwind merging via cn()">
           <p className="text-muted-foreground">

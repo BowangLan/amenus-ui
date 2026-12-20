@@ -813,14 +813,14 @@ export function ControlsAndGeometryPage() {
       <Section
         id="button-field-picker-modes"
         title="Button, field & picker modes"
-        description="Every structural rendering mode is a required discriminated union in Profile JSON — zero optional override flags and zero hidden CSS defaults."
+        description="Profile JSON chooses required frame modes and may supply supported optional appearance overrides. Typed recipes own the selectors and visual bindings."
       >
         <p className="text-muted-foreground">
-          Rather than layering override stylesheets on top of hardcoded recipes, Part 1 declares
-          each component&apos;s exact visual contract via required <InlineCode>mode</InlineCode> and{" "}
-          <InlineCode>layout</InlineCode> discriminants. Part 2 validates every branch strictly in{" "}
-          <InlineCode>validateProfile()</InlineCode> and emits only the CSS rules for the chosen
-          branch inside <InlineCode>@layer amenus</InlineCode>.
+          Shared control size bindings are in <InlineCode>recipes/shared.ts</InlineCode>; the
+          Button, field, and picker rules own their local treatments. For example, a profile can
+          select an inset outline or set a soft hover fill, but the Button recipe chooses which
+          variant and state receive it. Change the JSON for a different look, and the recipe if the
+          binding itself is wrong.
         </p>
 
         <ComponentModesPlayground />
@@ -917,10 +917,10 @@ export function ControlsAndGeometryPage() {
             <InlineCode>--ui-button-group-radius</InlineCode>) and{" "}
             <InlineCode>ToggleGroup spacing=&#123;0&#125;</InlineCode> apply{" "}
             <InlineCode>joinedControlEdges</InlineCode> from{" "}
-            <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode>. Logical selectors collapse shared
-            interior borders to a single divider, flatten adjacent corners, mirror automatically
-            under <InlineCode>DirectionProvider direction=&quot;rtl&quot;</InlineCode>, and clamp
-            vertical end-cap radii to{" "}
+            <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode>. Logical selectors collapse
+            shared interior borders to a single divider, flatten adjacent corners, mirror
+            automatically under <InlineCode>DirectionProvider direction=&quot;rtl&quot;</InlineCode>
+            , and clamp vertical end-cap radii to{" "}
             <InlineCode>min(var(--control-radius), var(--control-height) / 2)</InlineCode> so pill
             actions never clip stacked labels.
           </p>
