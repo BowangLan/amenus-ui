@@ -25,7 +25,7 @@ export default function SignIn() {
         <CardTitle>Welcome back</CardTitle>
         <CardDescription>Sign in to continue to your workspace.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="w-full">
         <form onSubmit={(event) => event.preventDefault()}>
           <FieldGroup>
             <div className="grid gap-(--ui-space-inline)">

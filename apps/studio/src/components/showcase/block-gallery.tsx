@@ -24,13 +24,14 @@ const listClassName: Record<BlockGroupLayout, string> = {
 
 const itemClassName: Record<BlockGroupLayout, string> = {
   vertical: "grid min-w-0 gap-1",
-  horizontal: "grid w-[min(24rem,85vw)] shrink-0 snap-start gap-1",
+  horizontal:
+    "grid w-96 max-w-[min(100%,85vw)] shrink-0 snap-start grid-rows-[1fr_auto] gap-1 max-sm:[&>div]:px-2",
 }
 
 export function BlockGallery({
   query,
   onClear,
-  returnLink,
+  returnLink: returnLinkRef,
   onSelectBlock,
 }: {
   query: string
@@ -40,15 +41,15 @@ export function BlockGallery({
 }) {
   // Return keyboard focus to the block that was opened.
   useEffect(() => {
-    const href = returnLink.current
+    const href = returnLinkRef.current
     if (!href) return
-    returnLink.current = null
+    returnLinkRef.current = null
     const link = document.querySelector<HTMLAnchorElement>(
       `[data-slot="block-gallery"] a[href="${href}"]`,
     )
     link?.focus({ preventScroll: true })
     link?.scrollIntoView({ block: "nearest" })
-  }, [returnLink])
+  }, [returnLinkRef])
 
   const term = query.trim().toLowerCase()
   const sections = groupBlocks(
@@ -90,6 +91,11 @@ export function BlockGallery({
                 key={block.id}
                 aria-label={block.title}
                 className={itemClassName[section.layout]}
+                style={
+                  section.layout === "horizontal"
+                    ? { width: section.blockWidths?.[block.id] ?? section.width }
+                    : undefined
+                }
               >
                 <div className="ui-content-frame flex min-h-48 items-center justify-center rounded-2xl bg-background p-6">
                   <block.Preview />

@@ -1,15 +1,19 @@
-export type BlockGroupLayout = "horizontal" | "vertical"
+export type BlockGroupLayout = BlockGroup["layout"]
 
-// Home page sections, in order. List every block's folder name under exactly one
+// Gallery sections, in order. List every block's folder name under exactly one
 // group; `pnpm check:architecture` fails when a block is missing or listed twice.
 // layout: "horizontal" shows the blocks in one row that scrolls sideways;
-// "vertical" stacks them full width.
+// "vertical" stacks them full width. Horizontal width is a CSS length per preview
+// (default 24rem), capped at 85vw and the available row width. Per-block
+// overrides include 3rem for the frame padding around the card.
 export type BlockGroup = {
   id: string
   title: string
-  layout: BlockGroupLayout
   blocks: string[]
-}
+} & (
+  | { layout: "horizontal"; width?: string; blockWidths?: Record<string, string> }
+  | { layout: "vertical" }
+)
 
 export const blockGroups: BlockGroup[] = [
   {
@@ -28,12 +32,16 @@ export const blockGroups: BlockGroup[] = [
     id: "forms",
     title: "Forms",
     layout: "horizontal",
+    width: "39rem",
+    blockWidths: { "sign-in": "27rem", "file-upload": "35rem", booking: "45rem" },
     blocks: ["sign-in", "settings-card", "file-upload", "booking"],
   },
   {
     id: "collaboration",
     title: "Collaboration",
     layout: "horizontal",
+    width: "39rem",
+    blockWidths: { notifications: "35rem" },
     blocks: ["chat", "notifications", "team-members"],
   },
   {

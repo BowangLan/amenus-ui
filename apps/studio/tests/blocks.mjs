@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
+import { blockGroups } from "../src/components/showcase/block-groups.ts"
 
 const root = new URL("../../../packages/ui/src/", import.meta.url)
 const ids = (dir) =>
@@ -17,16 +18,45 @@ const blockIds = () =>
     .map((entry) => entry.name)
     .sort()
 
+async function checkGalleryRows(page) {
+  await page.evaluate(() => document.fonts.ready)
+  for (const group of blockGroups) {
+    if (group.layout !== "horizontal") continue
+    const row = page.locator(`#block-group-${group.id} + [data-layout="horizontal"]`)
+    for (const id of Object.keys(group.blockWidths ?? {})) {
+      assert.ok(group.blocks.includes(id), `Unknown width override for ${id} in ${group.id}`)
+    }
+    const widths = group.blocks.map((id) => group.blockWidths?.[id] ?? group.width ?? "24rem")
+    const frames = await row.evaluate((list, widths) => {
+      const probe = document.createElement("div")
+      probe.style.flexShrink = "0"
+      probe.style.maxWidth = "min(100%, 85vw)"
+      list.append(probe)
+      const frames = Array.from(list.querySelectorAll(":scope > article > div"), (frame, i) => {
+        probe.style.width = widths[i]
+        return { width: frame.offsetWidth, expected: probe.offsetWidth, height: frame.offsetHeight }
+      })
+      probe.remove()
+      return frames
+    }, widths)
+    assert.equal(frames.length, group.blocks.length, group.id)
+    for (const [i, frame] of frames.entries()) {
+      assert.equal(frame.width, frame.expected, group.blocks[i])
+      assert.equal(frame.height, frames[0].height, group.id)
+    }
+  }
+}
+
 export async function checkBlocks(page, origin) {
   const blocks = blockIds()
   const components = ids("components")
 
-  // The home page keeps the catalog shell but renders no gallery.
+  // The home page and the Playground share the grouped gallery.
   await page.goto(origin + "/?profile=neutral")
   const nav = page.getByRole("navigation", { name: "Components", exact: true })
   await nav.getByRole("link").first().waitFor()
   assert.deepEqual(await linkIds(nav.getByRole("link")), components)
-  assert.equal(await page.locator('[data-slot="block-gallery"]').count(), 0)
+  await checkGalleryRows(page)
   await page.getByRole("searchbox", { name: "Search components" }).fill("input otp")
   assert.deepEqual(await linkIds(nav.getByRole("link")), ["input-otp"])
 
@@ -36,6 +66,11 @@ export async function checkBlocks(page, origin) {
   await gallery.waitFor({ state: "attached" })
   if (blocks.length) await gallery.locator("article").last().waitFor()
   assert.deepEqual(await linkIds(gallery.locator("article > a")), blocks)
+
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 375, height: 800 })
+  await checkGalleryRows(page)
+  await page.setViewportSize(viewport)
 
   for (const id of blocks) {
     await page.goto(origin + "/blocks/" + id)
@@ -55,7 +90,7 @@ export async function checkBlocks(page, origin) {
     assert.deepEqual(await linkIds(used.getByRole("link")), expected, id)
     for (const [index, variant] of variants.entries()) {
       const lines = page.locator(
-        `[data-variant="${variant}"] [data-slot="code-block-line-content"]`,
+        `section[data-variant="${variant}"] [data-slot="code-block-line-content"]`,
       )
       await lines.first().waitFor()
       const code = await lines.evaluateAll((nodes) =>
