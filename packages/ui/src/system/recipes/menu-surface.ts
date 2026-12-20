@@ -136,7 +136,8 @@ export function renderProfileMenuSurface(m: Tokens["components"]["actionMenu"]) 
     --ui-menu-divider-margin: ${divider.layout === "line" ? divider.margin : "0px"};
     /* Redeclared in scope so a custom surface's popup radius feeds it. */
     --ui-menu-radius: max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding-inline) - var(--ui-menu-highlight-inset)));
-    --ui-command-input-height: calc(var(--ui-menu-row) + 4px);
+    /* The block padding only: --ui-menu-padding can be a two-value shorthand. */
+    --ui-command-input-height: calc(var(--ui-menu-row) + var(--ui-menu-gutter));
     ${
       custom
         ? `--ui-menu-surface: ${bg};

@@ -4,10 +4,39 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
-import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
+import {
+  ChevronRight as ChevronRightIcon,
+  Check as CheckIcon,
+  Search as SearchIcon,
+} from "@amenus/ui/lib/icons"
+import { InputGroup, InputGroupAddon } from "@amenus/ui/components/input-group"
 
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+/** Filtering options for a searchable menu or submenu: `true`, or the provider's options. */
+type DropdownMenuSearchable = boolean | MenuPrimitive.FilterProvider.Props
+
+// Whether the nearest menu or submenu is searchable, so its popup can keep its anchor alignment.
+const SearchableContext = React.createContext(false)
+
+/** Wraps a root or submenu root in its own filter provider when `searchable` is set. */
+function withSearch(searchable: DropdownMenuSearchable | undefined, root: React.ReactNode) {
+  if (!searchable)
+    return <SearchableContext.Provider value={false}>{root}</SearchableContext.Provider>
+  const options = searchable === true ? {} : searchable
+  return (
+    <SearchableContext.Provider value>
+      <MenuPrimitive.FilterProvider {...options}>{root}</MenuPrimitive.FilterProvider>
+    </SearchableContext.Provider>
+  )
+}
+
+function DropdownMenu({
+  searchable,
+  ...props
+}: MenuPrimitive.Root.Props & {
+  /** Lets `DropdownMenuSearch` filter this menu's items. */
+  searchable?: DropdownMenuSearchable
+}) {
+  return withSearch(searchable, <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />)
 }
 
 function DropdownMenuPortal({ container, ...props }: MenuPrimitive.Portal.Props) {
@@ -31,10 +60,15 @@ function DropdownMenuContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  collisionAvoidance,
   className,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "collisionAvoidance"
+  >) {
+  const searchable = React.useContext(SearchableContext)
   return (
     <DropdownMenuPortal>
       <MenuPrimitive.Positioner
@@ -43,10 +77,19 @@ function DropdownMenuContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        // A searchable list shrinks to the available height instead of sliding off its anchor.
+        collisionAvoidance={
+          collisionAvoidance ?? (searchable ? { side: "flip", align: "none" } : undefined)
+        }
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          className={cn(overlayVariants({ surface: "menu" }), className)}
+          className={cn(
+            overlayVariants({ surface: "menu" }),
+            // With a search field, the field stays pinned and the list scrolls beneath it.
+            "has-data-menu-search:flex has-data-menu-search:max-h-(--available-height) has-data-menu-search:flex-col has-data-menu-search:overflow-hidden has-data-menu-search:p-0",
+            className,
+          )}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -95,8 +138,63 @@ function DropdownMenuItem({
   )
 }
 
-function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
-  return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
+function DropdownMenuSub({
+  searchable,
+  ...props
+}: MenuPrimitive.SubmenuRoot.Props & {
+  /** Lets `DropdownMenuSearch` filter this submenu's items. */
+  searchable?: DropdownMenuSearchable
+}) {
+  return withSearch(
+    searchable,
+    <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />,
+  )
+}
+
+/** Search field for a `searchable` menu. Place it first in the content, before `DropdownMenuList`. */
+function DropdownMenuSearch({
+  className,
+  icon = <SearchIcon />,
+  ...props
+}: MenuPrimitive.Input.Props & {
+  /** Leading icon; pass `null` for a plain field. */
+  icon?: React.ReactNode
+}) {
+  return (
+    <div data-slot="command-input-wrapper" data-menu-search="">
+      <InputGroup>
+        <MenuPrimitive.Input
+          data-slot="command-input"
+          // Without the icon addon, the input takes the gutter the addon would have provided.
+          className={cn("ui-field-text", !icon && "ps-(--ui-field-gutter)", className)}
+          {...props}
+        />
+        {icon && <InputGroupAddon>{icon}</InputGroupAddon>}
+      </InputGroup>
+    </div>
+  )
+}
+
+/** The filtered items of a searchable menu. Scrolls beneath the search field. */
+function DropdownMenuList({ className, ...props }: MenuPrimitive.List.Props) {
+  return (
+    <MenuPrimitive.List
+      data-slot="dropdown-menu-list"
+      className={cn("ui-menu-list max-h-72 min-h-0 overflow-y-auto overscroll-contain", className)}
+      {...props}
+    />
+  )
+}
+
+/** Shown in a searchable menu when no items match the query. */
+function DropdownMenuEmpty({ className, ...props }: MenuPrimitive.Empty.Props) {
+  return (
+    <MenuPrimitive.Empty
+      data-slot="dropdown-menu-empty"
+      className={cn("ui-menu-empty", className)}
+      {...props}
+    />
+  )
 }
 
 function DropdownMenuSubTrigger({
@@ -111,7 +209,12 @@ function DropdownMenuSubTrigger({
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
-      className={cn(menuItemClass(), className)}
+      className={cn(
+        menuItemClass(),
+        // A shortcut already takes the free space, so the arrow follows it directly.
+        "[&>.ui-menu-shortcut~.ui-menu-arrow]:ms-0",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -238,4 +341,8 @@ export {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuSearch,
+  DropdownMenuList,
+  DropdownMenuEmpty,
+  type DropdownMenuSearchable,
 }

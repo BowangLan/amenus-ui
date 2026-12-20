@@ -3,4 +3,5 @@
 export const blockGroups: { id: string; title: string; blocks: string[] }[] = [
   { id: "navigation", title: "Navigation", blocks: ["toolbar"] },
   { id: "cards", title: "Cards", blocks: ["event-card"] },
+  { id: "menus", title: "Menus", blocks: ["searchable-menu"] },
 ]
