@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type ComponentType } from "react"
+import { useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties } from "react"
 import {
   ArrowUp,
   AtSign,
@@ -190,6 +190,13 @@ function toContext(files: FileList, folder: boolean): ContextItem[] {
   }))
 }
 
+// Concentric with the send button, inset one gutter from the corner: its rendered radius
+// (capped at half its height, as pills are) plus the gutter. Profiles may round composer buttons.
+const composerRadius = {
+  "--ui-composer-radius":
+    "calc(min(var(--_detail-composer-button-radius, var(--ui-action-radius)), var(--ui-control) / 2) + var(--ui-composer-gutter))",
+} as CSSProperties
+
 export default function AgentComposer() {
   const [draft, setDraft] = useState("")
   const [context, setContext] = useState(sampleContext)
@@ -246,11 +253,8 @@ export default function AgentComposer() {
         }}
         onChange={addFiles(true)}
       />
-      {/* A stacked composer: rows run top to bottom and the frame follows the card radius. */}
-      <InputGroup
-        variant="composer"
-        className="flex-col items-stretch [--ui-composer-radius:var(--ui-panel-radius)]"
-      >
+      {/* A stacked composer: rows run top to bottom. */}
+      <InputGroup variant="composer" className="flex-col items-stretch" style={composerRadius}>
         {context.length > 0 && (
           <InputGroupAddon align="block-start">
             <AttachmentGroup className="w-full min-w-0" aria-label="Context">
