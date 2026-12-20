@@ -3,6 +3,7 @@ import { defineRecipe, token } from "#system/recipes/define"
 const root = "[data-recipe-tabs]"
 const list = '[data-slot="tabs-list"]'
 const line = `${list}[data-variant="line"]`
+const flush = `${list}[data-variant="flush"]`
 const indicator = '[data-slot="tabs-indicator"]'
 const trigger = '[data-slot="tabs-trigger"]'
 const vertical = '[data-recipe-tabs="vertical"]'
@@ -74,6 +75,13 @@ export const tabsRecipe = defineRecipe({
           ["gap", detail],
           ["border-radius", "0"],
         ],
+        // A line strip whose labels sit flush: no inline padding, separated by the group gap.
+        flush: [
+          ["position", "relative"],
+          ["z-index", "0"],
+          ["gap", token("--ui-space-group")],
+          ["border-radius", "0"],
+        ],
       },
     },
   },
@@ -118,6 +126,26 @@ export const tabsRecipe = defineRecipe({
         ["background-color", "transparent"],
         ["box-shadow", "none"],
       ],
+    },
+    // Shared control padding and hover fills sit above the components layer.
+    {
+      selector: `${flush} ${trigger}`,
+      layer: "states",
+      declarations: [["padding-inline", "0"]],
+    },
+    {
+      selector: `${flush} ${trigger}:is(:hover, [data-active])`,
+      layer: "states",
+      declarations: [
+        ["border-color", "transparent"],
+        ["background-color", "transparent"],
+        ["box-shadow", "none"],
+      ],
+    },
+    {
+      selector: `${flush} ${trigger}:hover`,
+      layer: "states",
+      declarations: [["color", token("--foreground")]],
     },
     {
       selector: `${horizontal} ${indicator}`,

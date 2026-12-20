@@ -51,7 +51,7 @@ function TabsList({
       {...props}
     >
       {children}
-      {variant === "line" && (
+      {(variant === "line" || variant === "flush") && (
         <TabsPrimitive.Indicator
           ref={measureDirection}
           key={layoutDirection}

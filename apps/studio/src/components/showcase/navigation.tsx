@@ -444,7 +444,7 @@ function TabsMatrix() {
       {(format) => (
         <PreviewGrid min="21rem">
           {orientations.flatMap((orientation) =>
-            (["default", "line"] as const).flatMap((variant) =>
+            (["default", "line", "flush"] as const).flatMap((variant) =>
               [false, true].map((bordered) => {
                 const label = [orientation, variant, bordered ? "Bordered" : "Plain"].join(" · ")
                 return (
@@ -787,6 +787,21 @@ export const navigationItems: ShowcaseItem[] = [
             <TabsContent value="reports" className="rounded-lg border p-3 text-sm">
               Reports panel.
             </TabsContent>
+          </Tabs>
+        ),
+      },
+      {
+        label: "Flush",
+        render: () => (
+          <Tabs defaultValue="all">
+            <TabsList variant="flush" bordered aria-label="Inbox filters">
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="mentions">Mentions</TabsTrigger>
+              <TabsTrigger value="archived">Archived</TabsTrigger>
+            </TabsList>
+            <TabsContent value="all">All notifications.</TabsContent>
+            <TabsContent value="mentions">Mentions only.</TabsContent>
+            <TabsContent value="archived">Archived notifications.</TabsContent>
           </Tabs>
         ),
       },
