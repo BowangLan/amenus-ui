@@ -1,60 +1,38 @@
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
+import type { RecipeVariants } from "@amenus/ui/system/recipes/define"
+import { bubbleRecipe } from "@amenus/ui/system/recipes/conversation"
 import { cn } from "@amenus/ui/lib/utils"
 
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="bubble-group"
-      className={cn("flex min-w-0 flex-col gap-(--ui-space-inline)", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="bubble-group" className={className} {...props} />
 }
 
-const bubbleVariants = cva(
-  "group/bubble ui-bubble relative flex min-w-0 flex-col gap-(--ui-space-detail) group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full",
-  {
-    variants: {
-      variant: {
-        default: "ui-outgoing",
-        outgoing: "ui-outgoing",
-        incoming: "ui-incoming",
-        secondary:
-          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-        muted:
-          "*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
-        tinted: "ui-bubble-tinted",
-        outline:
-          "*:data-[slot=bubble-content]:border *:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
-        ghost:
-          "border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
-        destructive: "ui-bubble-danger",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-)
-
 function Bubble({
-  variant = "default",
+  variant = bubbleRecipe.defaults.variant,
   align = variant === "outgoing" ? "end" : "start",
   className,
   ...props
 }: React.ComponentProps<"div"> &
-  VariantProps<typeof bubbleVariants> & {
+  Pick<RecipeVariants<typeof bubbleRecipe>, "variant"> & {
     align?: "start" | "end"
   }) {
   return (
     <div
       data-slot="bubble"
-      data-variant={variant}
+      data-variant={variant ?? undefined}
       data-align={align}
-      className={cn(bubbleVariants({ variant }), className)}
+      className={cn(
+        "group/bubble ui-bubble",
+        {
+          "ui-outgoing": variant === "default" || variant === "outgoing",
+          "ui-incoming": variant === "incoming",
+          "ui-bubble-tinted": variant === "tinted",
+          "ui-bubble-danger": variant === "destructive",
+        },
+        className,
+      )}
       {...props}
     />
   )
@@ -65,10 +43,7 @@ function BubbleContent({ className, render, ...props }: useRender.ComponentProps
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn(
-          "ui-bubble-content max-w-full min-w-0 overflow-hidden text-chat wrap-anywhere group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-1 [button,a]:focus-visible:ring-ring",
-          className,
-        ),
+        className: cn("ui-bubble-content", className),
       },
       props,
     ),
@@ -79,29 +54,9 @@ function BubbleContent({ className, render, ...props }: useRender.ComponentProps
   })
 }
 
-const bubbleReactionsVariants = cva(
-  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-(--ui-space-detail) rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card has-[button]:p-0",
-  {
-    variants: {
-      side: {
-        top: "top-0 -translate-y-3/4",
-        bottom: "bottom-0 translate-y-3/4",
-      },
-      align: {
-        start: "left-3",
-        end: "right-3",
-      },
-    },
-    defaultVariants: {
-      side: "bottom",
-      align: "end",
-    },
-  },
-)
-
 function BubbleReactions({
-  side = "bottom",
-  align = "end",
+  side = bubbleRecipe.defaults.side,
+  align = bubbleRecipe.defaults.reactionAlign,
   className,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -113,7 +68,7 @@ function BubbleReactions({
       data-slot="bubble-reactions"
       data-align={align}
       data-side={side}
-      className={cn(bubbleReactionsVariants({ side, align }), className)}
+      className={className}
       {...props}
     />
   )

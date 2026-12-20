@@ -1,15 +1,16 @@
 "use client"
 
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
 import {
-  actionMenuItemVariants,
   overlayVariants,
   pickerTriggerVariants,
   type FieldSize,
-} from "@amenus/ui/lib/foundation"
+} from "@amenus/ui/system/recipes/hooks"
 import {
   ChevronDown as ChevronDownIcon,
   Check as CheckIcon,
@@ -19,23 +20,11 @@ import {
 const Select = SelectPrimitive.Root
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
-  return (
-    <SelectPrimitive.Group
-      data-slot="select-group"
-      className={className}
-      {...props}
-    />
-  )
+  return <SelectPrimitive.Group data-slot="select-group" className={className} {...props} />
 }
 
 function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-  return (
-    <SelectPrimitive.Value
-      data-slot="select-value"
-      className={cn("flex flex-1 text-left", className)}
-      {...props}
-    />
-  )
+  return <SelectPrimitive.Value data-slot="select-value" className={className} {...props} />
 }
 
 function SelectTrigger({
@@ -50,11 +39,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
-      className={cn(
-        pickerTriggerVariants({ size }),
-        "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-(--ui-control-gap)",
-        className,
-      )}
+      className={cn(pickerTriggerVariants({ size }), className)}
       {...props}
     >
       {children}
@@ -87,16 +72,12 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-(--ui-z-overlay)"
+        data-slot="select-positioner"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn(
-            overlayVariants({ surface: "list" }),
-            "relative isolate z-(--ui-z-overlay) max-h-(--available-height) w-(--anchor-width) min-w-[min(9rem,var(--available-width))] max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain data-[align-trigger=true]:transition-none",
-            className,
-          )}
+          className={cn(overlayVariants({ surface: "list" }), className)}
           {...props}
         >
           <SelectScrollUpButton />
@@ -122,22 +103,12 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(
-        actionMenuItemVariants({ indicator: "end" }),
-        "*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--ui-menu-item-gap)",
-        className,
-      )}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-(--ui-menu-item-gap) whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator
-        render={
-          <span className="ui-menu-indicator" />
-        }
-      >
-        <CheckIcon className="ui-menu-check pointer-events-none size-(--ui-menu-indicator)" />
+      <SelectPrimitive.ItemText data-slot="select-item-text">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator render={<span className="ui-menu-indicator" />}>
+        <CheckIcon className="ui-menu-check" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -160,10 +131,7 @@ function SelectScrollUpButton({
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={cn(
-        "top-0 z-10 flex w-full cursor-(--ui-cursor) items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-(--ui-icon)",
-        className,
-      )}
+      className={className}
       {...props}
     >
       <ChevronUpIcon />
@@ -178,10 +146,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
-      className={cn(
-        "bottom-0 z-10 flex w-full cursor-(--ui-cursor) items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-(--ui-icon)",
-        className,
-      )}
+      className={className}
       {...props}
     >
       <ChevronDownIcon />

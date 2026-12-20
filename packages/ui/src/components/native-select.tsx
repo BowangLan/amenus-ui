@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@amenus/ui/lib/utils"
-import { controlSizes, fieldVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { controlSizes, fieldVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 import { ChevronDown as ChevronDownIcon } from "@amenus/ui/lib/icons"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
@@ -10,21 +10,18 @@ type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
 function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
   return (
     <div
-      className={cn("group/native-select relative w-fit", controlSizes[size], className)}
+      className={cn("group/native-select", controlSizes[size], className)}
       data-slot="native-select-wrapper"
       data-size={size}
     >
       <select
         data-slot="native-select"
         data-size={size}
-        className={cn(
-          fieldVariants({ size, surface: "picker" }),
-          "block w-full min-w-0 appearance-none select-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
-        )}
+        className={fieldVariants({ size, surface: "picker" })}
         {...props}
       />
       <ChevronDownIcon
-        className="ui-picker-caret absolute top-1/2 -translate-y-1/2 select-none"
+        className="ui-picker-caret"
         aria-hidden="true"
         data-slot="native-select-icon"
       />
@@ -33,23 +30,11 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
 }
 
 function NativeSelectOption({ className, ...props }: React.ComponentProps<"option">) {
-  return (
-    <option
-      data-slot="native-select-option"
-      className={cn("bg-[Canvas] text-[CanvasText]", className)}
-      {...props}
-    />
-  )
+  return <option data-slot="native-select-option" className={className} {...props} />
 }
 
 function NativeSelectOptGroup({ className, ...props }: React.ComponentProps<"optgroup">) {
-  return (
-    <optgroup
-      data-slot="native-select-optgroup"
-      className={cn("bg-[Canvas] text-[CanvasText]", className)}
-      {...props}
-    />
-  )
+  return <optgroup data-slot="native-select-optgroup" className={className} {...props} />
 }
 
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption }

@@ -6,29 +6,26 @@ import {
   fieldVariants,
   type FieldSize,
   surfaceVariants,
-} from "@amenus/ui/lib/foundation"
+} from "@amenus/ui/system/recipes/hooks"
 
-const buttonVariants = cva(
-  "group/button ui-button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none disabled:pointer-events-none aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      ...surfaceVariants,
-      ...controlLayout,
-      radiusRole: { action: "ui-radius-action", picker: "ui-radius-picker" },
-      size: {
-        ...controlLayout.size,
-        icon: `ui-control-icon ${controlLayout.size.default}`,
-        "icon-xs": "ui-control-icon ui-control-xs",
-        "icon-sm": "ui-control-icon ui-control-sm",
-        "icon-lg": "ui-control-icon ui-control-lg",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+const buttonVariants = cva("group/button ui-button", {
+  variants: {
+    ...surfaceVariants,
+    ...controlLayout,
+    radiusRole: { action: "ui-radius-action", picker: "ui-radius-picker" },
+    size: {
+      ...controlLayout.size,
+      icon: `ui-control-icon ${controlLayout.size.default}`,
+      "icon-xs": "ui-control-icon ui-control-xs",
+      "icon-sm": "ui-control-icon ui-control-sm",
+      "icon-lg": "ui-control-icon ui-control-lg",
     },
   },
-)
+  defaultVariants: {
+    variant: "default",
+    size: "default",
+  },
+})
 
 function Button({
   className,
@@ -49,17 +46,7 @@ function Button({
 }
 
 function InlineButton({ className, ...props }: React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      data-slot="inline-button"
-      className={cn(
-        "cursor-(--ui-cursor) rounded-sm underline-offset-4 outline-none focus-visible:ring-(length:--ui-focus-width) focus-visible:ring-ring",
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <button type="button" data-slot="inline-button" className={className} {...props} />
 }
 
 // A value chosen from a popover occupies the same field as a typed value.
@@ -74,15 +61,12 @@ function PickerButton({
     <ButtonPrimitive
       type="button"
       data-slot="picker-button"
-      className={cn(
-        fieldVariants({ size, surface: "entry" }),
-        "ui-field-text flex w-full min-w-0 items-center gap-(--ui-field-gap) text-start whitespace-nowrap select-none disabled:cursor-not-allowed [&>svg]:size-(--ui-field-icon) [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
-        className,
-      )}
+      data-recipe-picker-button=""
+      className={cn(fieldVariants({ size, surface: "entry" }), "ui-field-text", className)}
       {...props}
     >
       {children}
-      {placeholder && <span className="text-(color:--ui-placeholder)">{placeholder}</span>}
+      {placeholder && <span data-slot="picker-button-placeholder">{placeholder}</span>}
     </ButtonPrimitive>
   )
 }
@@ -109,17 +93,13 @@ function SwatchButton({
     <button
       type="button"
       data-slot="swatch-button"
-      className={cn(
-        "flex flex-1 cursor-(--ui-cursor) flex-col items-center justify-between py-3 select-none focus-visible:outline-2 focus-visible:-outline-offset-4 [&>svg]:size-4 [&>svg]:opacity-0 [&>svg]:motion-safe:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100",
-        className,
-      )}
+      data-recipe-swatch=""
+      className={className}
       style={{ backgroundColor: color, color: swatchForeground(color), ...style }}
       {...props}
     >
       {children}
-      <span className="rotate-180 font-mono text-xs font-medium [writing-mode:vertical-rl]">
-        {color}
-      </span>
+      <span data-slot="swatch-button-label">{color}</span>
     </button>
   )
 }

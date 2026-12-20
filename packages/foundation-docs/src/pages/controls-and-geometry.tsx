@@ -21,7 +21,7 @@ import {
 } from "@amenus/ui/components/select"
 import { Toggle } from "@amenus/ui/components/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
-import { toolbarVariants, type FieldSize } from "@amenus/ui/lib/foundation"
+import { toolbarVariants, type FieldSize } from "@amenus/ui/system/recipes/hooks"
 import { controlSizeMeta, radiusFamilyMeta } from "@amenus/ui/lib/foundation-meta"
 import {
   Bold,
@@ -601,7 +601,7 @@ function ToolbarAndJoinedDemo() {
       caption="toolbarVariants sets --toolbar-control-height once for every control in the bar while keeping badges at their natural height. Toggle LTR/RTL to verify logical seam collapsing."
       align="stretch"
       code={`import { DirectionProvider } from "@amenus/ui/components/direction"
-import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import { toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import { Button } from "@amenus/ui/components/button"
 import { ButtonGroup, ButtonGroupText } from "@amenus/ui/components/button-group"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
@@ -917,7 +917,7 @@ export function ControlsAndGeometryPage() {
             <InlineCode>--ui-button-group-radius</InlineCode>) and{" "}
             <InlineCode>ToggleGroup spacing=&#123;0&#125;</InlineCode> apply{" "}
             <InlineCode>joinedControlEdges</InlineCode> from{" "}
-            <InlineCode>@amenus/ui/lib/foundation</InlineCode>. Logical selectors collapse shared
+            <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode>. Logical selectors collapse shared
             interior borders to a single divider, flatten adjacent corners, mirror automatically
             under <InlineCode>DirectionProvider direction=&quot;rtl&quot;</InlineCode>, and clamp
             vertical end-cap radii to{" "}

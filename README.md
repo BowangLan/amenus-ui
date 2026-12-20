@@ -4,7 +4,7 @@ A pnpm and Turborepo workspace for a shadcn component library using Base UI and 
 
 **The profile specification documents design intent. The profile configuration implements it. The design system guarantees its correct propagation.**
 
-The [design system guide](docs/design-systems.md) explains how components consume roles. Use the [profile specification](docs/profile-spec.md) to record decisions, the [cloning workflow](docs/profile-cloning.md) to adapt a reference, and the [roadmap](docs/roadmap.md#design-system-profiles) to find each profile’s sources and review criteria.
+The [design system guide](docs/design-systems.md) explains how components consume roles. The [typed recipe guide](docs/typed-recipe-cutover.md) shows where to change component styling, how overrides reach it, and what the build generates. Use the [profile specification](docs/profile-spec.md) to record decisions, the [cloning workflow](docs/profile-cloning.md) to adapt a reference, and the [roadmap](docs/roadmap.md#design-system-profiles) to find each profile’s sources and review criteria.
 
 See the [component roadmap](docs/roadmap.md) for planned components and the workflow from upstream import to release.
 

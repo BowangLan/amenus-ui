@@ -42,7 +42,7 @@ import { Separator } from "@amenus/ui/components/separator"
 import { StatusBadge } from "@amenus/ui/components/status-badge"
 import { Toggle } from "@amenus/ui/components/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
-import { controlSizes, surfaceVariants } from "@amenus/ui/lib/foundation"
+import { controlSizes, surfaceVariants } from "@amenus/ui/system/recipes/hooks"
 
 import { Table, TableBody, TableCaption, TableCell, TableRow } from "@amenus/ui/components/table"
 import { PreviewGrid, PreviewCell, PreviewOptions } from "./preview-matrix"

@@ -3,7 +3,6 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "@amenus/ui/lib/utils"
-import { joinedControlEdges } from "@amenus/ui/lib/foundation"
 
 import { toggleVariants } from "@amenus/ui/components/toggle"
 
@@ -42,11 +41,7 @@ function ToggleGroup({
       data-spacing={spacing}
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
-      className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-(--ui-toggle-radius) data-vertical:flex-col data-vertical:items-stretch",
-        spacing === 0 && joinedControlEdges[orientation],
-        className,
-      )}
+      className={cn("group/toggle-group", className)}
       {...props}
     >
       <ToggleGroupContext.Provider
@@ -76,7 +71,6 @@ function ToggleGroupItem({
       data-size={size ?? context.size}
       data-spacing={context.spacing}
       className={cn(
-        "shrink-0 focus:z-10 focus-visible:z-10",
         toggleVariants({
           intent: intent ?? context.intent,
           iconOnly: iconOnly ?? context.iconOnly,

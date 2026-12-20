@@ -539,15 +539,15 @@ export function ColorAndIntentPage() {
       <Section
         id="intent-and-emphasis"
         title="Intent × Emphasis"
-        description="Meaning (intent) and visual weight (variant) are orthogonal axes powered by surfaceVariants in foundation.ts and derived intent ramps."
+        description="Meaning (intent) and visual weight (variant) are orthogonal axes powered by recipe hooks and the shared intent ramp."
       >
         <p className="text-muted-foreground">
           <InlineCode>surfaceVariants</InlineCode> in{" "}
-          <InlineCode>@amenus/ui/lib/foundation</InlineCode> drives <InlineCode>Button</InlineCode>{" "}
-          and <InlineCode>Badge</InlineCode>, while <InlineCode>intents</InlineCode> also powers{" "}
-          <InlineCode>Alert</InlineCode>, <InlineCode>Toggle</InlineCode>, and{" "}
-          <InlineCode>ToggleGroup</InlineCode>. Always accompany color with text or an icon so
-          meaning remains clear without color vision.
+          <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode> drives{" "}
+          <InlineCode>Button</InlineCode> and <InlineCode>Badge</InlineCode>, while{" "}
+          <InlineCode>intents</InlineCode> also powers <InlineCode>Alert</InlineCode>,{" "}
+          <InlineCode>Toggle</InlineCode>, and <InlineCode>ToggleGroup</InlineCode>. Always
+          accompany color with text or an icon so meaning remains clear without color vision.
         </p>
 
         <IntentEmphasisMatrix />

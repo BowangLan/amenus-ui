@@ -104,6 +104,7 @@ export const contract = {
     "--ui-tooltip-shadow",
     "--ui-sidebar-shadow",
   ],
+  padding: ["--ui-menu-padding"],
   nonnegative: [
     "--radius",
     "--ui-radius-sm",
@@ -134,7 +135,6 @@ export const contract = {
     "--ui-popup-ring",
     "--ui-menu-item-gutter",
     "--ui-menu-item-gap",
-    "--ui-menu-padding",
     "--ui-menu-radius",
     "--ui-content-border-width",
     "--ui-sidebar-inset",
@@ -266,6 +266,14 @@ export function checkScheme({ id, scheme, contract, scales, recipes, contrast })
         return (
           Number.isFinite(px) && (type === "length" || (type === "positive" ? px > 0 : px >= 0))
         )
+      }
+      case "padding": {
+        if (!CSS.supports("padding", value)) return false
+        probe.style.padding = value
+        return ["top", "right", "bottom", "left"].every((side) => {
+          const px = parseFloat(computed.getPropertyValue("padding-" + side))
+          return Number.isFinite(px) && px >= 0
+        })
       }
       case "width":
         return CSS.supports("margin-left", value) && parseFloat(measure("margin-left", value)) > 0

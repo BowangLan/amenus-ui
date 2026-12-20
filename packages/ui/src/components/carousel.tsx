@@ -1,5 +1,4 @@
 import * as React from "react"
-import { cn } from "@amenus/ui/lib/utils"
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
 
 import { Button } from "@amenus/ui/components/button"
@@ -118,10 +117,11 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        className={className}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
+        data-orientation={orientation}
         {...props}
       >
         {children}
@@ -134,15 +134,11 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel()
 
   return (
-    <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
+    <div ref={carouselRef} data-slot="carousel-content">
       <div
-        className={cn(
-          "flex",
-          orientation === "horizontal"
-            ? "-ml-(--ui-space-section)"
-            : "-mt-(--ui-space-section) flex-col",
-          className,
-        )}
+        data-slot="carousel-track"
+        data-orientation={orientation}
+        className={className}
         {...props}
       />
     </div>
@@ -157,11 +153,8 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-(--ui-space-section)" : "pt-(--ui-space-section)",
-        className,
-      )}
+      data-orientation={orientation}
+      className={className}
       {...props}
     />
   )
@@ -180,19 +173,14 @@ function CarouselPrevious({
       data-slot="carousel-previous"
       variant={variant}
       size={size}
-      className={cn(
-        "absolute touch-manipulation rounded-full",
-        orientation === "horizontal"
-          ? "inset-y-0 -left-12 my-auto"
-          : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        className,
-      )}
+      data-orientation={orientation}
+      className={className}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">Previous slide</span>
+      <span data-slot="carousel-accessible-label">Previous slide</span>
     </Button>
   )
 }
@@ -210,19 +198,14 @@ function CarouselNext({
       data-slot="carousel-next"
       variant={variant}
       size={size}
-      className={cn(
-        "absolute touch-manipulation rounded-full",
-        orientation === "horizontal"
-          ? "inset-y-0 -right-12 my-auto"
-          : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        className,
-      )}
+      data-orientation={orientation}
+      className={className}
       disabled={!canScrollNext}
       onClick={scrollNext}
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">Next slide</span>
+      <span data-slot="carousel-accessible-label">Next slide</span>
     </Button>
   )
 }

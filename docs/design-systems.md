@@ -34,7 +34,7 @@ document.documentElement.dataset.designSystem = "studio"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Use the ID in the installed profile’s `profile.json`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. For a CSS-only subtree, supply a portal container in the same scope or apply the profile at the root. The [runtime provider](json-profile-architecture.md#5-runtime-api-scoping--customization) creates a matching portal host under the document body so clipped ancestors cannot trap the overlay.
+Use the ID in the installed profile’s JSON under `packages/ui/src/system/profiles/`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. For a CSS-only subtree, supply a portal container in the same scope or apply the profile at the root. The [runtime provider](json-profile-architecture.md#5-runtime-api-scoping--customization) creates a matching portal host under the document body so clipped ancestors cannot trap the overlay.
 
 The nearest explicit `.light` or `.dark` boundary wins. Opt into OS preferences with `.system` or `data-color-scheme="system"`. The default is light. The `html.dark` class controls `color-scheme` at the document root independently of the profile. Scheme boundaries can sit above or below a provider. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
@@ -77,7 +77,9 @@ Keep measured control, picker, sidebar and menu metrics on their dedicated roles
 
 ## Author a component
 
-Use Tailwind `leading-normal` (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `recipes.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
+Bind shared design tokens in the [typed recipe](typed-recipe-cutover.md), not in library TSX. The component emits slots, variants and states. It may reference only tokens owned by that component; values supplied by a caller or interaction may also pass through local CSS variables. Tailwind aliases remain available to application composition, not as a second way to style shared primitives.
+
+Use a normal line height (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `component-recipes.generated.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
 
 Choose the meaning, emphasis, and size independently. Omit `intent` when the surrounding surface should decide the default action. A toolbar action and a composer submission can resolve to different fills.
 
@@ -106,7 +108,7 @@ Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon
 import { Settings } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupInput } from "@amenus/ui/components/input-group"
-import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import { toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 
 export function AppNav() {
   return (
@@ -149,7 +151,7 @@ Omitting `size` and passing `size="default"` use the same `controlSizes.default`
 - `fieldVariants.surface` assigns the outline to the entry, picker, or containing group. An inline group uses `--ui-field-gutter` at its outside edges and `--ui-field-gap` between the add-on and editable text. The group supplies these values to its nested input. Editable text keeps its own type scale and mobile sizing.
 - `SelectTrigger` and a standalone `ComboboxTrigger` with a label use `pickerTriggerVariants`. The default caret sits in the row like a trailing icon. A combobox with an inline search field already has an `InputGroup` frame. `NativeSelect` reserves the same space in `padding-inline-end` by adding the caret width and `--ui-picker-gap` to `--ui-picker-gutter`. Both icons sit the same distance from the outer edge.
 - Icon-only actions center their icon in a square. Calendar month controls and pagination links with hidden labels use the same square dimensions.
-- `ButtonGroup` and `ToggleGroup` with `spacing={0}` share `joinedControlEdges`. The group keeps each control’s padding and flattens the corners where controls touch. The preceding control owns the divider unless a separator is present. Vertical groups cap the corner radius at half the row height to protect the label.
+- `ButtonGroup` and `ToggleGroup` with `spacing={0}` share the joined-control recipe. The group keeps each control’s padding and flattens the corners where controls touch. The preceding control owns the divider unless a separator is present. Vertical groups cap the corner radius at half the row height to protect the label.
 - `--ui-menu-icon` sizes a leading graphic. `--ui-menu-indicator` sizes the selected mark and reserves its column. `--ui-menu-row` is a minimum so longer menu text can wrap.
 - Pair avatar diameters and fallback type sizes so two initials and the online indicator fit.
 - `--ui-sidebar-hover` and `--sidebar-accent` distinguish hovered and selected navigation entries.
@@ -175,7 +177,7 @@ For a single exception, use `<Button radiusRole="action">` or `<Button radiusRol
 
 ## Menus
 
-Every menu shares one item treatment: dropdowns, context menus and menubars (`overlayVariants({ surface: "menu" })`), picker lists in Select and Combobox (`surface: "list"`) and command palettes (`ui-menu-scope`). Items use `actionMenuItemVariants`. Labels, dividers, shortcuts and checks use `ui-menu-label`, `ui-menu-divider`, `ui-menu-shortcut` and `ui-menu-indicator`. Scrolling lists pad once with `ui-menu-list`, and empty states use `ui-menu-empty`. Row corners are concentric with the popup: `--ui-menu-radius` is the popup radius minus the inline padding and the highlight inset. Only the container differs: `ui-action-menu` adds the menu's stroke, width, padding and motion.
+Every menu shares one item treatment: dropdowns, context menus and menubars (`overlayVariants({ surface: "menu" })`), picker lists in Select and Combobox (`surface: "list"`) and command palettes (`ui-menu-scope`). Items use the shared typed MenuItem recipe and its `menuItemClass` hook helper. Labels, dividers, shortcuts and checks use `ui-menu-label`, `ui-menu-divider`, `ui-menu-shortcut` and `ui-menu-indicator`. Scrolling lists pad once with `ui-menu-list`, and empty states use `ui-menu-empty`. Row corners are concentric with the popup: `--ui-menu-radius` is the popup radius minus the inline padding and the highlight inset. Only the container differs: `ui-action-menu` adds the menu's stroke, width, padding and motion.
 
 These differences are intended:
 
@@ -196,13 +198,13 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 
 1. **Profile JSON.** Each [standalone profile](../packages/ui/src/system/profiles) owns its colors, geometry, fonts and visual choices. No named profile inherits Neutral at runtime. The separate [reference directories](../packages/ui/src/styles/profiles) hold source measurements and `spec.md`.
 2. **Translator and policies.** [Shared policies](../packages/ui/src/system/policies.ts) resolve relationships, and the [translator](../packages/ui/src/system/translate.ts) emits scoped CSS in `@layer amenus` for both static and runtime consumers. [Core CSS](../packages/ui/src/styles/core.css) preserves public Tailwind aliases and the shared structural recipe bridge.
-3. **Components and blocks.** React and Base UI own structure, behavior and accessibility. Foundation variants connect component props to shared selectors; blocks compose those public APIs without branching on profile name.
+3. **Recipes, components, and blocks.** [Typed recipes](typed-recipe-cutover.md) own visual bindings. React and Base UI own structure, behavior and accessibility and emit stable hooks. Blocks compose public APIs without branching on profile name.
 
 ## Explore the system map
 
 Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which resolves to the active profile’s default action token. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
-The Studio build indexes `base.generated.css`, `core.css`, `recipes.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
+The Studio build indexes `base.generated.css`, `core.css`, `component-recipes.generated.css`, each profile in `styles/profiles/`, component imports, recipe hook helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
 
 ## Review downstream impact
 

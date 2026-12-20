@@ -11,7 +11,7 @@ interface DerivedIntent {
   readonly border: string
 }
 
-interface DerivedIntents {
+export interface DerivedIntents {
   readonly neutral: DerivedIntent
   readonly accent: DerivedIntent
   readonly success: DerivedIntent

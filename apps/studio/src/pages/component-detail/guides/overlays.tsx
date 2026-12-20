@@ -1,6 +1,7 @@
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import { useState } from "react"
 import { Archive, Copy, MoreHorizontal, Settings, Share, SquarePen, X } from "@amenus/ui/lib/icons"
-import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { Kbd } from "@amenus/ui/components/kbd"
 import {
   AlertDialog,
@@ -262,14 +263,14 @@ export function QuickJump() {
         <div data-slot="context-menu-label" className="ui-menu-label">
           Actions
         </div>
-        <div data-slot="context-menu-item" className={actionMenuItemVariants()}>
+        <div data-slot="context-menu-item" className={menuItemClass()}>
           <Copy />
           <span>Duplicate</span>
           <span data-slot="context-menu-shortcut" className="ms-auto text-xs text-muted-foreground">
             ⌘D
           </span>
         </div>
-        <div data-slot="context-menu-item" className={actionMenuItemVariants()}>
+        <div data-slot="context-menu-item" className={menuItemClass()}>
           <Share />
           <span>Share link</span>
         </div>
@@ -277,11 +278,7 @@ export function QuickJump() {
           data-slot="context-menu-separator"
           className="-mx-(--ui-menu-padding) my-1 h-px bg-border"
         />
-        <div
-          data-slot="context-menu-item"
-          data-variant="destructive"
-          className={actionMenuItemVariants()}
-        >
+        <div data-slot="context-menu-item" data-variant="destructive" className={menuItemClass()}>
           <span>Delete</span>
         </div>
       </div>
@@ -506,7 +503,7 @@ export function ExportDrawer() {
         <div data-slot="dropdown-menu-label" className="ui-menu-label">
           Row actions
         </div>
-        <div data-slot="dropdown-menu-item" className={actionMenuItemVariants()}>
+        <div data-slot="dropdown-menu-item" className={menuItemClass()}>
           <SquarePen />
           <span>Edit</span>
           <span
@@ -516,7 +513,7 @@ export function ExportDrawer() {
             ⌘E
           </span>
         </div>
-        <div data-slot="dropdown-menu-item" className={actionMenuItemVariants()}>
+        <div data-slot="dropdown-menu-item" className={menuItemClass()}>
           <Copy />
           <span>Duplicate</span>
         </div>
@@ -524,11 +521,7 @@ export function ExportDrawer() {
           data-slot="dropdown-menu-separator"
           className="-mx-(--ui-menu-padding) my-1 h-px bg-border"
         />
-        <div
-          data-slot="dropdown-menu-item"
-          data-variant="destructive"
-          className={actionMenuItemVariants()}
-        >
+        <div data-slot="dropdown-menu-item" data-variant="destructive" className={menuItemClass()}>
           <span>Delete</span>
         </div>
       </div>

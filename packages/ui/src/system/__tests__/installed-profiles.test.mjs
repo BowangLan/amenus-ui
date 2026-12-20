@@ -16,6 +16,7 @@ const expected = [
   "neutral",
   "notion",
   "vercel",
+  "youtube",
 ]
 
 test("all installed JSON profiles validate and translate independently", () => {

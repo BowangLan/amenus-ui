@@ -37,6 +37,11 @@ export function measureControls(stage, heights) {
       const addon = parent.querySelector(':scope > [data-align^="block"]')
       expected = parent.clientHeight - (addon?.offsetHeight ?? 0)
     }
+    // The command search frame is intentionally one menu row plus a 4px inset.
+    if (control.matches('[data-slot="command-input-wrapper"] > [data-slot="input-group"]')) {
+      const row = getComputedStyle(control).getPropertyValue("--ui-menu-row")
+      expected = Number.parseFloat(row) + 4
+    }
     // Read the fractional layout size before any transient scaling transforms.
     const style = getComputedStyle(control)
     let height = parseFloat(style.height)

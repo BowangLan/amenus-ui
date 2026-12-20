@@ -568,8 +568,8 @@ document.documentElement.classList.toggle("dark", isDark)`}
               "Part 3 React 19 + Base UI components (Button, Input, Field, Select, Card, Dialog, DropdownMenu, Badge, and more) wired to .ui-* hooks and scoped portal containers.",
             ],
             [
-              <InlineCode key="foundation">@amenus/ui/lib/foundation</InlineCode>,
-              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, joinedControlEdges, actionMenuItemVariants, overlayVariants.",
+              <InlineCode key="foundation">@amenus/ui/system/recipes/hooks</InlineCode>,
+              "CVA layout and surface helpers bridging component props to .ui-* classes: controlSizes, surfaceVariants, fieldVariants, toolbarVariants, overlayVariants.",
             ],
             [
               <InlineCode key="icons">@amenus/ui/lib/icons</InlineCode>,

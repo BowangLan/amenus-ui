@@ -1,16 +1,16 @@
 # Installed JSON profiles: migration status
 
-Neutral and Linear are peers of seven independently validated JSON profiles in
+All installed profiles, including Neutral, Linear and YouTube, are independently validated JSON documents in
 `packages/ui/src/system/profiles/`. The JSON documents contain their own values;
 they do not load the legacy Neutral file or any other profile. Values shared
 with Neutral were made explicit at migration time. Profile reference evidence
 remains with the original specs linked in the [roadmap](roadmap.md).
 
-The JSON profiles include typed recipes for Button states and size
+Profile JSON provides style values and overrides for Button states and size
 metrics, fields and focus halos, picker/menu details, Toggle/Tab treatment,
 Switch geometry and disabled/motion paint, Badge, Tooltip, Composer,
 Message, Sidebar, Questionnaire, tables, and compact/pressed surfaces.
-These declarations are validated and consumed by the same CSS translator
+Typed TypeScript recipes bind those values to component slots, variants and states. The declarations are validated and consumed by the same CSS translator
 in the runtime provider and static JSON build. The legacy compiler and
 profile inputs are no longer part of the build. No profile-specific selector or
 untyped CSS value is stored in profile data.
@@ -63,6 +63,8 @@ work on top of that valid profile. See [profile authoring](profile-spec.md)
 for a migration example.
 
 ## Build and review
+
+The [typed recipe migration](typed-recipe-cutover.md) covers all 63 styled component modules. Direction is behavioral and needs no recipe.
 
 The default uses the JSON translator for both Studio and registry
 generation. `/json-parity` compares prebuilt CSS and runtime provider output.

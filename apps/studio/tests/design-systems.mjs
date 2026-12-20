@@ -402,8 +402,15 @@ async function checkControls(page) {
   assert.notEqual(await shadow(page.locator(navPopupLink + ":focus-visible")), "none")
   await page.keyboard.press("Escape")
   await open(page, "/components/message")
+  await page.waitForLoadState("networkidle")
   const input = page.getByRole("textbox", { name: "Preview message" })
+  // Exercise the rendered composer before setting draft text. Waiting for
+  // an interactive menu action distinguishes hydration from server markup.
+  await page.getByRole("button", { name: "Insert a sample prompt" }).click()
+  await page.getByRole("menuitem", { name: "Suggest a shorter headline." }).click()
+  assert.equal(await input.inputValue(), "Suggest a shorter headline.")
   await input.fill("Unsubmitted")
+  await page.locator('button[aria-label="Add preview message"]:enabled').waitFor()
   for (const profile of profiles) {
     await choose(page, profile)
     await expectStyle(".ui-outgoing > .ui-bubble-content", {
@@ -421,6 +428,8 @@ async function checkControls(page) {
     assert.equal(await input.inputValue(), "Unsubmitted")
   }
   await page.getByRole("button", { name: "Switch to light mode", exact: true }).click()
+  await page.locator('button[aria-label="Add preview message"]:enabled').waitFor()
+  await input.focus()
   await input.press("Enter")
   await page.getByText("Unsubmitted", { exact: true }).waitFor()
   await open(page, "/components/switch")

@@ -2,7 +2,7 @@
 
 This records the December 2026 decisions against the 52 numbered audit findings. The five linked reviews describe the **original** problems and proposals. Their line numbers and example values predate the changes. Use the sources and checks below for current behavior. Keep measurements and product-specific exceptions in the [individual profile specs](../roadmap.md#design-system-profiles).
 
-One finding has a known implementation gap: the chart’s custom scheme selector still differs from the shared scheme rules (01.1). The runtime JSON migration is incremental (01.7). The checks below include manual review steps.
+One finding has a known implementation gap: the chart’s custom scheme selector still differs from the shared scheme rules (01.1). The JSON engine and the typed recipe migration are complete; 01.7 records the retired two-format design. The checks below include manual review steps.
 
 ## 01. Profile boundaries and runtime
 
@@ -14,7 +14,7 @@ One finding has a known implementation gap: the chart’s custom scheme selector
 4. **Recipe isolation.** A descendant selector can style a nested provider even after its tokens change. Stop both compiled and runtime recipes at the next provider. Test both stylesheet orders.
 5. **Dark utilities.** Tailwind’s `dark:` variant needs the same boundaries as the compilers. Otherwise a local light panel can have light colors and dark effects at once.
 6. **Validation.** A well-formed reference can resolve to a length where a color is required. Check value categories in the [schema](../../packages/ui/src/system/schema.ts) and the translated CSS in Chromium across both schemes and densities.
-7. **Two profile formats.** Compiled profiles can use neutral defaults. Runtime JSON requires complete groups so validation can catch missing choices. Adding overlay, choice and table roles does not retire the corresponding shared recipes. Compare both paths before removing one. Earlier version 1 drafts need the [migration steps](../json-profile-architecture.md#53-updating-an-earlier-version-1-draft).
+7. **One profile format.** Build-time and runtime output use the same complete JSON schema and translator. Compare the two outputs to catch scoping and cascade differences, not to compare separate profile formats. Earlier version 1 drafts need the [migration steps](../json-profile-architecture.md#53-updating-an-earlier-version-1-draft).
 8. **Contrast and forced colors.** Shadows can disappear in forced colors. Use system outlines to retain boundaries and keyboard focus. Contrast floors catch regressions. Lower exceptions and advisory APCA scores require [visual review](../profile-spec.md#what-validation-covers).
 9. **Stacking.** Modal and popup portals share a layer so a later submenu can appear above its owning dialog. Toasts have a separate layer. Check Escape, inert siblings and focus return as well as paint order.
 10. **Utility merging.** A custom text size can be mistaken for a color. [Architecture checks](../../scripts/check-architecture.mjs) derive size, radius and shadow cases from `@theme inline` and check both class orders. Keep the consumer’s merge configuration static for registry installs.
@@ -24,7 +24,7 @@ Run `pnpm test:verification` for [provider nesting](../../scripts/check-profiles
 
 ## 02. Colors and surfaces
 
-[Original findings](02-color-and-surfaces.md) · [Neutral roles](https://github.com/BowangLan/amenus-ui/blob/b4883b94657dba6f3e01c20340b5d44f8a5bb433/packages/ui/src/styles/neutral.json) · [Recipes](../../packages/ui/src/styles/recipes.css) · [Rendered contrast checks](../../scripts/profile-contract.mjs)
+[Original findings](02-color-and-surfaces.md) · [Neutral roles](https://github.com/BowangLan/amenus-ui/blob/b4883b94657dba6f3e01c20340b5d44f8a5bb433/packages/ui/src/styles/neutral.json) · [Typed recipes](../../packages/ui/src/system/recipes) · [Rendered contrast checks](../../scripts/profile-contract.mjs)
 
 1. **Intent colors.** A bright solid may need dark text. Pair each fill with its own foreground, hover and press values. A tinted label needs its own ink because the surface behind it differs.
 2. **Rendered contrast.** Alpha, local intent variables and state selectors change the final pair. Check composited ink and surface at rest, hover and press. A root swatch alone misses these failures.
@@ -32,7 +32,7 @@ Run `pnpm test:verification` for [provider nesting](../../scripts/check-profiles
 4. **Search fields.** A search box inside a combobox popup is still an editable field. Its fill follows `--ui-field` independently of the popup surface and search border.
 5. **Disabled groups.** Applying opacity to both wrapper and input dims the text twice. Let the outer frame own the disabled surface, preserve invalid borders and keep selected controls identifiable.
 6. **Invalid focus.** Keyboard users need to see both the error and the current target. Keep the destructive frame and add a separate focus outline. Verify by tabbing away and back.
-7. **Sparse profiles.** CSS aliases can inherit values already computed on the parent. Define the neutral base on each provider so omitted roles resolve against local dependencies.
+7. **Complete profiles.** CSS aliases can inherit values already computed on the parent. Each provider publishes its complete profile so roles resolve against local dependencies.
 8. **Surface roles.** Status utilities expose semantic colors. The overlay edge has a distinct role so changing input borders need not change every popup. The default can still alias the input edge.
 9. **Structural strokes.** Separators and shared seams track the content border width and color. Inspect joins at 1× and 2×. An interactive frame or focus outline has a different purpose.
 10. **Code colors.** Diff lines communicate intent. Syntax colors come from the highlighter’s light and dark pair so a nested editor follows its own scheme. A separate syntax palette was deferred.
@@ -57,7 +57,7 @@ Run `pnpm check:architecture` and inspect Card, Input, Calendar and Code Block a
 
 ## 04. Motion and interaction
 
-[Original findings](04-motion-and-micro-interactions.md) · [Shared recipes](../../packages/ui/src/styles/recipes.css) · [Components](../../packages/ui/src/components) · [Interaction tests](../../apps/studio/tests/design-systems.mjs)
+[Original findings](04-motion-and-micro-interactions.md) · [Shared recipes](../../packages/ui/src/system/recipes/shared.ts) · [Components](../../packages/ui/src/components) · [Interaction tests](../../apps/studio/tests/design-systems.mjs)
 
 1. **Open and close.** Base UI supplies starting and ending states during mount and unmount. Target the element receiving them. Reduced motion must cover profile transition shorthands as well as shared duration variables.
 2. **Choice indicators.** A mixed checkbox needs a minus so it cannot be mistaken for checked. Animate the mark independently of the frame to preserve the hit area.

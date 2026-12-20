@@ -1,28 +1,24 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@amenus/ui/lib/utils"
-import { controlLayout, intents } from "@amenus/ui/lib/foundation"
+import { controlLayout, intents } from "@amenus/ui/system/recipes/hooks"
 
-const toggleVariants = cva(
-  "group/toggle ui-toggle inline-flex items-center justify-center font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      ...controlLayout,
-      intent: intents,
-      variant: {
-        default: "",
-        outline: "ui-toggle-outline",
-        favorite:
-          "text-muted-foreground aria-pressed:text-destructive aria-pressed:[&_svg]:fill-current",
-        star: "text-icon aria-pressed:text-(--warning) aria-pressed:[&_svg]:fill-current",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+const toggleVariants = cva("group/toggle ui-toggle", {
+  variants: {
+    ...controlLayout,
+    intent: intents,
+    variant: {
+      default: "",
+      outline: "ui-toggle-outline",
+      favorite: "ui-toggle-favorite",
+      star: "ui-toggle-star",
     },
   },
-)
+  defaultVariants: {
+    variant: "default",
+    size: "default",
+  },
+})
 
 function Toggle({
   className,

@@ -9,11 +9,8 @@ function Textarea({
   return (
     <textarea
       data-slot="textarea"
-      className={cn(
-        "ui-entry ui-field-text flex field-sizing-content min-h-16 w-full py-2 disabled:cursor-not-allowed",
-        variant === "editor" && "max-h-64 min-w-0 resize-y p-2 leading-normal underline-offset-2",
-        className,
-      )}
+      data-variant={variant}
+      className={cn("ui-entry ui-field-text", className)}
       {...props}
     />
   )

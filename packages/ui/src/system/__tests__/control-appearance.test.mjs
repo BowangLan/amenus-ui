@@ -102,7 +102,7 @@ test("ChatGPT ordinary menus retain geometry without restyling action menus", ()
   assert.match(css, /--_ui-ordinary-menu-submenu-context-offset: 4px;/)
   assert.match(css, /--_ui-ordinary-menu-submenu-dropdown-min-width: 144px;/)
   assert.match(css, /\[data-slot="context-menu-sub-content"\]:not\(\.ui-action-menu\)/)
-  assert.match(css, /\.ui-menu-item:not\(\.ui-action-menu \*\)/)
+  assert.match(css, /\.ui-menu-item:not\(:is\(\.ui-menu, \.ui-menu-scope\) \*\)/)
   assert.match(
     css,
     /\[role="option"\]\[aria-selected="true"\] \{ font-weight: var\(--_ui-ordinary-menu-selected-option-weight\);/,

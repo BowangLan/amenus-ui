@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
 import { Button } from "@amenus/ui/components/button"
 import { Input } from "@amenus/ui/components/input"
-import { intents, surfaceVariants, toolbarVariants } from "@amenus/ui/lib/foundation"
+import { intents, surfaceVariants, toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import { systemParts } from "@amenus/ui/lib/foundation-meta"
 import {
   Check,
@@ -130,7 +130,7 @@ function CustomComponentDemo() {
       code={`import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { surfaceVariants, toolbarVariants } from "@amenus/ui/lib/foundation"
+import { surfaceVariants, toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 import { Plus, Search } from "@amenus/ui/lib/icons"
 import { cn } from "@amenus/ui/lib/utils"
 
@@ -274,30 +274,27 @@ export function AuthoringPage() {
               </>,
             ],
             [
-              ".ui-* + data-slot + foundation.ts",
+              ".ui-* + data-slot + recipe hooks",
               <>
                 Every element declares <InlineCode>data-slot=&quot;...&quot;</InlineCode> and
-                composes CVA helpers from <InlineCode>@amenus/ui/lib/foundation</InlineCode> (
+                composes CVA helpers from <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode> (
                 <InlineCode>surfaceVariants</InlineCode>, <InlineCode>controlLayout</InlineCode>,{" "}
                 <InlineCode>fieldVariants</InlineCode>,{" "}
                 <InlineCode>pickerTriggerVariants</InlineCode>,{" "}
-                <InlineCode>overlayVariants</InlineCode>,{" "}
-                <InlineCode>actionMenuItemVariants</InlineCode>,{" "}
+                <InlineCode>overlayVariants</InlineCode>, <InlineCode>menuItemClass</InlineCode>,{" "}
                 <InlineCode>toolbarVariants</InlineCode>,{" "}
                 <InlineCode>joinedControlEdges</InlineCode>). These <InlineCode>.ui-*</InlineCode>{" "}
-                classes form the Component ↔ Translator contract; always merge caller{" "}
+                classes connect markup to generated recipe CSS; always merge caller{" "}
                 <InlineCode>className</InlineCode> last through <InlineCode>cn()</InlineCode>.
               </>,
             ],
             [
               "Tailwind layout & @theme inline",
               <>
-                Keep Tailwind for flex/grid layout, responsive sizing, and{" "}
-                <InlineCode>@theme inline</InlineCode> semantic tokens (
-                <InlineCode>bg-card</InlineCode>, <InlineCode>text-muted-foreground</InlineCode>,{" "}
-                <InlineCode>gap-(--ui-space-inline)</InlineCode>). Never hardcode Tailwind palette
-                utilities like <InlineCode>bg-blue-500</InlineCode> or raw pixel spacing inside
-                shared primitives.
+                Application layouts can use Tailwind and its profile-backed aliases. In shared
+                primitives, bind shared tokens in the typed recipe; direct references are reserved
+                for tokens owned by that component. Local CSS variables can carry runtime values
+                such as user-selected geometry or chart data.
               </>,
             ],
             [
@@ -319,7 +316,7 @@ export function AuthoringPage() {
         <CodeSnippet
           title="Wiring Base UI render polymorphism & scoped portals"
           code={`import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { cn } from "@amenus/ui/lib/utils"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 

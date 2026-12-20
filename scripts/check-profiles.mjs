@@ -6,6 +6,7 @@ import { parseArgs } from "node:util"
 import { discoverJsonProfiles, renderJsonProfileStyles } from "./json-profiles.mts"
 import { profilesDir } from "./profiles.mts"
 import { checkScheme, contract, scales } from "./profile-contract.mjs"
+import { renderRecipeStyles } from "../packages/ui/src/system/recipes/index.ts"
 import { translateProfile } from "../packages/ui/src/system/translate.ts"
 
 const studioRequire = createRequire(new URL("../apps/studio/package.json", import.meta.url))
@@ -44,7 +45,7 @@ async function checkProfiles() {
   }
   // Render each interaction state deterministically in the browser. The same
   // selectors retain specificity without a synthetic pointer or transition.
-  const recipes = read(join(profilesDir, "..", "recipes.css"))
+  const recipes = renderRecipeStyles()
   const states = (css) => css.replaceAll(":active", "[data-contract-pressed]")
   const { chromium } = studioRequire("playwright-core")
   const browser = await chromium.launch(

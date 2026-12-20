@@ -1,10 +1,10 @@
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
 import { previewSources } from "./index-previews.ts"
 import { readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { parse, type Container, type Rule } from "postcss"
 import type { Plugin } from "vite"
 import {
-  actionMenuItemVariants,
   controlSizes,
   emphasis,
   fieldVariants,
@@ -12,7 +12,7 @@ import {
   overlayVariants,
   pickerTriggerVariants,
   toolbarVariants,
-} from "../../packages/ui/src/lib/foundation.ts"
+} from "../../packages/ui/src/system/recipes/hooks.ts"
 import {
   inspectProfilePaletteDependencies,
   inspectProfileTokens,
@@ -25,7 +25,8 @@ type Properties = Record<string, string>
 type Recipes = Record<string, string[]>
 type OverrideRule = { groups: string[][]; refs: string[]; impactRefs: string[] }
 
-const hookPattern = /\.ui-[\w-]+|\[data-(?:slot|sidebar)="[\w-]+"\]/g
+const hookPattern =
+  /\.ui-[\w-]+|\[data-(?:(?:slot|sidebar)="[\w-]+"|recipe-[\w-]+(?:="[\w-]+")?)\]/g
 const modifierHooks = new Set([
   ...Object.values(controlSizes).map((name) => "." + name),
   ".ui-control-icon",
@@ -155,13 +156,19 @@ function sharedClasses(source: string) {
   if (source.includes("surfaceVariants")) classes.push(...Object.values(emphasis))
   if (/\b(surfaceVariants|intents)\b/.test(source)) classes.push(...Object.values(intents))
   if (source.includes("pickerTriggerVariants")) classes.push(pickerTriggerVariants())
-  if (/import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/lib\/foundation"/.test(source)) {
+  if (
+    /import \{[^}]*\bfieldVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(source)
+  ) {
     if (source.includes('surface: "picker"')) classes.push(fieldVariants({ surface: "picker" }))
     else if (source.includes("surface: variant"))
       classes.push(fieldVariants({ surface: "group" }), fieldVariants({ surface: "composer" }))
     else classes.push(fieldVariants())
   }
-  if (/import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/lib\/foundation"/.test(source)) {
+  if (
+    /import \{[^}]*\btoolbarVariants\b[^}]*\} from "@amenus\/ui\/system\/recipes\/hooks"/.test(
+      source,
+    )
+  ) {
     classes.push(toolbarVariants(), ...Object.values(controlSizes))
   }
   if (source.includes("controlLayout")) classes.push("ui-control-icon")
@@ -171,9 +178,9 @@ function sharedClasses(source: string) {
     if (source.includes(`overlayVariants({ surface: "${surface}"`))
       classes.push(overlayVariants({ surface }))
   }
-  if (source.includes("actionMenuItemVariants")) {
+  if (source.includes("menuItemClass")) {
     classes.push(
-      actionMenuItemVariants({
+      menuItemClass({
         indicator: source.includes('indicator: "start"') ? "start" : "end",
       }),
     )
@@ -279,8 +286,8 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     indexJsonProfile(system, profileSheet)
   }
 
-  // Parse recipes.css early so any scoped --ui-* declarations are registered as roles.
-  const recipesSheet = parse(read("styles/recipes.css"))
+  // Parse generated recipe rules early so any scoped --ui-* declarations are registered as roles.
+  const recipesSheet = parse(read("styles/component-recipes.generated.css"))
   neutralSheet.walkAtRules("layer", (layer) => {
     if (layer.params === "components") recipesSheet.append(layer.clone())
   })
@@ -346,6 +353,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   // source reference map, not an attempt to simulate the browser cascade.
   const selectors: Recipes = {}
   const impactRecipes: Recipes = {}
+  const contextualRecipes = new Map<string, string[][][]>()
   const globalRefs: string[] = []
   core.walkAtRules("layer", (layer) => {
     if (layer.params === "base") globalRefs.push(...collectRuleRefs(layer, true))
@@ -361,11 +369,24 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     if (rule.parent?.type !== "atrule" || rule.parent.name !== "layer") return
     const values = collectRuleRefs(rule)
     const impactRefs = collectRuleRefs(rule, true)
-    for (const group of selectorHookGroups(rule.selector)) {
-      for (const key of group) addRule(key, impactRefs, impactRecipes)
-      const owners = group.filter((hook) => !modifierHooks.has(hook))
-      const targets = owners.length > 0 ? owners : group
-      for (const key of targets) addRule(key, values)
+    for (const branch of splitTopLevel(rule.selector, ",")) {
+      const cleaned = stripFunctionalPseudos(branch, /^:(?:not|has)\(/)
+      const compounds = splitTopLevel(cleaned, "combinator")
+        .map((compound) => expandCompound(compound).filter((group) => group.length))
+        .filter((groups) => groups.length)
+      if (compounds.length > 1) {
+        // A parent-qualified style is not a dependency of the bare child slot.
+        contextualRecipes.set(branch, compounds)
+        addRule(branch, impactRefs, impactRecipes)
+        addRule(branch, values)
+        continue
+      }
+      for (const group of compounds[0] ?? []) {
+        for (const key of group) addRule(key, impactRefs, impactRecipes)
+        const owners = group.filter((hook) => !modifierHooks.has(hook))
+        const targets = owners.length > 0 ? owners : group
+        for (const key of targets) addRule(key, values)
+      }
     }
   })
 
@@ -384,7 +405,7 @@ export function indexSources(watch: (path: string) => void = () => {}) {
   }
 
   // Follow internal foundation dependencies as well as imports in consumers.
-  const foundation = read("lib/foundation.ts").replace(/\/\/.*$/gm, "")
+  const foundation = read("system/recipes/hooks.ts").replace(/\/\/.*$/gm, "")
   const helpers: Recipes = {}
   const helperNames = [...foundation.matchAll(/^export (?:const|function) (\w+)/gm)]
   for (const [i, match] of helperNames.entries()) {
@@ -394,22 +415,52 @@ export function indexSources(watch: (path: string) => void = () => {}) {
       .filter((name) => name !== match[1] && new RegExp("\\b" + name + "\\b").test(body))
   }
 
-  function inspect(source: string) {
-    const classes = sharedClasses(source) + " " + source
-    const recipes: Recipes = {}
-    const keys = new Set([
+  function sourceHooks(source: string, classes = sharedClasses(source) + " " + source) {
+    return new Set([
       ...(classes.match(/(?<![\w-])ui-[\w-]+/g) ?? []).map((key) => "." + key),
-      ...(source.match(/data-(?:slot|sidebar)="[\w-]+"/g) ?? []).map((key) => "[" + key + "]"),
+      ...(
+        source.match(/data-(?:(?:slot|sidebar)="[\w-]+"|recipe-[\w-]+(?:="[\w-]+")?)/g) ?? []
+      ).map((key) => "[" + key + "]"),
       ...[...source.matchAll(/\b(slot|sidebar):\s*"([\w-]+)"/g)].map(
         (match) => `[data-${match[1]}="${match[2]}"]`,
       ),
     ])
+  }
+  const componentHooks = new Map<string, Set<string>>()
+  const componentFiles = readdirSync(root + "components").filter((file) => file.endsWith(".tsx"))
+  for (const file of componentFiles)
+    componentHooks.set(file.slice(0, -4), sourceHooks(read("components/" + file)))
+
+  function inspect(source: string) {
+    const classes = sharedClasses(source) + " " + source
+    const keys = sourceHooks(source, classes)
+    const recipes: Recipes = {}
+    const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
+    const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(
+      (match) => match[1]!,
+    )
+    const visibleHooks = new Set([
+      ...keys,
+      ...imports.flatMap((id) => [...(componentHooks.get(id) ?? [])]),
+    ])
+    for (const [selector, [scope, ...descendants]] of contextualRecipes) {
+      // Attribute the combined rule to the composition that declares its scope,
+      // not separately to the implementations of its children.
+      if (
+        scope?.some((group) => group.every((hook) => keys.has(hook))) &&
+        descendants.every((alternatives) =>
+          alternatives.some((group) => group.every((hook) => visibleHooks.has(hook))),
+        )
+      ) {
+        keys.add(selector)
+        hooks.add(selector)
+      }
+    }
     for (const name of keys) {
       if (selectors[name]?.length) recipes[name] = selectors[name]
     }
     const scoped: Recipes = {}
     const refinements: Recipes = {}
-    const hooks = new Set([...keys].filter((key) => Object.hasOwn(impactRecipes, key)))
     for (const system of ["neutral", ...systems]) {
       const matched = new Set<string>()
       for (const rule of overrides[system] ?? []) {
@@ -424,16 +475,12 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     }
     const helpers =
       source
-        .match(/import \{([^}]*)\} from "@amenus\/ui\/lib\/foundation"/)?.[1]
+        .match(/import \{([^}]*)\} from "@amenus\/ui\/system\/recipes\/hooks"/)?.[1]
         ?.split(",")
         .map((name) => name.trim())
         .filter((name) => name && !name.startsWith("type ")) ?? []
-    if (helpers.includes("joinedControlEdges")) recipes.joinedControlEdges = []
     const direct = refs(classes)
     if (direct.length) recipes["Utilities"] = direct
-    const imports = [...source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g)].map(
-      (match) => match[1]!,
-    )
     return {
       imports,
       helpers,

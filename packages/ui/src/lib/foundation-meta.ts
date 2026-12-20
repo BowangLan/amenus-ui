@@ -1,4 +1,9 @@
-import type { controlSizes, emphasis, intents, overlayVariants } from "@amenus/ui/lib/foundation"
+import type {
+  controlSizes,
+  emphasis,
+  intents,
+  overlayVariants,
+} from "@amenus/ui/system/recipes/hooks"
 import type { VariantProps } from "class-variance-authority"
 
 export type PartNumber = 1 | 2 | 3
@@ -62,18 +67,18 @@ export const systemParts: readonly SystemPartMeta[] = [
     number: 3,
     id: "components",
     title: "Components & blocks",
-    runtimeRole: "Base UI + Tailwind layout & @theme inline + .ui-* hooks",
+    runtimeRole: "Behavior + stable hooks; typed recipes own styling",
     sourcePaths: [
       "packages/ui/src/components/*.tsx",
-      "packages/ui/src/lib/foundation.ts",
+      "packages/ui/src/system/recipes/",
       "packages/ui/src/lib/icons.ts",
       "packages/ui/src/blocks/*.tsx",
     ],
     summary:
-      "React 19 and Base UI primitives paired with Tailwind layout utilities, @theme inline aliases, and .ui-*/data-slot styling hooks — completely oblivious to profile names.",
+      "React and Base UI own behavior and emit .ui-* and data-slot hooks. Typed recipes bind those hooks to profile values; app layouts can still use Tailwind aliases.",
     owns: [
       "Accessibility semantics, keyboard navigation, focus management, and Base UI portals wired to useDesignSystemPortalContainer()",
-      "Orthogonal semantic props (intent, variant, size, iconOnly, radiusRole, render) translated via foundation.ts CVA helpers",
+      "Semantic props (intent, variant, size, iconOnly, radiusRole) select recipe hooks; render controls composition",
       "Hugeicons wrappers, RTL DirectionProvider, shadcn copy-paste compatibility, and composed product blocks",
     ],
     whenToEdit:
@@ -473,8 +478,7 @@ export const overlaySurfaceMeta: readonly OverlaySurfaceMeta[] = [
     id: "menu",
     classes: "ui-menu ui-action-menu",
     consumers: "DropdownMenu, ContextMenu, Menubar",
-    jsonPaths:
-      "components.actionMenu.{surface, motion, submenu, label, divider}",
+    jsonPaths: "components.actionMenu.{surface, motion, submenu, label, divider}",
     notes:
       "Self-contained discriminated-union menu contract scoped strictly to .ui-action-menu so list pickers stay isolated.",
   },

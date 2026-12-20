@@ -871,7 +871,7 @@ ${JSON.stringify({ components: { card: linearJson.components.card } }, null, 2)}
                 "Applied by <Item interactive>, Item links/buttons, and TableRow. Paints hover only under @media (hover: hover) plus :active press without stealing focus from nested controls.",
               ],
               [
-                <InlineCode key="ip">@utility ui-inset-panel</InlineCode>,
+                <InlineCode key="ip">the sidebar shell recipe</InlineCode>,
                 <InlineCode key="ip-t">
                   --ui-sidebar-inset, --ui-sidebar-border, --ui-sidebar-radius, --ui-sidebar-shadow
                 </InlineCode>,

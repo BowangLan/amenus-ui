@@ -1,10 +1,12 @@
 "use client"
 
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { useDesignSystemPortalContainer } from "@amenus/ui/system"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants, overlayVariants } from "@amenus/ui/lib/foundation"
+import { overlayVariants } from "@amenus/ui/system/recipes/hooks"
 import { ChevronRight as ChevronRightIcon, Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
@@ -45,7 +47,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPortal>
       <ContextMenuPrimitive.Positioner
-        className="isolate z-(--ui-z-overlay) outline-none"
+        data-slot="context-menu-positioner"
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -53,11 +55,7 @@ function ContextMenuContent({
       >
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
-          className={cn(
-            overlayVariants({ surface: "menu" }),
-            "z-(--ui-z-overlay) max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-y-contain outline-none",
-            className,
-          )}
+          className={cn(overlayVariants({ surface: "menu" }), className)}
           {...props}
         />
       </ContextMenuPrimitive.Positioner>
@@ -100,7 +98,7 @@ function ContextMenuItem({
       data-slot="context-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn("group/context-menu-item", actionMenuItemVariants(), className)}
+      className={cn("group/context-menu-item", menuItemClass(), className)}
       {...props}
     />
   )
@@ -122,11 +120,11 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubmenuTrigger
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      className={cn(actionMenuItemVariants(), className)}
+      className={cn(menuItemClass(), className)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ui-menu-arrow ms-auto rtl:rotate-180" />
+      <ChevronRightIcon className="ui-menu-arrow" />
     </ContextMenuPrimitive.SubmenuTrigger>
   )
 }
@@ -167,13 +165,13 @@ function ContextMenuCheckboxItem({
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       checked={checked}
       {...props}
     >
       <span className="ui-menu-indicator">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -197,12 +195,12 @@ function ContextMenuRadioItem({
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "end" }), className)}
+      className={cn(menuItemClass({ indicator: "end" }), className)}
       {...props}
     >
       <span className="ui-menu-indicator">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}

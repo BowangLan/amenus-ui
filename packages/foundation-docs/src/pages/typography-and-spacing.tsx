@@ -362,7 +362,7 @@ export function TypographyAndSpacingPage() {
           <InlineCode>14px</InlineCode> to Linear&apos;s <InlineCode>12px</InlineCode>), changes{" "}
           <InlineCode>control.heights.*</InlineCode>, or wraps multi-word labels on narrow
           viewports. Because preventing clipping is a structural accessibility guarantee rather than
-          a brand preference, <InlineCode>recipes.css</InlineCode> applies{" "}
+          a brand preference, <InlineCode>shared.ts</InlineCode> applies{" "}
           <InlineCode>@apply leading-normal</InlineCode> across <InlineCode>.ui-button</InlineCode>,{" "}
           <InlineCode>.ui-field</InlineCode>, <InlineCode>.ui-field-text</InlineCode>,{" "}
           <InlineCode>.ui-item</InlineCode>, <InlineCode>.ui-badge</InlineCode>,{" "}

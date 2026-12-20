@@ -8,7 +8,7 @@ import {
   emphasis,
   intents,
   surfaceVariants,
-} from "../../packages/ui/src/lib/foundation.ts"
+} from "../../packages/ui/src/system/recipes/hooks.ts"
 
 export interface PropInfo {
   name: string
@@ -446,7 +446,7 @@ function parseComponentFile(id: string, source: string): ComponentMeta {
       const mod = stmt.moduleSpecifier.text
       if (mod.startsWith("@amenus/ui/components/")) {
         componentDeps.add(mod.slice("@amenus/ui/components/".length))
-      } else if (mod === "@amenus/ui/lib/foundation") {
+      } else if (mod === "@amenus/ui/system/recipes/hooks") {
         if (
           stmt.importClause?.namedBindings &&
           ts.isNamedImports(stmt.importClause.namedBindings)
@@ -558,7 +558,7 @@ function parseComponentFile(id: string, source: string): ComponentMeta {
       hooksSet.add(".ui-field")
       hooksSet.add(".ui-picker")
     }
-    if (bodyText.includes("actionMenuItemVariants")) hooksSet.add(".ui-menu-item")
+    if (bodyText.includes("menuItemClass")) hooksSet.add(".ui-menu-item")
     if (bodyText.includes("toolbarVariants")) hooksSet.add(".ui-toolbar")
     for (const [cvaName] of cvaMap) {
       if (bodyText.includes(cvaName)) {

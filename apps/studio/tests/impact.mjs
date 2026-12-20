@@ -29,13 +29,51 @@ export async function checkImpact(page, origin, profiles) {
     "--ui-space-section",
     "savings-goal",
   ])
-  assert.deepEqual(path(trace("--ui-menu-row").blocks, "savings-goal"), [
+  assert.deepEqual(path(trace("--ui-menu-row").blocks, "notification-settings"), [
     "--ui-menu-row",
     ".ui-compact-row",
     "label",
-    "field",
-    "savings-goal",
+    "notification-settings",
   ])
+  const commandHeight = trace("--ui-command-input-height")
+  const commandSearch = '[data-slot="command-input-wrapper"] > [data-slot="input-group"]'
+  assert.deepEqual(path(commandHeight.components, "command"), [
+    "--ui-command-input-height",
+    commandSearch,
+    "command",
+  ])
+  assert.equal(path(commandHeight.components, "input-group"), undefined)
+  assert.equal(path(commandHeight.blocks, "savings-goal"), undefined)
+  assert.deepEqual(path(commandHeight.sources, "--ui-menu-row"), [
+    "--ui-menu-row",
+    "--ui-command-input-height",
+  ])
+
+  // Confirm the dependency against real markup, independent of the source index.
+  await page.goto(origin + impactUrl("--ui-command-input-height", "neutral", false, "components"))
+  const search = page.locator('[data-impact-preview="command"] ' + commandSearch)
+  const measure = (locator, property) =>
+    locator.first().evaluate((element, key) => parseFloat(getComputedStyle(element)[key]), property)
+  // Match the impact editor's scoped override, including nested menu surfaces.
+  const overrideMenuRow = () =>
+    page.addStyleTag({ content: ":root, body * { --ui-menu-row: 61px !important; }" })
+  const previousSearchHeight = await measure(search, "height")
+  await overrideMenuRow()
+  assert.notEqual(previousSearchHeight, 65)
+  assert.equal(await measure(search, "height"), 65)
+
+  await page.goto(origin + "/blocks/savings-goal?profile=neutral")
+  const amount = page.locator('[data-slot="input-group"]')
+  const previousAmountHeight = await measure(amount, "height")
+  await overrideMenuRow()
+  assert.equal(await measure(amount, "height"), previousAmountHeight)
+
+  await page.goto(origin + "/blocks/notification-settings?profile=neutral")
+  const compactLabel = page.locator("label.ui-compact-row")
+  const previousLabelMinHeight = await measure(compactLabel, "minHeight")
+  await overrideMenuRow()
+  assert.notEqual(previousLabelMinHeight, 61)
+  assert.equal(await measure(compactLabel, "minHeight"), 61)
   assert.deepEqual(path(trace("controlSizes").components, "button"), [
     "controlSizes",
     "controlLayout",

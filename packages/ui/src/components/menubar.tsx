@@ -1,10 +1,12 @@
 "use client"
 
+import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "@amenus/ui/lib/utils"
-import { actionMenuItemVariants, controlLayout } from "@amenus/ui/lib/foundation"
+import { controlLayout } from "@amenus/ui/system/recipes/hooks"
 
 import {
   DropdownMenu,
@@ -24,13 +26,7 @@ import {
 import { Check as CheckIcon } from "@amenus/ui/lib/icons"
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {
-  return (
-    <MenubarPrimitive
-      data-slot="menubar"
-      className={cn("flex items-center gap-0.5", className)}
-      {...props}
-    />
-  )
+  return <MenubarPrimitive data-slot="menubar" className={className} {...props} />
 }
 
 function MenubarMenu({ ...props }: React.ComponentProps<typeof DropdownMenu>) {
@@ -58,12 +54,9 @@ function MenubarTrigger({
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
-        "ui-toolbar-item flex items-center font-medium select-none hover:bg-accent aria-expanded:bg-accent",
-        iconOnly && [
-          controlLayout.iconOnly.true,
-          "shrink-0 justify-center rounded-(--ui-control-radius)",
-        ],
-        size === "sm" && "ui-control-sm text-muted-foreground [&>svg]:size-(--ui-icon-sm)",
+        "ui-toolbar-item",
+        iconOnly && controlLayout.iconOnly.true,
+        size === "sm" && "ui-control-sm",
         className,
       )}
       {...props}
@@ -105,13 +98,13 @@ function MenubarCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "start" }), className)}
+      className={cn(menuItemClass({ indicator: "start" }), className)}
       checked={checked}
       {...props}
     >
       <span className="ui-menu-indicator">
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -135,12 +128,12 @@ function MenubarRadioItem({
     <MenuPrimitive.RadioItem
       data-slot="menubar-radio-item"
       data-inset={inset}
-      className={cn(actionMenuItemVariants({ indicator: "start" }), className)}
+      className={cn(menuItemClass({ indicator: "start" }), className)}
       {...props}
     >
       <span className="ui-menu-indicator">
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon className="ui-menu-check size-(--ui-menu-indicator)" />
+          <CheckIcon className="ui-menu-check" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

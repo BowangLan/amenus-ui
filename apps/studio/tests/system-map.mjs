@@ -4,7 +4,7 @@ import { indexSources } from "../index-system-map.ts"
 
 export async function checkSystemMap(page, origin, profiles) {
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const node = (key) => page.locator(`[data-node="${key}"]`)
+  const node = (key) => page.locator(`[data-node=${JSON.stringify(key)}]`)
   const active = async (key) => {
     await page.locator(`[data-node="${key}"][aria-pressed="true"]`).waitFor()
   }
@@ -116,11 +116,12 @@ export async function checkSystemMap(page, origin, profiles) {
   await active("direction")
   assert.equal(await page.locator('[aria-label="Recipes"] [data-node]').count(), 0)
   await node("status-badge").click()
-  await node(".ui-success").click()
-  await active("Direct tokens")
+  const statusBadgeRecipe = '[data-slot="status-badge"]'
+  await node(statusBadgeRecipe).click()
   await node("--success").click()
   await active("--success")
-  await node("Utilities").click()
+  await node("status-badge").click()
+  await node(statusBadgeRecipe).click()
   await node("--muted").click()
   await active("--muted")
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375)

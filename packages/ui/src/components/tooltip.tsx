@@ -35,14 +35,11 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-(--ui-z-overlay)"
+        data-slot="tooltip-positioner"
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
-          className={cn(
-            "z-(--ui-z-overlay) inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 ui-tooltip bg-tooltip text-tooltip-foreground shadow-tooltip ring-(length:--ui-popup-ring) ring-overlay-border has-data-[slot=kbd]:pe-1.5 data-instant:transition-none **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-(--ui-z-overlay) **:data-[slot=kbd]:rounded-sm",
-            className,
-          )}
+          className={cn("ui-tooltip", className)}
           {...props}
         >
           {children}
