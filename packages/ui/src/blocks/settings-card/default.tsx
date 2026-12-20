@@ -132,16 +132,16 @@ export default function SettingsCard() {
               <FieldLegend variant="label">Default page visibility</FieldLegend>
               <RadioGroup defaultValue="members">
                 {visibility.map(({ value, label }) => (
-                  <FieldLabel key={value} variant="choice">
-                    <RadioGroupItem value={value} />
-                    {label}
-                  </FieldLabel>
+                  <Field key={value} orientation="horizontal">
+                    <RadioGroupItem id={"visibility-" + value} value={value} />
+                    <FieldLabel htmlFor={"visibility-" + value}>{label}</FieldLabel>
+                  </Field>
                 ))}
               </RadioGroup>
             </FieldSet>
             <FieldSet>
               <FieldLegend variant="label">Email me about</FieldLegend>
-              <FieldGroup>
+              <FieldGroup data-slot="checkbox-group">
                 {notifications.map(({ id, label, checked }) => (
                   <Field key={id} orientation="horizontal">
                     <Checkbox id={"notify-" + id} defaultChecked={checked} />

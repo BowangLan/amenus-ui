@@ -190,7 +190,7 @@ export const fieldCompositionRecipe = defineRecipe({
     ),
     ...responsiveRules,
     rule(`${field}[data-disabled="true"] ${label}`, [["opacity", ".5"]]),
-    rule(`${label}:has([data-checked])`, [
+    rule(`${label}:has(> ${field}):has([data-checked])`, [
       ["border-color", "color-mix(in oklab,var(--primary) 30%,transparent)"],
       ["background-color", "color-mix(in oklab,var(--primary) 5%,transparent)"],
     ]),

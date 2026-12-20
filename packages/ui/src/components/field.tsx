@@ -44,7 +44,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
+function FieldLabel({ className, ...props }: Omit<React.ComponentProps<typeof Label>, "variant">) {
   return (
     <Label
       data-slot="field-label"
