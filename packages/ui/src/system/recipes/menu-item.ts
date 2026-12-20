@@ -55,9 +55,13 @@ const states: Rule[] = [
   },
   {
     selector: `${row}:has([data-slot="item-description"])`,
+    // Two-line rows: room above and below the icon, title and description read as one unit.
+    // States layer: profiles set row padding in the amenus layer above components.
+    layer: "states",
     declarations: [
       ["min-height", token("--ui-menu-row-detail")],
-      ["padding-block", "calc(var(--spacing) * .5)"],
+      ["padding-block", "calc(var(--spacing) * 1.5)"],
+      ["--ui-item-content-gap", "0px"],
     ],
   },
   {

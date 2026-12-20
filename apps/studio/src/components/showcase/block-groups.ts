@@ -45,6 +45,13 @@ export const blockGroups: BlockGroup[] = [
     blocks: ["chat", "notifications", "team-members"],
   },
   {
+    id: "ai",
+    title: "AI",
+    layout: "horizontal",
+    width: "45rem",
+    blocks: ["agent-composer"],
+  },
+  {
     id: "menus",
     title: "Menus",
     layout: "horizontal",

@@ -206,10 +206,12 @@ export const attachmentRecipe = defineRecipe({
     {
       selector: `${sized("xs")} ${media}`,
       declarations: [
-        ["width", step(7)],
+        // Matches the two text lines, so the tile and the text share one height.
+        ["width", step(9)],
         ["border-radius", token("--ui-radius-md")],
       ],
     },
+    { selector: `${sized("xs")} ${description}`, declarations: [["margin-top", "0"]] },
     { selector: `${error} ${media}`, declarations: errorPaint },
     {
       selector: `${vertical} ${media} > [data-slot="spinner"]`,

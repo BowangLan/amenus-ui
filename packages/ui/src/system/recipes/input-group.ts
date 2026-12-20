@@ -145,5 +145,9 @@ export const inputGroupStateRecipe = defineRecipe({
       ["resize", "none"],
       ["padding-block", size(2)],
     ]),
+    // The composer strips text padding; a stacked prompt lines up with its toolbar icons instead.
+    rule(`${group}[data-variant="composer"] > textarea${slot("control")}`, [
+      ["padding-inline", size(2)],
+    ]),
   ],
 })
