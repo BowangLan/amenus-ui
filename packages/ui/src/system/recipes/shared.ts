@@ -737,10 +737,7 @@ export const fieldChrome = [
       },
       {
         selector: "& .ui-field-text",
-        declarations: [
-          ["padding", "0"],
-          ["font-size", "var(--ui-chat-text)"],
-        ],
+        declarations: [["font-size", "var(--ui-chat-text)"]],
       },
       {
         selector: "&:focus-within",

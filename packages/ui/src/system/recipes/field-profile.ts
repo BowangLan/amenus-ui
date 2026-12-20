@@ -27,7 +27,7 @@ export function renderFieldProfile({
       : invalid
   return `
   .ui-field-text { font-size: var(--ui-field-text, var(--ui-text)); }
-  .ui-composer .ui-field-text { --ui-field-text: var(--ui-chat-text); }
+  .ui-composer .ui-field-text { --ui-field-text: var(--ui-chat-text); padding: 0; }
   @media (pointer: coarse) and (hover: none) {
     :is(input, textarea).ui-field-text:read-write {
       font-size: max(1rem, var(--ui-field-text, var(--ui-text)));
