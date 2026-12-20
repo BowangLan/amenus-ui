@@ -23,11 +23,7 @@ import {
 import {
   Attachment,
   AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
   AttachmentGroup,
-  AttachmentMedia,
   AttachmentTitle,
 } from "@amenus/ui/components/attachment"
 import { Button } from "@amenus/ui/components/button"
@@ -141,7 +137,6 @@ type ContextItem = {
   id: string
   kind: "file" | "folder" | "image"
   name: string
-  detail: string
 }
 
 const contextIcons = {
@@ -151,21 +146,10 @@ const contextIcons = {
 } as const
 
 const sampleContext: ContextItem[] = [
-  {
-    id: "sample-folder",
-    kind: "folder",
-    name: "src/components",
-    detail: "24 files",
-  },
-  { id: "sample-file", kind: "file", name: "composer.tsx", detail: "4.2 KB" },
-  { id: "sample-image", kind: "image", name: "mockup.png", detail: "310 KB" },
+  { id: "sample-folder", kind: "folder", name: "src/components" },
+  { id: "sample-file", kind: "file", name: "composer.tsx" },
+  { id: "sample-image", kind: "image", name: "mockup.png" },
 ]
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + " B"
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB"
-  return (bytes / 1024 / 1024).toFixed(1) + " MB"
-}
 
 /** Turns a file picker selection into context items. A folder selection becomes one item. */
 function toContext(files: FileList, folder: boolean): ContextItem[] {
@@ -173,20 +157,12 @@ function toContext(files: FileList, folder: boolean): ContextItem[] {
   if (!list.length) return []
   if (folder) {
     const name = list[0]!.webkitRelativePath.split("/")[0] || "Folder"
-    return [
-      {
-        id: "folder-" + name + "-" + Date.now(),
-        kind: "folder",
-        name,
-        detail: list.length + (list.length === 1 ? " file" : " files"),
-      },
-    ]
+    return [{ id: "folder-" + name + "-" + Date.now(), kind: "folder", name }]
   }
   return list.map((file) => ({
     id: "file-" + file.name + "-" + file.lastModified,
     kind: file.type.startsWith("image/") ? "image" : "file",
     name: file.name,
-    detail: formatSize(file.size),
   }))
 }
 
@@ -261,26 +237,19 @@ export default function AgentComposer() {
               {context.map((item) => {
                 const Icon = contextIcons[item.kind]
                 return (
-                  <Attachment key={item.id} size="xs">
-                    <AttachmentMedia>
-                      <Icon />
-                    </AttachmentMedia>
-                    <AttachmentContent>
-                      <AttachmentTitle>{item.name}</AttachmentTitle>
-                      <AttachmentDescription>{item.detail}</AttachmentDescription>
-                    </AttachmentContent>
-                    <AttachmentActions>
-                      <AttachmentAction
-                        aria-label={"Remove " + item.name}
-                        title="Remove"
-                        onClick={() => {
-                          setContext((current) => current.filter((c) => c.id !== item.id))
-                          textarea.current?.focus()
-                        }}
-                      >
-                        <X />
-                      </AttachmentAction>
-                    </AttachmentActions>
+                  <Attachment key={item.id}>
+                    <Icon />
+                    <AttachmentTitle>{item.name}</AttachmentTitle>
+                    <AttachmentAction
+                      aria-label={"Remove " + item.name}
+                      title="Remove"
+                      onClick={() => {
+                        setContext((current) => current.filter((c) => c.id !== item.id))
+                        textarea.current?.focus()
+                      }}
+                    >
+                      <X />
+                    </AttachmentAction>
                   </Attachment>
                 )
               })}

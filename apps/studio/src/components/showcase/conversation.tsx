@@ -13,7 +13,8 @@ import {
   TriangleAlert,
   Heart,
   CalendarDays,
-  Pin,
+  RotateCw,
+  X,
   CodeXml,
   UserRound,
   UsersRound,
@@ -22,6 +23,7 @@ import {
   Check,
 } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
+import { Spinner } from "@amenus/ui/components/spinner"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,12 +34,7 @@ import { InputGroup, InputGroupButton, InputGroupInput } from "@amenus/ui/compon
 import {
   Attachment,
   AttachmentAction,
-  AttachmentActions,
-  AttachmentTrigger,
-  AttachmentContent,
-  AttachmentDescription,
   AttachmentGroup,
-  AttachmentMedia,
   AttachmentTitle,
 } from "@amenus/ui/components/attachment"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
@@ -205,47 +202,37 @@ export const conversationItems: ShowcaseItem[] = [
     category: "conversation",
     variants: [
       {
-        label: "States",
+        label: "Default",
         render: () => (
           <AttachmentGroup>
-            {(["done", "idle", "uploading", "error"] as const).map((state) => (
-              <Attachment key={state} state={state}>
-                <AttachmentMedia>PDF</AttachmentMedia>
-                <AttachmentContent>
-                  <AttachmentTitle>tokens-{state}.pdf</AttachmentTitle>
-                  <AttachmentDescription>{state}</AttachmentDescription>
-                </AttachmentContent>
-              </Attachment>
-            ))}
+            <Attachment>
+              <FileText />
+              <AttachmentTitle>pricing-table.tsx</AttachmentTitle>
+              <AttachmentAction aria-label="Remove pricing-table.tsx" title="Remove">
+                <X />
+              </AttachmentAction>
+            </Attachment>
+            <Attachment>
+              <FileText />
+              <AttachmentTitle>Q4 launch plan</AttachmentTitle>
+            </Attachment>
           </AttachmentGroup>
         ),
       },
       {
-        label: "Sizes",
+        label: "Uploading and failed",
         render: () => (
           <AttachmentGroup>
-            {(["default", "sm", "xs"] as const).map((size) => (
-              <Attachment key={size} size={size}>
-                <AttachmentMedia>IMG</AttachmentMedia>
-                <AttachmentContent>
-                  <AttachmentTitle>preview-{size}.png</AttachmentTitle>
-                  <AttachmentDescription>{size}</AttachmentDescription>
-                </AttachmentContent>
-              </Attachment>
-            ))}
-          </AttachmentGroup>
-        ),
-      },
-      {
-        label: "Vertical",
-        render: () => (
-          <AttachmentGroup>
-            <Attachment orientation="vertical">
-              <AttachmentMedia>FIG</AttachmentMedia>
-              <AttachmentContent>
-                <AttachmentTitle>system.fig</AttachmentTitle>
-                <AttachmentDescription>1.4 MB</AttachmentDescription>
-              </AttachmentContent>
+            <Attachment>
+              <Spinner />
+              <AttachmentTitle>moodboard.png</AttachmentTitle>
+            </Attachment>
+            <Attachment intent="danger">
+              <FileText />
+              <AttachmentTitle>survey-results.csv</AttachmentTitle>
+              <AttachmentAction aria-label="Retry survey-results.csv" title="Retry">
+                <RotateCw />
+              </AttachmentAction>
             </Attachment>
           </AttachmentGroup>
         ),
@@ -546,106 +533,39 @@ function ActionOptions({
 
 function AttachmentMatrix() {
   return (
-    <PreviewOptions label="Media" options={["icon", "document", "image", "none"]}>
-      {(media) => (
-        <PreviewOptions
-          label="Caption"
-          options={
-            media === "none"
-              ? ["Title and description", "Title"]
-              : ["Title and description", "Title", "None"]
-          }
-        >
-          {(caption) => (
-            <PreviewOptions label="Actions" options={["None", "Pin"]}>
-              {(action) => {
-                function examples(
-                  props?: React.ComponentProps<typeof AttachmentAction>,
-                  content: (typeof contentOptions)[number] = "Icon",
-                ) {
-                  return (
-                    <PreviewGrid min="14rem">
-                      {(["horizontal", "vertical"] as const).flatMap((orientation) =>
-                        (["default", "sm", "xs"] as const).map((size) => (
-                          <PreviewCell key={orientation + size} label={orientation + " · " + size}>
-                            <div className="grid gap-4">
-                              {(["idle", "uploading", "processing", "error", "done"] as const).map(
-                                (state) => (
-                                  <div key={state} className="grid gap-1">
-                                    <span className="text-xs text-muted-foreground">{state}</span>
-                                    <Attachment state={state} size={size} orientation={orientation}>
-                                      {media !== "none" && (
-                                        <AttachmentMedia variant={media}>
-                                          {media === "image" ? (
-                                            <div className="size-full bg-linear-to-br from-chart-1 via-chart-2 to-chart-3" />
-                                          ) : (
-                                            <FileText />
-                                          )}
-                                        </AttachmentMedia>
-                                      )}
-                                      {caption !== "None" && (
-                                        <AttachmentContent>
-                                          <AttachmentTitle>
-                                            {media === "image" ? "Sky.png" : "Notes.pdf"}
-                                          </AttachmentTitle>
-                                          {caption === "Title and description" && (
-                                            <AttachmentDescription>
-                                              {state === "done" ? "1.2 MB" : state}
-                                            </AttachmentDescription>
-                                          )}
-                                        </AttachmentContent>
-                                      )}
-                                      {props && <FileActions button={props} content={content} />}
-                                    </Attachment>
-                                  </div>
-                                ),
-                              )}
-                            </div>
-                          </PreviewCell>
-                        )),
-                      )}
-                    </PreviewGrid>
-                  )
-                }
-                return action === "None" ? examples() : <ActionOptions>{examples}</ActionOptions>
-              }}
-            </PreviewOptions>
+    <PreviewOptions label="Icon" options={["File", "Spinner", "None"]}>
+      {(icon) => (
+        <PreviewOptions label="Actions" options={["None", "Remove", "Retry and remove"]}>
+          {(actions) => (
+            <PreviewGrid min="14rem">
+              {(["soft", "outline", "solid"] as const).map((variant) => (
+                <PreviewCell key={variant} label={variant}>
+                  <div className="grid justify-items-start gap-2">
+                    {([undefined, "danger"] as const).map((intent) => (
+                      <Attachment key={intent ?? "neutral"} variant={variant} intent={intent}>
+                        {icon === "File" && <FileText />}
+                        {icon === "Spinner" && <Spinner />}
+                        <AttachmentTitle>quarterly-launch-plan.pdf</AttachmentTitle>
+                        {actions === "Retry and remove" && (
+                          <AttachmentAction aria-label="Retry" title="Retry">
+                            <RotateCw />
+                          </AttachmentAction>
+                        )}
+                        {actions !== "None" && (
+                          <AttachmentAction aria-label="Remove" title="Remove">
+                            <X />
+                          </AttachmentAction>
+                        )}
+                      </Attachment>
+                    ))}
+                  </div>
+                </PreviewCell>
+              ))}
+            </PreviewGrid>
           )}
         </PreviewOptions>
       )}
     </PreviewOptions>
-  )
-}
-
-function FileActions({
-  button,
-  content,
-}: {
-  button: React.ComponentProps<typeof AttachmentAction>
-  content: (typeof contentOptions)[number]
-}) {
-  const [pinned, setPinned] = useState(false)
-  const [details, setDetails] = useState(false)
-  return (
-    <>
-      <AttachmentTrigger
-        aria-label="File details"
-        aria-expanded={details}
-        onClick={() => setDetails(!details)}
-      />
-      <AttachmentActions>
-        <AttachmentAction
-          {...button}
-          aria-pressed={pinned}
-          aria-label="Pin file"
-          onClick={() => setPinned(!pinned)}
-        >
-          {content !== "Text" && <Pin />}
-          {content !== "Icon" && "Pin"}
-        </AttachmentAction>
-      </AttachmentActions>
-      {details && <span className="basis-full text-xs">Added today</span>}
-    </>
   )
 }
 
@@ -846,13 +766,9 @@ function MessageMatrix() {
                                   body === "Attachments" ||
                                   body ===
                                     (index === 0 ? "Attachment first" : "Attachment last") ? (
-                                    <Attachment key={title} size="sm">
-                                      <AttachmentMedia variant="document">
-                                        <FileText />
-                                      </AttachmentMedia>
-                                      <AttachmentContent>
-                                        <AttachmentTitle>{title}.pdf</AttachmentTitle>
-                                      </AttachmentContent>
+                                    <Attachment key={title}>
+                                      <FileText />
+                                      <AttachmentTitle>{title}.pdf</AttachmentTitle>
                                     </Attachment>
                                   ) : (
                                     <Bubble key={title} variant={variant} align={align}>

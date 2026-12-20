@@ -1,11 +1,5 @@
 import { ArrowUp, CheckCheck, FileText, Paperclip, Phone, Video } from "@amenus/ui/lib/icons"
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@amenus/ui/components/attachment"
+import { Attachment, AttachmentTitle } from "@amenus/ui/components/attachment"
 import {
   Avatar,
   AvatarFallback,
@@ -78,14 +72,9 @@ export default function Chat() {
               <Bubble variant="incoming">
                 <BubbleContent>Morning! The launch brief is ready for review.</BubbleContent>
               </Bubble>
-              <Attachment size="sm">
-                <AttachmentMedia variant="document">
-                  <FileText />
-                </AttachmentMedia>
-                <AttachmentContent>
-                  <AttachmentTitle>launch-brief.pdf</AttachmentTitle>
-                  <AttachmentDescription>2.4 MB</AttachmentDescription>
-                </AttachmentContent>
+              <Attachment>
+                <FileText />
+                <AttachmentTitle>launch-brief.pdf</AttachmentTitle>
               </Attachment>
               <MessageFooter>9:41</MessageFooter>
             </MessageContent>

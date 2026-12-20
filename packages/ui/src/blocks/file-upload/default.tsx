@@ -1,19 +1,8 @@
-import {
-  CircleCheck,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
-  RotateCw,
-  Upload,
-  X,
-} from "@amenus/ui/lib/icons"
+import { CircleCheck, FileSpreadsheet, FileText, RotateCw, Upload, X } from "@amenus/ui/lib/icons"
 import {
   Attachment,
   AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
+  AttachmentGroup,
   AttachmentTitle,
 } from "@amenus/ui/components/attachment"
 import { Button } from "@amenus/ui/components/button"
@@ -34,7 +23,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@amenus/ui/components/empty"
-import { Progress, ProgressLabel, ProgressValue } from "@amenus/ui/components/progress"
+import { Spinner } from "@amenus/ui/components/spinner"
 
 export default function FileUpload() {
   return (
@@ -61,55 +50,33 @@ export default function FileUpload() {
           </Empty>
         </Card>
       </CardContent>
-      <CardContent className="grid gap-(--ui-space-inline)">
-        <Attachment>
-          <AttachmentMedia variant="document">
+      <CardContent>
+        <AttachmentGroup aria-label="Files">
+          <Attachment>
             <FileText />
-          </AttachmentMedia>
-          <AttachmentContent>
             <AttachmentTitle>interview-notes.pdf</AttachmentTitle>
-            <AttachmentDescription>4.2 MB · Uploaded</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
             <AttachmentAction aria-label="Remove interview-notes.pdf" title="Remove">
               <X />
             </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
-        <Attachment>
-          <AttachmentMedia variant="document">
-            <FileImage />
-          </AttachmentMedia>
-          <AttachmentContent>
+          </Attachment>
+          <Attachment>
+            <Spinner aria-label="Uploading moodboard.png" />
             <AttachmentTitle>moodboard.png</AttachmentTitle>
-            <Progress value={64} aria-label="Uploading moodboard.png">
-              <ProgressLabel>8.1 of 12.6 MB</ProgressLabel>
-              <ProgressValue />
-            </Progress>
-          </AttachmentContent>
-          <AttachmentActions>
             <AttachmentAction aria-label="Cancel moodboard.png" title="Cancel">
               <X />
             </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
-        <Attachment>
-          <AttachmentMedia variant="document">
+          </Attachment>
+          <Attachment intent="danger" title="Upload failed. Check your connection.">
             <FileSpreadsheet />
-          </AttachmentMedia>
-          <AttachmentContent>
             <AttachmentTitle>survey-results.csv</AttachmentTitle>
-            <AttachmentDescription>Upload failed. Check your connection.</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
             <AttachmentAction aria-label="Retry survey-results.csv" title="Retry">
               <RotateCw />
             </AttachmentAction>
             <AttachmentAction aria-label="Remove survey-results.csv" title="Remove">
               <X />
             </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
+          </Attachment>
+        </AttachmentGroup>
       </CardContent>
       <CardFooter>
         <CardStatus>

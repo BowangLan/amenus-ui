@@ -1,12 +1,6 @@
 import { useState } from "react"
-import { CircleCheck, FileCode2, FileText, GitBranch, Terminal } from "@amenus/ui/lib/icons"
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@amenus/ui/components/attachment"
+import { CircleCheck, FileCode2, FileText, GitBranch, Terminal, X } from "@amenus/ui/lib/icons"
+import { Attachment, AttachmentAction, AttachmentTitle } from "@amenus/ui/components/attachment"
 import { Avatar, AvatarFallback } from "@amenus/ui/components/avatar"
 import { Bubble, BubbleContent } from "@amenus/ui/components/bubble"
 import {
@@ -80,39 +74,35 @@ function QuestionnaireExample() {
 export const conversationGuides: Record<string, ComponentGuide> = {
   attachment: {
     summary:
-      "File and media attachment card for chat messages and composers with document icons, metadata, and optional actions.",
+      "Removable file chip for composers and messages, built on the badge recipe: an icon, a truncating name and optional actions.",
     useCases: [
       {
-        title: "Document attachment in a thread",
-        description: "Show file type, title, and size cleanly inside a conversation message.",
+        title: "Context chip in a composer",
+        description: "Show an attached file by name with a remove button.",
         preview: () => (
-          <Attachment className="w-full max-w-xs">
-            <AttachmentMedia variant="icon">
-              <FileText />
-            </AttachmentMedia>
-            <AttachmentContent>
-              <AttachmentTitle>Q4-architecture-spec.pdf</AttachmentTitle>
-              <AttachmentDescription>PDF · 1.8 MB</AttachmentDescription>
-            </AttachmentContent>
+          <Attachment>
+            <FileText />
+            <AttachmentTitle>Q4-architecture-spec.pdf</AttachmentTitle>
+            <AttachmentAction aria-label="Remove Q4-architecture-spec.pdf" title="Remove">
+              <X />
+            </AttachmentAction>
           </Attachment>
         ),
         code: `import {
   Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
+  AttachmentAction,
   AttachmentTitle,
 } from "@amenus/ui/components/attachment"
-import { FileText } from "@amenus/ui/lib/icons"
+import { FileText, X } from "@amenus/ui/lib/icons"
 
 export function SpecAttachment() {
   return (
     <Attachment>
-      <AttachmentMedia variant="icon"><FileText /></AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>Q4-architecture-spec.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF · 1.8 MB</AttachmentDescription>
-      </AttachmentContent>
+      <FileText />
+      <AttachmentTitle>Q4-architecture-spec.pdf</AttachmentTitle>
+      <AttachmentAction aria-label="Remove Q4-architecture-spec.pdf" title="Remove">
+        <X />
+      </AttachmentAction>
     </Attachment>
   )
 }`,
