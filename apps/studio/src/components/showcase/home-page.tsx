@@ -345,7 +345,7 @@ function CatalogBreadcrumb({
   guide?: FoundationPageMeta
 }) {
   const detail = item ?? block ?? guide
-  const Title = guide || item ? "div" : "h1"
+  const Title = guide || item || block ? "div" : "h1"
   return (
     <Breadcrumb className="me-auto min-w-0 flex-1 @max-3xl:order-1 @max-3xl:basis-full @max-3xl:px-2">
       <BreadcrumbList className="min-h-(--ui-control) flex-nowrap">

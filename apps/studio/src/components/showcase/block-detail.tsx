@@ -1,16 +1,13 @@
 import { createElement, use, useEffect, useState, type ComponentType, type ReactNode } from "react"
 import { Link } from "react-router"
-import { FileCode2, WrapText } from "@amenus/ui/lib/icons"
+import { Button } from "@amenus/ui/components/button"
 import {
   CodeBlock,
-  CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
-  CodeBlockHeader,
   CodeBlockLine,
-  CodeBlockTitle,
 } from "@amenus/ui/components/code-block"
-import { Toggle } from "@amenus/ui/components/toggle"
+import { cn } from "@amenus/ui/lib/utils"
 import type { BlockMetaItem } from "./block-meta"
 import {
   getLoadedBlockPreview,
@@ -18,6 +15,28 @@ import {
   loadBlockPreview,
   loadBlockSource,
 } from "./block-loaders"
+import { ensureProfileAssets, systems } from "./design-systems"
+
+const profileIds = Object.keys(systems)
+
+function useHighlightedLines(id: string, source: string) {
+  const [highlighted, setHighlighted] = useState<{ id: string; lines: ReactNode[] } | null>(null)
+  useEffect(() => {
+    let ignore = false
+    void import("@amenus/ui/lib/highlighter")
+      .then(({ highlightCode }) => highlightCode(source, "tsx"))
+      .then((lines) => {
+        if (!ignore && lines) setHighlighted({ id, lines })
+      })
+      .catch(() => {
+        /* Plain text stays available if the grammar cannot load. */
+      })
+    return () => {
+      ignore = true
+    }
+  }, [id, source])
+  return highlighted?.id === id ? highlighted.lines : null
+}
 
 function BlockDetailContent({
   block,
@@ -28,76 +47,87 @@ function BlockDetailContent({
   Preview: ComponentType
   source: string
 }) {
-  const [wrap, setWrap] = useState(false)
-  const [highlighted, setHighlighted] = useState<{ id: string; lines: ReactNode[] } | null>(null)
-
+  const [open, setOpen] = useState(false)
+  const lines = useHighlightedLines(block.id, source)
+  // Each preview scopes its own profile, so every profile's CSS and fonts must be loaded.
   useEffect(() => {
-    let ignore = false
-    void import("@amenus/ui/lib/highlighter")
-      .then(({ highlightCode }) => highlightCode(source, "tsx"))
-      .then((lines) => {
-        if (!ignore && lines) setHighlighted({ id: block.id, lines })
-      })
-      .catch(() => {
-        /* Plain text stays available if the grammar cannot load. */
-      })
-    return () => {
-      ignore = true
-    }
-  }, [block.id, source])
-
-  const lines = highlighted?.id === block.id ? highlighted.lines : null
-
+    for (const id of profileIds) ensureProfileAssets(id)
+  }, [])
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 p-4 lg:p-6 @min-[52rem]:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)]">
-      <div className="grid min-w-0 grid-cols-1 gap-6">
-        {createElement(Preview)}
-        <nav aria-label="Components used">
-          <h2 className="mb-3 text-sm font-semibold">
-            Components used{" "}
-            <span className="ms-1 font-normal text-muted-foreground tabular-nums">
-              {block.components.length}
-            </span>
-          </h2>
-          <div className="flex flex-wrap gap-1.5">
-            {block.components.map((item) => (
-              <Link
-                key={item.id}
-                className="rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-ring"
-                to={"/components/" + item.id}
-              >
-                {item.title}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      </div>
-      <CodeBlock aria-label="Block source" size="sm" className="rounded-xl">
-        <CodeBlockHeader className="border-b bg-muted/50 pb-2.5">
-          <CodeBlockTitle>
-            <FileCode2 className="text-muted-foreground" />
-            {block.id}.tsx
-          </CodeBlockTitle>
-          <CodeBlockActions>
-            <Toggle
-              pressed={wrap}
-              onPressedChange={setWrap}
-              iconOnly
-              size="sm"
-              aria-label="Wrap lines"
-              title="Wrap lines"
+    <div className="grid gap-4 p-4 lg:p-6">
+      <header className="grid gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{block.title}</h1>
+        <nav aria-label="Components used" className="flex flex-wrap items-center gap-1.5">
+          <span className="me-1 text-sm text-muted-foreground">Components used</span>
+          {block.components.map((item) => (
+            <Link
+              key={item.id}
+              className="rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-ring"
+              to={"/components/" + item.id}
             >
-              <WrapText />
-            </Toggle>
-            <CodeBlockCopyButton value={source} title="Copy source" size="icon-sm" />
-          </CodeBlockActions>
-        </CodeBlockHeader>
-        <CodeBlockContent lineNumbers wrap={wrap} className="max-h-[75svh] overscroll-contain">
-          {(lines ?? source.split("\n")).map((line, i) => (
-            <CodeBlockLine key={i}>{line}</CodeBlockLine>
+              {item.title}
+            </Link>
           ))}
-        </CodeBlockContent>
-      </CodeBlock>
+        </nav>
+      </header>
+      <div
+        role="region"
+        aria-label="Profile previews"
+        tabIndex={0}
+        className="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        {profileIds.map((id) => (
+          <article
+            key={id}
+            aria-label={block.title + " in " + systems[id]}
+            className="ui-content-frame flex w-[min(100%,28rem)] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-background"
+          >
+            <h2 className="border-b px-4 py-2.5 text-sm font-medium text-muted-foreground">
+              {systems[id]}
+            </h2>
+            <div
+              data-design-system={id}
+              className="flex min-h-96 flex-1 items-center justify-center bg-background p-6 text-foreground"
+            >
+              {createElement(Preview)}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="ui-content-frame min-w-0 overflow-hidden rounded-2xl bg-background">
+        <CodeBlock aria-label="Block source" size="sm" className="relative rounded-none border-0">
+          {open && (
+            <CodeBlockCopyButton
+              value={source}
+              title="Copy source"
+              size="icon-sm"
+              className="absolute end-3 top-3 z-10"
+            />
+          )}
+          <CodeBlockContent
+            lineNumbers
+            className={cn(open ? "max-h-[75svh] overscroll-contain" : "max-h-36 overflow-hidden")}
+            tabIndex={open ? 0 : -1}
+          >
+            {(lines ?? source.split("\n")).map((line, i) => (
+              <CodeBlockLine key={i}>{line}</CodeBlockLine>
+            ))}
+          </CodeBlockContent>
+          {open ? (
+            <div className="flex justify-center border-t p-2">
+              <Button variant="ghost" size="sm" aria-expanded onClick={() => setOpen(false)}>
+                Hide Code
+              </Button>
+            </div>
+          ) : (
+            <div className="absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-linear-to-b from-transparent to-background pb-4">
+              <Button variant="outline" aria-expanded={false} onClick={() => setOpen(true)}>
+                View Code
+              </Button>
+            </div>
+          )}
+        </CodeBlock>
+      </div>
     </div>
   )
 }

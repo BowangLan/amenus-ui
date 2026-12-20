@@ -98,7 +98,10 @@ export function indexBlockMeta(watch: (path: string) => void = () => {}): BlockM
       watch(fullPath)
       const source = readFileSync(fullPath, "utf8")
       const id = file.slice(0, -4)
-      const title = id.charAt(0).toUpperCase() + id.slice(1).replaceAll("-", " ")
+      const title = id
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
       const imports = Array.from(
         source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g),
         (match) => match[1]!,
