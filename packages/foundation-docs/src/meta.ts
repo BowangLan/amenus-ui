@@ -26,11 +26,11 @@ export const foundationPageMeta = [
     group: "overview" as const,
     title: "Architecture",
     keywords:
-      "three-part model profile json translator validateProfile resolveProfile translateProfile DesignSystem base ui zero extends zero defaults discriminated unions @scope",
+      "typed recipes slots variants states generated css profile json translator validateProfile resolveProfile translateProfile DesignSystem base ui zero extends zero defaults discriminated unions @scope",
     summary:
-      "Understand how complete Profile JSON, the zero-dependency Validator & Translator, and Base UI components work together with zero extends and zero hidden defaults.",
+      "Trace the single styling path: complete Profile JSON, typed recipe bindings, generated CSS, and profile-agnostic component hooks.",
     sections: [
-      { id: "three-part-model", title: "The three-part model" },
+      { id: "three-part-model", title: "From profile values to components" },
       { id: "trace-a-control", title: "Trace a control" },
       { id: "why-json-zero-defaults", title: "Why zero extends & defaults" },
       { id: "where-decisions-live", title: "Where decisions live" },
@@ -118,7 +118,7 @@ export const foundationPageMeta = [
     keywords:
       "authoring base ui render prop data-slot useDesignSystemPortalContainer schema translator types.ts icons hugeicons aria-hidden custom component checklist blocks",
     summary:
-      "Author Part 3 Base UI components, wire scoped portal containers, extend the Profile JSON schema and translator without hidden defaults, and use shared Hugeicons.",
+      "Author typed recipes and profile-agnostic Base UI components, wire scoped portals, extend the Profile JSON schema, and use shared Hugeicons.",
     sections: [
       { id: "component-anatomy", title: "Component anatomy" },
       { id: "extending-schema-and-translator", title: "Extending schema & translator" },

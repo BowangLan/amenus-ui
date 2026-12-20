@@ -367,22 +367,28 @@ export function ArchitecturePage() {
     <>
       <Section
         id="three-part-model"
-        title="The three-part model"
-        description="Amenus UI replaces multi-layer CSS overrides with three clean parts: complete Profile JSON, a zero-dependency Validator & Translator, and profile-agnostic Base UI components."
+        title="From profile values to components"
+        description="Profile JSON supplies values, typed recipes bind them to slots and states, and React components expose the hooks that generated CSS matches."
       >
         <p className="text-muted-foreground">
-          Data flows strictly one way from{" "}
-          <strong className="font-medium text-foreground">Part 1 (Profile JSON)</strong> through{" "}
           <strong className="font-medium text-foreground">
-            Part 2 (Validator &amp; Translator)
+            Profile values → typed recipe bindings → generated CSS → component hooks.
           </strong>{" "}
-          to <strong className="font-medium text-foreground">Part 3 (Components)</strong>. Profiles
-          supply visual decisions, shared design policies define their relationships, recipes define
-          their application, and the Translator emits layered CSS while Tailwind CSS stays focused
-          on layout utilities (<InlineCode>grid</InlineCode>, <InlineCode>flex</InlineCode>,{" "}
-          <InlineCode>gap-(--ui-space-*)</InlineCode>) and <InlineCode>@theme inline</InlineCode>{" "}
-          token aliases.
+          React decides what a control does and marks its slot, variant, and state. The recipe
+          decides which visual properties those hooks control. The compiler builds shared CSS and
+          the translator emits profile-scoped refinements by calling recipe renderers. Neither
+          generated stylesheet is a second authoring location.
         </p>
+
+        <Callout title="One authoring path, not three competing styling systems">
+          <p>
+            Under <InlineCode>packages/ui/src/system/recipes/</InlineCode>, family recipes and
+            shared declarations own the bindings. <InlineCode>hooks.ts</InlineCode> selects markers;
+            it does not paint components. Shared component code must not read shared tokens directly
+            or via Tailwind aliases. A component may read its own token, such as Sidebar width.
+            Application layout utilities and instance values such as chart colors are separate.
+          </p>
+        </Callout>
 
         <div className="grid gap-(--ui-space-inline)">
           {systemParts.map((part, index) => (
@@ -434,8 +440,18 @@ export function ArchitecturePage() {
         title="Trace a control"
         description="Toggle between Neutral and Linear while stepping across Parts 1, 2, and 3 to inspect the exact Profile JSON, live translateProfile() output, and unchanged Base UI JSX."
       >
+        <Callout title="Follow one property: a soft Button’s hover fill">
+          <p>
+            Set <InlineCode>components.button.appearance.softHoverFill</InlineCode> in Profile JSON.{" "}
+            <InlineCode>renderProfileButton()</InlineCode> in{" "}
+            <InlineCode>recipes/button.ts</InlineCode> binds it to the soft Button’s hover and
+            expanded selectors. The translator emits that rule in the active scope;{" "}
+            <InlineCode>&lt;Button variant="soft"&gt;</InlineCode> supplies the hook. This is the
+            fallback fill when an explicit intent does not supply its own highlight.
+          </p>
+        </Callout>
         <Example
-          title="3-Part Live Tracer"
+          title="Live Profile, CSS & Component Tracer"
           caption="Notice how Neutral uses bordered pickers and ring cards while Linear switches to painted pickers, reserved carets, raised cards, hairline 2x strokes, and pill action buttons — without altering a single line of JSX."
           align="stretch"
         >
@@ -541,6 +557,15 @@ export function ArchitecturePage() {
                 <InlineCode>translate.ts</InlineCode>, regenerate{" "}
                 <InlineCode>profile.schema.json</InlineCode>, and populate the field in all
                 profiles. Bind shared token values to component CSS in the typed recipe.
+              </>,
+            ],
+            [
+              "Change a shared component’s visual binding",
+              "Typed recipe",
+              <>
+                Edit the owning family under <InlineCode>system/recipes/</InlineCode>. Keep shared
+                declarations in <InlineCode>recipes/shared.ts</InlineCode> and regenerate CSS
+                instead of editing generated files or adding a token utility in JSX.
               </>,
             ],
             [

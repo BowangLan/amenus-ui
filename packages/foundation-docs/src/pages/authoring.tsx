@@ -244,7 +244,7 @@ export function AuthoringPage() {
         description={
           componentsPart
             ? componentsPart.summary
-            : "Part 3 components pair Base UI primitives with Tailwind layout utilities, @theme inline aliases, and .ui-*/data-slot hooks — completely oblivious to profile names."
+            : "Base UI components expose behavior and hooks. Typed recipes bind profile values to those hooks."
         }
       >
         <p className="text-muted-foreground">
@@ -258,6 +258,19 @@ export function AuthoringPage() {
           <strong className="font-medium text-foreground">Part 3 (Components)</strong>: accessible
           behavior, semantic DOM structure, layout composition, and scoped portal wiring.
         </p>
+
+        <Callout title="Handwritten, typed, and generated are different things">
+          <p>
+            Handwrite the family recipe with <InlineCode>defineRecipe()</InlineCode>: slots,
+            declarations, and state selectors, plus data-attribute variants where the recipe uses
+            them. TypeScript checks variant slot names and defaults against the declaration;
+            existing semantic CVA hooks also have inferred prop types. The build generates{" "}
+            <InlineCode>component-recipes.generated.css</InlineCode>. It does not generate a recipe
+            or an independent JSON manifest for each component. The Profile JSON schema comes from
+            the profile schema source, while Studio extracts component API and anatomy metadata from
+            TSX.
+          </p>
+        </Callout>
 
         <ReferenceTable
           headers={["Part 3 convention", "Contract & implementation"]}
@@ -397,32 +410,34 @@ export function DropdownMenuContent({ className, ...props }: MenuPrimitive.Popup
             />
           </Step>
 
-          <Step number={3} title="Emit every branch explicitly in translate.ts">
+          <Step number={3} title="Bind the mode in the family recipe">
             <p className="text-muted-foreground">
-              Update <InlineCode>packages/ui/src/system/translate.ts</InlineCode> (and{" "}
-              <InlineCode>resolve.ts</InlineCode> if new adaptive fields need 4-quadrant resolution)
-              so every union branch emits all affected CSS properties inside{" "}
-              <InlineCode>@layer amenus</InlineCode> wrapped by <InlineCode>@scope</InlineCode>.
-              Explicit resets (such as emitting <InlineCode>outline: none</InlineCode> in{" "}
-              <InlineCode>ring</InlineCode> mode) prevent nested providers from ever inheriting
-              stale styles.
+              Put the visual branches in the family recipe. The Card example below keeps both
+              branches in <InlineCode>recipes/card.ts</InlineCode>. The translator calls that
+              renderer and puts the result in <InlineCode>@layer amenus</InlineCode> and the active
+              scope. Explicit resets keep a nested profile from inheriting the other mode’s outline.
             </p>
             <CodeSnippet
-              title="packages/ui/src/system/translate.ts (explicit branch emission)"
-              code={`function cardRules({ frame }: Tokens["components"]["card"]) {
-  return \`
-  .ui-card {
-    background-color: \${frame.background};
-    color: \${frame.foreground};
-    border-radius: \${frame.radius};
-    \${
-      frame.mode === "ring"
-        ? \`outline: none; outline-offset: 0; box-shadow: var(--_card-ring);\`
-        : \`outline: \${frame.strokeWidth} solid \${frame.strokeColor};
-           outline-offset: calc(-1 * \${frame.strokeWidth});
-           box-shadow: \${frame.shadow};\`
-    }
-  }\`
+              title="packages/ui/src/system/recipes/card.ts"
+              code={`export function renderCardProfile({ frame }: ResolvedTokens["components"]["card"]) {
+  const declarations: Rule["declarations"] =
+    frame.mode === "ring"
+      ? [
+          ["background-color", token("--card")],
+          ["color", token("--card-foreground")],
+          ["outline", "none"],
+          ["outline-offset", "0"],
+          ["box-shadow", token("--_card-ring")],
+        ]
+      : [
+          ["background-color", frame.background],
+          ["color", frame.foreground],
+          ["outline", \`\${frame.strokeWidth} solid \${frame.strokeColor}\`],
+          ["outline-offset", \`calc(-1 * \${frame.strokeWidth})\`],
+          ["box-shadow", frame.shadow],
+        ]
+  // Keep .ui-card as a stable class for existing selectors and the Studio inspector.
+  return renderRule({ selector: ".ui-card", declarations })
 }`}
             />
           </Step>
@@ -531,14 +546,14 @@ export function DropdownMenuContent({ className, ...props }: MenuPrimitive.Popup
           <div className="grid grid-cols-1 gap-(--ui-space-inline) @md:grid-cols-2">
             {[
               {
-                title: "1. 3-part architecture boundaries",
+                title: "1. One home for visual bindings",
                 detail:
-                  "Keep aesthetics in Profile JSON (Part 1), CSS emission in the Translator (Part 2), and DOM/ARIA/layout in Components (Part 3) with zero profile-name branching or raw palette colors.",
+                  "Profile JSON provides values; the family recipe owns visual bindings; TSX owns semantics and behavior. Run pnpm check:architecture to catch direct reads of shared tokens in component source.",
               },
               {
                 title: "2. Zero hidden defaults",
                 detail:
-                  "Express new visual modes as required discriminated unions in types.ts + schema.ts, regenerate profile.schema.json, emit every branch in translate.ts, and populate every Profile JSON explicitly.",
+                  "Express new visual modes as required discriminated unions in types.ts + schema.ts, regenerate profile.schema.json, bind every branch in the owning recipe, and populate every Profile JSON explicitly.",
               },
               {
                 title: "3. Scoped portal context",

@@ -754,6 +754,15 @@ ${JSON.stringify({ components: { card: linearJson.components.card } }, null, 2)}
           ])}
         />
 
+        <Callout title="Menu surface and menu row are different contracts">
+          <p>
+            Edit <InlineCode>recipes/menu-surface.ts</InlineCode> for the popup frame. Edit{" "}
+            <InlineCode>recipes/menu-item.ts</InlineCode> for row geometry, highlight, and indicator
+            spacing. A checked row and the currently highlighted row express different states; the
+            primitive exposes them, and the row recipe paints them.
+          </p>
+        </Callout>
+
         <Subsection title="The four ActionMenu discriminated unions">
           <p className="text-muted-foreground">
             Every structural variation inside an action menu is modeled as a required discriminated
@@ -837,7 +846,7 @@ ${JSON.stringify({ components: { card: linearJson.components.card } }, null, 2)}
       <Section
         id="rows-and-sidebars"
         title="Rows, lists & sidebars"
-        description="Shared row hooks coordinate touch-safe compact hit targets, hover timing from Profile JSON, and desktop sidebar inset chrome."
+        description="The menu-item, item, and sidebar recipes own row geometry and state styling. Profile values supply size, inset, and paint; hooks report state."
       >
         <p className="text-muted-foreground">
           Interactive list rows across <InlineCode>Item</InlineCode>,{" "}
@@ -907,41 +916,15 @@ ${JSON.stringify({ components: { card: linearJson.components.card } }, null, 2)}
 
         <ConversationSurfaceDemo />
 
-        <Callout title="Composer submit coordination & future Profile JSON migration">
+        <Callout title="Where conversation styling lives now">
           <p>
-            Inside <InlineCode>.ui-composer</InlineCode>, any submit button (
-            <InlineCode>.ui-button[type=&quot;submit&quot;]</InlineCode>) rebinds{" "}
-            <InlineCode>--ui-action</InlineCode> to <InlineCode>--primary</InlineCode> so send
-            actions stand out even when general buttons use a neutral action fill.
-          </p>
-          <p>
-            As additional component families migrate into the total Profile JSON schema alongside{" "}
-            <InlineCode>button</InlineCode>, <InlineCode>field</InlineCode>,{" "}
-            <InlineCode>picker</InlineCode>, <InlineCode>card</InlineCode>, and{" "}
-            <InlineCode>actionMenu</InlineCode>, conversation layouts generalize cleanly into the
-            same discriminated-union pattern — for example, modeling incoming assistant messages as
-            an explicit <InlineCode>&quot;bubble&quot; | &quot;prose&quot;</InlineCode> union with
-            zero hidden CSS fallbacks.
+            Profile JSON supplies appearance under <InlineCode>components.conversation</InlineCode>,
+            including outgoing paint and composer surface and radius. The conversation and
+            message-scroller recipes style their own slots; the shared field-chrome declarations in
+            <InlineCode>recipes/shared.ts</InlineCode> own the composer surface and spacing. Message
+            and Bubble variants still come from React props, not the active profile’s name.
           </p>
         </Callout>
-
-        <CodeSnippet
-          title="Discriminated-union pattern for conversation layouts"
-          code={`// Planned Profile JSON contract (matches card.frame & actionMenu.* pattern)
-"conversation": {
-  "incoming": {
-    "layout": "bubble", // or "prose" (full-width document flow with zero bubble fill)
-    "surface": "{color.muted}",
-    "foreground": "{color.foreground}",
-    "radius": "{radius.panel}"
-  },
-  "outgoing": {
-    "surface": "{color.primary}",
-    "foreground": "{color.primaryForeground}",
-    "maxWidth": "80%"
-  }
-}`}
-        />
       </Section>
     </>
   )

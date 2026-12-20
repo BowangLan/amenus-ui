@@ -275,7 +275,7 @@ export function TypographyAndSpacingPage() {
       <Section
         id="type-roles"
         title="Typography schema & roles"
-        description="Every Profile JSON declares structured FontStacks, semantic size/leading pairs, and optical weights — translated to CSS custom properties that Tailwind consumes via @theme inline."
+        description="Profiles supply font stacks, type roles, optical weights, and spacing values. Component recipes consume those values; application layout may use the Tailwind bridge."
       >
         <p className="text-muted-foreground">
           In Part 1 (<InlineCode>Profile</InlineCode> JSON),{" "}
@@ -354,7 +354,7 @@ export function TypographyAndSpacingPage() {
       <Section
         id="control-line-height"
         title="Control line height"
-        description="Unitless leading-normal (1.5) is a mechanical invariant owned by the static bridge — not a profile aesthetic knob."
+        description="Unitless line height (1.5) for controls is a shared recipe invariant, not a profile override."
       >
         <p className="text-muted-foreground">
           Fixed pixel line heights break optical centering and clip ascenders or descenders whenever
@@ -523,7 +523,7 @@ export function TypographyAndSpacingPage() {
           />
         </Subsection>
 
-        <Subsection title="Sidebar, row & media conventions (static bridge)">
+        <Subsection title="Sidebar, row & media conventions (shared recipes)">
           <ReferenceTable
             headers={["CSS custom property", "Default", "Used by"]}
             rows={[

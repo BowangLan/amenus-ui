@@ -486,7 +486,7 @@ export function ColorAndIntentPage() {
       <Section
         id="semantic-surfaces"
         title="Semantic surfaces & foreground pairs"
-        description="Every profile.color.* token names a semantic role, not a hue. The Translator emits CSS custom properties in @layer amenus and core.css bridges them to Tailwind via @theme inline."
+        description="Profile colors name semantic roles, not hues. Typed recipes bind them to shared component paint; core.css exposes aliases for application surfaces."
       >
         <p className="text-muted-foreground">
           Each color in a Profile JSON co-locates its light and dark values (using{" "}
@@ -539,7 +539,7 @@ export function ColorAndIntentPage() {
       <Section
         id="intent-and-emphasis"
         title="Intent × Emphasis"
-        description="Meaning (intent) and visual weight (variant) are orthogonal axes powered by recipe hooks and the shared intent ramp."
+        description="The hook chooses intent and emphasis; recipes/shared.ts binds those markers to fill, ink, stroke, and state colors. Profile JSON provides the ramp values."
       >
         <p className="text-muted-foreground">
           <InlineCode>surfaceVariants</InlineCode> in{" "}
