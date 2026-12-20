@@ -14,21 +14,27 @@ import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon"
 import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon"
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon"
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
+import Attachment01Icon from "@hugeicons/core-free-icons/Attachment01Icon"
 import BracesIcon from "@hugeicons/core-free-icons/BracesIcon"
 import BubbleChatIcon from "@hugeicons/core-free-icons/BubbleChatIcon"
 import Building02Icon from "@hugeicons/core-free-icons/Building02Icon"
 import Calendar02Icon from "@hugeicons/core-free-icons/Calendar02Icon"
+import Call02Icon from "@hugeicons/core-free-icons/Call02Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import CancelCircleIcon from "@hugeicons/core-free-icons/CancelCircleIcon"
+import ChartDecreaseIcon from "@hugeicons/core-free-icons/ChartDecreaseIcon"
+import ChartIncreaseIcon from "@hugeicons/core-free-icons/ChartIncreaseIcon"
 import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01Icon"
 import CircleDashedIcon from "@hugeicons/core-free-icons/CircleDashedIcon"
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon"
 import CloudIcon from "@hugeicons/core-free-icons/CloudIcon"
+import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon"
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon"
 import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon"
 import ComputerTerminal01Icon from "@hugeicons/core-free-icons/ComputerTerminal01Icon"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import Database01Icon from "@hugeicons/core-free-icons/Database01Icon"
+import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 import File02Icon from "@hugeicons/core-free-icons/File02Icon"
 import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
@@ -46,6 +52,7 @@ import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
 import Link01Icon from "@hugeicons/core-free-icons/Link01Icon"
 import LoaderCircleIcon from "@hugeicons/core-free-icons/LoaderCircleIcon"
 import Location01Icon from "@hugeicons/core-free-icons/Location01Icon"
+import LockIcon from "@hugeicons/core-free-icons/LockIcon"
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon"
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon"
@@ -92,6 +99,7 @@ import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon"
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
+import Video01Icon from "@hugeicons/core-free-icons/Video01Icon"
 import WorkflowCircle01Icon from "@hugeicons/core-free-icons/WorkflowCircle01Icon"
 
 // Keep the SVG as the direct child of controls so profile sizing and state styles apply.
@@ -144,6 +152,7 @@ export const CodeXml = /* @__PURE__ */ icon(CodeXmlIcon)
 export const Component = /* @__PURE__ */ icon(ComponentIcon)
 export const Copy = /* @__PURE__ */ icon(Copy01Icon)
 export const Database = /* @__PURE__ */ icon(Database01Icon)
+export const Download = /* @__PURE__ */ icon(Download04Icon)
 export const FileArchive = /* @__PURE__ */ icon(FileZipIcon)
 export const FileCode2 = /* @__PURE__ */ icon(FileCodeIcon)
 export const FileImage = /* @__PURE__ */ icon(Image01Icon)
@@ -160,6 +169,7 @@ export const Italic = /* @__PURE__ */ icon(TextItalicIcon)
 export const Layers = /* @__PURE__ */ icon(Layers01Icon)
 export const Link = /* @__PURE__ */ icon(Link01Icon)
 export const Loader2 = /* @__PURE__ */ icon(LoaderCircleIcon)
+export const Lock = /* @__PURE__ */ icon(LockIcon)
 export const Mail = /* @__PURE__ */ icon(Mail01Icon)
 export const MapPin = /* @__PURE__ */ icon(Location01Icon)
 export const MessageCircle = /* @__PURE__ */ icon(BubbleChatIcon)
@@ -173,7 +183,9 @@ export const NotebookPen = /* @__PURE__ */ icon(Notebook01Icon)
 export const OctagonX = /* @__PURE__ */ icon(CancelCircleIcon)
 export const Palette = /* @__PURE__ */ icon(PaintBoardIcon)
 export const PanelLeft = /* @__PURE__ */ icon(PanelLeftIcon)
+export const Paperclip = /* @__PURE__ */ icon(Attachment01Icon)
 export const PenTool = /* @__PURE__ */ icon(PenTool01Icon)
+export const Phone = /* @__PURE__ */ icon(Call02Icon)
 export const PieChart = /* @__PURE__ */ icon(PieChartIcon)
 export const Pin = /* @__PURE__ */ icon(PinIcon)
 export const PinOff = /* @__PURE__ */ icon(PinOffIcon)
@@ -196,11 +208,15 @@ export const Sun = /* @__PURE__ */ icon(Sun01Icon)
 export const Terminal = /* @__PURE__ */ icon(ComputerTerminal01Icon)
 export const TestTube = /* @__PURE__ */ icon(TestTube01Icon)
 export const Timer = /* @__PURE__ */ icon(Timer01Icon)
+export const TrendingDown = /* @__PURE__ */ icon(ChartDecreaseIcon)
+export const TrendingUp = /* @__PURE__ */ icon(ChartIncreaseIcon)
 export const TriangleAlert = /* @__PURE__ */ icon(Alert02Icon)
 export const Underline = /* @__PURE__ */ icon(TextUnderlineIcon)
+export const Upload = /* @__PURE__ */ icon(CloudUploadIcon)
 export const UserPlus = /* @__PURE__ */ icon(UserAdd01Icon)
 export const UserRound = /* @__PURE__ */ icon(UserCircleIcon)
 export const UsersRound = /* @__PURE__ */ icon(UserGroupIcon)
+export const Video = /* @__PURE__ */ icon(Video01Icon)
 export const Workflow = /* @__PURE__ */ icon(WorkflowCircle01Icon)
 export const WrapText = /* @__PURE__ */ icon(TextWrapIcon)
 export const X = /* @__PURE__ */ icon(Cancel01Icon)
