@@ -6,19 +6,12 @@ import { preloadBlockDetailAssets } from "./block-loaders"
 import { blockGroups, type BlockGroup, type BlockGroupLayout } from "./block-groups"
 import { blocks, type Block } from "./blocks"
 
+// Every block belongs to a group in block-groups.ts; the architecture check enforces it.
 function groupBlocks(list: Block[]) {
-  const grouped = new Set(blockGroups.flatMap((group) => group.blocks))
   const sections: (BlockGroup & { items: Block[] })[] = blockGroups.map((group) => ({
     ...group,
     items: group.blocks.flatMap((id) => list.filter((block) => block.id === id)),
   }))
-  sections.push({
-    id: "other",
-    title: "Other",
-    layout: "vertical",
-    blocks: [],
-    items: list.filter((block) => !grouped.has(block.id)),
-  })
   return sections.filter((section) => section.items.length)
 }
 

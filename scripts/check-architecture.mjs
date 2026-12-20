@@ -250,6 +250,35 @@ function checkComponentBypasses() {
   )
 }
 
+// The home page shows blocks by group. A block without a group would not appear.
+function checkBlockGroups() {
+  const blocksDir = join(rootDir, "packages/ui/src/blocks")
+  const blocks = readdirSync(blocksDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+  const source = readFileSync(
+    join(rootDir, "apps/studio/src/components/showcase/block-groups.ts"),
+    "utf8",
+  )
+  const listed = Array.from(source.matchAll(/blocks:\s*\[([^\]]*)\]/g)).flatMap(([, list]) =>
+    Array.from(list.matchAll(/"([\w-]+)"/g), (match) => match[1]),
+  )
+  for (const id of blocks) {
+    const count = listed.filter((name) => name === id).length
+    if (count !== 1) {
+      fail(
+        "block-groups",
+        id +
+          (count ? " is listed in " + count + " groups" : " is not in a group") +
+          " in block-groups.ts",
+      )
+    }
+  }
+  for (const id of listed) {
+    if (!blocks.includes(id)) fail("block-groups", id + " in block-groups.ts has no block folder")
+  }
+}
+
 // Blocks compose components. Keep control geometry and interaction states in
 // the primitives so a profile or pointer change reaches every use of a role.
 function checkBlockStyles() {
@@ -281,6 +310,7 @@ function checkBlockStyles() {
 }
 
 checkBlockStyles()
+checkBlockGroups()
 checkCnMerge()
 checkLayerIsolation()
 const translated = renderJsonProfileStyles()
