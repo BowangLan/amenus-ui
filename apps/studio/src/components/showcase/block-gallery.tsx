@@ -3,22 +3,35 @@ import { Link } from "react-router"
 import { CodeXml } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { preloadBlockDetailAssets } from "./block-loaders"
-import { blockGroups } from "./block-groups"
+import { blockGroups, type BlockGroup, type BlockGroupLayout } from "./block-groups"
 import { blocks, type Block } from "./blocks"
 
 function groupBlocks(list: Block[]) {
   const grouped = new Set(blockGroups.flatMap((group) => group.blocks))
-  const sections = blockGroups.map((group) => ({
+  const sections: (BlockGroup & { items: Block[] })[] = blockGroups.map((group) => ({
     ...group,
     items: group.blocks.flatMap((id) => list.filter((block) => block.id === id)),
   }))
   sections.push({
     id: "other",
     title: "Other",
+    layout: "vertical",
     blocks: [],
     items: list.filter((block) => !grouped.has(block.id)),
   })
   return sections.filter((section) => section.items.length)
+}
+
+const listClassName: Record<BlockGroupLayout, string> = {
+  vertical: "grid gap-4",
+  // Bleed to the page edge so the row scrolls under the gutter, and snap each block to it.
+  horizontal:
+    "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 lg:-mx-6 lg:scroll-px-6 lg:px-6",
+}
+
+const itemClassName: Record<BlockGroupLayout, string> = {
+  vertical: "grid min-w-0 gap-1",
+  horizontal: "grid w-[min(24rem,85vw)] shrink-0 snap-start gap-1",
 }
 
 export function BlockGallery({
@@ -75,27 +88,33 @@ export function BlockGallery({
           <h2 id={"block-group-" + section.id} className="text-lg font-semibold">
             {section.title}
           </h2>
-          {section.items.map((block) => (
-            <article key={block.id} aria-label={block.title} className="grid min-w-0 gap-1">
-              <div className="ui-content-frame flex min-h-48 items-center justify-center rounded-2xl bg-background p-6">
-                <block.Preview />
-              </div>
-              <Link
-                to={"/blocks/" + block.id}
-                onClick={() => onSelectBlock?.("/blocks/" + block.id)}
-                onPointerEnter={() => void preloadBlockDetailAssets(block.id)}
-                onFocus={() => void preloadBlockDetailAssets(block.id)}
-                aria-label={"View source for " + block.title}
-                className="group/source flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-foreground/75 hover:bg-control-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+          <div data-layout={section.layout} className={listClassName[section.layout]}>
+            {section.items.map((block) => (
+              <article
+                key={block.id}
+                aria-label={block.title}
+                className={itemClassName[section.layout]}
               >
-                {block.title}
-                <span className="flex items-center gap-1.5 text-muted-foreground group-hover/source:text-foreground">
-                  <CodeXml className="size-3.5" />
-                  Source
-                </span>
-              </Link>
-            </article>
-          ))}
+                <div className="ui-content-frame flex min-h-48 items-center justify-center rounded-2xl bg-background p-6">
+                  <block.Preview />
+                </div>
+                <Link
+                  to={"/blocks/" + block.id}
+                  onClick={() => onSelectBlock?.("/blocks/" + block.id)}
+                  onPointerEnter={() => void preloadBlockDetailAssets(block.id)}
+                  onFocus={() => void preloadBlockDetailAssets(block.id)}
+                  aria-label={"View source for " + block.title}
+                  className="group/source flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-foreground/75 hover:bg-control-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+                >
+                  {block.title}
+                  <span className="flex items-center gap-1.5 text-muted-foreground group-hover/source:text-foreground">
+                    <CodeXml className="size-3.5" />
+                    Source
+                  </span>
+                </Link>
+              </article>
+            ))}
+          </div>
         </section>
       ))}
     </div>

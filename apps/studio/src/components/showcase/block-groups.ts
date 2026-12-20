@@ -1,7 +1,28 @@
+export type BlockGroupLayout = "horizontal" | "vertical"
+
 // Home page sections, in order. List a block's file name (without .tsx) under its group.
 // Blocks not listed here appear in a final "Other" section.
-export const blockGroups: { id: string; title: string; blocks: string[] }[] = [
-  { id: "navigation", title: "Navigation", blocks: ["toolbar"] },
-  { id: "cards", title: "Cards", blocks: ["event-card"] },
-  { id: "menus", title: "Menus", blocks: ["searchable-menu"] },
+// layout: "horizontal" shows the blocks in one row that scrolls sideways;
+// "vertical" stacks them full width.
+export type BlockGroup = {
+  id: string
+  title: string
+  layout: BlockGroupLayout
+  blocks: string[]
+}
+
+export const blockGroups: BlockGroup[] = [
+  {
+    id: "navigation",
+    title: "Navigation",
+    layout: "vertical",
+    blocks: ["toolbar"],
+  },
+  { id: "cards", title: "Cards", layout: "horizontal", blocks: ["event-card"] },
+  {
+    id: "menus",
+    title: "Menus",
+    layout: "horizontal",
+    blocks: ["searchable-menu"],
+  },
 ]
