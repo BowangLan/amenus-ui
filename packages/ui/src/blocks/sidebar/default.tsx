@@ -50,8 +50,8 @@ export default function AppSidebar() {
   const [active, setActive] = useState("inbox")
   const [expanded, setExpanded] = useState<string | null>("web-app")
   return (
-    <SidebarProvider className="h-96 min-h-0 w-auto">
-      <Sidebar collapsible="none" className="h-full">
+    <SidebarProvider className="h-176 min-h-0 w-auto">
+      <Sidebar collapsible="none" variant="floating" className="h-full">
         <SidebarHeader variant="toolbar">
           <SidebarMenu>
             <SidebarMenuItem>

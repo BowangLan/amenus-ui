@@ -156,7 +156,13 @@ function Sidebar({
 
   if (collapsible === "none") {
     return (
-      <div data-slot="sidebar" data-static="" className={className} {...props}>
+      <div
+        data-slot="sidebar"
+        data-static=""
+        data-variant={variant}
+        className={className}
+        {...props}
+      >
         {children}
       </div>
     )
@@ -543,6 +549,24 @@ function SidebarMenuSubButton({
   })
 }
 
+/** A small colored tile for a menu row's leading icon, such as a workspace or space mark. */
+function SidebarTile({
+  tone = "primary",
+  className,
+  ...props
+}: React.ComponentProps<"span"> & { tone?: "primary" | 1 | 2 | 3 | 4 | 5 }) {
+  return (
+    <span
+      data-slot="sidebar-tile"
+      data-sidebar="tile"
+      data-tone={tone}
+      aria-hidden
+      className={className}
+      {...props}
+    />
+  )
+}
+
 function SidebarTitle({ className, ...props }: React.ComponentProps<"span">) {
   return <span data-slot="sidebar-title" className={className} {...props} />
 }
@@ -571,6 +595,7 @@ export {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
+  SidebarTile,
   SidebarTrigger,
   useSidebar,
 }

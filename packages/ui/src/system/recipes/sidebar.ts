@@ -3,7 +3,12 @@ import { defineRecipe, token, type Declaration, type Rule } from "#system/recipe
 const slot = (name: string) => `[data-slot="sidebar-${name}"]`
 const row = '[data-sidebar="menu-button"]'
 const sub = '[data-sidebar="menu-sub-button"]'
+const tile = '[data-sidebar="tile"]'
+const tileSize = "calc(var(--ui-sidebar-icon-size) + 6px)"
 const iconCollapse = '[data-slot="sidebar"][data-collapsible="icon"]'
+// A large row holds a large avatar with a two-line name and description, with
+// 8px above and below. The shell centers item actions on the same height.
+export const largeRow = `calc(${token("--ui-avatar-lg")} + var(--spacing) * 4)`
 const focus: Declaration[] = [
   ["outline", "var(--ui-focus-width) solid transparent"],
   ["outline-offset", token("--ui-focus-offset")],
@@ -80,6 +85,39 @@ const states: Rule[] = [
     ],
   },
   { selector: `${row} > span:last-child, ${sub} > span:last-child`, declarations: truncate },
+  {
+    selector: tile,
+    declarations: [
+      ["display", "inline-grid"],
+      ["place-items", "center"],
+      ["flex-shrink", "0"],
+      ["width", tileSize],
+      ["height", tileSize],
+      ["border-radius", token("--ui-radius-sm")],
+      ["background-color", "var(--_sidebar-tile)"],
+      ["color", "white"],
+    ],
+  },
+  // Beats the row's icon size and ink.
+  {
+    selector: `${row} ${tile} svg, ${tile} svg`,
+    declarations: [
+      ["width", "calc(var(--ui-sidebar-icon-size) - 2px)"],
+      ["height", "calc(var(--ui-sidebar-icon-size) - 2px)"],
+      ["color", "currentColor"],
+    ],
+  },
+  {
+    selector: `${tile}[data-tone="primary"]`,
+    declarations: [
+      ["--_sidebar-tile", token("--primary")],
+      ["color", token("--primary-foreground")],
+    ],
+  },
+  ...[1, 2, 3, 4, 5].map((n): Rule => ({
+    selector: `${tile}[data-tone="${n}"]`,
+    declarations: [["--_sidebar-tile", `var(--chart-${n})`]],
+  })),
   // A label followed by a trailing icon (a switcher chevron) fills the row, so the
   // icon sits at the end and long labels truncate before it.
   {
@@ -101,6 +139,23 @@ const states: Rule[] = [
   {
     selector: `${iconCollapse} ${sub}, ${iconCollapse} ${slot("menu-sub")}`,
     declarations: [["display", "none"]],
+  },
+  {
+    selector: `${row}[data-size="lg"] > [data-slot="avatar"]`,
+    declarations: [
+      ["width", token("--ui-avatar-lg")],
+      ["height", token("--ui-avatar-lg")],
+    ],
+  },
+  // Whole-pixel leading keeps both lines inside the row at every type size. It must
+  // beat the unlayered control leading the row applies to its descendants.
+  {
+    selector: `${row}[data-size="lg"] [data-slot="avatar-name"]`,
+    declarations: [["line-height", "calc(1em + 6px) !important"]],
+  },
+  {
+    selector: `${row}[data-size="lg"] [data-slot="avatar-description"]`,
+    declarations: [["line-height", "calc(1em + 4px) !important"]],
   },
   {
     selector: `${slot("menu-item")}:has([data-sidebar="menu-action"]) ${row}`,
@@ -212,7 +267,10 @@ export const sidebarRecipe = defineRecipe({
       options: {
         default: [["height", token("--ui-sidebar-row")]],
         sm: [["height", token("--ui-control-sm")], ...smallText],
-        lg: [["height", token("--ui-section-height")]],
+        lg: [
+          ["height", largeRow],
+          ["gap", "calc(var(--spacing) * 2)"],
+        ],
       },
     },
   },

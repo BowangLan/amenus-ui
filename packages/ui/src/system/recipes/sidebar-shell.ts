@@ -1,4 +1,5 @@
 import { defineRecipe, token, type Declaration, type Rule } from "#system/recipes/define"
+import { largeRow } from "#system/recipes/sidebar"
 
 const s = (name = "") => `[data-slot="sidebar${name ? `-${name}` : ""}"]`
 const width = token("--sidebar-width")
@@ -51,9 +52,9 @@ const badge: Declaration[] = [
 // stay beside the button when an open submenu makes the item taller.
 const rowHeight = "--_sidebar-menu-row"
 const rowCenter = `calc(var(${rowHeight}, var(--ui-sidebar-row)) / 2)`
-const rowSize = (size: string, height: `--${string}`): Rule => ({
+const rowSize = (size: string, height: string): Rule => ({
   selector: `${s("menu-item")}:has(> ${s("menu-button")}[data-size="${size}"])`,
-  declarations: [[rowHeight, token(height)]],
+  declarations: [[rowHeight, height]],
 })
 const desktop = "(width >= 48rem)"
 const motion = "(prefers-reduced-motion: no-preference)"
@@ -64,8 +65,17 @@ const block = (name: string, selector: string, base: Declaration[]) =>
   [name, { selector, base }] as const
 const build = (name: string, base: Declaration[]) => block(name, s(name), base)
 const states: Rule[] = [
-  rowSize("sm", "--ui-control-sm"),
-  rowSize("lg", "--ui-section-height"),
+  // A menu badge that wraps a Badge or StatusBadge takes that badge's size and
+  // shape instead of boxing it in the 20px count slot.
+  {
+    selector: `${s("menu-badge")}:has(> :is([data-slot="badge"],[data-slot="status-badge"]))`,
+    declarations: [
+      ["height", "auto"],
+      ["padding", "0"],
+    ],
+  },
+  rowSize("sm", token("--ui-control-sm")),
+  rowSize("lg", largeRow),
   // A toolbar header is exactly as tall as the page toolbar, so its rows share the
   // toolbar's center line and its bottom edge meets the toolbar's divider.
   {
@@ -137,6 +147,19 @@ const states: Rule[] = [
   {
     selector: `${root}[data-variant="floating"] ${s("inner")}`,
     declarations: [
+      ["border-radius", token("--radius")],
+      [
+        "box-shadow",
+        `0 0 0 1px ${border}, 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1)`,
+      ],
+    ],
+  },
+  // A static floating sidebar is its own card: the same edge and lift as the
+  // floating container, without the fixed-position gutter.
+  {
+    selector: `${root}[data-static][data-variant="floating"]`,
+    declarations: [
+      ["overflow", "hidden"],
       ["border-radius", token("--radius")],
       [
         "box-shadow",
@@ -388,7 +411,9 @@ export const sidebarShellRecipe = defineRecipe({
       ["min-height", "0"],
       ["flex", "1"],
       ["gap", "0"],
-      ["overflow", "auto"],
+      // Scroll vertically only; a wide row must never shift the whole list sideways.
+      ["overflow-x", "hidden"],
+      ["overflow-y", "auto"],
       ["overscroll-behavior-y", "contain"],
       ["scrollbar-width", "none"],
     ]),

@@ -1,6 +1,7 @@
 import { createElement } from "react"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
+import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon"
 import AiNetworkIcon from "@hugeicons/core-free-icons/AiNetworkIcon"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import ArchiveIcon from "@hugeicons/core-free-icons/ArchiveIcon"
@@ -22,10 +23,12 @@ import CancelCircleIcon from "@hugeicons/core-free-icons/CancelCircleIcon"
 import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01Icon"
 import CircleDashedIcon from "@hugeicons/core-free-icons/CircleDashedIcon"
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon"
+import CloudIcon from "@hugeicons/core-free-icons/CloudIcon"
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon"
 import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon"
 import ComputerTerminal01Icon from "@hugeicons/core-free-icons/ComputerTerminal01Icon"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
+import Database01Icon from "@hugeicons/core-free-icons/Database01Icon"
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 import File02Icon from "@hugeicons/core-free-icons/File02Icon"
 import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
@@ -35,6 +38,8 @@ import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon"
 import FolderKanbanIcon from "@hugeicons/core-free-icons/FolderKanbanIcon"
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon"
 import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon"
+import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
+import Home01Icon from "@hugeicons/core-free-icons/Home01Icon"
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon"
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
@@ -49,23 +54,31 @@ import MoonIcon from "@hugeicons/core-free-icons/MoonIcon"
 import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon"
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
 import Notebook01Icon from "@hugeicons/core-free-icons/Notebook01Icon"
+import Notification03Icon from "@hugeicons/core-free-icons/Notification03Icon"
 import Package01Icon from "@hugeicons/core-free-icons/Package01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
 import PanelLeftIcon from "@hugeicons/core-free-icons/PanelLeftIcon"
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon"
 import PenTool01Icon from "@hugeicons/core-free-icons/PenTool01Icon"
+import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon"
 import PinIcon from "@hugeicons/core-free-icons/PinIcon"
 import PinOffIcon from "@hugeicons/core-free-icons/PinOffIcon"
+import Robot01Icon from "@hugeicons/core-free-icons/Robot01Icon"
+import Rocket01Icon from "@hugeicons/core-free-icons/Rocket01Icon"
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon"
 import RotateCwIcon from "@hugeicons/core-free-icons/RotateCwIcon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
+import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon"
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon"
 import ShapesIcon from "@hugeicons/core-free-icons/ShapesIcon"
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon"
+import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon"
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 import StarIcon from "@hugeicons/core-free-icons/StarIcon"
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon"
 import Sun01Icon from "@hugeicons/core-free-icons/Sun01Icon"
+import TestTube01Icon from "@hugeicons/core-free-icons/TestTube01Icon"
 import TextAlignLeftIcon from "@hugeicons/core-free-icons/TextAlignLeftIcon"
 import TextAlignRightIcon from "@hugeicons/core-free-icons/TextAlignRightIcon"
 import TextBoldIcon from "@hugeicons/core-free-icons/TextBoldIcon"
@@ -106,9 +119,12 @@ export const ArrowLeft = /* @__PURE__ */ icon(ArrowLeft02Icon)
 export const ArrowRight = /* @__PURE__ */ icon(ArrowRight02Icon)
 export const ArrowUp = /* @__PURE__ */ icon(ArrowUp02Icon)
 export const ArrowUpRight = /* @__PURE__ */ icon(ArrowUpRight01Icon)
+export const Bell = /* @__PURE__ */ icon(Notification03Icon)
 export const Bold = /* @__PURE__ */ icon(TextBoldIcon)
+export const Bot = /* @__PURE__ */ icon(Robot01Icon)
 export const Boxes = /* @__PURE__ */ icon(Package01Icon)
 export const Braces = /* @__PURE__ */ icon(BracesIcon)
+export const Brain = /* @__PURE__ */ icon(AiBrain01Icon)
 export const Building2 = /* @__PURE__ */ icon(Building02Icon)
 export const CalendarDays = /* @__PURE__ */ icon(Calendar02Icon)
 export const Check = /* @__PURE__ */ icon(Tick01Icon)
@@ -122,9 +138,12 @@ export const CircleCheck = /* @__PURE__ */ icon(CheckmarkCircle01Icon)
 export const CircleDashed = /* @__PURE__ */ icon(CircleDashedIcon)
 export const CircleDot = /* @__PURE__ */ icon(CircleDotIcon)
 export const CircleEllipsis = /* @__PURE__ */ icon(MoreHorizontalCircle01Icon)
+export const CircleHelp = /* @__PURE__ */ icon(HelpCircleIcon)
+export const Cloud = /* @__PURE__ */ icon(CloudIcon)
 export const CodeXml = /* @__PURE__ */ icon(CodeXmlIcon)
 export const Component = /* @__PURE__ */ icon(ComponentIcon)
 export const Copy = /* @__PURE__ */ icon(Copy01Icon)
+export const Database = /* @__PURE__ */ icon(Database01Icon)
 export const FileArchive = /* @__PURE__ */ icon(FileZipIcon)
 export const FileCode2 = /* @__PURE__ */ icon(FileCodeIcon)
 export const FileImage = /* @__PURE__ */ icon(Image01Icon)
@@ -135,6 +154,7 @@ export const FolderKanban = /* @__PURE__ */ icon(FolderKanbanIcon)
 export const FolderOpen = /* @__PURE__ */ icon(FolderOpenIcon)
 export const GitBranch = /* @__PURE__ */ icon(GitBranchIcon)
 export const Heart = /* @__PURE__ */ icon(FavouriteIcon)
+export const Home = /* @__PURE__ */ icon(Home01Icon)
 export const Info = /* @__PURE__ */ icon(InformationCircleIcon)
 export const Italic = /* @__PURE__ */ icon(TextItalicIcon)
 export const Layers = /* @__PURE__ */ icon(Layers01Icon)
@@ -154,21 +174,27 @@ export const OctagonX = /* @__PURE__ */ icon(CancelCircleIcon)
 export const Palette = /* @__PURE__ */ icon(PaintBoardIcon)
 export const PanelLeft = /* @__PURE__ */ icon(PanelLeftIcon)
 export const PenTool = /* @__PURE__ */ icon(PenTool01Icon)
+export const PieChart = /* @__PURE__ */ icon(PieChartIcon)
 export const Pin = /* @__PURE__ */ icon(PinIcon)
 export const PinOff = /* @__PURE__ */ icon(PinOffIcon)
 export const Plus = /* @__PURE__ */ icon(Add01Icon)
+export const Rocket = /* @__PURE__ */ icon(Rocket01Icon)
 export const RotateCcw = /* @__PURE__ */ icon(RotateCcwIcon)
 export const RotateCw = /* @__PURE__ */ icon(RotateCwIcon)
 export const Search = /* @__PURE__ */ icon(Search01Icon)
+export const Server = /* @__PURE__ */ icon(ServerStack01Icon)
 export const Settings = /* @__PURE__ */ icon(Settings01Icon)
 export const Shapes = /* @__PURE__ */ icon(ShapesIcon)
 export const Share = /* @__PURE__ */ icon(Share01Icon)
+export const Shield = /* @__PURE__ */ icon(Shield01Icon)
 export const SlidersHorizontal = /* @__PURE__ */ icon(SlidersHorizontalIcon)
+export const Sparkles = /* @__PURE__ */ icon(SparklesIcon)
 export const SquarePen = /* @__PURE__ */ icon(Pen01Icon)
 export const Star = /* @__PURE__ */ icon(StarIcon)
 export const StarOff = /* @__PURE__ */ icon(StarOffIcon)
 export const Sun = /* @__PURE__ */ icon(Sun01Icon)
 export const Terminal = /* @__PURE__ */ icon(ComputerTerminal01Icon)
+export const TestTube = /* @__PURE__ */ icon(TestTube01Icon)
 export const Timer = /* @__PURE__ */ icon(Timer01Icon)
 export const TriangleAlert = /* @__PURE__ */ icon(Alert02Icon)
 export const Underline = /* @__PURE__ */ icon(TextUnderlineIcon)
