@@ -397,7 +397,7 @@
       "sizes": {
         "sm": "20px",
         "default": "30px",
-        "lg": "40px"
+        "lg": "32px"
       },
       "labelSizes": {
         "sm": "9px",

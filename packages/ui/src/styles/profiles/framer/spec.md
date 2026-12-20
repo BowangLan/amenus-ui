@@ -36,3 +36,5 @@ The new ID had no prior rendering. Local Impact captures use the newly registere
 ## Additional Amenus adaptations
 
 Keep the bright rose and green solid fills. Pair both with dark text, lightening the fills on hover and press. Use #666 for the light field placeholder and #aaa in dark mode. Check the search field and all solid states in Button, then check the invite form in Team access.
+
+The archive measures no avatar sizes. The large avatar is the shared 32px, not an extended 40px, so a two-line account row stays proportional to the 30px rows and 13px names.
