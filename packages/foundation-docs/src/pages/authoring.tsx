@@ -274,30 +274,27 @@ export function AuthoringPage() {
               </>,
             ],
             [
-              ".ui-* + data-slot + foundation.ts",
+              ".ui-* + data-slot + recipe hooks",
               <>
                 Every element declares <InlineCode>data-slot=&quot;...&quot;</InlineCode> and
                 composes CVA helpers from <InlineCode>@amenus/ui/system/recipes/hooks</InlineCode> (
                 <InlineCode>surfaceVariants</InlineCode>, <InlineCode>controlLayout</InlineCode>,{" "}
                 <InlineCode>fieldVariants</InlineCode>,{" "}
                 <InlineCode>pickerTriggerVariants</InlineCode>,{" "}
-                <InlineCode>overlayVariants</InlineCode>,{" "}
-                <InlineCode>actionMenuItemVariants</InlineCode>,{" "}
+                <InlineCode>overlayVariants</InlineCode>, <InlineCode>menuItemClass</InlineCode>,{" "}
                 <InlineCode>toolbarVariants</InlineCode>,{" "}
                 <InlineCode>joinedControlEdges</InlineCode>). These <InlineCode>.ui-*</InlineCode>{" "}
-                classes form the Component ↔ Translator contract; always merge caller{" "}
+                classes connect markup to generated recipe CSS; always merge caller{" "}
                 <InlineCode>className</InlineCode> last through <InlineCode>cn()</InlineCode>.
               </>,
             ],
             [
               "Tailwind layout & @theme inline",
               <>
-                Keep Tailwind for flex/grid layout, responsive sizing, and{" "}
-                <InlineCode>@theme inline</InlineCode> semantic tokens (
-                <InlineCode>bg-card</InlineCode>, <InlineCode>text-muted-foreground</InlineCode>,{" "}
-                <InlineCode>gap-(--ui-space-inline)</InlineCode>). Never hardcode Tailwind palette
-                utilities like <InlineCode>bg-blue-500</InlineCode> or raw pixel spacing inside
-                shared primitives.
+                Application layouts can use Tailwind and its profile-backed aliases. In shared
+                primitives, bind shared tokens in the typed recipe; direct references are reserved
+                for tokens owned by that component. Local CSS variables can carry runtime values
+                such as user-selected geometry or chart data.
               </>,
             ],
             [

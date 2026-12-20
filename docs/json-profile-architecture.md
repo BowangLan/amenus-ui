@@ -1,6 +1,6 @@
 # JSON Profile Architecture & Vertical Slice Specification
 
-**Status:** All nine profiles use the JSON engine for static, Studio, and runtime output.
+**Status:** All installed profiles use the JSON engine for static, Studio, and runtime output. Component presentation is authored in [typed TypeScript recipes](typed-recipe-cutover.md).
 
 **Supersedes:** The [retired styling pipeline](https://github.com/BowangLan/amenus-ui/tree/b4883b94657dba6f3e01c20340b5d44f8a5bb433).
 
@@ -10,7 +10,7 @@ See the [migration status](json-profile-migration-status.md) for the authoring r
 
 ## 1. Motivation & Core Principles
 
-Before the cutover, profile data, shared CSS, and a separate compiler could all style the same component:
+Historically, before the JSON and typed-recipe cutovers, profile data, shared CSS, and a separate compiler could all style the same component:
 
 - `packages/ui/src/styles/neutral.json` supplies fallback tokens and scoped neutral component defaults.
 - `packages/ui/src/styles/recipes.css` hardcodes default visual styles (card ring, field border, menu animation, incoming chat bubble).
@@ -25,22 +25,22 @@ The runtime JSON architecture establishes a single guiding principle:
 
 Every visual or layout rule belongs to one of three explicit owners:
 
-| Category             | Example                                                                                                                                                          | Owner                                                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Functional invariant | A caret cannot overlap the selected value; focus remains visible on invalid fields                                                                               | Component specification / recipes                              |
-| Shared design policy | Secondary controls follow `control` or `action` radius; ActionMenu highlights are concentric unless opted out; soft status/danger surfaces use `--intent-border` | Design system (`policies.ts` + `translate.ts` / `recipes.css`) |
-| Visual preference    | ActionMenu highlight corners are `8px`; primary buttons are pill-shaped; cards use raised strokes                                                                | Profile JSON (`packages/ui/src/system/profiles/*.json`)        |
+| Category             | Example                                                                                                                                                          | Owner                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Functional invariant | A caret cannot overlap the selected value; focus remains visible on invalid fields                                                                               | Component specification / recipes                       |
+| Shared design policy | Secondary controls follow `control` or `action` radius; ActionMenu highlights are concentric unless opted out; soft status/danger surfaces use `--intent-border` | Design system (`policies.ts` + typed recipes)           |
+| Visual preference    | ActionMenu highlight corners are `8px`; primary buttons are pill-shaped; cards use raised strokes                                                                | Profile JSON (`packages/ui/src/system/profiles/*.json`) |
 
 Shared design policies are classified as either:
 
-- **Mandatory policies** — enforced identically across every profile. Token, intent, alias, radius, and size-step derivations live in `packages/ui/src/system/policies.ts`; structural CSS rules (shared control heights, square icon-only controls, soft status/danger intent borders, and danger shadow suppression) are enforced in `translate.ts` and `recipes.css`.
+- **Mandatory policies** — enforced identically across every profile. Token, intent, alias, radius, and size-step derivations live in `packages/ui/src/system/policies.ts`; structural CSS rules (shared control heights, square icon-only controls, soft status/danger intent borders, and danger shadow suppression) are enforced in typed recipes.
 - **Profile-selectable policies** — small, explicit union choices introduced only when legitimate visual languages require a different cross-token relationship (`radius.secondaryControls`, `radius.compactControls`).
 
 ### Three-Part Runtime Architecture
 
 1. **Profile (Complete, Self-Contained JSON)** — A single pure-JSON document declaring a design system's visual decisions and selectable policies. **Zero `extends`**, **zero neutral fallback**, **zero CSS custom-property/function syntax**, and **zero hidden override flags**. `neutral.json` and `linear.json` are equal peers implementing the exact same total schema.
 2. **Policies, Validator & Translator (Zero-Dependency TS Engine)** — Validates the JSON, resolves intra-profile links and structured expressions across all 4 quadrants, applies centralized token/radius/intent policies (`policies.ts`), and emits tokens and visual rules in `@layer amenus` at runtime, during SSR, or at build time.
-3. **Components (Base UI + Tailwind Layout & `@theme inline` + Existing Hooks)** — React 19 + Base UI primitives keeping Tailwind for layout utilities and `@theme inline` aliases, and keeping `.ui-*` semantic classes, `data-slot` hooks, and `foundation.ts` CVA helpers as the Component ↔ Translator contract.
+3. **Recipes and components** — TypeScript family recipes bind policy and profile values to CSS declarations. React and Base UI own behavior and emit stable `.ui-*` classes, slots, and state attributes. Tailwind aliases remain available to application composition; shared primitives do not bind shared profile tokens directly.
 
 ### Architectural Invariants
 
@@ -497,16 +497,16 @@ export interface ActionMenuConfig {
 
 ### 3.2 Shared Design Policies
 
-Token derivations live in `packages/ui/src/system/policies.ts`; structural CSS policies live in `translate.ts` (and `recipes.css` for the compiled path).
+Token derivations live in `packages/ui/src/system/policies.ts`; component styling rules are authored in `packages/ui/src/system/recipes/` and emitted as generated CSS.
 
 #### Mandatory policies and enforcement sites
 
 | Policy                        | Enforcement site                                            | Rule                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Control height & size scaling | `policies.ts` (`controlSizeMetrics`) + `translate.ts`       | Controls of equivalent size (`xs`, `sm`, `default`, `lg`) share height (`--ui-control-*`); size-step gutters, gaps, and text sizes derive from base control tokens.                                                                                                                                                                                                        |
-| Icon-only aspect ratio        | `translate.ts` + `recipes.css`                              | Icon-only controls are square (`width: var(--control-height); padding-inline: 0`).                                                                                                                                                                                                                                                                                         |
+| Icon-only aspect ratio        | Typed component recipes                                     | Icon-only controls are square (`width: var(--control-height); padding-inline: 0`).                                                                                                                                                                                                                                                                                         |
 | Intent color derivation       | `policies.ts` (`deriveIntents`, `destructiveMenuHighlight`) | `neutral` and `accent` derive from palette roles; `success`, `warning`, and `danger` derive `hover` (92%) and `pressed` (84%) toward `#000`/`#fff` based on `onSolid` luminance (unsupported formats fall back to `#000`), plus scheme-adaptive `tint` (10%/15%), `highlight` (16%/22%), and `border` (35%/40%). Destructive menu highlights use 10% light / 20% dark ink. |
-| Soft intent borders           | `translate.ts` + `recipes.css`                              | Soft neutral/default controls use `--ui-control-border`; soft status and danger controls (`.ui-success`, `.ui-warning`, `.ui-danger`) use `--intent-border`; soft danger buttons omit resting shadow (`box-shadow: none`) while retaining `padding-box` clip and `--intent-border`.                                                                                        |
+| Soft intent borders           | Typed component recipes                                     | Soft neutral/default controls use `--ui-control-border`; soft status and danger controls (`.ui-success`, `.ui-warning`, `.ui-danger`) use `--intent-border`; soft danger buttons omit resting shadow (`box-shadow: none`) while retaining `padding-box` clip and `--intent-border`.                                                                                        |
 | Surface & action aliases      | `policies.ts` (`resolveSurfaceAliases`)                     | `--card-foreground` and `--popover-foreground` follow `color.foreground`; `--ui-action*` follow `color.primary*`; `--ui-radio-selected`/`--ui-radio-mark` follow `primary`/`primaryForeground`; `--ui-placeholder` follows `color.mutedForeground`; `--ui-overlay-border` follows `color.input`; disabled, selection, and invalid-ring tints derive via OKLab alpha.       |
 | Core radius hierarchy         | `policies.ts` (`resolveRadii`)                              | `--ui-dialog-radius` follows `radius.panel`; `--ui-radius-md` derives from `max(0px, calc(radius.control - 2px))`; default `--ui-picker-radius` and `--ui-field-radius` follow `radius.control`; base list menus (`Select`, `Combobox`) derive `--ui-menu-radius` concentrically from `max(2px, calc(radius.popup - spacing.detail))`.                                     |
 | Overlay elevation             | `translate.ts`                                              | `--ui-menu-shadow`, `--ui-dialog-shadow`, and `--ui-tooltip-shadow` follow `shadow.popup` (ActionMenu may specify a custom surface shadow).                                                                                                                                                                                                                                |
@@ -518,10 +518,10 @@ Introduce a selectable policy only when a supported design needs a different rel
 
 Default-size buttons and bordered fields use their configured border widths. Smaller and larger sizes retain the shared 1px edge. Badges follow the default button width. Painted pickers use their own stroke width.
 
-| Policy                          | Modes                                                       | Neutral                               | Linear                                                                                                                                                   |
-| ------------------------------- | ----------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `radius.secondaryControls`      | `"control" \| "action"`                                     | `"control"` (`8px`)                   | `"control"` (`8px`, while `action` is `9999px`)                                                                                                          |
-| `radius.compactControls`        | `{ mode: "inherit" } \| { mode: "explicit", radius }`       | `{ mode: "inherit" }` (`8px` at `sm`) | `{ mode: "explicit", radius: "6px" }` (`6px` at `sm` for pickers & fields, and `.ui-toggle.ui-control-sm` when `radius.secondaryControls === "control"`) |
+| Policy                     | Modes                                                 | Neutral                               | Linear                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `radius.secondaryControls` | `"control" \| "action"`                               | `"control"` (`8px`)                   | `"control"` (`8px`, while `action` is `9999px`)                                                                                                          |
+| `radius.compactControls`   | `{ mode: "inherit" } \| { mode: "explicit", radius }` | `{ mode: "inherit" }` (`8px` at `sm`) | `{ mode: "explicit", radius: "6px" }` (`6px` at `sm` for pickers & fields, and `.ui-toggle.ui-control-sm` when `radius.secondaryControls === "control"`) |
 
 ---
 

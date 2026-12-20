@@ -13,6 +13,14 @@ const indicator = token("--ui-menu-indicator")
 const gap = token("--ui-menu-item-gap")
 const leading = { start: "ui-menu-choice-start", end: "ui-menu-choice-end" } as const
 
+const rowGeometry = (paddingBlock: string) =>
+  [
+    ["min-height", token("--ui-menu-row")],
+    ["border-radius", radius],
+    ["padding", `${paddingBlock} ${gutter}`],
+    ["gap", gap],
+  ] as const
+
 export function menuItemClass({ indicator }: { indicator?: keyof typeof leading } = {}) {
   return indicator ? `${row.slice(1)} ${leading[indicator]}` : row.slice(1)
 }
@@ -166,10 +174,7 @@ export const menuItemRecipe = defineRecipe({
         ["align-items", "center"],
         ["outline-style", "none"],
         ["user-select", "none"],
-        ["min-height", token("--ui-menu-row")],
-        ["border-radius", radius],
-        ["padding", `4px ${gutter}`],
-        ["gap", gap],
+        ...rowGeometry("4px"),
         ["--ui-item-media-size", "calc(var(--spacing) * 8)"],
         ["--ui-item-title-display", "-webkit-box"],
         ["--ui-item-title-weight", "var(--font-weight-normal, 400)"],
@@ -194,6 +199,21 @@ export const menuItemRecipe = defineRecipe({
   defaults: {},
   states,
 })
+
+/** ActionMenu reuses the row recipe, retaining its scoped padding and indicator spacing. */
+export function renderProfileMenuItemGeometry() {
+  return `  .ui-menu-item {
+    ${rowGeometry(token("--ui-space-detail"))
+      .map(([prop, value]) => `${prop}: ${value};`)
+      .join("\n    ")}
+    & svg:where(:not([class*="size-"])) { width: var(--ui-menu-icon); height: var(--ui-menu-icon); }
+  }
+  .ui-menu-choice-end:not([data-slot="command-item"]:has([data-slot="command-shortcut"])) { padding-inline-end: calc(var(--ui-menu-item-gutter) + var(--ui-menu-indicator) + var(--ui-menu-item-gap)); }
+  .ui-menu-item[data-inset="true"], .ui-menu-label[data-inset="true"], .ui-menu-choice-start {
+    padding-inline-start: calc(var(--ui-menu-item-gutter) + var(--ui-menu-indicator) + var(--ui-menu-item-gap));
+  }
+`
+}
 
 /** The active profile's row paint, nested under the shell's scope. */
 export function renderProfileMenuItem(m: Tokens["components"]["actionMenu"]) {

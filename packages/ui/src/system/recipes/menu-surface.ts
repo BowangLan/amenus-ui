@@ -1,6 +1,10 @@
 import type { ResolvedTokens as Tokens } from "#system/resolve"
 import { defineRecipe, token } from "#system/recipes/define"
-import { renderOrdinaryMenuItem, renderProfileMenuItem } from "#system/recipes/menu-item"
+import {
+  renderOrdinaryMenuItem,
+  renderProfileMenuItem,
+  renderProfileMenuItemGeometry,
+} from "#system/recipes/menu-item"
 
 const gutter = token("--ui-menu-item-gutter")
 const muted = token("--muted-foreground")
@@ -209,18 +213,7 @@ export function renderProfileMenuSurface(m: Tokens["components"]["actionMenu"]) 
     }
     ${label.layout === "flushFirst" ? "&:has(> .ui-menu-label:first-child, > :first-child > .ui-menu-label:first-child) { padding-top: 0; }" : ""}
   }
-  .ui-menu-item {
-    min-height: var(--ui-menu-row);
-    border-radius: var(--ui-menu-radius);
-    padding: var(--ui-space-detail) var(--ui-menu-item-gutter);
-    gap: var(--ui-menu-item-gap);
-    & svg:where(:not([class*="size-"])) { width: var(--ui-menu-icon); height: var(--ui-menu-icon); }
-  }
-  .ui-menu-choice-end:not([data-slot="command-item"]:has([data-slot="command-shortcut"])) { padding-inline-end: calc(var(--ui-menu-item-gutter) + var(--ui-menu-indicator) + var(--ui-menu-item-gap)); }
-  .ui-menu-item[data-inset="true"], .ui-menu-label[data-inset="true"], .ui-menu-choice-start {
-    padding-inline-start: calc(var(--ui-menu-item-gutter) + var(--ui-menu-indicator) + var(--ui-menu-item-gap));
-  }
-  `
+${renderProfileMenuItemGeometry()}  `
 }
 
 /** The declarations before selector, scheme, and density serialization. */

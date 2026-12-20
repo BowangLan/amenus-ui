@@ -1,28 +1,15 @@
 # Typed recipe cutover
 
-Make the recipe the only place that binds a library component's visual
-properties to design tokens. Keep the profile JSON contract and runtime
-cloning. Do not add a parallel styling system or a recreation-only fallback.
+All 63 styled component modules use typed recipes. Direction is behavior-only.
+The old handwritten component stylesheet and separate foundation styling source
+are retired. Existing profile JSON, runtime cloning, and component, variant,
+and state overrides remain supported.
 
-## Completion criteria
-
-- Every styled component slot has an owner in a typed recipe; multiple
-  components can share the same recipe when they share the same visual contract.
-- Components own behavior and emit stable hooks. Component, variant, and state
-  overrides remain expressible in validated profile JSON.
-- One compiler emits the CSS used by build-time generation and runtime profiles.
-  Retire equivalent rules, helpers, and direct token styling at each cutover.
-- Nested profiles, portals, registry output, and Studio source tracing keep
-  working. Build, architecture, profile, and behavior checks pass.
-- Compare the neutral preview catalog before and after, and sample override-heavy
-  profiles and drop-down states. Report any intentional visual differences.
-
-## First implementation slice
-
-Status Badge is the smallest registry consumer: its neutral/success/warning
-paint, dot anatomy, and table-cell density must all resolve through its recipe.
-Using a registry component here lets us test the CSS packaging contract before
-the behavior-heavy menu and picker families move.
+The flow is **profile values → typed recipe bindings → generated CSS →
+component hooks**. For example, menu item anatomy, row geometry and state
+styles are authored in `menu-item.ts`. The enclosing menu surface sets its
+contextual values and reuses those row declarations where their scoped cascade
+matters. A React row marks its slot and state; it does not paint itself.
 
 ## Where to edit
 
@@ -32,8 +19,12 @@ the behavior-heavy menu and picker families move.
    binding from a CSS property to a value or role. Shared control geometry,
    intent paint, and field chrome live in named groups in `shared.ts`.
 3. Components render stable hooks for their anatomy and interaction state.
-   Values like slide position, a chart's series color, and a sidebar's width
-   are runtime data, not profile styling decisions.
+   Shared profile tokens are bound in the recipe, not in TSX or through profile-backed
+   Tailwind classes in the component. A direct reference is allowed only for a token
+   that component owns (Sidebar’s `--ui-sidebar-width` is the current example).
+   Runtime values such as slide position, chart series colors, or a caller-supplied
+   size may use local custom properties. `pnpm check:architecture` checks direct reads
+   and profile-backed utilities in component source.
 4. The recipe index generates the shared stylesheet. The profile translator
    resolves profile values and invokes recipe-owned refinements within the
    existing profile scope. The build, Studio and registry use the same output.
@@ -42,3 +33,14 @@ the behavior-heavy menu and picker families move.
 The old authored `recipes.css` is removed. The former foundation import is
 an export-map compatibility alias to the recipe hook module; it is not a
 second stylesheet or authoring location.
+
+## Component metadata
+
+Studio generates its component metadata from TSX at build time (props, defaults,
+slots and dependencies). Recipes are the source for styling declarations.
+The profile schema is defined in TypeScript and emits a JSON Schema for profile
+documents. Its component sections configure overrides; they are not standalone
+component manifests or a generated registry of token ownership.
+
+The registry’s shadcn manifest currently publishes Amenus Core and Status Badge.
+Included recipe CSS does not make every Studio component a published registry item.

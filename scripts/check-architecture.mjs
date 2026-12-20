@@ -138,6 +138,47 @@ function checkLayerIsolation() {
 const PALETTE_RE =
   /\b(?:bg|text|border|ring|fill|stroke)-(?:(?:emerald|amber|slate|gray|zinc|neutral|stone|red|orange|yellow|lime|green|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black)(?:\/\d+)?\b/g
 
+// Runtime custom-property assignments are not token reads. Exceptions list
+// the specific profile token owned by the component that reads it.
+const componentOwnedReads = new Map([["sidebar.tsx", new Set(["--ui-sidebar-width"])]])
+
+function profileBackedUtilities() {
+  const classes = new Set()
+  const core = postcss.parse(readFileSync(join(stylesDir, "core.css"), "utf8"))
+  core.walkAtRules("theme", (theme) =>
+    theme.walkDecls((decl) => {
+      if (!decl.value.includes("var(")) return
+      const [, kind, name] = decl.prop.match(/^--([^-]+)-(.+)$/) ?? []
+      if (!name || name.includes("--")) return
+      const prefixes =
+        kind === "color"
+          ? [
+              "bg",
+              "text",
+              "border",
+              "ring",
+              "outline",
+              "fill",
+              "stroke",
+              "divide",
+              "accent",
+              "decoration",
+              "from",
+              "via",
+              "to",
+              "caret",
+              "shadow",
+              "placeholder",
+            ]
+          : [kind === "radius" ? "rounded" : kind]
+      for (const prefix of prefixes) {
+        classes.add(prefix + "-" + (kind === "font" ? name.replace(/^weight-/, "") : name))
+      }
+    }),
+  )
+  return classes
+}
+
 function checkComponentBypasses() {
   const files = readdirSync(componentsDir)
     .filter((name) => name.endsWith(".tsx"))
@@ -149,6 +190,7 @@ function checkComponentBypasses() {
       fail("component-bypass", `${obsolete} must not author component styles after the cutover`)
     }
   }
+  const profileUtilities = profileBackedUtilities()
   let durationCount = 0
 
   for (const filename of files) {
@@ -170,7 +212,20 @@ function checkComponentBypasses() {
     const file = ts.createSourceFile(filename, src, ts.ScriptTarget.Latest)
     function visit(node) {
       if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+        for (const [, role] of node.text.matchAll(/var\(\s*(--[\w-]+)/g)) {
+          if (!componentOwnedReads.get(filename)?.has(role))
+            fail("component-bypass", `${filename} must bind ${role} through its recipe`)
+        }
         for (const token of node.text.split(/\s+/)) {
+          const utility = token
+            .split(":")
+            .at(-1)
+            ?.replace(/^!/, "")
+            .split("/")[0]
+            ?.replace(/!$/, "")
+          if (profileUtilities.has(utility)) {
+            fail("component-bypass", `${filename} must bind ${token} through its recipe`)
+          }
           if (
             /(?:^|[:\s])(?:bg|text|border|ring|shadow|rounded|gap|[pm][xysebt]?|size|min-[hw]|max-[hw]|[hw])-.*(?:--(?:ui-|_)[\w-]+|foreground|background|popover|muted)/.test(
               token,

@@ -49,7 +49,7 @@ const tracerProfiles: Record<TracerProfileId, Profile> = {
 }
 
 const part3ComponentSnippet = `// Part 3 components never read profile names or branch on themes.
-// Base UI owns behavior; foundation.ts maps semantic props to .ui-* hooks.
+// Base UI owns behavior; recipe hooks map semantic props to .ui-* classes.
 
 <Card>
   <CardHeader>
@@ -534,13 +534,13 @@ export function ArchitecturePage() {
               </>,
             ],
             [
-              "Add a schema token, discriminated mode, or CSS rule",
+              "Add a profile field or visual mode",
               "Part 2 · Translator",
               <>
                 Update <InlineCode>types.ts</InlineCode>, <InlineCode>schema.ts</InlineCode>, and{" "}
                 <InlineCode>translate.ts</InlineCode>, regenerate{" "}
                 <InlineCode>profile.schema.json</InlineCode>, and populate the field in all
-                profiles.
+                profiles. Bind shared token values to component CSS in the typed recipe.
               </>,
             ],
             [
@@ -548,8 +548,9 @@ export function ArchitecturePage() {
               "Part 3 · Components",
               <>
                 Wrap a Base UI primitive in <InlineCode>packages/ui/src/components/</InlineCode>{" "}
-                with <InlineCode>data-slot</InlineCode>, <InlineCode>foundation.ts</InlineCode> CVA
-                helpers, and <InlineCode>useDesignSystemPortalContainer()</InlineCode>.
+                with <InlineCode>data-slot</InlineCode>, <InlineCode>recipes/hooks.ts</InlineCode>{" "}
+                class-selection helpers, and{" "}
+                <InlineCode>useDesignSystemPortalContainer()</InlineCode>.
               </>,
             ],
             [

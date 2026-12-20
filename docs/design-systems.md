@@ -34,7 +34,7 @@ document.documentElement.dataset.designSystem = "studio"
 document.documentElement.classList.toggle("dark", true)
 ```
 
-Use the ID in the installed profile’s `profile.json`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. For a CSS-only subtree, supply a portal container in the same scope or apply the profile at the root. The [runtime provider](json-profile-architecture.md#5-runtime-api-scoping--customization) creates a matching portal host under the document body so clipped ancestors cannot trap the overlay.
+Use the ID in the installed profile’s JSON under `packages/ui/src/system/profiles/`. Omitting the attribute uses the neutral base, including when all profiles are loaded. The docs picker also offers **Neutral base** explicitly. A profile can also match a descendant container. For a CSS-only subtree, supply a portal container in the same scope or apply the profile at the root. The [runtime provider](json-profile-architecture.md#5-runtime-api-scoping--customization) creates a matching portal host under the document body so clipped ancestors cannot trap the overlay.
 
 The nearest explicit `.light` or `.dark` boundary wins. Opt into OS preferences with `.system` or `data-color-scheme="system"`. The default is light. The `html.dark` class controls `color-scheme` at the document root independently of the profile. Scheme boundaries can sit above or below a provider. Applications can render both attributes on the server. Only the docs picker saves the profile in `localStorage["amenus.designSystem"]`. Switching profiles leaves focusable elements, form values, and React state mounted.
 
@@ -77,7 +77,9 @@ Keep measured control, picker, sidebar and menu metrics on their dedicated roles
 
 ## Author a component
 
-Use Tailwind `leading-normal` (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `component-recipes.generated.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
+Bind shared design tokens in the [typed recipe](typed-recipe-cutover.md), not in library TSX. The component emits slots, variants and states. It may reference only tokens owned by that component; values supplied by a caller or interaction may also pass through local CSS variables. Tailwind aliases remain available to application composition, not as a second way to style shared primitives.
+
+Use a normal line height (unitless `1.5`) for all control text, including nested labels, descriptions, shortcuts, menu and sidebar rows, fields and badges. The shared rule in `component-recipes.generated.css` applies across profiles. Include new control surfaces in that rule. Adjust padding or minimum height to fit the text. Keep prose and message typography independent.
 
 Choose the meaning, emphasis, and size independently. Omit `intent` when the surrounding surface should decide the default action. A toolbar action and a composer submission can resolve to different fills.
 
@@ -106,7 +108,7 @@ Apply `toolbarVariants` to the row. Its `size` sets one height for buttons, icon
 import { Settings } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { InputGroup, InputGroupInput } from "@amenus/ui/components/input-group"
-import { toolbarVariants } from "@amenus/ui/lib/foundation"
+import { toolbarVariants } from "@amenus/ui/system/recipes/hooks"
 
 export function AppNav() {
   return (
@@ -196,13 +198,13 @@ Use `ui-content-frame` for a panel and `ui-content-divider` for a header's botto
 
 1. **Profile JSON.** Each [standalone profile](../packages/ui/src/system/profiles) owns its colors, geometry, fonts and visual choices. No named profile inherits Neutral at runtime. The separate [reference directories](../packages/ui/src/styles/profiles) hold source measurements and `spec.md`.
 2. **Translator and policies.** [Shared policies](../packages/ui/src/system/policies.ts) resolve relationships, and the [translator](../packages/ui/src/system/translate.ts) emits scoped CSS in `@layer amenus` for both static and runtime consumers. [Core CSS](../packages/ui/src/styles/core.css) preserves public Tailwind aliases and the shared structural recipe bridge.
-3. **Components and blocks.** React and Base UI own structure, behavior and accessibility. Foundation variants connect component props to shared selectors; blocks compose those public APIs without branching on profile name.
+3. **Recipes, components, and blocks.** [Typed recipes](typed-recipe-cutover.md) own visual bindings. React and Base UI own structure, behavior and accessibility and emit stable hooks. Blocks compose public APIs without branching on profile name.
 
 ## Explore the system map
 
 Open **System map** in the catalog or go directly to `/system-map/button`. Select a component and a recipe, then follow a profile property to its tokens. For example, `.ui-solid` uses `--ui-action`, which resolves to the active profile’s default action token. Search for an exact CSS property to see other components that reference it. Select a related component to follow the same property into its implementation.
 
-The Studio build indexes `base.generated.css`, `core.css`, `component-recipes.generated.css`, each profile in `styles/profiles/`, component imports, foundation helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
+The Studio build indexes `base.generated.css`, `core.css`, `component-recipes.generated.css`, each profile in `styles/profiles/`, component imports, recipe hook helpers, Base UI `state.slot` hooks, and Tailwind theme aliases. **Direct tokens** marks references that skip profile roles. Some roles end in a literal value. Structural primitives may have no styling references. The inspector shows declared profile values and the browser’s computed custom properties for the active profile. The map includes optional variants and nested states, so use **Preview** to check which declarations win for a specific element. When adding new helper patterns, update `apps/studio/index-system-map.ts` and the map tests.
 
 ## Review downstream impact
 
