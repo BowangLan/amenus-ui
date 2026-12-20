@@ -14,6 +14,7 @@ import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon"
 import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon"
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon"
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
+import AtIcon from "@hugeicons/core-free-icons/AtIcon"
 import Attachment01Icon from "@hugeicons/core-free-icons/Attachment01Icon"
 import BracesIcon from "@hugeicons/core-free-icons/BracesIcon"
 import BubbleChatIcon from "@hugeicons/core-free-icons/BubbleChatIcon"
@@ -27,6 +28,7 @@ import ChartIncreaseIcon from "@hugeicons/core-free-icons/ChartIncreaseIcon"
 import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01Icon"
 import CircleDashedIcon from "@hugeicons/core-free-icons/CircleDashedIcon"
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon"
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
 import CloudIcon from "@hugeicons/core-free-icons/CloudIcon"
 import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon"
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon"
@@ -40,6 +42,7 @@ import File02Icon from "@hugeicons/core-free-icons/File02Icon"
 import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
 import FileSpreadsheetIcon from "@hugeicons/core-free-icons/FileSpreadsheetIcon"
 import FileZipIcon from "@hugeicons/core-free-icons/FileZipIcon"
+import FilterHorizontalIcon from "@hugeicons/core-free-icons/FilterHorizontalIcon"
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon"
 import FolderKanbanIcon from "@hugeicons/core-free-icons/FolderKanbanIcon"
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon"
@@ -47,12 +50,15 @@ import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon"
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon"
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon"
+import InboxIcon from "@hugeicons/core-free-icons/InboxIcon"
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
 import Link01Icon from "@hugeicons/core-free-icons/Link01Icon"
 import LoaderCircleIcon from "@hugeicons/core-free-icons/LoaderCircleIcon"
+import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
 import Location01Icon from "@hugeicons/core-free-icons/Location01Icon"
 import LockIcon from "@hugeicons/core-free-icons/LockIcon"
+import LockOpenIcon from "@hugeicons/core-free-icons/LockOpenIcon"
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon"
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon"
@@ -62,6 +68,7 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
 import Notebook01Icon from "@hugeicons/core-free-icons/Notebook01Icon"
 import Notification03Icon from "@hugeicons/core-free-icons/Notification03Icon"
+import NotificationSquareIcon from "@hugeicons/core-free-icons/NotificationSquareIcon"
 import Package01Icon from "@hugeicons/core-free-icons/Package01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
 import PanelLeftIcon from "@hugeicons/core-free-icons/PanelLeftIcon"
@@ -127,6 +134,7 @@ export const ArrowLeft = /* @__PURE__ */ icon(ArrowLeft02Icon)
 export const ArrowRight = /* @__PURE__ */ icon(ArrowRight02Icon)
 export const ArrowUp = /* @__PURE__ */ icon(ArrowUp02Icon)
 export const ArrowUpRight = /* @__PURE__ */ icon(ArrowUpRight01Icon)
+export const AtSign = /* @__PURE__ */ icon(AtIcon)
 export const Bell = /* @__PURE__ */ icon(Notification03Icon)
 export const Bold = /* @__PURE__ */ icon(TextBoldIcon)
 export const Bot = /* @__PURE__ */ icon(Robot01Icon)
@@ -147,6 +155,7 @@ export const CircleDashed = /* @__PURE__ */ icon(CircleDashedIcon)
 export const CircleDot = /* @__PURE__ */ icon(CircleDotIcon)
 export const CircleEllipsis = /* @__PURE__ */ icon(MoreHorizontalCircle01Icon)
 export const CircleHelp = /* @__PURE__ */ icon(HelpCircleIcon)
+export const Clock = /* @__PURE__ */ icon(Clock01Icon)
 export const Cloud = /* @__PURE__ */ icon(CloudIcon)
 export const CodeXml = /* @__PURE__ */ icon(CodeXmlIcon)
 export const Component = /* @__PURE__ */ icon(ComponentIcon)
@@ -164,12 +173,16 @@ export const FolderOpen = /* @__PURE__ */ icon(FolderOpenIcon)
 export const GitBranch = /* @__PURE__ */ icon(GitBranchIcon)
 export const Heart = /* @__PURE__ */ icon(FavouriteIcon)
 export const Home = /* @__PURE__ */ icon(Home01Icon)
+export const Inbox = /* @__PURE__ */ icon(InboxIcon)
 export const Info = /* @__PURE__ */ icon(InformationCircleIcon)
 export const Italic = /* @__PURE__ */ icon(TextItalicIcon)
 export const Layers = /* @__PURE__ */ icon(Layers01Icon)
 export const Link = /* @__PURE__ */ icon(Link01Icon)
+export const ListFilter = /* @__PURE__ */ icon(FilterHorizontalIcon)
+export const Loader = /* @__PURE__ */ icon(Loading03Icon)
 export const Loader2 = /* @__PURE__ */ icon(LoaderCircleIcon)
 export const Lock = /* @__PURE__ */ icon(LockIcon)
+export const LockOpen = /* @__PURE__ */ icon(LockOpenIcon)
 export const Mail = /* @__PURE__ */ icon(Mail01Icon)
 export const MapPin = /* @__PURE__ */ icon(Location01Icon)
 export const MessageCircle = /* @__PURE__ */ icon(BubbleChatIcon)
@@ -180,6 +193,7 @@ export const Moon = /* @__PURE__ */ icon(MoonIcon)
 export const MoreHorizontal = /* @__PURE__ */ icon(MoreHorizontalIcon)
 export const Network = /* @__PURE__ */ icon(AiNetworkIcon)
 export const NotebookPen = /* @__PURE__ */ icon(Notebook01Icon)
+export const NotificationSquare = /* @__PURE__ */ icon(NotificationSquareIcon)
 export const OctagonX = /* @__PURE__ */ icon(CancelCircleIcon)
 export const Palette = /* @__PURE__ */ icon(PaintBoardIcon)
 export const PanelLeft = /* @__PURE__ */ icon(PanelLeftIcon)
