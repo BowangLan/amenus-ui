@@ -34,24 +34,7 @@ const showcaseFiles = [
 ] as const
 
 // Keep the homepage reading order independent of file names.
-const blockOrder = [
-  "workspace-sidebar",
-  "contribution-history",
-  "savings-goal",
-  "team-access",
-  "palette-browser",
-  "launch-checklist",
-  "notification-settings",
-  "team-chat",
-  "invoice-history",
-  "file-browser",
-  "note-editor",
-  "device-pairing",
-  "build-monitor",
-  "workspace-setup",
-  "city-picker",
-  "help-center",
-]
+const blockOrder: string[] = []
 
 function getStringProp(obj: ts.ObjectLiteralExpression, key: string): string | undefined {
   for (const prop of obj.properties) {

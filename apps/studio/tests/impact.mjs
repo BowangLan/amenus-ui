@@ -25,16 +25,6 @@ export async function checkImpact(page, origin, profiles) {
       }
     }
   }
-  assert.deepEqual(path(trace("--ui-space-section").blocks, "savings-goal"), [
-    "--ui-space-section",
-    "savings-goal",
-  ])
-  assert.deepEqual(path(trace("--ui-menu-row").blocks, "notification-settings"), [
-    "--ui-menu-row",
-    ".ui-compact-row",
-    "label",
-    "notification-settings",
-  ])
   const commandHeight = trace("--ui-command-input-height")
   const commandSearch = '[data-slot="command-input-wrapper"] > [data-slot="input-group"]'
   assert.deepEqual(path(commandHeight.components, "command"), [
@@ -43,7 +33,6 @@ export async function checkImpact(page, origin, profiles) {
     "command",
   ])
   assert.equal(path(commandHeight.components, "input-group"), undefined)
-  assert.equal(path(commandHeight.blocks, "savings-goal"), undefined)
   assert.deepEqual(path(commandHeight.sources, "--ui-menu-row"), [
     "--ui-menu-row",
     "--ui-command-input-height",
@@ -62,18 +51,6 @@ export async function checkImpact(page, origin, profiles) {
   assert.notEqual(previousSearchHeight, 65)
   assert.equal(await measure(search, "height"), 65)
 
-  await page.goto(origin + "/blocks/savings-goal?profile=neutral")
-  const amount = page.locator('[data-slot="input-group"]')
-  const previousAmountHeight = await measure(amount, "height")
-  await overrideMenuRow()
-  assert.equal(await measure(amount, "height"), previousAmountHeight)
-
-  await page.goto(origin + "/blocks/notification-settings?profile=neutral")
-  const compactLabel = page.locator("label.ui-compact-row")
-  const previousLabelMinHeight = await measure(compactLabel, "minHeight")
-  await overrideMenuRow()
-  assert.notEqual(previousLabelMinHeight, 61)
-  assert.equal(await measure(compactLabel, "minHeight"), 61)
   assert.deepEqual(path(trace("controlSizes").components, "button"), [
     "controlSizes",
     "controlLayout",
@@ -125,10 +102,6 @@ export async function checkImpact(page, origin, profiles) {
   )
   const previews = page.locator("[data-impact-preview]")
   assert.equal(await previews.count(), 1)
-  await page
-    .locator('[data-impact-preview="workspace-sidebar"] [data-sidebar="menu-button"]')
-    .first()
-    .waitFor()
   await page.getByRole("button", { name: "Components · 1" }).click()
   await page.locator('[data-impact-preview="sidebar"]').waitFor()
   await page.getByLabel("Design system", { exact: true }).selectOption("neutral")
@@ -152,25 +125,17 @@ export async function checkImpact(page, origin, profiles) {
   assert.ok(await results.evaluate((el) => el.scrollTop > 0))
   assert.equal((await heading.boundingBox()).y, top)
   const length = detail.getByRole("spinbutton", { name: "Length", exact: true })
+  // With no blocks, Impact opens on components; Field sets use the section gap.
   const gap = () =>
     page
-      .locator('[data-impact-preview="savings-goal"] form')
+      .locator('[data-impact-preview="field"] [data-slot="field-set"]')
+      .first()
       .evaluate((el) => getComputedStyle(el).gap)
   const initialGap = await gap()
   await length.fill("27")
   assert.equal(await gap(), "27px")
   await detail.getByRole("button", { name: "Reset", exact: true }).first().click()
   assert.equal(await gap(), initialGap)
-  const city = page.locator('[data-impact-preview="city-picker"] input')
-  await city.click()
-  await city.press("ArrowDown")
-  assert.match(
-    await page
-      .locator('[data-impact-preview="city-picker"] [aria-selected=true]')
-      .first()
-      .innerText(),
-    /Kyoto/,
-  )
   await length.fill("29")
   const documentId = await page.evaluate(() => performance.timeOrigin)
   const selectItem = async (name) => {
@@ -271,5 +236,5 @@ export async function checkImpact(page, origin, profiles) {
     .getByRole("navigation", { name: "Inspect impact" })
     .getByRole("link", { name: ".ui-solid", exact: true })
     .click()
-  await page.locator('[data-impact-preview="savings-goal"]').waitFor()
+  await page.locator('[data-impact-preview="button"]').waitFor()
 }

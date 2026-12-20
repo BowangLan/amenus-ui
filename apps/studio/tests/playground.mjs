@@ -2,7 +2,9 @@ import assert from "node:assert/strict"
 
 async function checkPaneScrolling(page, width) {
   await page.setViewportSize({ width, height: 800 })
-  await page.locator('[data-slot="block-gallery"] article').last().waitFor()
+  // Button has enough examples to overflow the preview at either width.
+  await page.getByLabel("Preview", { exact: true }).selectOption("button")
+  await page.locator("main .ui-button").first().waitFor()
   const result = await page.evaluate(() => {
     const preview = document.querySelector('main[aria-label="Live preview"]')
     const list = document.querySelector(".pg-editor .overflow-y-auto")

@@ -25,22 +25,13 @@ test("quick and affected checks stay on neutral in both schemes", () => {
         ids(report.components),
         mode === "quick" ? ["button"] : ["button", "button-group", "input"],
       )
-      assert.deepEqual(
-        ids(report.blocks),
-        mode === "quick" ? ["build-monitor"] : ["build-monitor", "team-access"],
-      )
+      assert.deepEqual(ids(report.blocks), [])
     }
     const names = files(captureJobs(reports, [1440, 375]))
-    assert.equal(new Set(names).size, mode === "quick" ? 8 : 20)
-    assert(names.includes("neutral-dark-375-block-build-monitor.png"))
+    assert.equal(new Set(names).size, mode === "quick" ? 4 : 12)
   }
 })
-test("explicit blocks and CSS roles choose real consumers", () => {
-  const reports = verificationPlan(data, "button", "quick", "neutral", "team-access")
-  assert.deepEqual(ids(reports[0].blocks), ["team-access"])
-  assert.deepEqual(ids(verificationPlan(data, "build-monitor", "quick")[0].blocks), [
-    "build-monitor",
-  ])
+test("CSS roles choose real consumers", () => {
   assert.deepEqual(ids(verificationPlan(data, "--ui-sidebar-gap", "quick")[0].components), [
     "sidebar",
   ])

@@ -49,8 +49,8 @@ import { overlaysGuides } from "./pages/component-detail/guides/overlays"
 
 // Register all route components and per-route datasets synchronously on the server
 // so renderToString emits complete HTML for every route without Suspense fallbacks.
-blockGalleryRoute.register(BlockGallery)
 componentDetailRoute.register(ComponentDetailRoute)
+blockGalleryRoute.register(BlockGallery)
 blockDetailRoute.register(BlockDetail)
 guideDetailRoute.register(GuideDetail)
 systemMapRouteView.register(SystemMapPage)

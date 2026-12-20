@@ -22,7 +22,7 @@ const guideResources: Record<
   },
   "controls-and-geometry": { href: "/components/input", label: "Explore Input" },
   "surfaces-and-overlays": { href: "/components/dropdown-menu", label: "Explore Dropdown Menu" },
-  authoring: { href: "/blocks/savings-goal", label: "Inspect Savings goal block" },
+  authoring: { href: "/playground", label: "Open the Playground" },
 }
 
 function GuideDetailView({

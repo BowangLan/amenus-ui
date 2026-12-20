@@ -163,28 +163,8 @@ async function measureOnce(browser, url, opts = {}) {
   const scrollTopAfterHydration = await page.evaluate(
     () => document.querySelector(".overflow-y-auto")?.scrollTop ?? 0,
   )
-  // Measure time until a real interactive block control (Savings goal form) works.
-  const savings = page.getByRole("article", { name: "Savings goal" })
-  await page.waitForFunction(
-    () => {
-      const btn = document.querySelector('article[aria-label="Savings goal"] button[type="submit"]')
-      return Boolean(btn && Object.keys(btn).some((k) => k.startsWith("__reactProps")))
-    },
-    null,
-    { timeout: 30000 },
-  )
-  await savings.getByRole("button", { name: "Create goal" }).click()
-  await page.waitForFunction(
-    () =>
-      document
-        .querySelector('article[aria-label="Savings goal"] input[name="name"]')
-        ?.getAttribute("aria-invalid") === "true",
-    null,
-    { timeout: 10000 },
-  )
-  const blockTti = await page.evaluate(() => Math.round(performance.now()))
-  await savings.getByRole("button", { name: "Reset" }).click()
-  await page.waitForTimeout(150)
+  // The home page has no interactive blocks, so there is no block TTI.
+  const blockTti = 0
 
   const finalStats = await page.evaluate(() => {
     const res = performance.getEntriesByType("resource")
@@ -353,7 +333,6 @@ async function measureRouteOnce(browser, url, selector, opts = {}) {
 
 const extraRoutes = [
   ["/components/button", '[aria-label="Live component stage"]'],
-  ["/blocks/savings-goal", '[data-slot="code-block-line-content"]'],
   ["/foundation/getting-started", "article h1"],
   ["/system-map/button", '[data-node="button"]'],
   ["/json-parity", "h1, button"],

@@ -195,21 +195,6 @@ async function checkSchemes(page) {
       "/components/button",
     ]) {
       await open(page, path, scheme)
-      if (path === "/") {
-        // The mounted gallery keeps the scroller at the top until the
-        // first user interaction. A locator's automatic scroll isn't one.
-        const gallery = '[data-slot="block-gallery"]'
-        await page.waitForFunction(
-          (selector) => document.querySelector(selector)?.style.gridAutoRows === "1px",
-          gallery,
-        )
-        const point = await page.locator(gallery).evaluate((grid) => {
-          const bounds = grid.parentElement.getBoundingClientRect()
-          return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
-        })
-        await page.mouse.move(point.x, point.y)
-        await page.mouse.wheel(0, 1)
-      }
       for (const profile of profiles) {
         await choose(page, profile)
         const check = (selector, expected) => checkStyle(selector, expected, page)
@@ -222,9 +207,6 @@ async function checkSchemes(page) {
             const inactive = '[data-slot="sidebar-menu-button"][aria-pressed="false"]'
             await page.locator(inactive).first().hover()
             await check(inactive, { backgroundColor: "--ui-sidebar-hover" })
-            const row = "main label[data-slot=item]"
-            await page.locator(row).first().hover()
-            await check(row, { backgroundColor: "--ui-row-hover" })
           }
           if (path === "/components/dropdown-menu") await checkMenu(page)
           if (path === "/components/select") {
@@ -314,7 +296,7 @@ async function checkControls(page) {
   }
   const catalogControls =
     "header .ui-toolbar:first-child > :is(.ui-field, .ui-button), header select"
-  const searchGroup = 'header [data-slot="input-group"]:has(> input[type="search"])'
+  const searchGroup = '[data-slot="input-group"]:has(> input[aria-label="Search components"])'
 
   await open(page, "/")
   for (const profile of profiles) {
@@ -326,11 +308,12 @@ async function checkControls(page) {
     await page.setViewportSize({ width: 1280, height: 800 })
   }
   const shadow = (locator) => locator.evaluate((el) => getComputedStyle(el).boxShadow)
-  const search = page.getByRole("searchbox", { name: "Search blocks" })
+  const search = page.getByRole("searchbox", { name: "Search components" })
   const idle = await shadow(page.locator(searchGroup))
   await search.focus()
   assert.notEqual(await shadow(page.locator(searchGroup)), idle)
-  // Other toolbar actions may sit between the search field and the picker.
+  // Other toolbar actions may sit between the sidebar trigger and the picker.
+  await page.locator('header [data-slot="sidebar-trigger"]').focus()
   const controlCount = await page.locator(catalogControls).count()
   for (let step = 0; step < controlCount; step++) {
     await page.keyboard.press("Tab")

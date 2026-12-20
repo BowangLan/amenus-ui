@@ -38,11 +38,7 @@ export function verificationPlan(data, item, mode, profile, block) {
         [item, ...(button ? ["button", "button-group", "input"] : [])],
         quick ? 1 : 3,
       )
-      const blocks = sample(
-        report.blocks,
-        [block, item, ...(button ? ["build-monitor", "team-access"] : [])],
-        quick ? 1 : 2,
-      )
+      const blocks = sample(report.blocks, [block, item], quick ? 1 : 2)
       const docs = components.length || blocks.length ? [] : report.docs
       return {
         ...report,
@@ -91,7 +87,7 @@ export function captureJobs(reports, widths) {
         add("/components/button", id, "#root > div:has([aria-label='Live component stage'])")
     }
     for (const { id } of report.blocks)
-      add("/", "block-" + id, `article:has(> a[href="/blocks/${id}"])`)
+      add("/blocks/" + id, "block-" + id, 'div:has(> nav[aria-label="Components used"])')
     for (const { id } of report.components)
       add("/components/" + id, "component-" + id, '[aria-label="Live component stage"]')
   }

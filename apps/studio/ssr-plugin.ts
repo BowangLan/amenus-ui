@@ -192,23 +192,7 @@ function createBootScript(validProfiles: string[], expectedRoute: string, isProd
   }})()`
 }
 
-const INITIAL_DESKTOP_SPANS = [
-  608, 432, 322, 310, 343, 266, 334, 421, 379, 317, 202, 392, 310, 383, 444, 316,
-]
-
-const INITIAL_MASONRY_CSS =
-  `@media (min-width:64rem){[data-slot="block-gallery"]{grid-auto-rows:1px}` +
-  INITIAL_DESKTOP_SPANS.map(
-    (span, i) =>
-      `[data-slot="block-gallery"]>article:nth-child(${i + 1}){grid-row-end:span ${span}${
-        i >= 7 ? `;content-visibility:auto;contain-intrinsic-size:auto ${span}px` : ""
-      }}`,
-  ).join("") +
-  "}"
-
 const PICKER_SYNC_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.ssrSkip)return;var s=d.dataset.designSystem;if(s){var p=document.querySelector('select[aria-label="Design system"]');if(p&&p.value!==s)p.value=s}})()`
-
-const HOME_BOOT_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.ssrSkip)return;var s=d.dataset.designSystem;if(s){var p=document.querySelector('select[aria-label="Design system"]');if(p&&p.value!==s)p.value=s}if(window.innerWidth>=1024)return;var g=document.querySelector('[data-slot="block-gallery"]');if(!g)return;var k=Array.from(g.children),h=k.map(function(c){return Math.ceil(c.getBoundingClientRect().height)});var css='[data-slot="block-gallery"]{grid-auto-rows:1px}';for(var i=0;i<h.length;i++)if(h[i])css+='[data-slot="block-gallery"]>article:nth-child('+(i+1)+'){grid-row-end:span '+h[i]+'}';var st=document.createElement('style');st.id='studio-masonry-runtime';st.textContent=css;document.head.appendChild(st)})()`
 
 function createGzipMiddleware() {
   const gzipByEtag = new Map<string, Buffer>()
@@ -526,7 +510,7 @@ export function studioSsrPlugin({
         try {
           const payload = await getDevRoutePayload(devServer, normalized, dark, profile)
           if (!payload) return html
-          const { html: appHtml, criticalCss, routeCss, isHome } = payload
+          const { html: appHtml, criticalCss, routeCss } = payload
           const bootScript = createBootScript(["neutral", ...validProfiles], normalized, false)
           const htmlClass = dark ? ' class="dark"' : ""
           let out = html.replace(
@@ -537,13 +521,12 @@ export function studioSsrPlugin({
             `<script>${bootScript}</script>`,
             criticalCss ? `<style id="studio-critical-css">${criticalCss}</style>` : "",
             routeCss ? `<style id="studio-route-css">${routeCss}</style>` : "",
-            isHome ? `<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>` : "",
           ].join("")
           out = out.replace("<head>", () => `<head>${headInject}`)
           out = out.replace(
             '<div id="root"></div>',
             () =>
-              `<div id="root" data-ssr-route="${normalized}" data-ssr-dark="${dark ? "1" : "0"}" data-ssr-system="${profile}">${appHtml}</div><script>${isHome ? HOME_BOOT_SCRIPT : PICKER_SYNC_SCRIPT}</script>`,
+              `<div id="root" data-ssr-route="${normalized}" data-ssr-dark="${dark ? "1" : "0"}" data-ssr-system="${profile}">${appHtml}</div><script>${PICKER_SYNC_SCRIPT}</script>`,
           )
           devRenderedHtmlCache.set(cacheKey, out)
           return out
@@ -627,7 +610,7 @@ export function studioSsrPlugin({
             routeCssHref
               ? `<link rel="stylesheet" crossorigin href="${routeCssHref}" media="print" onload="this.media='all';var r=document.getElementById('studio-route-css');if(r)r.remove()">`
               : ""
-          }${rendered.isHome ? `<style id="studio-masonry-css">${INITIAL_MASONRY_CSS}</style>` : ""}`
+          }`
           doc = doc.replace("<head>", () => `<head>${headTop}`)
 
           if (cssLinkRe && criticalCss) {
@@ -641,7 +624,7 @@ export function studioSsrPlugin({
           doc = doc.replace(
             '<div id="root"></div>',
             () =>
-              `<div id="root" data-ssr-route="${rendered.route}" data-ssr-dark="1" data-ssr-system="neutral">${rendered.html}</div><script>${rendered.isHome ? HOME_BOOT_SCRIPT : PICKER_SYNC_SCRIPT}</script>`,
+              `<div id="root" data-ssr-route="${rendered.route}" data-ssr-dark="1" data-ssr-system="neutral">${rendered.html}</div><script>${PICKER_SYNC_SCRIPT}</script>`,
           )
 
           if (rendered.isHome) {

@@ -144,41 +144,6 @@ demo content. They are not standalone registry items.
 
 ### Blocks
 
-Each draft in `packages/ui/src/blocks/<id>.tsx` composes shared components for a specific task. The homepage previews them in a responsive grid based on the supplied gallery screenshot. Each `/blocks/<id>` page shows the live block, the full TSX source and links to the components it imports directly. The examples use local state and sample data. Gallery tests exercise all profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
+Each draft in `packages/ui/src/blocks/<id>.tsx` composes shared components for a specific task. The Playground previews them in a responsive grid when no component is selected. Each `/blocks/<id>` page shows the live block, the full TSX source and links to the components it imports directly. The examples use local state and sample data. Gallery tests exercise all profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
 
-All 16 blocks use shared variants for control sizing, interaction states and typography. The blocks own composition, responsive layout, and content-specific rendering such as the pairing illustration and chart shape. The architecture check flags common styling overrides and fixed numeric gaps in literal block classes. Composition gaps use the shared spacing roles.
-
-- [ ] `workspace-sidebar` — **In progress**. Adapted from the supplied [sidebar screenshot](../packages/ui/src/styles/profiles/chatgpt/spec.md#sources-and-scope) with search across chats and projects, pin controls and independent project disclosures.
-- [ ] `contribution-history` — **In progress**. Adapted from the supplied gallery chart with keyboard-accessible monthly comparisons and a cumulative savings report.
-- [ ] `savings-goal` — **In progress**. Adapted from the supplied milestone form with a responsive calendar picker, grouped currency input and inline validation. The date, amount and name share the field fill, corner radius and height.
-- [ ] `team-access` — **In progress**. Original member directory and project role editor with compact profiles and a searchable invite dialog.
-- [ ] `palette-browser` — **In progress**. Original five-palette carousel with favorites, swatch labels and individual or full palette copying.
-- [ ] `launch-checklist` — **In progress**. Original collapsible task list with compact rows, a persistent progress summary and reset confirmation.
-- [ ] `notification-settings` — **In progress**. Original email preferences with compact alert switches, an active alert count and a live digest schedule.
-- [ ] `team-chat` — **In progress**. Original conversation with a PDF attachment, grouped replies, simulated receipts and a local composer, inspired by the supplied gallery.
-- [ ] `invoice-history` — **In progress**. Original paginated billing table with invoice identifiers, issue dates, statuses and visible range.
-- [ ] `file-browser` — **In progress**. Original resizable file browser with type-specific icons, row actions and a starred view.
-- [ ] `note-editor` — **In progress**. Original bidirectional note editor with keyboard shortcuts, word count and a toolbar popover for adjusting the 14 px starting size. The editing menu uses a square ellipsis trigger. Font size and editing actions wrap together on narrow cards.
-- [ ] `device-pairing` — **In progress**. Adapted the supplied gallery’s pairing flow to use a grouped demo code, with paste support and retry feedback.
-- [ ] `build-monitor` — **In progress**. Original build monitor with compact step rows throughout the simulated build, expandable details and a copyable log.
-- [ ] `workspace-setup` — **In progress**. Original onboarding questionnaire with illustrated workspace choices and confirmation.
-- [ ] `city-picker` — **In progress**. Original city search with keyboard selection and a destination guide drawer.
-- [ ] `help-center` — **In progress**. Original help center with topic filtering, compact questions and expandable answers.
-
-### Docs recipes
-
-- [ ] [Foundation guides](../packages/foundation-docs/README.md) — **In progress**. Original profile-independent documentation organized into **Overview** (`/foundation/getting-started`, `/foundation/architecture`, `/foundation/styling`) and **System foundations** (`/foundation/color-and-intent`, `/foundation/typography-and-spacing`, `/foundation/controls-and-geometry`, `/foundation/surfaces-and-overlays`, `/foundation/authoring`). Introduces Profile JSON, the translator, typed recipes, and components, with interactive playgrounds and copyable source backed by typed architecture metadata in `packages/ui/src/lib/foundation-meta.ts`. Studio supplies the grouped sidebar, breadcrumbs, and related links; the package stays portable for another React app. Visual and interaction review pending. No registry item.
-
-- [ ] Component combinations — **In progress**. Original docs recipe based on the [Button preview](../apps/studio/src/components/showcase/foundations.tsx). All 64 component detail pages lead with an interactive **Anatomy** spec inspector featuring numbered part callouts and leader lines, live hover/pin box-model padding and gap redlines, dashed alignment guides, dimension brackets, and real-time CSS property-to-variable trace chains linked to Impact, followed by the live interactive stage and combinations, copyable import bar, section jump navigation, practical real-world use cases with Preview/Code toggles and copyable TSX source, per-export API & props tables with defaults and inherited base types, live profile- and scheme-aware dependent tokens & styling specs linked to Impact and System map, and related blocks/dependencies. The [preview helpers](../apps/studio/src/components/showcase/preview-matrix.tsx) lay out responsive groups and let readers vary one option at a time. Use the stage controls for direction, surface, padding, viewport and remounting. Continuous values such as ratios and spacing use examples. The gallery, block details and component details share the catalog sidebar and header. The shared breadcrumb starts with the home icon and section, followed by the title on detail pages. Component categories appear beside the status. Component navigation retains search, filters and collapsed groups, and highlights the current page. The Impact view keeps its existing compact examples. Visual and interaction review pending. No registry item.
-
-- [ ] [Impact](impact.md) — **In progress**. Original docs workflow at `/impact` and `/impact/<item>`. Reuses the system map index to trace shared styles and foundation helpers to live component examples, blocks and docs surfaces. Each item has its own detail route with a fixed header, upstream and downstream value links, and temporary typed overrides with reset. The color editor uses [react-colorful](https://github.com/omgovich/react-colorful) inside the shared Popover for continuous color and opacity adjustments. Sidebar navigation reuses the loaded index. The local `pnpm impact` command lists paths and compares screenshots. No registry item.
-
-- [ ] [System map](design-systems.md#explore-the-system-map) — **In progress**. Original docs page at `/system-map` linking the component catalog, shared recipes, profile roles, and tokens. Indexes `base.generated.css`, `core.css`, `component-recipes.generated.css`, discovered `profiles/<id>/profile.generated.css` files, Base UI `state.slot` and `state.sidebar` hooks, compound profile selectors, and transitive variant helpers. Indexes layout spacing roles from the shared source and links the selected dependencies to Impact. No registry item.
-
-- [ ] [Toolbar and navbar sizing](design-systems.md#align-controls-in-a-toolbar-or-navbar) — **In progress**. Shared Amenus UI `toolbarVariants` recipe previewed in the catalog header, component navigation, and iteration toolbar. Custom links using `ui-toolbar-item` share button spacing and use navigation corners.
-
-- [ ] Conversation with a composer — **In progress** in the `message` preview. Uses local sample messages and the [conversation reference](../packages/ui/src/styles/profiles/chatgpt/spec.md#sources-and-scope).
-
-- [ ] [Data Table](https://ui.shadcn.com/docs/components/base/data-table) with Table and TanStack Table.
-- [ ] [Date Picker](https://ui.shadcn.com/docs/components/base/date-picker) with Calendar and Popover.
-- [ ] [Typography](https://ui.shadcn.com/docs/typeset) for headings, body text, and prose.
+No blocks yet. Add one at `packages/ui/src/blocks/<id>.tsx` and list it here.

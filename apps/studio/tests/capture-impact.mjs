@@ -6,7 +6,6 @@ import { docsPage, launch, origin } from "./docs-page.mjs"
 import { captureJobs } from "./verification-plan.mjs"
 import { captures, verificationBuild } from "./verification-build.mjs"
 import { measureControls } from "./catalog-geometry.mjs"
-import { checkRebuild } from "./blocks.mjs"
 import { controlSizes } from "./styles.mjs"
 import { checkButtonStates } from "./button-states.mjs"
 
@@ -62,7 +61,6 @@ async function render(page, job, dir, check, completed) {
           )
         })
         assert(fits, file + " overflows its viewport or card")
-        if (id === "block-build-monitor" && profile === "neutral") await checkRebuild(page)
       }
       if (!existsSync(join(dir, file))) {
         const image = await target.screenshot({ animations: "disabled" })
