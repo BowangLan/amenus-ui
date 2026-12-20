@@ -205,15 +205,17 @@ function NotificationList({ items }: { items: Notification[] }) {
                 )}
               </ItemMedia>
               <ItemContent>
-                <div className="flex items-start justify-between gap-(--ui-space-inline)">
-                  <ItemTitle className="min-w-0">
-                    <span>
-                      {actor && <strong>{actor}</strong>} {action}
-                    </span>
-                  </ItemTitle>
-                  <ItemDescription className="shrink-0">{item.time}</ItemDescription>
+                <div className="flex flex-col">
+                  <div className="flex items-start justify-between gap-(--ui-space-inline)">
+                    <ItemTitle className="min-w-0">
+                      <span>
+                        {actor && <strong>{actor}</strong>} {action}
+                      </span>
+                    </ItemTitle>
+                    <ItemDescription className="shrink-0">{item.time}</ItemDescription>
+                  </div>
+                  {detail && <ItemDescription>{detail}</ItemDescription>}
                 </div>
-                {detail && <ItemDescription>{detail}</ItemDescription>}
                 {page && (
                   <ItemQuote>
                     <FileText />

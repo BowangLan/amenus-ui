@@ -260,10 +260,15 @@ export const cardRecipe = defineRecipe({
       ],
     },
     { selector: `${content}[data-flush="true"]`, declarations: [["padding-inline", "0"]] },
-    // Rows in flush content keep the header's inset, so separators span the card edge to edge.
+    // Rows in flush content keep the header's inset, so separators span the card edge to edge,
+    // and get list-row breathing room between their sections.
     {
       selector: `${content}[data-flush="true"] > [data-slot="item-group"] > [data-slot="item"]`,
-      declarations: [["padding-inline", token("--card-spacing")]],
+      declarations: [
+        ["padding-inline", token("--card-spacing")],
+        ["padding-block", token("--ui-space-section")],
+        ["--ui-item-content-gap", token("--ui-space-group")],
+      ],
     },
     {
       selector: `${footer}[data-plain="true"]`,
