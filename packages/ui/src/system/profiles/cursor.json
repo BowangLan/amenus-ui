@@ -415,6 +415,7 @@
       }
     },
     "conversation": {
+      "incoming": "{color.muted}",
       "outgoing": "{color.muted}",
       "outgoingForeground": "{color.foreground}",
       "outgoingHover": "{color.controlHover}",
@@ -455,9 +456,6 @@
         }
       },
       "message": {
-        "incoming": {
-          "mode": "prose"
-        },
         "outgoing": {
           "radius": "20px",
           "borderWidth": "0"

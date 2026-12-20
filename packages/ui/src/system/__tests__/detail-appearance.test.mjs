@@ -23,7 +23,12 @@ test("detail styles select known component parts and states inside the active pr
     css,
     /@media \(prefers-reduced-motion: no-preference\) \{\s*\.ui-switch \{ transition: background-color/,
   )
-  assert.match(css, /\.ui-incoming > \.ui-bubble-content \{\s*width: 100%;\s*padding: 0;/)
+  assert.match(css, /--_detail-message-bubble-radius: 22px;/)
+  assert.match(
+    css,
+    /\.ui-bubble-content \{\s*--ui-bubble-radius: var\(--_detail-message-bubble-radius\);/,
+  )
+  assert.doesNotMatch(css, /\.ui-incoming[^{]*\{[^}]*background: transparent/)
   assert.match(
     css,
     /\.ui-badge\.ui-outline \{ box-shadow: inset 0 0 0 var\(--_detail-badge-outline-inset-width\)/,
@@ -51,10 +56,7 @@ test("choice, table, badge, and message styles can vary independently without pr
     /\.ui-choice-indicator \{ border-color: var\(--_detail-choices-questionnaire-unchecked-border\);/,
   )
   assert.match(css, /\.ui-badge\.ui-soft\.ui-danger \{/)
-  assert.match(
-    css,
-    /\.ui-incoming > \.ui-bubble-content \{\s*padding-inline: 0;\s*background: transparent;/,
-  )
+  assert.doesNotMatch(css, /\.ui-incoming[^{]*\{[^}]*background: transparent/)
   assert.doesNotMatch(css, /data-design-system="notion"/)
 })
 

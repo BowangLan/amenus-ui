@@ -254,6 +254,7 @@ function tokens(t: ResolvedTokens, scheme: "light" | "dark", profile: Pick<Profi
     "ui-scrollbar": scrollArea.thumb,
     "ui-scrollbar-hover": scrollArea.hover,
     "ui-scrollbar-active": scrollArea.active,
+    "ui-message-incoming": conversation.incoming,
     "ui-message": conversation.outgoing,
     "ui-message-fg": conversation.outgoingForeground,
     "ui-message-hover": conversation.outgoingHover,

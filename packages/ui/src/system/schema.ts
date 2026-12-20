@@ -128,7 +128,6 @@ const detailAppearance = partial({
     iconButton: object({ ...dimensions("radius borderWidth"), ghost: paint, ghostHover: paint }),
   }),
   message: partial({
-    incoming: object({ mode: choice("prose", "flush") }),
     bubble: object(dimensions("radius borderWidth")),
     outgoing: object(dimensions("radius borderWidth")),
     footerButton: object({ ...dimensions("size iconSize radius"), ...colors("ink hoverInk") }),
@@ -533,7 +532,7 @@ const profileRule = object(
         switch: object({ ...colors("thumb checkedThumb") }),
         scrollArea: object({ ...colors("thumb hover active") }),
         conversation: object({
-          ...colors("outgoing outgoingForeground outgoingHover composerSurface"),
+          ...colors("incoming outgoing outgoingForeground outgoingHover composerSurface"),
           ...dimensions("composerRadius composerGutter textSize leading messageWidth"),
         }),
         compact: object(dimensions("alertGap itemIcon badgeIcon badgeHeight keyHeight rowHeight"), [

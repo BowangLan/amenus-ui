@@ -91,6 +91,7 @@ export const contract = {
     "--ui-sidebar-hover",
     "--ui-sidebar-icon",
     "--ui-sidebar-label-fg",
+    "--ui-message-incoming",
     "--ui-message",
     "--ui-message-fg",
     "--ui-message-hover",
@@ -477,6 +478,44 @@ export function checkScheme({ id, scheme, contract, scales, recipes, contrast })
       }
     }
   }
+  // Chat bubbles must read as filled shapes on the card that holds them. A
+  // transparent fill or one that matches the card hides the bubble entirely.
+  // Neutral's faintest bubble is 1.10:1, so the floor sits just below it.
+  const card = document.createElement("div")
+  card.className = "ui-card"
+  card.dataset.slot = "card"
+  document.body.append(card)
+  for (const variant of ["incoming", "outgoing"]) {
+    const bubble = document.createElement("div")
+    bubble.className = `ui-bubble ui-${variant}`
+    bubble.dataset.slot = "bubble"
+    bubble.dataset.variant = variant
+    const content = document.createElement("div")
+    content.className = "ui-bubble-content"
+    content.dataset.slot = "bubble-content"
+    bubble.append(content)
+    card.append(bubble)
+    paint(scheme === "light" ? "white" : "black")
+    paint(values.get("--background"))
+    const surface = paint(getComputedStyle(card).backgroundColor)
+    const surfacePixel = [...pixel]
+    const fill = paint(getComputedStyle(content).backgroundColor)
+    const ratio = (Math.max(surface, fill) + 0.05) / (Math.min(surface, fill) + 0.05)
+    const floor = 1.08
+    if (ratio < floor)
+      errors.push(
+        `${variant} bubble fill blends into the card (${ratio.toFixed(2)}:1 below ${floor}:1)`,
+      )
+    if (contrast)
+      samples.push({
+        label: `${variant} bubble on card`,
+        floor,
+        ratio,
+        surface: surfacePixel,
+        ink: [...pixel],
+      })
+  }
+  card.remove()
   sheet.remove()
   return { errors, samples }
 }

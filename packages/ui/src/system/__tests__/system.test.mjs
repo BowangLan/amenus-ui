@@ -107,7 +107,7 @@ const fixture = {
     switch: { ...repeat("thumb checkedThumb", "black") },
     scrollArea: { ...repeat("thumb hover active", "black") },
     conversation: {
-      ...repeat("outgoing outgoingForeground outgoingHover composerSurface", "black"),
+      ...repeat("incoming outgoing outgoingForeground outgoingHover composerSurface", "black"),
       ...repeat("composerRadius composerGutter textSize leading messageWidth", "12px"),
     },
     compact: { ...repeat("alertGap itemIcon badgeIcon badgeHeight keyHeight", "12px") },

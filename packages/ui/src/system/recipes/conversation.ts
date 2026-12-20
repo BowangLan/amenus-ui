@@ -283,7 +283,7 @@ export const bubbleRecipe = defineRecipe({
     },
     {
       selector: contentSelector("incoming"),
-      declarations: [["background-color", token("--muted")]],
+      declarations: [["background-color", token("--ui-message-incoming")]],
     },
     {
       selector: contentSelector("secondary"),
@@ -360,7 +360,6 @@ export function renderMessageProfile(
 ) {
   if (!msg) return ""
   const rules = []
-  const incoming = ".ui-incoming > .ui-bubble-content"
   if (msg.bubble)
     rules.push(
       renderRule({
@@ -368,36 +367,6 @@ export function renderMessageProfile(
         declarations: [
           ["--ui-bubble-radius", msg.bubble.radius],
           ["border-width", msg.bubble.borderWidth],
-        ],
-      }),
-    )
-  if (msg.incoming?.mode === "prose")
-    rules.push(
-      renderRule({
-        selector: ".ui-incoming",
-        declarations: [
-          ["width", "100%"],
-          ["max-width", "100%"],
-        ],
-      }),
-      renderRule({
-        selector: incoming,
-        declarations: [
-          ["width", "100%"],
-          ["padding", "0"],
-          ["background", "transparent"],
-          ["border-width", "0"],
-          ["border-radius", "0"],
-        ],
-      }),
-    )
-  if (msg.incoming?.mode === "flush")
-    rules.push(
-      renderRule({
-        selector: incoming,
-        declarations: [
-          ["padding-inline", "0"],
-          ["background", "transparent"],
         ],
       }),
     )

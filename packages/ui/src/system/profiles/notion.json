@@ -430,7 +430,8 @@
       "active": "{color.mutedForeground}"
     },
     "conversation": {
-      "outgoing": "{color.muted}",
+      "incoming": "{color.secondary}",
+      "outgoing": "{color.secondary}",
       "outgoingForeground": "{color.foreground}",
       "outgoingHover": "{color.controlHover}",
       "composerSurface": "{color.card}",
@@ -585,11 +586,6 @@
         "uncheckedHoverTint": 1.5,
         "uncheckedActiveTint": 2,
         "questionnaireUncheckedBorder": "{components.choice.border}"
-      },
-      "message": {
-        "incoming": {
-          "mode": "flush"
-        }
       },
       "table": {
         "header": {

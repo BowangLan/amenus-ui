@@ -2182,6 +2182,7 @@
         "conversation": {
           "type": "object",
           "properties": {
+            "incoming": { "$ref": "#/$defs/ColorValue" },
             "outgoing": { "$ref": "#/$defs/ColorValue" },
             "outgoingForeground": { "$ref": "#/$defs/ColorValue" },
             "outgoingHover": { "$ref": "#/$defs/ColorValue" },
@@ -2193,6 +2194,7 @@
             "messageWidth": { "$ref": "#/$defs/DimensionValue" }
           },
           "required": [
+            "incoming",
             "outgoing",
             "outgoingForeground",
             "outgoingHover",
@@ -2741,12 +2743,6 @@
             "message": {
               "type": "object",
               "properties": {
-                "incoming": {
-                  "type": "object",
-                  "properties": { "mode": { "enum": ["prose", "flush"] } },
-                  "required": ["mode"],
-                  "additionalProperties": false
-                },
                 "bubble": {
                   "type": "object",
                   "properties": {

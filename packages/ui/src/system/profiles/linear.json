@@ -763,6 +763,7 @@
       }
     },
     "conversation": {
+      "incoming": "{color.muted}",
       "outgoing": "{color.primary}",
       "outgoingForeground": "{color.primaryForeground}",
       "outgoingHover": "{color.primaryHover}",

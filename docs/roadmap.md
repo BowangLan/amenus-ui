@@ -134,7 +134,7 @@ demo content. They are not standalone registry items.
 ### AI and conversation
 
 - [ ] `attachment` — **In progress** (imported from shadcn `base-nova`). Document media and grouped message corners use shared styling.
-- [ ] `bubble` — **In progress** (imported from shadcn `base-nova`, with incoming and outgoing variants). Long unbroken messages wrap within the bubble. Tinted and destructive messages follow local semantic colors.
+- [ ] `bubble` — **In progress** (imported from shadcn `base-nova`, with incoming and outgoing variants). Long unbroken messages wrap within the bubble. Tinted and destructive messages follow local semantic colors. Incoming bubbles fill with `--ui-message-incoming` (`components.conversation.incoming`), and `check:profiles` fails any profile whose incoming or outgoing fill blends into the card (below 1.08:1).
 - [ ] `code-block` — **In progress** (imported from shadcn `base-nova`). Diff additions use success ink and a plus marker. Syntax follows the local scheme.
 - [ ] `marker` — **In progress** (imported from shadcn `base-nova`). Separator markers use caption text.
 - [ ] `message` — **In progress** (imported from shadcn `base-nova`, with interactive local conversation preview). The composer and message actions retain their own typography and icon sizes. Grouped content joins consecutive bubbles and attachments on the sender’s side.

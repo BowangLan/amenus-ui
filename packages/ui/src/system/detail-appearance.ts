@@ -71,7 +71,6 @@ export interface DetailAppearance {
     }
   }
   readonly message?: {
-    readonly incoming?: { readonly mode: "prose" | "flush" }
     readonly bubble?: { readonly radius: DimensionValue; readonly borderWidth: DimensionValue }
     readonly outgoing?: { readonly radius: DimensionValue; readonly borderWidth: DimensionValue }
     readonly footerButton?: {

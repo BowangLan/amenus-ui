@@ -502,6 +502,7 @@
       "active": "{components.scrollArea.hover}"
     },
     "conversation": {
+      "incoming": "{color.secondary}",
       "outgoing": {
         "light": "#e8f3fe",
         "dark": "#173e76"
@@ -627,9 +628,6 @@
         }
       },
       "message": {
-        "incoming": {
-          "mode": "prose"
-        },
         "bubble": {
           "radius": "22px",
           "borderWidth": "0"

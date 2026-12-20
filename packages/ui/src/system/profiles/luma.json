@@ -477,6 +477,7 @@
       "active": "{color.mutedForeground}"
     },
     "conversation": {
+      "incoming": "{color.secondary}",
       "outgoing": "{color.primary}",
       "outgoingForeground": "{color.primaryForeground}",
       "outgoingHover": "{color.primaryHover}",

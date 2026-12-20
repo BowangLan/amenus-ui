@@ -293,6 +293,8 @@ export interface Profile {
       readonly active: ColorValue
     }
     readonly conversation: {
+      /** Incoming bubble fill. Must read as a filled shape on `card`; `check:profiles` enforces it. */
+      readonly incoming: ColorValue
       readonly outgoing: ColorValue
       readonly outgoingForeground: ColorValue
       readonly outgoingHover: ColorValue

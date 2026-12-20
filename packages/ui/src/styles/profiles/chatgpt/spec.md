@@ -12,7 +12,7 @@ Run `pnpm compare:profile chatgpt --source "/path/to/Evaluate Personal Website.m
 
 Use system sans at 14px/20px for the interface and 16px/24px for body text. The archive’s `--thread-content-max-width` is 48rem. Available space explains narrower rendered threads. Check the Message preview with a draft in the composer.
 
-- Incoming replies flow as prose with a transparent background and zero padding. Outgoing messages use 16px/26px text, 10px 16px padding and 22px corners. A single line occupies 46px. Use `#173e76` in dark and `#e8f3fe` with `#0c274a` ink in light.
+- Incoming messages use a filled bubble in `{color.secondary}` (`#f3f3f3` light, `#303030` dark) so they read against the card. ChatGPT's own replies flow as unfilled prose, but the shared bubble check in `check:profiles` forbids a transparent incoming fill. Outgoing messages use 16px/26px text, 10px 16px padding and 22px corners. A single line occupies 46px. Use `#173e76` in dark and `#e8f3fe` with `#0c274a` ink in light.
 - A 36px submit action plus 8px on each side produces a 52px composer. Derive the 26px radius from half the control height plus the outer gutter. Keep the input unpadded at 16px/24px and the composer buttons pill-shaped. Submit uses `#2c67c5`.
 
 ## Hierarchy and states
