@@ -10,8 +10,15 @@ const ids = (dir) =>
 const linkIds = (locator) =>
   locator.evaluateAll((links) => links.map((link) => link.pathname.split("/").at(-1)).sort())
 
+// Blocks are folders of variants: blocks/<block>/<variant>.tsx.
+const blockIds = () =>
+  readdirSync(new URL("blocks", root), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+
 export async function checkBlocks(page, origin) {
-  const blocks = ids("blocks")
+  const blocks = blockIds()
   const components = ids("components")
 
   // The home page keeps the catalog shell but renders no gallery.
@@ -32,21 +39,30 @@ export async function checkBlocks(page, origin) {
 
   for (const id of blocks) {
     await page.goto(origin + "/blocks/" + id)
-    const source = readFileSync(new URL("blocks/" + id + ".tsx", root), "utf8")
+    const variants = ids("blocks/" + id + "/")
+    const sources = variants.map((variant) =>
+      readFileSync(new URL("blocks/" + id + "/" + variant + ".tsx", root), "utf8"),
+    )
     const expected = [
       ...new Set(
-        Array.from(source.matchAll(/@amenus\/ui\/components\/([\w-]+)/g), (match) => match[1]),
+        sources.flatMap((source) =>
+          Array.from(source.matchAll(/@amenus\/ui\/components\/([\w-]+)/g), (match) => match[1]),
+        ),
       ),
     ].sort()
     const used = page.getByRole("navigation", { name: "Components used" })
     await used.waitFor()
     assert.deepEqual(await linkIds(used.getByRole("link")), expected, id)
-    const lines = page.locator('[aria-label="Block source"] [data-slot="code-block-line-content"]')
-    await lines.first().waitFor()
-    const code = await lines.evaluateAll((nodes) =>
-      nodes.map((node) => (node.textContent === "\n" ? "" : node.textContent)).join("\n"),
-    )
-    assert.equal(code.trimEnd(), source.trimEnd(), id)
+    for (const [index, variant] of variants.entries()) {
+      const lines = page.locator(
+        `[data-variant="${variant}"] [data-slot="code-block-line-content"]`,
+      )
+      await lines.first().waitFor()
+      const code = await lines.evaluateAll((nodes) =>
+        nodes.map((node) => (node.textContent === "\n" ? "" : node.textContent)).join("\n"),
+      )
+      assert.equal(code.trimEnd(), sources[index].trimEnd(), id + "/" + variant)
+    }
   }
   console.log("Checked " + blocks.length + " blocks")
 }

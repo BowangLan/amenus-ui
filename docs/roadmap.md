@@ -144,6 +144,6 @@ demo content. They are not standalone registry items.
 
 ### Blocks
 
-Each draft in `packages/ui/src/blocks/<id>.tsx` composes shared components for a specific task. The Playground previews them in a responsive grid when no component is selected. Each `/blocks/<id>` page shows the live block, the full TSX source and links to the components it imports directly. The examples use local state and sample data. Gallery tests exercise all profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
+Each draft in `packages/ui/src/blocks/<id>/` composes shared components for a specific task, with one file per variant (`default.tsx` when there is only one). The Playground previews them in a responsive grid when no component is selected. Each `/blocks/<id>` page shows one card per variant, combining its live preview in every profile with its full TSX source, and links to the components its variants import directly. The examples use local state and sample data. Gallery tests exercise all profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
 
-No blocks yet. Add one at `packages/ui/src/blocks/<id>.tsx` and list it here.
+No blocks yet. Add one at `packages/ui/src/blocks/<id>/default.tsx` and list it here.

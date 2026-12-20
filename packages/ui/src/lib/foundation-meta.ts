@@ -72,7 +72,7 @@ export const systemParts: readonly SystemPartMeta[] = [
       "packages/ui/src/components/*.tsx",
       "packages/ui/src/system/recipes/",
       "packages/ui/src/lib/icons.ts",
-      "packages/ui/src/blocks/*.tsx",
+      "packages/ui/src/blocks/*/*.tsx",
     ],
     summary:
       "React and Base UI own behavior and emit .ui-* and data-slot hooks. Typed recipes bind those hooks to profile values; app layouts can still use Tailwind aliases.",

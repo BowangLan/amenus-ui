@@ -60,9 +60,12 @@ export function BlockGallery({
   const term = query.trim().toLowerCase()
   const sections = groupBlocks(
     blocks.filter((block) =>
-      [block.title, block.id, ...block.components.flatMap((item) => [item.title, item.id])].some(
-        (text) => text.toLowerCase().includes(term),
-      ),
+      [
+        block.title,
+        block.id,
+        ...block.variants.map((variant) => variant.title),
+        ...block.components.flatMap((item) => [item.title, item.id]),
+      ].some((text) => text.toLowerCase().includes(term)),
     ),
   )
   if (!sections.length) {

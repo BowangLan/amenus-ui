@@ -28,7 +28,7 @@ import SystemMapPage from "./components/showcase/system-map-page"
 import JsonParityPage from "./components/showcase/json-parity-page"
 import { BLOCKS_META } from "./components/showcase/block-meta"
 import { blocks } from "./components/showcase/blocks"
-import { registerBlockSync } from "./components/showcase/block-loaders"
+import { blockVariantKey, registerBlockSync } from "./components/showcase/block-loaders"
 import { CATALOG_ITEMS, getCatalogItemById } from "./components/showcase/catalog-meta"
 import { registerCategorySync } from "./components/showcase/category-loaders"
 import { registerGuidePageSync } from "./components/showcase/guide-loaders"
@@ -72,24 +72,21 @@ for (const page of foundationPages) {
   registerGuidePageSync(page.id, page.Content as ComponentType)
 }
 
-const rawBlockSources = import.meta.glob<string>("../../../packages/ui/src/blocks/*.tsx", {
+const rawBlockSources = import.meta.glob<string>("../../../packages/ui/src/blocks/*/*.tsx", {
   eager: true,
   query: "?raw",
   import: "default",
 })
-const rawSourceById = new Map(
-  Object.entries(rawBlockSources).map(([path, source]) => [
-    path
-      .split("/")
-      .pop()!
-      .replace(/\.tsx$/, ""),
-    source,
-  ]),
+const rawSourceByKey = new Map(
+  Object.entries(rawBlockSources).map(([path, source]) => [blockVariantKey(path), source]),
 )
 for (const block of blocks) {
-  const source = rawSourceById.get(block.id)
-  if (source === undefined) throw new Error("Missing raw block source for SSR: " + block.id)
-  registerBlockSync(block.id, block.Preview, source)
+  for (const variant of block.variants) {
+    const key = block.id + "/" + variant.id
+    const source = rawSourceByKey.get(key)
+    if (source === undefined) throw new Error("Missing raw block source for SSR: " + key)
+    registerBlockSync(key, variant.Preview, source)
+  }
 }
 
 const validBlockIds = new Set(BLOCKS_META.map((b) => b.id))

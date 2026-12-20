@@ -3,7 +3,6 @@ import {
   Archive,
   CircleDashed,
   Copy,
-  FolderKanban,
   MoreHorizontal,
   Shapes,
   UserRound,
@@ -31,17 +30,6 @@ import {
   DropdownMenuTrigger,
 } from "@amenus/ui/components/dropdown-menu"
 
-const projects = [
-  "Website redesign",
-  "Brand identity",
-  "Patient app MVP",
-  "Packaging system",
-  "Booking site",
-  "Reading app concept",
-  "E-commerce relaunch",
-  "Investor deck & site",
-]
-
 const statuses = ["Backlog", "Todo", "In progress", "In review", "Done", "Canceled"]
 
 const agents = ["Build agent", "Review agent"]
@@ -56,35 +44,8 @@ const members = [
 
 const labels = ["Bug", "Feature", "Improvement", "Design", "Performance"]
 
-/** Single select: a searchable menu with one radio group. */
-function ProjectPicker() {
-  const [project, setProject] = useState(projects[0]!)
-  return (
-    <DropdownMenu searchable>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        <FolderKanban />
-        {project}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64">
-        <DropdownMenuSearch placeholder="Find project…" aria-label="Find project" />
-        <DropdownMenuList>
-          <DropdownMenuRadioGroup value={project} onValueChange={setProject}>
-            {projects.map((name) => (
-              <DropdownMenuRadioItem key={name} value={name} closeOnClick>
-                <FolderKanban />
-                {name}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          <DropdownMenuEmpty>No projects found</DropdownMenuEmpty>
-        </DropdownMenuList>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 /** Nested: an action menu whose submenus are searchable single and multi select lists. */
-function IssueActions() {
+export default function IssueActions() {
   const [status, setStatus] = useState("Todo")
   const [assignee, setAssignee] = useState("Alex Kim")
   const [picked, setPicked] = useState<string[]>(["Bug"])
@@ -198,14 +159,5 @@ function IssueActions() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-export default function SearchableMenu() {
-  return (
-    <div className="flex flex-wrap items-center gap-(--ui-space-inline)">
-      <ProjectPicker />
-      <IssueActions />
-    </div>
   )
 }

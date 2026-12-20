@@ -256,7 +256,10 @@ function checkBlockStyles() {
   const blocksDir = join(rootDir, "packages/ui/src/blocks")
   const componentStyle =
     /(?:^|:)(?:ui-|pointer-(?:fine|coarse):|(?:dark|hover|focus-visible|active|disabled):|(?:size|p[xysetblr]?|rounded|bg|font|border|ring|shadow)(?:-|$)|text-(?!start$|end$|center$|left$|right$))/
-  for (const filename of readdirSync(blocksDir).filter((name) => name.endsWith(".tsx"))) {
+  // Blocks are folders of variants: <block>/<variant>.tsx.
+  for (const filename of readdirSync(blocksDir, { recursive: true }).filter((name) =>
+    name.endsWith(".tsx"),
+  )) {
     const source = readFileSync(join(blocksDir, filename), "utf8")
     for (const [, value] of source.matchAll(/\b(?:className|\w+ClassName)=["']([^"']+)["']/g)) {
       for (const token of value.split(/\s+/)) {

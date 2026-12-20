@@ -1,83 +1,95 @@
 import type { ComponentType } from "react"
 
+// Each variant is keyed "<block>/<variant>", from packages/ui/src/blocks/<block>/<variant>.tsx.
 const previewLoaders = import.meta.glob<ComponentType>(
-  "../../../../../packages/ui/src/blocks/*.tsx",
+  "../../../../../packages/ui/src/blocks/*/*.tsx",
   { import: "default" },
 )
 
-const sourceLoaders = import.meta.glob<string>("../../../../../packages/ui/src/blocks/*.tsx", {
+const sourceLoaders = import.meta.glob<string>("../../../../../packages/ui/src/blocks/*/*.tsx", {
   query: "?raw",
   import: "default",
 })
 
-function keyToId(path: string) {
+export function blockVariantKey(path: string) {
   return path
     .split("/")
-    .pop()!
+    .slice(-2)
+    .join("/")
     .replace(/\.tsx$/, "")
 }
 
-const previewLoaderById = new Map(
-  Object.entries(previewLoaders).map(([path, load]) => [keyToId(path), load]),
+const previewLoaderByKey = new Map(
+  Object.entries(previewLoaders).map(([path, load]) => [blockVariantKey(path), load]),
 )
-const sourceLoaderById = new Map(
-  Object.entries(sourceLoaders).map(([path, load]) => [keyToId(path), load]),
+const sourceLoaderByKey = new Map(
+  Object.entries(sourceLoaders).map(([path, load]) => [blockVariantKey(path), load]),
 )
 
 const resolvedPreviews = new Map<string, ComponentType>()
 const pendingPreviews = new Map<string, Promise<ComponentType>>()
 const resolvedSources = new Map<string, string>()
 const pendingSources = new Map<string, Promise<string>>()
+const pendingBlocks = new Map<string, Promise<void>>()
 
-export function registerBlockPreviewSync(id: string, Preview: ComponentType) {
-  resolvedPreviews.set(id, Preview)
+export function registerBlockPreviewSync(key: string, Preview: ComponentType) {
+  resolvedPreviews.set(key, Preview)
 }
 
-export function registerBlockSync(id: string, Preview: ComponentType, source: string) {
-  resolvedPreviews.set(id, Preview)
-  resolvedSources.set(id, source)
+export function registerBlockSync(key: string, Preview: ComponentType, source: string) {
+  resolvedPreviews.set(key, Preview)
+  resolvedSources.set(key, source)
 }
 
-export function getLoadedBlockPreview(id: string): ComponentType | undefined {
-  return resolvedPreviews.get(id)
+export function getLoadedBlockVariant(
+  key: string,
+): { Preview: ComponentType; source: string } | undefined {
+  const Preview = resolvedPreviews.get(key)
+  const source = resolvedSources.get(key)
+  return Preview && source !== undefined ? { Preview, source } : undefined
 }
 
-export function getLoadedBlockSource(id: string): string | undefined {
-  return resolvedSources.get(id)
-}
-
-export function loadBlockPreview(id: string): Promise<ComponentType> {
-  const cached = resolvedPreviews.get(id)
+function loadBlockPreview(key: string): Promise<ComponentType> {
+  const cached = resolvedPreviews.get(key)
   if (cached) return Promise.resolve(cached)
-  let pending = pendingPreviews.get(id)
+  let pending = pendingPreviews.get(key)
   if (!pending) {
-    const loader = previewLoaderById.get(id)
-    if (!loader) return Promise.reject(new Error("Missing block preview loader for " + id))
+    const loader = previewLoaderByKey.get(key)
+    if (!loader) return Promise.reject(new Error("Missing block preview loader for " + key))
     pending = loader().then((Preview) => {
-      resolvedPreviews.set(id, Preview)
+      resolvedPreviews.set(key, Preview)
       return Preview
     })
-    pendingPreviews.set(id, pending)
+    pendingPreviews.set(key, pending)
   }
   return pending
 }
 
-export function loadBlockSource(id: string): Promise<string> {
-  const cached = resolvedSources.get(id)
+function loadBlockSource(key: string): Promise<string> {
+  const cached = resolvedSources.get(key)
   if (cached !== undefined) return Promise.resolve(cached)
-  let pending = pendingSources.get(id)
+  let pending = pendingSources.get(key)
   if (!pending) {
-    const loader = sourceLoaderById.get(id)
-    if (!loader) return Promise.reject(new Error("Missing block source loader for " + id))
+    const loader = sourceLoaderByKey.get(key)
+    if (!loader) return Promise.reject(new Error("Missing block source loader for " + key))
     pending = loader().then((source) => {
-      resolvedSources.set(id, source)
+      resolvedSources.set(key, source)
       return source
     })
-    pendingSources.set(id, pending)
+    pendingSources.set(key, pending)
   }
   return pending
 }
 
-export async function preloadBlockDetailAssets(id: string): Promise<void> {
-  await Promise.all([loadBlockPreview(id), loadBlockSource(id)])
+/** Loads the preview and source of every variant of a block. The promise is cached per block. */
+export function preloadBlockDetailAssets(id: string): Promise<void> {
+  let pending = pendingBlocks.get(id)
+  if (!pending) {
+    const keys = [...previewLoaderByKey.keys()].filter((key) => key.startsWith(id + "/"))
+    pending = Promise.all(
+      keys.flatMap((key) => [loadBlockPreview(key), loadBlockSource(key)]),
+    ).then(() => undefined)
+    pendingBlocks.set(id, pending)
+  }
+  return pending
 }

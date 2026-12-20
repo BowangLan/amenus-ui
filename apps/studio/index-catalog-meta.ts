@@ -17,10 +17,18 @@ export interface CatalogItemMeta {
   status?: "published" | "in-progress"
 }
 
-export interface BlockMeta {
+export interface BlockVariantMeta {
   id: string
   title: string
   componentIds: string[]
+}
+
+export interface BlockMeta {
+  id: string
+  title: string
+  /** Components imported by any variant. */
+  componentIds: string[]
+  variants: BlockVariantMeta[]
 }
 
 const showcaseFiles = [
@@ -87,31 +95,51 @@ export function indexCatalogMeta(watch: (path: string) => void = () => {}): Cata
   return items
 }
 
+function titleCase(id: string) {
+  return id
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
+}
+
+function componentImports(source: string) {
+  return Array.from(
+    source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g),
+    (match) => match[1]!,
+  )
+}
+
+// Each block is a folder of variants: packages/ui/src/blocks/<block>/<variant>.tsx.
+// Variants sort by file name, with default.tsx first.
 export function indexBlockMeta(watch: (path: string) => void = () => {}): BlockMeta[] {
   const dir = fileURLToPath(new URL("../../packages/ui/src/blocks/", import.meta.url))
-  const files = readdirSync(dir)
-    .filter((file) => file.endsWith(".tsx"))
+  const blockIds = readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
     .sort()
-  return files
-    .map((file) => {
-      const fullPath = dir + file
-      watch(fullPath)
-      const source = readFileSync(fullPath, "utf8")
-      const id = file.slice(0, -4)
-      const title = id
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ")
-      const imports = Array.from(
-        source.matchAll(/from\s+["']@amenus\/ui\/components\/([\w-]+)["']/g),
-        (match) => match[1]!,
-      )
+  return blockIds
+    .map((id) => {
+      const variants = readdirSync(dir + id)
+        .filter((file) => file.endsWith(".tsx"))
+        .map((file) => file.slice(0, -4))
+        .sort((a, b) => Number(b === "default") - Number(a === "default") || a.localeCompare(b))
+        .map((variantId) => {
+          const fullPath = dir + id + "/" + variantId + ".tsx"
+          watch(fullPath)
+          return {
+            id: variantId,
+            title: titleCase(variantId),
+            componentIds: [...new Set(componentImports(readFileSync(fullPath, "utf8")))].sort(),
+          }
+        })
       return {
         id,
-        title,
-        componentIds: [...new Set(imports)].sort(),
+        title: titleCase(id),
+        componentIds: [...new Set(variants.flatMap((variant) => variant.componentIds))].sort(),
+        variants,
       }
     })
+    .filter((block) => block.variants.length)
     .sort((a, b) => blockOrder.indexOf(a.id) - blockOrder.indexOf(b.id))
 }
 
