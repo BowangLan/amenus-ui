@@ -75,6 +75,7 @@ import TextWrapIcon from "@hugeicons/core-free-icons/TextWrapIcon"
 import Tick01Icon from "@hugeicons/core-free-icons/Tick01Icon"
 import TickDouble01Icon from "@hugeicons/core-free-icons/TickDouble01Icon"
 import Timer01Icon from "@hugeicons/core-free-icons/Timer01Icon"
+import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon"
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
@@ -116,6 +117,7 @@ export const ChevronDown = /* @__PURE__ */ icon(ArrowDown01Icon)
 export const ChevronLeft = /* @__PURE__ */ icon(ArrowLeft01Icon)
 export const ChevronRight = /* @__PURE__ */ icon(ArrowRight01Icon)
 export const ChevronUp = /* @__PURE__ */ icon(ArrowUp01Icon)
+export const ChevronsUpDown = /* @__PURE__ */ icon(UnfoldMoreIcon)
 export const CircleCheck = /* @__PURE__ */ icon(CheckmarkCircle01Icon)
 export const CircleDashed = /* @__PURE__ */ icon(CircleDashedIcon)
 export const CircleDot = /* @__PURE__ */ icon(CircleDotIcon)

@@ -47,6 +47,14 @@ const badge: Declaration[] = [
   ["font-variant-numeric", "tabular-nums"],
   ["user-select", "none"],
 ]
+// Center item actions and badges on the menu button's row, not the item, so they
+// stay beside the button when an open submenu makes the item taller.
+const rowHeight = "--_sidebar-menu-row"
+const rowCenter = `calc(var(${rowHeight}, var(--ui-sidebar-row)) / 2)`
+const rowSize = (size: string, height: `--${string}`): Rule => ({
+  selector: `${s("menu-item")}:has(> ${s("menu-button")}[data-size="${size}"])`,
+  declarations: [[rowHeight, token(height)]],
+})
 const desktop = "(width >= 48rem)"
 const motion = "(prefers-reduced-motion: no-preference)"
 const root = s()
@@ -56,6 +64,19 @@ const block = (name: string, selector: string, base: Declaration[]) =>
   [name, { selector, base }] as const
 const build = (name: string, base: Declaration[]) => block(name, s(name), base)
 const states: Rule[] = [
+  rowSize("sm", "--ui-control-sm"),
+  rowSize("lg", "--ui-section-height"),
+  // A toolbar header is exactly as tall as the page toolbar, so its rows share the
+  // toolbar's center line and its bottom edge meets the toolbar's divider.
+  {
+    selector: `${s("header")}[data-variant="toolbar"]`,
+    declarations: [
+      ["height", token("--ui-toolbar-height")],
+      ["flex-shrink", "0"],
+      ["justify-content", "center"],
+      ["padding-block", "0"],
+    ],
+  },
   { selector: desktopRoot, media: desktop, declarations: [["display", "block"]] },
   { selector: s("container"), media: desktop, declarations: [["display", "flex"]] },
   {
@@ -396,8 +417,8 @@ export const sidebarShellRecipe = defineRecipe({
       ["top", "calc(var(--spacing) * 2 + var(--ui-sidebar-row) / 2)"],
       ["inset-inline-end", spacing(3)],
     ]),
-    build("menu-action", [...action, ["top", "50%"], ["inset-inline-end", token("--spacing")]]),
-    build("menu-badge", [...badge, ["top", "50%"], ["inset-inline-end", token("--spacing")]]),
+    build("menu-action", [...action, ["top", rowCenter], ["inset-inline-end", token("--spacing")]]),
+    build("menu-badge", [...badge, ["top", rowCenter], ["inset-inline-end", token("--spacing")]]),
     build("group-content", [
       ["width", "100%"],
       ["font-size", token("--ui-text")],

@@ -16,7 +16,7 @@ export const blockGroups: BlockGroup[] = [
     id: "navigation",
     title: "Navigation",
     layout: "vertical",
-    blocks: ["toolbar"],
+    blocks: ["toolbar", "sidebar"],
   },
   { id: "cards", title: "Cards", layout: "horizontal", blocks: ["event-card"] },
   {

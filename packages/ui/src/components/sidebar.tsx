@@ -253,8 +253,23 @@ function SidebarInput({ className, ...props }: React.ComponentProps<typeof Input
   return <Input data-slot="sidebar-input" data-sidebar="input" className={className} {...props} />
 }
 
-function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-header" data-sidebar="header" className={className} {...props} />
+function SidebarHeader({
+  variant = "default",
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** "toolbar" sizes the header to --ui-toolbar-height so it lines up with the page toolbar. */
+  variant?: "default" | "toolbar"
+}) {
+  return (
+    <div
+      data-slot="sidebar-header"
+      data-sidebar="header"
+      data-variant={variant === "default" ? undefined : variant}
+      className={className}
+      {...props}
+    />
+  )
 }
 
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {

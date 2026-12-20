@@ -80,6 +80,12 @@ const states: Rule[] = [
     ],
   },
   { selector: `${row} > span:last-child, ${sub} > span:last-child`, declarations: truncate },
+  // A label followed by a trailing icon (a switcher chevron) fills the row, so the
+  // icon sits at the end and long labels truncate before it.
+  {
+    selector: `${row} > span:has(+ svg:last-child)`,
+    declarations: [["flex", "1"], ["min-width", "0"], ...truncate],
+  },
   {
     selector: `${iconCollapse} ${row}`,
     declarations: [

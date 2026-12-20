@@ -146,4 +146,6 @@ demo content. They are not standalone registry items.
 
 Each draft in `packages/ui/src/blocks/<id>/` composes shared components for a specific task, with one file per variant (`default.tsx` when there is only one). The Playground previews them in a responsive grid when no component is selected. Each `/blocks/<id>` page shows one card per variant, combining its live preview in every profile with its full TSX source, and links to the components its variants import directly. The examples use local state and sample data. Gallery tests exercise all profiles in light and dark modes and check source links, line wrapping, and keyboard focus on return. None are listed in `registry.json` → `items[].name`.
 
-No blocks yet. Add one at `packages/ui/src/blocks/<id>/default.tsx` and list it here.
+Add a block at `packages/ui/src/blocks/<id>/default.tsx` and list it here.
+
+- [ ] `sidebar` — **In progress**. One `default` variant: a static (`collapsible="none"`) app sidebar with a workspace header, a Workspace group with an active item and an inbox badge, an expandable Projects group with sub-pages and an add action, and a Settings footer. Composes `sidebar` and `avatar`.
