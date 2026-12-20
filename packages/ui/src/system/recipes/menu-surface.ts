@@ -138,6 +138,8 @@ export function renderProfileMenuSurface(m: Tokens["components"]["actionMenu"]) 
     --ui-menu-radius: max(2px, calc(var(--ui-popup-radius) - var(--ui-menu-padding-inline) - var(--ui-menu-highlight-inset)));
     /* The block padding only: --ui-menu-padding can be a two-value shorthand. */
     --ui-command-input-height: calc(var(--ui-menu-row) + var(--ui-menu-gutter));
+    /* Search field of a searchable dropdown menu, independent of the command input. */
+    --ui-menu-search-height: calc(var(--ui-menu-row) + var(--ui-menu-gutter) * 2);
     ${
       custom
         ? `--ui-menu-surface: ${bg};

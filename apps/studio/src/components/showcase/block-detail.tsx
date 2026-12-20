@@ -1,6 +1,7 @@
 import { createElement, use, useEffect, useState, type ComponentType, type ReactNode } from "react"
 import { Link } from "react-router"
 import { Button } from "@amenus/ui/components/button"
+import { DesignSystemScope } from "@amenus/ui/system"
 import {
   CodeBlock,
   CodeBlockContent,
@@ -85,12 +86,13 @@ function BlockDetailContent({
             <h2 className="border-b px-4 py-2.5 text-sm font-medium text-muted-foreground">
               {systems[id]}
             </h2>
-            <div
-              data-design-system={id}
+            {/* The scope also carries this profile into the popups the block opens. */}
+            <DesignSystemScope
+              system={id}
               className="flex min-h-96 flex-1 items-center justify-center bg-background p-6 text-foreground"
             >
               {createElement(Preview)}
-            </div>
+            </DesignSystemScope>
           </article>
         ))}
       </div>

@@ -23,16 +23,8 @@ export function useDesignSystemPortalContainer() {
   return React.useContext(Portal)
 }
 
-export function DesignSystem({
-  profile,
-  root = false,
-  scopeId,
-  className,
-  children,
-}: DesignSystemProps): React.ReactElement {
-  const suffix = React.useId()
-  const scope = root ? "root" : (scopeId ?? profile.id + "-" + suffix)
-  if (!root && scope === "root") throw new Error('Scope "root" is reserved for root mode')
+/** A body-level popup container that mirrors a scope's profile, scheme and direction. */
+function usePortalHost() {
   const [host, setHost] = React.useState<HTMLDivElement | null>(null)
   // A body sibling escapes transformed/clipped ancestors. Mirror only the
   // provider boundary and inherited direction, never its layout classes.
@@ -68,6 +60,46 @@ export function DesignSystem({
       setHost(null)
     }
   }, [])
+  return [host, attach] as const
+}
+
+export interface DesignSystemScopeProps {
+  /** An installed profile id, matched by its static `[data-design-system]` CSS. */
+  readonly system: string
+  readonly className?: string
+  readonly children: React.ReactNode
+}
+
+/**
+ * Applies an installed profile to a subtree, including the popups it opens
+ * (menus, popovers, dialogs), which portal into a matching container.
+ */
+export function DesignSystemScope({
+  system,
+  className,
+  children,
+}: DesignSystemScopeProps): React.ReactElement {
+  const [host, attach] = usePortalHost()
+  return (
+    <Portal value={host}>
+      <div ref={attach} data-design-system={system} className={className}>
+        {children}
+      </div>
+    </Portal>
+  )
+}
+
+export function DesignSystem({
+  profile,
+  root = false,
+  scopeId,
+  className,
+  children,
+}: DesignSystemProps): React.ReactElement {
+  const suffix = React.useId()
+  const scope = root ? "root" : (scopeId ?? profile.id + "-" + suffix)
+  if (!root && scope === "root") throw new Error('Scope "root" is reserved for root mode')
+  const [host, attach] = usePortalHost()
   const context = React.useMemo(() => ({ profile, scopeId: scope }), [profile, scope])
   // React retains hoisted styles by href across updates and unmounts.
   // A local sheet follows the provider, even when the same scope returns

@@ -31,6 +31,7 @@ const menuPopups = choices(
   "menubar-content",
 )
 const commandSearch = `${slot("command-input-wrapper")} > ${slot("input-group")}`
+const menuSearch = `${slot("dropdown-menu-search")} > ${slot("input-group")}`
 const chips = slot("combobox-chips")
 const chip = slot("combobox-chip")
 const menubar = slot("menubar-trigger")
@@ -99,6 +100,20 @@ const states: Rule[] = [
     ],
   },
   { selector: slot("command-input-wrapper"), declarations: [["flex-shrink", "0"]] },
+  { selector: slot("dropdown-menu-search"), declarations: [["flex-shrink", "0"]] },
+  {
+    // Without the icon addon, the input takes the gutter the addon would have provided.
+    selector: `${menuSearch}:not(:has(${slot("input-group-addon")})) > ${slot("dropdown-menu-search-input")}`,
+    declarations: [["padding-inline-start", token("--ui-field-gutter")]],
+  },
+  {
+    selector: slot("dropdown-menu-search-input"),
+    declarations: [
+      ["width", "100%"],
+      ["outline", "2px solid transparent"],
+      ["outline-offset", "2px"],
+    ],
+  },
   {
     selector: slot("command-input"),
     declarations: [
@@ -257,6 +272,20 @@ const states: Rule[] = [
     layer: "states",
     declarations: [
       ["--control-size", token("--ui-command-input-height")],
+      ["--ui-field-gutter", "calc(var(--ui-menu-padding-inline) + var(--ui-menu-item-gutter))"],
+      ["--ui-field-gap", token("--ui-menu-item-gap")],
+      ["border-radius", "0 !important"],
+      ["border", "0 solid var(--ui-content-border)"],
+      ["border-bottom-width", token("--ui-content-border-width")],
+      ["background-color", "transparent"],
+      ["box-shadow", "none !important"],
+    ],
+  },
+  {
+    selector: menuSearch,
+    layer: "states",
+    declarations: [
+      ["--control-size", token("--ui-menu-search-height")],
       ["--ui-field-gutter", "calc(var(--ui-menu-padding-inline) + var(--ui-menu-item-gutter))"],
       ["--ui-field-gap", token("--ui-menu-item-gap")],
       ["border-radius", "0 !important"],

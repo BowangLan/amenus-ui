@@ -87,7 +87,7 @@ function DropdownMenuContent({
           className={cn(
             overlayVariants({ surface: "menu" }),
             // With a search field, the field stays pinned and the list scrolls beneath it.
-            "has-data-menu-search:flex has-data-menu-search:max-h-(--available-height) has-data-menu-search:flex-col has-data-menu-search:overflow-hidden has-data-menu-search:p-0",
+            "has-data-[slot=dropdown-menu-search]:flex has-data-[slot=dropdown-menu-search]:max-h-(--available-height) has-data-[slot=dropdown-menu-search]:flex-col has-data-[slot=dropdown-menu-search]:overflow-hidden has-data-[slot=dropdown-menu-search]:p-0",
             className,
           )}
           {...props}
@@ -161,12 +161,11 @@ function DropdownMenuSearch({
   icon?: React.ReactNode
 }) {
   return (
-    <div data-slot="command-input-wrapper" data-menu-search="">
+    <div data-slot="dropdown-menu-search">
       <InputGroup>
         <MenuPrimitive.Input
-          data-slot="command-input"
-          // Without the icon addon, the input takes the gutter the addon would have provided.
-          className={cn("ui-field-text", !icon && "ps-(--ui-field-gutter)", className)}
+          data-slot="dropdown-menu-search-input"
+          className={cn("ui-field-text", className)}
           {...props}
         />
         {icon && <InputGroupAddon>{icon}</InputGroupAddon>}
