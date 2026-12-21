@@ -3,7 +3,12 @@ import { Link } from "react-router"
 import { CodeXml } from "@amenus/ui/lib/icons"
 import { Button } from "@amenus/ui/components/button"
 import { preloadBlockDetailAssets } from "./block-loaders"
-import { blockGroups, type BlockGroup, type BlockGroupLayout } from "./block-groups"
+import {
+  blockGroups,
+  blockPreviewStyle,
+  type BlockGroup,
+  type BlockGroupLayout,
+} from "./block-groups"
 import { blocks, type Block } from "./blocks"
 
 // Every block belongs to a group in block-groups.ts; the architecture check enforces it.
@@ -24,8 +29,7 @@ const listClassName: Record<BlockGroupLayout, string> = {
 
 const itemClassName: Record<BlockGroupLayout, string> = {
   vertical: "grid min-w-0 gap-1",
-  horizontal:
-    "grid w-96 max-w-[min(100%,85vw)] shrink-0 snap-start grid-rows-[1fr_auto] gap-1 max-sm:[&>div]:px-2",
+  horizontal: "grid shrink-0 snap-start grid-cols-1 grid-rows-[1fr_auto] gap-1 max-sm:[&>div]:px-2",
 }
 
 export function BlockGallery({
@@ -91,11 +95,7 @@ export function BlockGallery({
                 key={block.id}
                 aria-label={block.title}
                 className={itemClassName[section.layout]}
-                style={
-                  section.layout === "horizontal"
-                    ? { width: section.blockWidths?.[block.id] ?? section.width }
-                    : undefined
-                }
+                style={blockPreviewStyle(section, block.id)}
               >
                 <div className="ui-content-frame flex min-h-48 items-center justify-center rounded-2xl bg-background p-6">
                   <block.Preview />

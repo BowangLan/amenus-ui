@@ -64,3 +64,11 @@ export const blockGroups: BlockGroup[] = [
     blocks: ["pricing", "event-card"],
   },
 ]
+
+export function blockPreviewStyle(group: BlockGroup, blockId: string) {
+  if (group.layout === "vertical") return undefined
+  return {
+    width: group.blockWidths?.[blockId] ?? group.width ?? "24rem",
+    maxWidth: "min(100%, 85vw)",
+  }
+}

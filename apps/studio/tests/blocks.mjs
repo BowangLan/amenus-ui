@@ -19,6 +19,7 @@ const blockIds = () =>
     .sort()
 
 async function checkGalleryRows(page) {
+  const horizontalWidths = new Map()
   await page.evaluate(() => document.fonts.ready)
   for (const group of blockGroups) {
     if (group.layout !== "horizontal") continue
@@ -42,8 +43,32 @@ async function checkGalleryRows(page) {
     assert.equal(frames.length, group.blocks.length, group.id)
     for (const [i, frame] of frames.entries()) {
       assert.equal(frame.width, frame.expected, group.blocks[i])
+      horizontalWidths.set(group.blocks[i], frame.width)
       assert.equal(frame.height, frames[0].height, group.id)
     }
+  }
+  return horizontalWidths
+}
+
+async function checkProfileLayout(page, id, variant, horizontalWidth) {
+  const row = page.locator(`section[data-variant="${variant}"] > [role="region"]`)
+  const { width, scrollWidth, frames } = await row.evaluate((list) => ({
+    width: list.clientWidth,
+    scrollWidth: list.scrollWidth,
+    frames: Array.from(list.children, (item) => ({ width: item.offsetWidth, top: item.offsetTop })),
+  }))
+  assert.ok(frames.length > 1, id)
+  if (horizontalWidth === undefined) {
+    assert.equal(scrollWidth, width, id + "/" + variant + " profile previews overflow horizontally")
+  }
+  for (const [i, frame] of frames.entries()) {
+    assert.equal(frame.width, horizontalWidth ?? width, id + "/" + variant)
+    if (i)
+      assert.equal(
+        frame.top === frames[i - 1].top,
+        horizontalWidth !== undefined,
+        id + "/" + variant,
+      )
   }
 }
 
@@ -56,7 +81,7 @@ export async function checkBlocks(page, origin) {
   const nav = page.getByRole("navigation", { name: "Components", exact: true })
   await nav.getByRole("link").first().waitFor()
   assert.deepEqual(await linkIds(nav.getByRole("link")), components)
-  await checkGalleryRows(page)
+  const horizontalWidths = await checkGalleryRows(page)
   await page.getByRole("searchbox", { name: "Search components" }).fill("input otp")
   assert.deepEqual(await linkIds(nav.getByRole("link")), ["input-otp"])
 
@@ -93,6 +118,7 @@ export async function checkBlocks(page, origin) {
         `section[data-variant="${variant}"] [data-slot="code-block-line-content"]`,
       )
       await lines.first().waitFor()
+      await checkProfileLayout(page, id, variant, horizontalWidths.get(id))
       const code = await lines.evaluateAll((nodes) =>
         nodes.map((node) => (node.textContent === "\n" ? "" : node.textContent)).join("\n"),
       )

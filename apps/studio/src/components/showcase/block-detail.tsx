@@ -10,6 +10,7 @@ import {
 } from "@amenus/ui/components/code-block"
 import { cn } from "@amenus/ui/lib/utils"
 import type { BlockVariantMeta } from "../../../index-catalog-meta"
+import { blockGroups, blockPreviewStyle } from "./block-groups"
 import type { BlockMetaItem } from "./block-meta"
 import { getLoadedBlockVariant, preloadBlockDetailAssets } from "./block-loaders"
 import { ensureProfileAssets, systems } from "./design-systems"
@@ -76,7 +77,7 @@ function VariantSource({ id, label, source }: { id: string; label: string; sourc
   )
 }
 
-/** One card per variant: its preview in every profile, scrolling sideways, above its source. */
+/** One card per variant: its preview in every profile above its source. */
 function VariantCard({
   block,
   variant,
@@ -86,6 +87,9 @@ function VariantCard({
   variant: LoadedVariant
   showTitle: boolean
 }) {
+  const group = blockGroups.find((group) => group.blocks.includes(block.id))
+  if (!group) throw new Error("Missing block group for " + block.id)
+  const horizontal = group.layout === "horizontal"
   const label = showTitle ? block.title + ", " + variant.title : block.title
   const headingId = "block-variant-" + variant.id
   return (
@@ -103,14 +107,24 @@ function VariantCard({
       <div
         role="region"
         aria-label={label + " profile previews"}
-        tabIndex={0}
-        className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-b focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        data-layout={group.layout}
+        tabIndex={horizontal ? 0 : undefined}
+        className={cn(
+          "min-w-0 border-b",
+          horizontal
+            ? "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            : "grid",
+        )}
       >
         {profileIds.map((id) => (
           <article
             key={id}
             aria-label={label + " in " + systems[id]}
-            className="flex w-[min(100%,28rem)] shrink-0 snap-start flex-col not-last:border-e"
+            className={cn(
+              "flex min-w-0 flex-col",
+              horizontal ? "shrink-0 snap-start not-last:border-e" : "not-last:border-b",
+            )}
+            style={blockPreviewStyle(group, block.id)}
           >
             <h3 className="border-b px-4 py-2.5 text-sm font-medium text-muted-foreground">
               {systems[id]}
@@ -118,7 +132,10 @@ function VariantCard({
             {/* The scope also carries this profile into the popups the block opens. */}
             <DesignSystemScope
               system={id}
-              className="flex min-h-96 flex-1 items-center justify-center bg-background p-6 text-foreground"
+              className={cn(
+                "flex flex-1 items-center justify-center bg-background p-6 text-foreground",
+                horizontal ? "min-h-96 max-sm:px-2" : "min-h-48",
+              )}
             >
               {createElement(variant.Preview)}
             </DesignSystemScope>

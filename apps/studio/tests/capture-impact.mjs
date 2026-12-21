@@ -50,9 +50,8 @@ async function render(page, job, dir, check, completed) {
         assert.deepEqual(await target.evaluate(measureControls, await controlSizes(page)), [], file)
       }
       if (id.startsWith("block-")) {
-        // A block page has one horizontal profile strip per variant inside
-        // Studio's vertical scroller. Capture the requested profile in each
-        // strip and expand the viewport so later variants aren't clipped.
+        // Isolate the requested profile at full width in each variant, then
+        // expand the viewport so later variants aren't clipped.
         const height = await target.evaluate((root, profile) => {
           for (const article of root.querySelectorAll(
             "section[data-variant] > [role=region] > article",
@@ -64,6 +63,7 @@ async function render(page, job, dir, check, completed) {
                 ? "flex"
                 : "none"
             article.style.width = "100%"
+            article.style.maxWidth = "100%"
           }
           return Math.ceil(root.scrollHeight + innerHeight - root.parentElement.clientHeight)
         }, profile)
