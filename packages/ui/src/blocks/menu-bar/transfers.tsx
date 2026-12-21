@@ -71,7 +71,7 @@ export default function MenubarHeader() {
         },
       ],
     },
-    { label: "Help", items: [{ label: "About BoltTorrent", run: () => setAbout(true) }] },
+    { label: "Help", items: [{ label: "About Transfers", run: () => setAbout(true) }] },
   ]
 
   return (
@@ -80,7 +80,7 @@ export default function MenubarHeader() {
         <Badge intent="warning">
           <Download />
         </Badge>
-        BoltTorrent
+        Transfers
       </strong>
       <Menubar aria-label="Application menu" className="min-w-0 flex-wrap">
         {menus.map(({ label, items }) => (
@@ -100,9 +100,6 @@ export default function MenubarHeader() {
           </MenubarMenu>
         ))}
       </Menubar>
-      <Badge variant="outline" intent="warning">
-        DEMO
-      </Badge>
       <div className="ms-auto hidden items-center md:flex gap-(--ui-space-tight)">
         <Button variant="ghost" size="icon-sm" disabled aria-label="Minimize">
           <Minus />
@@ -117,7 +114,7 @@ export default function MenubarHeader() {
       <Dialog open={about} onOpenChange={setAbout}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>About BoltTorrent</DialogTitle>
+            <DialogTitle>About Transfers</DialogTitle>
             <DialogDescription>
               Explore a transfer queue with sample data. Changes stay in this preview and no files
               are downloaded.
