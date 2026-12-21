@@ -1,5 +1,3 @@
-import type { ComponentPartInfo } from "../../../../index-component-meta"
-
 export interface BoxRect {
   x: number
   y: number
@@ -64,13 +62,6 @@ export interface ContrastInfo {
   grade: "AAA" | "AA" | "AA Large" | "Fail"
   fg: string
   bg: string
-}
-
-export interface RelativeMeasurement {
-  targetRect: BoxRect
-  targetLabel: string
-  calipers: DistanceBracket[]
-  guides: { x1: number; y1: number; x2: number; y2: number }[]
 }
 
 export interface TokenTraceStep {
@@ -161,38 +152,6 @@ export interface ElementInspection {
   propertyTraces: PropertyTrace[]
   localOverrides: LocalVarOverride[]
   ancestors: { label: string; slot: string | null; element: Element }[]
-}
-
-export interface AnatomyPartSpec {
-  label: string
-  value: string
-  token?: string
-  isColor?: boolean
-}
-
-export interface DiscoveredPart {
-  id: string
-  index: number
-  element: Element
-  name: string
-  kind: "component" | "text" | "icon"
-  slot: string | null
-  hooks: string[]
-  rect: BoxRect
-  specs: AnatomyPartSpec[]
-  metaPart?: ComponentPartInfo
-}
-
-export interface CalloutLayout {
-  id: string
-  index: number
-  side: "top" | "bottom" | "left" | "right"
-  badgeX: number
-  badgeY: number
-  anchorX: number
-  anchorY: number
-  elbowX?: number
-  elbowY?: number
 }
 
 export interface IndexedRule {

@@ -223,7 +223,14 @@ function extractPropsFromTypeNode(
         if (ts.isPropertySignature(member) && member.name) {
           const name = propKeyName(member.name, sf)
           if (name === "className" || name === "children") continue
-          const typeText = member.type ? cleanTypeText(member.type.getText(sf)) : "unknown"
+          // FieldSize is the shared control size union. Spell it out so the
+          // inspector's prop controls can list its values.
+          const typeText = member.type
+            ? cleanTypeText(member.type.getText(sf)).replace(
+                /\bFieldSize\b/,
+                formatUnion(Object.keys(controlSizes)),
+              )
+            : "unknown"
           addProp({
             name,
             type: typeText,
