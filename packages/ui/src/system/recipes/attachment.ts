@@ -47,7 +47,6 @@ export const attachmentRecipe = defineRecipe({
         ["gap", token("--ui-space-inline")],
         ["overflow-x", "auto"],
         ["overscroll-behavior-x", "contain"],
-        ["padding-block", token("--ui-space-detail")],
       ],
     },
   },
