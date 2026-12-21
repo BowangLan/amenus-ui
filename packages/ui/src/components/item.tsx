@@ -7,12 +7,18 @@ import { cn } from "@amenus/ui/lib/utils"
 
 import { Separator } from "@amenus/ui/components/separator"
 
+/**
+ * `columns` is a grid-template-columns value. Each row's children become cells on
+ * these shared tracks, so cells line up across rows even when sized `auto`.
+ */
 function ItemGroup({
   className,
   render,
   inset,
+  columns,
+  style,
   ...props
-}: useRender.ComponentProps<"div"> & { inset?: boolean }) {
+}: useRender.ComponentProps<"div"> & { inset?: boolean; columns?: string }) {
   return useRender({
     defaultTagName: "div",
     render,
@@ -20,6 +26,8 @@ function ItemGroup({
     props: {
       role: "list",
       className: cn("group/item-group", className),
+      "data-columns": columns ? "" : undefined,
+      style: columns ? ({ "--ui-item-columns": columns, ...style } as React.CSSProperties) : style,
       ...props,
     },
   })

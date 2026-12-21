@@ -274,7 +274,11 @@ export const cardRecipe = defineRecipe({
     {
       selector: `${content}:is(${flushList}) > ${group} > ${item}`,
       // Minus the row's 1px border, so content lands exactly on the card's inset.
-      declarations: [["padding-inline", "calc(var(--card-spacing) - 1px)"]],
+      // Edge-to-edge rows are square so their hover and selected fills meet the separators.
+      declarations: [
+        ["padding-inline", "calc(var(--card-spacing) - 1px)"],
+        ["border-radius", "0"],
+      ],
     },
     // Flush rows also get list-row breathing room between their sections.
     {

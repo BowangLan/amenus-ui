@@ -254,8 +254,55 @@ export const itemRecipe = defineRecipe({
       declarations: [["border-color", token("--ring")], ...focusRing],
     },
     {
-      selector: `${row}[data-size="flush"][data-selected="true"]`,
+      selector: `${row}[data-selected="true"]`,
       declarations: [["background-color", token("--selected")]],
+    },
+    // A selected full-size row also marks its leading edge, which reads in long lists.
+    {
+      selector: `${row}[data-selected="true"]:not([data-size="flush"])`,
+      declarations: [["box-shadow", `inset ${step(0.5)} 0 0 ${token("--primary")}`]],
+    },
+    // Columns: every row is a subgrid of the group's tracks, so cells align across rows.
+    // Rows keep the group's column gap; their own size gap would shift the tracks.
+    {
+      selector: `${group}[data-columns]`,
+      declarations: [
+        ["display", "grid"],
+        ["grid-template-columns", "var(--ui-item-columns)"],
+        ["column-gap", token("--ui-space-group")],
+      ],
+    },
+    { selector: `${group}[data-columns] > *`, declarations: [["grid-column", "1 / -1"]] },
+    {
+      selector: `${group}[data-columns] > ${row}`,
+      declarations: [
+        ["display", "grid"],
+        ["grid-template-columns", "subgrid"],
+        ["column-gap", "inherit"],
+      ],
+    },
+    {
+      selector: `${group}[data-columns] > ${row} > *`,
+      declarations: [
+        ["min-width", "0"],
+        ["font-variant-numeric", "tabular-nums"],
+      ],
+    },
+    // The first column carries the row's label; later columns are metadata, with <strong> for key values.
+    {
+      selector: `${group}[data-columns] > ${row} > * + *`,
+      declarations: [["color", token("--muted-foreground")]],
+    },
+    {
+      selector: `${group}[data-columns] > ${row} > * + strong, ${group}[data-columns] > ${row} > * + * strong`,
+      declarations: [
+        ["font-weight", token("--ui-medium")],
+        ["color", token("--foreground")],
+      ],
+    },
+    {
+      selector: `${group}[data-columns] > ${row} > * + * svg:not([class*="size-"])`,
+      declarations: [...icon, ["flex-shrink", "0"]],
     },
     {
       selector: `label${row}[data-size="compact"]`,
@@ -310,6 +357,10 @@ export const itemRecipe = defineRecipe({
       declarations: [
         ["margin-block-start", "calc(-1 * var(--ui-item-content-gap, var(--ui-space-detail)))"],
       ],
+    },
+    {
+      selector: `${content}:has(> ${title} + ${description}) > :is(${title}, ${description})`,
+      declarations: [["line-height", "var(--leading-tight, 1.25)"]],
     },
     {
       selector: `${description} > a`,
@@ -370,6 +421,11 @@ export const itemRecipe = defineRecipe({
       ],
     },
     { selector: `${row} ${button}`, declarations: [["padding-inline-end", "0"]] },
+    // A padded row already insets its content; only flush rows rely on the button's padding.
+    {
+      selector: `${row}:not([data-size="flush"]) ${button}`,
+      declarations: [["padding-inline-start", "0"]],
+    },
     {
       selector: `${button}:not(${row} *):hover`,
       media: "(hover: hover)",

@@ -1,12 +1,10 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
-import { Button } from "@amenus/ui/components/button"
 import { Card, CardContent, CardTitle } from "@amenus/ui/components/card"
 import { Empty, EmptyTitle } from "@amenus/ui/components/empty"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import {
   Item,
-  ItemActions,
   ItemButton,
   ItemContent,
   ItemDescription,
@@ -14,30 +12,95 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@amenus/ui/components/item"
-import { NativeSelect, NativeSelectOption } from "@amenus/ui/components/native-select"
 import { Progress } from "@amenus/ui/components/progress"
+import { SegmentMap } from "@amenus/ui/components/segment-map"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amenus/ui/components/select"
 import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
-import { ArrowDown, ArrowUp, CircleCheck, Clock, Pause, Play, Search } from "@amenus/ui/lib/icons"
-import { formatSize, matchesFilter, useTransfers, type Transfer } from "@amenus/ui/lib/transfers"
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleArrowDown,
+  CircleArrowUp,
+  CircleCheck,
+  CirclePause,
+  Clock,
+  Search,
+  Sprout,
+} from "@amenus/ui/lib/icons"
+import {
+  formatRate,
+  formatSize,
+  matchesFilter,
+  pieceSample,
+  useTransfers,
+  type Transfer,
+} from "@amenus/ui/lib/transfers"
 
 const icons = {
-  Downloading: ArrowDown,
+  Downloading: CircleArrowDown,
   Queued: Clock,
-  Paused: Pause,
-  Seeding: ArrowUp,
+  Paused: CirclePause,
+  Seeding: CircleArrowUp,
   Completed: CircleCheck,
 }
 const states = Object.keys(icons)
+const seedTarget = 2
+
+function eta(minutes: number) {
+  return minutes < 60
+    ? minutes + " min"
+    : Math.floor(minutes / 60) + " h " + (minutes % 60) + " min"
+}
 
 function describe(row: Transfer) {
   const size = formatSize(row.size)
-  if (row.status === "Queued") return "Queued · " + size
-  if (row.status === "Completed") return "Done · shared " + row.ratio.toFixed(1) + "×"
-  if (row.status === "Seeding") return "Seeding · " + row.peers + " peers"
+  if (row.status === "Queued") return "queued · " + size
+  if (row.status === "Completed") return "downloaded · shared " + row.ratio.toFixed(1) + "×"
+  if (row.status === "Seeding")
+    return "downloaded · seeding to " + seedTarget.toFixed(1) + "× · " + row.peers + " peers"
   const transferred = formatSize((row.size * row.progress) / 100) + " of " + size
   return row.status === "Paused"
-    ? "Paused · " + transferred
-    : transferred + " · " + row.eta + " min left · " + row.peers + " peers"
+    ? transferred
+    : transferred + " · " + eta(row.eta) + " left · " + row.peers + " peers"
+}
+
+/** Pieces while downloading; share ratio toward the seeding target once complete. */
+function TransferBar({ row }: { row: Transfer }) {
+  if (row.progress < 100)
+    return <SegmentMap values={pieceSample(row, 64)} aria-label={row.name + " pieces"} />
+  return (
+    <div className="flex items-center gap-(--ui-space-inline)">
+      <Sprout />
+      <Progress
+        value={Math.min(100, (row.ratio / seedTarget) * 100)}
+        className="flex-1"
+        aria-label={row.name + " share ratio"}
+      />
+      <span>{seedTarget}×</span>
+    </div>
+  )
+}
+
+function Rate({ row }: { row: Transfer }) {
+  const [Arrow, rate] =
+    row.status === "Downloading"
+      ? [ArrowDown, row.download]
+      : row.status === "Seeding"
+        ? [ArrowUp, row.upload]
+        : [null, 0]
+  if (!Arrow) return <span className="text-end">{row.status === "Paused" ? "paused" : "—"}</span>
+  return (
+    <strong className="flex items-center justify-end gap-(--ui-space-detail)">
+      <Arrow />
+      {formatRate(rate)}
+    </strong>
+  )
 }
 
 export default function TransferList() {
@@ -52,7 +115,6 @@ export default function TransferList() {
     select,
     query,
     setQuery,
-    act,
   } = useTransfers()
   const [sort, setSort] = useState("By state")
   const sorted = [...visible].sort((a, b) => {
@@ -82,27 +144,30 @@ export default function TransferList() {
         </div>
       </CardContent>
       <CardContent className="flex flex-wrap items-center gap-(--ui-space-inline)">
-        <NativeSelect
-          size="sm"
-          aria-label="Sort transfers"
-          value={sort}
-          onChange={(event) => setSort(event.target.value)}
-        >
-          <NativeSelectOption>By state</NativeSelectOption>
-          <NativeSelectOption>By name</NativeSelectOption>
-          <NativeSelectOption>By size</NativeSelectOption>
-        </NativeSelect>
-        <NativeSelect
-          size="sm"
-          aria-label="Category"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-        >
-          <NativeSelectOption>All categories</NativeSelectOption>
-          {[...new Set(rows.map((row) => row.category))].map((name) => (
-            <NativeSelectOption key={name}>{name}</NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <Select value={sort} onValueChange={(value) => value && setSort(value)}>
+          <SelectTrigger size="sm" aria-label="Sort transfers">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {["By state", "By name", "By size"].map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={category} onValueChange={(value) => value && setCategory(value)}>
+          <SelectTrigger size="sm" aria-label="Category">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {["All categories", ...new Set(rows.map((row) => row.category))].map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <InputGroup size="sm" className="ms-auto w-full @lg:w-48">
           <InputGroupAddon>
             <Search />
@@ -117,16 +182,14 @@ export default function TransferList() {
         </InputGroup>
       </CardContent>
       <CardContent>
-        <ItemGroup render={<ul />}>
+        <ItemGroup columns="minmax(0, 3fr) minmax(0, 2fr) auto auto">
           {sorted.map((row, index) => {
             const current = selected?.id === row.id
             const State = icons[row.status]
-            const running = matchesFilter(row, "Active")
-            const action = running ? "Pause" : "Start"
             return (
-              <li key={row.id}>
+              <Fragment key={row.id}>
                 {index > 0 && <ItemSeparator />}
-                <Item size="flush" interactive data-selected={current}>
+                <Item size="sm" interactive data-selected={current}>
                   <ItemButton
                     aria-label={row.name}
                     aria-pressed={current}
@@ -147,27 +210,15 @@ export default function TransferList() {
                       <ItemDescription>{describe(row)}</ItemDescription>
                     </ItemContent>
                   </ItemButton>
-                  <ItemActions className="w-1/4">
-                    <Progress
-                      value={row.progress}
-                      className="flex-1"
-                      aria-label={row.name + " progress"}
-                    />
-                    {current && (
-                      <Button
-                        size="xs"
-                        iconOnly
-                        variant="ghost"
-                        title={action}
-                        aria-label={action + " " + row.name}
-                        onClick={() => act(action)}
-                      >
-                        {running ? <Pause /> : <Play />}
-                      </Button>
-                    )}
-                  </ItemActions>
+                  <TransferBar row={row} />
+                  <span className="text-end">
+                    {row.progress < 100
+                      ? Math.floor(row.progress) + "%"
+                      : row.ratio.toFixed(2).replace(/0$/, "") + "×"}
+                  </span>
+                  <Rate row={row} />
                 </Item>
-              </li>
+              </Fragment>
             )
           })}
         </ItemGroup>

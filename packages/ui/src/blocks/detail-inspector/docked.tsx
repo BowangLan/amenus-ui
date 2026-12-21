@@ -25,7 +25,13 @@ import {
   TrendingUp,
   UsersRound,
 } from "@amenus/ui/lib/icons"
-import { formatRate, formatSize, type Transfer, useTransfers } from "@amenus/ui/lib/transfers"
+import {
+  formatRate,
+  formatSize,
+  pieceSample,
+  type Transfer,
+  useTransfers,
+} from "@amenus/ui/lib/transfers"
 
 function Fields({ rows }: { rows: [string, string | number][] }) {
   return (
@@ -52,13 +58,9 @@ function Fields({ rows }: { rows: [string, string | number][] }) {
 function Summary({ transfer: t }: { transfer: Transfer }) {
   const pieces = Math.ceil(t.size / 4)
   const done = Math.round((t.progress * pieces) / 100)
-  // A deterministic sample of piece locations, with contiguous runs and occasional gaps.
-  const sample = Array.from({ length: Math.min(pieces, 256) }, (_, i) => i)
-  const completion = sample.map((i) =>
-    Number((i * 7 + (i % 11) * 13 + t.id * 31) % 101 < t.progress * 1.01),
-  )
-  const copies = sample.map(
-    (i) => Math.min(t.seeds, 1) + Math.round((t.peers * ((i * 37 + t.id) % 19)) / 19),
+  const completion = pieceSample(t)
+  const copies = completion.map(
+    (_, i) => Math.min(t.seeds, 1) + Math.round((t.peers * ((i * 37 + t.id) % 19)) / 19),
   )
   const availability = copies.reduce((sum, n) => sum + n, 0) / copies.length
   return (

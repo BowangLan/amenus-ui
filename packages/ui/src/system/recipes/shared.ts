@@ -869,6 +869,9 @@ export const disabledControlStates = [
   },
 ] satisfies readonly RuleTree[]
 
+const itemPair =
+  '[data-slot="item-content"]:has(> [data-slot="item-title"] + [data-slot="item-description"]) > :is([data-slot="item-title"], [data-slot="item-description"])'
+
 export const controlTypography = [
   {
     selector:
@@ -876,7 +879,8 @@ export const controlTypography = [
     declarations: [],
     children: [
       {
-        selector: "&, & *",
+        // A title/description pair keeps the item recipe's tighter leading inside control rows.
+        selector: `&, & *:not(${itemPair}, ${itemPair} *)`,
         declarations: [
           ["--tw-leading", "var(--leading-normal)"],
           ["line-height", "var(--leading-normal)"],

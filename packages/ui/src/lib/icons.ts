@@ -27,6 +27,8 @@ import ChartDecreaseIcon from "@hugeicons/core-free-icons/ChartDecreaseIcon"
 import ChartIncreaseIcon from "@hugeicons/core-free-icons/ChartIncreaseIcon"
 import CheckmarkCircle01Icon from "@hugeicons/core-free-icons/CheckmarkCircle01Icon"
 import CircleDashedIcon from "@hugeicons/core-free-icons/CircleDashedIcon"
+import CircleArrowDown02Icon from "@hugeicons/core-free-icons/CircleArrowDown02Icon"
+import CircleArrowUp02Icon from "@hugeicons/core-free-icons/CircleArrowUp02Icon"
 import CircleDotIcon from "@hugeicons/core-free-icons/CircleDotIcon"
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
 import CloudIcon from "@hugeicons/core-free-icons/CloudIcon"
@@ -74,6 +76,7 @@ import NotificationSquareIcon from "@hugeicons/core-free-icons/NotificationSquar
 import Package01Icon from "@hugeicons/core-free-icons/Package01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
 import PanelLeftIcon from "@hugeicons/core-free-icons/PanelLeftIcon"
+import PauseCircleIcon from "@hugeicons/core-free-icons/PauseCircleIcon"
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon"
 import PenTool01Icon from "@hugeicons/core-free-icons/PenTool01Icon"
@@ -93,6 +96,7 @@ import Share01Icon from "@hugeicons/core-free-icons/Share01Icon"
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon"
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
+import SproutIcon from "@hugeicons/core-free-icons/SproutIcon"
 import StopIcon from "@hugeicons/core-free-icons/StopIcon"
 import StarIcon from "@hugeicons/core-free-icons/StarIcon"
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon"
@@ -155,11 +159,14 @@ export const ChevronLeft = /* @__PURE__ */ icon(ArrowLeft01Icon)
 export const ChevronRight = /* @__PURE__ */ icon(ArrowRight01Icon)
 export const ChevronUp = /* @__PURE__ */ icon(ArrowUp01Icon)
 export const ChevronsUpDown = /* @__PURE__ */ icon(UnfoldMoreIcon)
+export const CircleArrowDown = /* @__PURE__ */ icon(CircleArrowDown02Icon)
+export const CircleArrowUp = /* @__PURE__ */ icon(CircleArrowUp02Icon)
 export const CircleCheck = /* @__PURE__ */ icon(CheckmarkCircle01Icon)
 export const CircleDashed = /* @__PURE__ */ icon(CircleDashedIcon)
 export const CircleDot = /* @__PURE__ */ icon(CircleDotIcon)
 export const CircleEllipsis = /* @__PURE__ */ icon(MoreHorizontalCircle01Icon)
 export const CircleHelp = /* @__PURE__ */ icon(HelpCircleIcon)
+export const CirclePause = /* @__PURE__ */ icon(PauseCircleIcon)
 export const Clock = /* @__PURE__ */ icon(Clock01Icon)
 export const Cloud = /* @__PURE__ */ icon(CloudIcon)
 export const CodeXml = /* @__PURE__ */ icon(CodeXmlIcon)
@@ -223,6 +230,7 @@ export const Share = /* @__PURE__ */ icon(Share01Icon)
 export const Shield = /* @__PURE__ */ icon(Shield01Icon)
 export const SlidersHorizontal = /* @__PURE__ */ icon(SlidersHorizontalIcon)
 export const Sparkles = /* @__PURE__ */ icon(SparklesIcon)
+export const Sprout = /* @__PURE__ */ icon(SproutIcon)
 export const Square = /* @__PURE__ */ icon(StopIcon)
 export const SquarePen = /* @__PURE__ */ icon(Pen01Icon)
 export const Star = /* @__PURE__ */ icon(StarIcon)

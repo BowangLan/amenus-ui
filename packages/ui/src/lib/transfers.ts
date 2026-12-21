@@ -150,6 +150,12 @@ export function formatRate(mb: number) {
   return mb > 0 && mb < 1 ? `${Number((mb * 1000).toFixed(1))} KB/s` : `${mb.toFixed(1)} MB/s`
 }
 
+/** A deterministic sample of piece locations, with contiguous runs and occasional gaps. */
+export function pieceSample(t: Transfer, length = 256) {
+  const sample = Array.from({ length: Math.min(Math.ceil(t.size / 4), length) }, (_, i) => i)
+  return sample.map((i) => Number((i * 7 + (i % 11) * 13 + t.id * 31) % 101 < t.progress * 1.01))
+}
+
 export function matchesFilter(row: Transfer, filter: string) {
   switch (filter) {
     case "All":
