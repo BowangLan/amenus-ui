@@ -42,6 +42,7 @@ progress. Typed component recipe ports and runtime profile cloning are on the
 draft branch; the installed profiles are not approved for cutover yet.
 
 - [ ] [YouTube](../packages/ui/src/styles/profiles/youtube/spec.md) — **In progress**. Desktop Home reference and scoped recreation; both color schemes are available.
+- [ ] [T3 Code](../packages/ui/src/styles/profiles/t3code/spec.md) — **In progress**. Tokens and control geometry recovered from the [T3 Code source](https://github.com/pingdotgg/t3code); not yet reviewed in a browser.
 
 ## Studio recreations
 

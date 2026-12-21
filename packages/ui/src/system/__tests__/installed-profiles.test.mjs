@@ -15,6 +15,7 @@ const expected = [
   "luma",
   "neutral",
   "notion",
+  "t3code",
   "vercel",
   "youtube",
 ]
