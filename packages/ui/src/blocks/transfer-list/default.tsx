@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react"
 import { Badge } from "@amenus/ui/components/badge"
-import { Card, CardContent, CardTitle } from "@amenus/ui/components/card"
+import { Card, CardContent } from "@amenus/ui/components/card"
 import { Empty, EmptyTitle } from "@amenus/ui/components/empty"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@amenus/ui/components/input-group"
 import {
@@ -21,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@amenus/ui/components/select"
-import { ToggleGroup, ToggleGroupItem } from "@amenus/ui/components/toggle-group"
 import {
   ArrowDown,
   ArrowUp,
@@ -36,7 +35,6 @@ import {
 import {
   formatRate,
   formatSize,
-  matchesFilter,
   pieceSample,
   useTransfers,
   type Transfer,
@@ -104,18 +102,7 @@ function Rate({ row }: { row: Transfer }) {
 }
 
 export default function TransferList() {
-  const {
-    rows,
-    visible,
-    category,
-    setCategory,
-    selected,
-    filter,
-    setFilter,
-    select,
-    query,
-    setQuery,
-  } = useTransfers()
+  const { rows, visible, category, setCategory, selected, select, query, setQuery } = useTransfers()
   const [sort, setSort] = useState("By state")
   const sorted = [...visible].sort((a, b) => {
     if (sort === "By name") return a.name.localeCompare(b.name)
@@ -125,24 +112,6 @@ export default function TransferList() {
 
   return (
     <Card size="sm" className="@container w-full">
-      <CardContent className="flex flex-wrap items-center gap-(--ui-space-group)">
-        <CardTitle>Torrents</CardTitle>
-        <div className="min-w-0 overflow-x-auto">
-          <ToggleGroup
-            aria-label="Transfer status"
-            size="xs"
-            variant="outline"
-            value={[filter]}
-            onValueChange={(values) => setFilter(values[0] ?? "All")}
-          >
-            {["All", "Active", "Waiting", "Done"].map((state) => (
-              <ToggleGroupItem key={state} value={state}>
-                {state} {rows.filter((row) => matchesFilter(row, state)).length}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-      </CardContent>
       <CardContent className="flex flex-wrap items-center gap-(--ui-space-inline)">
         <Select value={sort} onValueChange={(value) => value && setSort(value)}>
           <SelectTrigger aria-label="Sort transfers">
