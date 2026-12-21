@@ -145,7 +145,7 @@ export default function TransferList() {
       </CardContent>
       <CardContent className="flex flex-wrap items-center gap-(--ui-space-inline)">
         <Select value={sort} onValueChange={(value) => value && setSort(value)}>
-          <SelectTrigger size="sm" aria-label="Sort transfers">
+          <SelectTrigger aria-label="Sort transfers">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -157,7 +157,7 @@ export default function TransferList() {
           </SelectContent>
         </Select>
         <Select value={category} onValueChange={(value) => value && setCategory(value)}>
-          <SelectTrigger size="sm" aria-label="Category">
+          <SelectTrigger aria-label="Category">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -168,7 +168,7 @@ export default function TransferList() {
             ))}
           </SelectContent>
         </Select>
-        <InputGroup size="sm" className="ms-auto w-full @lg:w-48">
+        <InputGroup className="ms-auto w-full @lg:w-48">
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
