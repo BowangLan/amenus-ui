@@ -11,6 +11,7 @@ import {
   EmptyTitle,
 } from "@amenus/ui/components/empty"
 import { Progress, ProgressLabel, ProgressValue } from "@amenus/ui/components/progress"
+import { SegmentMap } from "@amenus/ui/components/segment-map"
 import { Skeleton } from "@amenus/ui/components/skeleton"
 import { Spinner } from "@amenus/ui/components/spinner"
 import { useToastManager } from "@amenus/ui/components/toast"
@@ -178,6 +179,36 @@ export function EmptyProjects() {
         <Button size="sm"><Plus /> New project</Button>
       </EmptyContent>
     </Empty>
+  )
+}`,
+      },
+    ],
+  },
+  "segment-map": {
+    summary:
+      "Show the state of ordered pieces or capacity slots. Use Progress for a single overall percentage.",
+    useCases: [
+      {
+        title: "Piece availability",
+        description:
+          "Supply strengths from 0 to 1 and describe the distribution in the accessible label. Discrete marks show missing, partial and complete pieces. Intensity preserves intermediate values. Spaced separates individual slots.",
+        preview: () => (
+          <SegmentMap
+            className="w-full"
+            variant="intensity"
+            values={[1, 0, 0.25, 1, 0.75, 1]}
+            aria-label="Three complete pieces, two partial and one missing"
+          />
+        ),
+        code: `import { SegmentMap } from "@amenus/ui/components/segment-map"
+
+export function Availability() {
+  return (
+    <SegmentMap
+      variant="intensity"
+      values={[1, 0, 0.25, 1, 0.75, 1]}
+      aria-label="Three complete pieces, two partial and one missing"
+    />
   )
 }`,
       },

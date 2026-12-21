@@ -1,4 +1,5 @@
 import { menuItemClass } from "@amenus/ui/system/recipes/menu-item"
+import { indexBlockMeta } from "./index-catalog-meta.ts"
 import { previewSources } from "./index-previews.ts"
 import { readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -499,7 +500,12 @@ export function indexSources(watch: (path: string) => void = () => {}) {
     )
   }
   const components = scan("components")
-  const blocks = scan("blocks")
+  const blocks = Object.fromEntries(
+    indexBlockMeta(watch).map(({ id, variants }) => [
+      id,
+      inspect(variants.map((variant) => read(`blocks/${id}/${variant.id}.tsx`)).join("\n")),
+    ]),
+  )
   const docsDir = fileURLToPath(new URL("./src/components/showcase/", import.meta.url))
   const componentDetailDir = fileURLToPath(
     new URL("./src/pages/component-detail/", import.meta.url),

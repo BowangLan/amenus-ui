@@ -20,6 +20,24 @@ export const recreations = [
     scheme: "dark",
     reference: "https://linear.app/docs/issue-views",
   },
+  {
+    id: "classic",
+    name: "Classic",
+    title: "BoltTorrent transfer monitor",
+    description: "Filter a queue, manage transfers and resize a tabbed inspector.",
+    profile: "neutral",
+    scheme: "dark",
+    reference: "BoltTorrent screenshot 1095.png",
+  },
+  {
+    id: "tablo",
+    name: "Tablo",
+    title: "BoltTorrent dashboard",
+    description: "Track throughput, browse transfers and inspect a selected download.",
+    profile: "neutral",
+    scheme: "dark",
+    reference: "BoltTorrent screenshot 1095.png",
+  },
 ] as const
 
 export type Recreation = (typeof recreations)[number]

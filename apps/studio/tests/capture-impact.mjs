@@ -32,7 +32,8 @@ async function render(page, job, dir, check, completed) {
       await page.getByLabel("Design system", { exact: true }).selectOption(profile)
       current = profile
     }
-    if (page.viewportSize().width !== width) await page.setViewportSize({ width, height: 1000 })
+    if (page.viewportSize().width !== width || page.viewportSize().height !== 1000)
+      await page.setViewportSize({ width, height: 1000 })
     await page.evaluate(() => window.scrollTo(0, 0))
     const actual = await page.evaluate(async () => {
       await document.fonts.ready
@@ -47,6 +48,26 @@ async function render(page, job, dir, check, completed) {
       const target = page.locator(selector).first()
       if (check && id.startsWith("component-")) {
         assert.deepEqual(await target.evaluate(measureControls, await controlSizes(page)), [], file)
+      }
+      if (id.startsWith("block-")) {
+        // A block page has one horizontal profile strip per variant inside
+        // Studio's vertical scroller. Capture the requested profile in each
+        // strip and expand the viewport so later variants aren't clipped.
+        const height = await target.evaluate((root, profile) => {
+          for (const article of root.querySelectorAll(
+            "section[data-variant] > [role=region] > article",
+          )) {
+            article.style.display =
+              article
+                .querySelector(":scope > [data-design-system]")
+                ?.getAttribute("data-design-system") === profile
+                ? "flex"
+                : "none"
+            article.style.width = "100%"
+          }
+          return Math.ceil(root.scrollHeight + innerHeight - root.parentElement.clientHeight)
+        }, profile)
+        if (height > page.viewportSize().height) await page.setViewportSize({ width, height })
       }
       if (check && id.startsWith("block-")) {
         const fits = await target.evaluate((article) => {

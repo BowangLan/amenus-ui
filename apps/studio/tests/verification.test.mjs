@@ -25,11 +25,18 @@ test("quick and affected checks stay on neutral in both schemes", () => {
         ids(report.components),
         mode === "quick" ? ["button"] : ["button", "button-group", "input"],
       )
-      assert.deepEqual(ids(report.blocks), [])
+      assert.equal(report.blocks.length, mode === "quick" ? 1 : 2)
     }
     const names = files(captureJobs(reports, [1440, 375]))
-    assert.equal(new Set(names).size, mode === "quick" ? 4 : 12)
+    assert.equal(new Set(names).size, mode === "quick" ? 8 : 20)
   }
+})
+test("nested variants contribute their dependencies without replacing components", () => {
+  const report = verificationPlan(data, "segment-map", "affected", undefined, "stats")[0]
+  assert.deepEqual(ids(report.blocks), ["stats", "detail-inspector"])
+  const charts = verificationPlan(data, "chart", "affected", undefined, "sidebar")[0]
+  assert(ids(charts.blocks).includes("sidebar"))
+  assert(!ids(charts.components).includes("sidebar"))
 })
 test("CSS roles choose real consumers", () => {
   assert.deepEqual(ids(verificationPlan(data, "--ui-sidebar-gap", "quick")[0].components), [

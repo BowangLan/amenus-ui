@@ -20,13 +20,13 @@ export const blockGroups: BlockGroup[] = [
     id: "navigation",
     title: "Navigation",
     layout: "vertical",
-    blocks: ["menu-bar", "toolbar", "sidebar"],
+    blocks: ["menu-bar", "app-header", "toolbar", "sidebar", "status-bar"],
   },
   {
     id: "data",
     title: "Data display",
     layout: "vertical",
-    blocks: ["data-table", "stats"],
+    blocks: ["data-table", "stats", "transfer-list", "detail-inspector"],
   },
   {
     id: "forms",

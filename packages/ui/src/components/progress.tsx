@@ -7,12 +7,14 @@ function Progress({
   children,
   value,
   highlightComplete,
+  inset,
   ...props
-}: ProgressPrimitive.Root.Props & { highlightComplete?: boolean }) {
+}: ProgressPrimitive.Root.Props & { highlightComplete?: boolean; inset?: boolean }) {
   return (
     <ProgressPrimitive.Root
       value={value}
       data-slot="progress"
+      data-inset={inset || undefined}
       data-highlight-complete={highlightComplete || undefined}
       className={className}
       {...props}

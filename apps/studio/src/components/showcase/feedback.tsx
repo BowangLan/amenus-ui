@@ -9,6 +9,7 @@ import {
   EmptyTitle,
 } from "@amenus/ui/components/empty"
 import { Progress, ProgressLabel, ProgressValue } from "@amenus/ui/components/progress"
+import { SegmentMap } from "@amenus/ui/components/segment-map"
 import { Skeleton } from "@amenus/ui/components/skeleton"
 import { Spinner } from "@amenus/ui/components/spinner"
 import { toast } from "@amenus/ui/components/toast"
@@ -123,6 +124,31 @@ function EmptyMatrix() {
         </PreviewOptions>
       )}
     </PreviewOptions>
+  )
+}
+
+function SegmentMapMatrix() {
+  return (
+    <PreviewGrid>
+      {(["discrete", "intensity", "spaced"] as const).map((variant) => (
+        <PreviewCell key={variant} label={variant}>
+          {variant === "spaced" ? (
+            <SegmentMap
+              variant={variant}
+              values={[1, 1, 1, 0, 0]}
+              aria-label="3 of 5 slots occupied"
+            />
+          ) : (
+            <SegmentMap
+              variant={variant}
+              values={[1, 1, 0.5, 0, 0, 1, 1, 0, 0.75, 1, 1, 1, 1, 0.25, 0, 1]}
+              aria-label="9 complete, 3 partial and 4 missing pieces"
+              segmentTitle={(value, index) => `Piece ${index + 1} · ${100 * value}%`}
+            />
+          )}
+        </PreviewCell>
+      ))}
+    </PreviewGrid>
   )
 }
 
@@ -326,6 +352,13 @@ export const feedbackItems: ShowcaseItem[] = [
     ],
   },
   {
+    id: "segment-map",
+    title: "Segment Map",
+    category: "feedback",
+    combinations: SegmentMapMatrix,
+    render: SegmentMapMatrix,
+  },
+  {
     id: "progress",
     combinations: () => <ProgressMatrix />,
     title: "Progress",
@@ -335,6 +368,9 @@ export const feedbackItems: ShowcaseItem[] = [
         label: "Values",
         render: () => (
           <div className="space-y-4">
+            <Progress value={64} inset aria-label="Download">
+              <ProgressValue />
+            </Progress>
             <Progress value={25}>
               <ProgressLabel>Uploading</ProgressLabel>
               <ProgressValue />

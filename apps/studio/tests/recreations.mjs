@@ -26,7 +26,7 @@ export async function checkRecreations(page, origin) {
   await page.getByRole("link", { name: "Recreations", exact: true }).click()
   await page.getByRole("heading", { name: "Recreations" }).waitFor()
   const entries = page.getByRole("link", { name: /^Open .* recreation$/ })
-  assert.equal(await entries.count(), 2)
+  assert.equal(await entries.count(), 4)
 
   await page.getByRole("link", { name: "Open YouTube recreation" }).click()
   const stage = page.locator(".recreation-stage")
@@ -336,12 +336,66 @@ export async function checkRecreations(page, origin) {
   await page.getByRole("button", { name: "Close YouTube sidebar" }).click()
   await navigation.waitFor({ state: "hidden" })
 
-  for (const id of ["youtube", "linear"]) {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const inspector = page.getByRole("region", { name: "Transfer inspector" })
+  const transferName = "OpenStreetMap — Europe extract"
+  const transfer = page.getByRole("button", { name: transferName, exact: true })
+  for (const id of ["classic", "tablo"]) {
+    await page.goto(origin + "/recreations/" + id)
+    await inspector.getByText("Arch Linux 2026.12.01", { exact: true }).waitFor()
+    await transfer.click()
+    await inspector.getByText(transferName, { exact: true }).waitFor()
+    await page
+      .getByRole("button", {
+        name: id === "classic" ? "Pause" : "Pause " + transferName,
+        exact: true,
+      })
+      .click()
+    await inspector.getByText("Paused", { exact: true }).waitFor()
+    assert.doesNotMatch(await inspector.innerText(), /Infinity/)
+    await inspector.getByRole("button", { name: "Open transfer details" }).click()
+    const dialog = page.getByRole("dialog", { name: transferName })
+    await dialog.getByRole("img", { name: /Completed pieces/ }).waitFor()
+    await page.keyboard.press("Escape")
+    await dialog.waitFor({ state: "hidden" })
+    if (id === "classic") {
+      await inspector.getByRole("tab", { name: "Files" }).click()
+      await inspector.getByRole("tabpanel", { name: "Files" }).getByText(transferName).waitFor()
+      await inspector.getByRole("button", { name: "Collapse transfer details" }).click()
+    } else {
+      await inspector.getByRole("button", { name: "Close transfer details" }).click()
+    }
+    await inspector.waitFor({ state: "hidden" })
+    await transfer.click()
+    await inspector.waitFor()
+    const search = page.getByRole("searchbox", {
+      name: id === "classic" ? "Filter torrents" : "Find torrents",
+    })
+    await search.fill("no matching demo transfers")
+    await page.getByText("No matching transfers").waitFor()
+    await inspector.waitFor({ state: "hidden" })
+    await search.fill("Arch Linux")
+    await inspector.getByText("Arch Linux 2026.12.01", { exact: true }).waitFor()
+    if (id === "tablo") {
+      await page.getByRole("tab", { name: "Stats" }).click()
+      await page.getByText("Queue by status").waitFor()
+      await page.getByRole("button", { name: "Use light theme" }).click()
+      await page.waitForURL(/scheme=light/)
+      await page.locator(".recreation-stage.light").waitFor()
+      assert.match(await stage.getAttribute("class"), /\blight\b/)
+    }
+  }
+  for (const [id, name] of Object.entries({
+    youtube: "YouTube recreation",
+    linear: "Linear issue workspace",
+    classic: "Classic transfer workspace",
+    tablo: "Tablo transfer workspace",
+  })) {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.goto(origin + "/recreations/" + id)
     await page
       .getByRole("main", {
-        name: id === "youtube" ? "YouTube recreation" : "Linear issue workspace",
+        name,
       })
       .waitFor()
     await page.getByRole("menubar", { name: "Recreation pages" }).waitFor()

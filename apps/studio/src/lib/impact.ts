@@ -69,8 +69,9 @@ export function createImpactGraph(data: SystemMap, profile: string, dark: boolea
       add(id, [rule])
     }
   }
-  for (const [id, source] of Object.entries({ ...data.components, ...blocks, ...docs }))
-    connect(id, source)
+  for (const [id, source] of Object.entries({ ...data.components, ...docs })) connect(id, source)
+  // The sidebar block and sidebar component share a slug, but have distinct dependencies.
+  for (const [id, source] of Object.entries(blocks)) connect(id + " block", source)
   for (const [id, source] of Object.entries(previews)) connect(id + " preview", source)
   function walk(item: string, edges: Map<string, Set<string>>) {
     const paths = new Map<string, string[]>([[item, [item]]])
@@ -90,8 +91,12 @@ export function createImpactGraph(data: SystemMap, profile: string, dark: boolea
         .map(([id, path]) => ({ id, path }))
     function matches(group: object, includePreviews = false) {
       return Object.keys(group).flatMap((id) => {
-        const path = paths.get(id) ?? (includePreviews ? paths.get(id + " preview") : undefined)
-        return path || item === "all" ? [{ id, path: path ?? [id] }] : []
+        const path =
+          paths.get(group === blocks ? id + " block" : id) ??
+          (includePreviews ? paths.get(id + " preview") : undefined)
+        return path || item === "all" || (group === blocks && item === id)
+          ? [{ id, path: path ?? [id] }]
+          : []
       })
     }
     return {

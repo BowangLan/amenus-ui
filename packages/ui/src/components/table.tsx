@@ -3,11 +3,19 @@ import * as React from "react"
 function Table({
   className,
   flush,
+  sticky,
+  compact,
   ...props
-}: React.ComponentProps<"table"> & { flush?: boolean }) {
+}: React.ComponentProps<"table"> & { flush?: boolean; sticky?: boolean; compact?: boolean }) {
   return (
-    <div data-slot="table-container">
-      <table data-slot="table" data-flush={flush} className={className} {...props} />
+    <div data-slot="table-container" data-sticky={sticky || undefined}>
+      <table
+        data-slot="table"
+        data-flush={flush}
+        data-compact={compact || undefined}
+        className={className}
+        {...props}
+      />
     </div>
   )
 }

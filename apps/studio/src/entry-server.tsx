@@ -12,6 +12,7 @@ import {
 } from "./app"
 import { recreationPath, recreations, recreationsIndexPath } from "./recreations/catalog"
 import { RecreationRoute, RecreationsIndex, recreationViews } from "./recreations/route"
+import { ClassicRecreation, TabloRecreation } from "./recreations/transfers/workspaces"
 import { LinearRecreation } from "./recreations/linear/linear-recreation"
 import { YoutubeRecreation } from "./recreations/youtube/youtube-recreation"
 import {
@@ -57,6 +58,8 @@ systemMapRouteView.register(SystemMapPage)
 jsonParityRouteView.register(JsonParityPage)
 recreationsIndexRouteView.register(RecreationsIndex)
 recreationRouteView.register(RecreationRoute)
+recreationViews.classic.register(ClassicRecreation)
+recreationViews.tablo.register(TabloRecreation)
 recreationViews.linear.register(LinearRecreation)
 recreationViews.youtube.register(YoutubeRecreation)
 

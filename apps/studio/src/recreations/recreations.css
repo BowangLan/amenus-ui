@@ -42,13 +42,13 @@
   display: none;
 }
 
-/* Keep the studio tools in their own strip instead of covering watch content. */
-.recreation-stage:has(> .yt-app[data-watching="true"]) {
+/* Keep the studio tools in their own strip so workspace status bars and watch controls stay visible. */
+.recreation-stage:has(> :is(.yt-app[data-watching="true"], .transfer-workspace)) {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.yt-app[data-watching="true"] + .recreation-toolbar {
+:is(.yt-app[data-watching="true"], .transfer-workspace) + .recreation-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,12 +59,16 @@
   background: var(--background);
 }
 
-.yt-app[data-watching="true"] + .recreation-toolbar :is(.recreation-back, .recreation-dock) {
+:is(.yt-app[data-watching="true"], .transfer-workspace)
+  + .recreation-toolbar
+  :is(.recreation-back, .recreation-dock) {
   position: static;
   z-index: auto;
 }
 
-.yt-app[data-watching="true"] + .recreation-toolbar :is(.recreation-back, .recreation-menubar) {
+:is(.yt-app[data-watching="true"], .transfer-workspace)
+  + .recreation-toolbar
+  :is(.recreation-back, .recreation-menubar) {
   padding-block: 0;
   border: 0;
   background: transparent;
@@ -72,16 +76,20 @@
   backdrop-filter: none;
 }
 
-.yt-app[data-watching="true"] + .recreation-toolbar .recreation-trigger-current {
+:is(.yt-app[data-watching="true"], .transfer-workspace)
+  + .recreation-toolbar
+  .recreation-trigger-current {
   display: none;
 }
 
-.yt-app[data-watching="true"] + .recreation-toolbar .recreation-trigger-purpose {
+:is(.yt-app[data-watching="true"], .transfer-workspace)
+  + .recreation-toolbar
+  .recreation-trigger-purpose {
   display: inline;
 }
 
 @media (max-width: 550px) {
-  .yt-app[data-watching="true"]
+  :is(.yt-app[data-watching="true"], .transfer-workspace)
     + .recreation-toolbar
     :is(.recreation-trigger-label, .recreation-trigger-chevron) {
     display: none;

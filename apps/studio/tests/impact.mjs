@@ -110,7 +110,7 @@ export async function checkImpact(page, origin, profiles) {
   await page.reload()
   await nav.waitFor()
   assert.equal(await page.locator("html").getAttribute("data-design-system"), "neutral")
-  await page.goto(origin + impactUrl("--ui-space-section", "neutral", false))
+  await page.goto(origin + impactUrl("--ui-space-section", "neutral", false, "blocks"))
   const results = page.locator("[data-impact-view]")
   const detail = page.getByRole("region", { name: "Item detail" })
   const heading = detail.getByRole("heading", { name: "--ui-space-section", exact: true })
@@ -125,10 +125,10 @@ export async function checkImpact(page, origin, profiles) {
   assert.ok(await results.evaluate((el) => el.scrollTop > 0))
   assert.equal((await heading.boundingBox()).y, top)
   const length = detail.getByRole("spinbutton", { name: "Length", exact: true })
-  // With no blocks, Impact opens on components; Field sets use the section gap.
+  // Pricing cards use the section gap inside their content.
   const gap = () =>
     page
-      .locator('[data-impact-preview="field"] [data-slot="field-set"]')
+      .locator('[data-impact-preview="pricing"] [data-slot="card-content"]')
       .first()
       .evaluate((el) => getComputedStyle(el).gap)
   const initialGap = await gap()
@@ -236,5 +236,6 @@ export async function checkImpact(page, origin, profiles) {
     .getByRole("navigation", { name: "Inspect impact" })
     .getByRole("link", { name: ".ui-solid", exact: true })
     .click()
+  await page.getByRole("button", { name: /^Components ·/ }).click()
   await page.locator('[data-impact-preview="button"]').waitFor()
 }

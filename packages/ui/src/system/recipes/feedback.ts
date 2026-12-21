@@ -157,6 +157,37 @@ export const progressRecipe = defineRecipe({
   defaults: {},
   states: [
     {
+      selector: `${slot("progress")}[data-inset]`,
+      declarations: [
+        ["display", "grid"],
+        ["isolation", "isolate"],
+        ["gap", "0"],
+      ],
+    },
+    {
+      selector: `${slot("progress")}[data-inset] > ${slot("progress-track")}`,
+      declarations: [
+        ["grid-area", "1 / 1"],
+        ["min-height", token("--ui-text-xs-leading")],
+        ["height", "100%"],
+        ["border-radius", token("--ui-radius-sm")],
+      ],
+    },
+    {
+      selector: `${slot("progress")}[data-inset] > ${slot("progress-value")}`,
+      declarations: [
+        ["grid-area", "1 / 1"],
+        ["margin", "auto"],
+        ["z-index", "1"],
+        ["color", token("--foreground")],
+        ["font-weight", token("--ui-medium")],
+      ],
+    },
+    {
+      selector: `${slot("progress")}[data-inset] ${slot("progress-indicator")}`,
+      declarations: [["opacity", "0.32"]],
+    },
+    {
       selector: `${slot("progress")}[data-highlight-complete][data-complete] ${slot("progress-indicator")}`,
       declarations: [["background-color", token("--success")]],
     },
@@ -169,6 +200,47 @@ export const progressRecipe = defineRecipe({
           "all var(--default-transition-duration, 150ms) var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1))",
         ],
       ],
+    },
+  ],
+})
+
+export const segmentMapRecipe = defineRecipe({
+  slots: {
+    root: {
+      selector: slot("segment-map"),
+      base: [
+        ["display", "flex"],
+        ["height", space(2)],
+        ["overflow", "hidden"],
+        ["background-color", token("--input")],
+      ],
+    },
+    segment: {
+      selector: slot("segment"),
+      base: [
+        ["flex", "1 1 0%"],
+        ["background-color", token("--primary")],
+      ],
+    },
+  },
+  variants: {},
+  defaults: {},
+  states: [
+    {
+      selector: `${slot("segment-map")}[data-variant="intensity"] > ${slot("segment")}`,
+      declarations: [["background-color", token("--success")]],
+    },
+    {
+      selector: `${slot("segment-map")}[data-variant="spaced"]`,
+      declarations: [
+        ["height", space(3)],
+        ["gap", token("--ui-space-detail")],
+        ["background-color", "transparent"],
+      ],
+    },
+    {
+      selector: `${slot("segment-map")}[data-variant="spaced"] > ${slot("segment")}`,
+      declarations: [["border-radius", token("--ui-radius-sm")]],
     },
   ],
 })

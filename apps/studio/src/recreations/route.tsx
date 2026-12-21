@@ -38,6 +38,14 @@ export const recreationViews = {
     async () => ({ default: (await import("./linear/linear-recreation")).LinearRecreation }),
     fallback,
   ),
+  classic: preloadable(
+    async () => ({ default: (await import("./transfers/workspaces")).ClassicRecreation }),
+    fallback,
+  ),
+  tablo: preloadable(
+    async () => ({ default: (await import("./transfers/workspaces")).TabloRecreation }),
+    fallback,
+  ),
 } satisfies Record<RecreationId, unknown>
 
 function StudioLink({ floating = false }: { floating?: boolean }) {
@@ -93,7 +101,7 @@ export function RecreationsIndex() {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        Independent UI studies with demo data. Not affiliated with YouTube or Linear.
+        Independent UI studies with demo data. Not affiliated with YouTube, Linear or BoltTorrent.
       </p>
     </main>
   )

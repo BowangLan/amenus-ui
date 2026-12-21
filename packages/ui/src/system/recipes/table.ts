@@ -90,6 +90,30 @@ export const tableRecipe = defineRecipe({
   defaults: {},
   states: [
     {
+      selector: `[data-slot="table"][data-compact] ${cells}`,
+      declarations: [
+        ["height", token("--ui-menu-row")],
+        ["padding-block", token("--ui-space-tight")],
+        ...extraSmallText,
+      ],
+    },
+    {
+      selector: '[data-slot="table-container"][data-sticky]',
+      declarations: [
+        ["height", "100%"],
+        ["overflow-y", "auto"],
+      ],
+    },
+    {
+      selector: '[data-slot="table-container"][data-sticky] > table > thead',
+      declarations: [
+        ["position", "sticky"],
+        ["top", "0"],
+        ["z-index", "2"],
+        ["background-color", token("--background")],
+      ],
+    },
+    {
       selector: '[data-slot="table-header"] th',
       declarations: [["background-color", token("--muted")]],
     },

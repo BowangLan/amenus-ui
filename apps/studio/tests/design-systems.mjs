@@ -204,7 +204,7 @@ async function checkSchemes(page) {
             await checkSidebar(page)
             await check('[data-slot="sidebar-container"]', { width: "--ui-sidebar-width" })
             await check("main header > div", { height: "--ui-toolbar-height" })
-            const inactive = '[data-slot="sidebar-menu-button"][aria-pressed="false"]'
+            const inactive = 'a[data-slot="sidebar-menu-button"]:not([aria-current])'
             await page.locator(inactive).first().hover()
             await check(inactive, { backgroundColor: "--ui-sidebar-hover" })
           }

@@ -29,6 +29,7 @@ import {
   separatorRecipe,
   spinnerRecipe,
   progressRecipe,
+  segmentMapRecipe,
 } from "#system/recipes/feedback"
 import { fieldCompositionRecipe } from "#system/recipes/field-composition"
 import { formControlsRecipe } from "#system/recipes/form-controls"
@@ -88,6 +89,7 @@ export const recipes = [
   separatorRecipe,
   spinnerRecipe,
   progressRecipe,
+  segmentMapRecipe,
   fieldCompositionRecipe,
   formControlsRecipe,
   inputGroupRecipe,

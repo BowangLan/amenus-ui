@@ -32,10 +32,12 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
 import CloudIcon from "@hugeicons/core-free-icons/CloudIcon"
 import CloudUploadIcon from "@hugeicons/core-free-icons/CloudUploadIcon"
 import CodeXmlIcon from "@hugeicons/core-free-icons/CodeXmlIcon"
+import CommandIcon from "@hugeicons/core-free-icons/CommandIcon"
 import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon"
 import ComputerTerminal01Icon from "@hugeicons/core-free-icons/ComputerTerminal01Icon"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import Database01Icon from "@hugeicons/core-free-icons/Database01Icon"
+import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon"
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 import File02Icon from "@hugeicons/core-free-icons/File02Icon"
@@ -72,11 +74,13 @@ import NotificationSquareIcon from "@hugeicons/core-free-icons/NotificationSquar
 import Package01Icon from "@hugeicons/core-free-icons/Package01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
 import PanelLeftIcon from "@hugeicons/core-free-icons/PanelLeftIcon"
+import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
 import Pen01Icon from "@hugeicons/core-free-icons/Pen01Icon"
 import PenTool01Icon from "@hugeicons/core-free-icons/PenTool01Icon"
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon"
 import PinIcon from "@hugeicons/core-free-icons/PinIcon"
 import PinOffIcon from "@hugeicons/core-free-icons/PinOffIcon"
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
 import Robot01Icon from "@hugeicons/core-free-icons/Robot01Icon"
 import Rocket01Icon from "@hugeicons/core-free-icons/Rocket01Icon"
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon"
@@ -89,6 +93,7 @@ import Share01Icon from "@hugeicons/core-free-icons/Share01Icon"
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon"
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
+import StopIcon from "@hugeicons/core-free-icons/StopIcon"
 import StarIcon from "@hugeicons/core-free-icons/StarIcon"
 import StarOffIcon from "@hugeicons/core-free-icons/StarOffIcon"
 import Sun01Icon from "@hugeicons/core-free-icons/Sun01Icon"
@@ -158,6 +163,7 @@ export const CircleHelp = /* @__PURE__ */ icon(HelpCircleIcon)
 export const Clock = /* @__PURE__ */ icon(Clock01Icon)
 export const Cloud = /* @__PURE__ */ icon(CloudIcon)
 export const CodeXml = /* @__PURE__ */ icon(CodeXmlIcon)
+export const Command = /* @__PURE__ */ icon(CommandIcon)
 export const Component = /* @__PURE__ */ icon(ComponentIcon)
 export const Copy = /* @__PURE__ */ icon(Copy01Icon)
 export const Database = /* @__PURE__ */ icon(Database01Icon)
@@ -198,11 +204,13 @@ export const OctagonX = /* @__PURE__ */ icon(CancelCircleIcon)
 export const Palette = /* @__PURE__ */ icon(PaintBoardIcon)
 export const PanelLeft = /* @__PURE__ */ icon(PanelLeftIcon)
 export const Paperclip = /* @__PURE__ */ icon(Attachment01Icon)
+export const Pause = /* @__PURE__ */ icon(PauseIcon)
 export const PenTool = /* @__PURE__ */ icon(PenTool01Icon)
 export const Phone = /* @__PURE__ */ icon(Call02Icon)
 export const PieChart = /* @__PURE__ */ icon(PieChartIcon)
 export const Pin = /* @__PURE__ */ icon(PinIcon)
 export const PinOff = /* @__PURE__ */ icon(PinOffIcon)
+export const Play = /* @__PURE__ */ icon(PlayIcon)
 export const Plus = /* @__PURE__ */ icon(Add01Icon)
 export const Rocket = /* @__PURE__ */ icon(Rocket01Icon)
 export const RotateCcw = /* @__PURE__ */ icon(RotateCcwIcon)
@@ -215,6 +223,7 @@ export const Share = /* @__PURE__ */ icon(Share01Icon)
 export const Shield = /* @__PURE__ */ icon(Shield01Icon)
 export const SlidersHorizontal = /* @__PURE__ */ icon(SlidersHorizontalIcon)
 export const Sparkles = /* @__PURE__ */ icon(SparklesIcon)
+export const Square = /* @__PURE__ */ icon(StopIcon)
 export const SquarePen = /* @__PURE__ */ icon(Pen01Icon)
 export const Star = /* @__PURE__ */ icon(StarIcon)
 export const StarOff = /* @__PURE__ */ icon(StarOffIcon)
@@ -222,6 +231,7 @@ export const Sun = /* @__PURE__ */ icon(Sun01Icon)
 export const Terminal = /* @__PURE__ */ icon(ComputerTerminal01Icon)
 export const TestTube = /* @__PURE__ */ icon(TestTube01Icon)
 export const Timer = /* @__PURE__ */ icon(Timer01Icon)
+export const Trash = /* @__PURE__ */ icon(Delete02Icon)
 export const TrendingDown = /* @__PURE__ */ icon(ChartDecreaseIcon)
 export const TrendingUp = /* @__PURE__ */ icon(ChartIncreaseIcon)
 export const TriangleAlert = /* @__PURE__ */ icon(Alert02Icon)

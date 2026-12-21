@@ -87,7 +87,7 @@ export function captureJobs(reports, widths) {
         add("/components/button", id, "#root > div:has([aria-label='Live component stage'])")
     }
     for (const { id } of report.blocks)
-      add("/blocks/" + id, "block-" + id, 'div:has(> nav[aria-label="Components used"])')
+      add("/blocks/" + id, "block-" + id, "div:has(> section[data-variant])")
     for (const { id } of report.components)
       add("/components/" + id, "component-" + id, '[aria-label="Live component stage"]')
   }
