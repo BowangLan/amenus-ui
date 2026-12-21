@@ -1,4 +1,4 @@
-import { Fragment } from "react"
+import { Fragment, type ComponentProps } from "react"
 import { Link, Mail, MoreHorizontal, UserPlus } from "@amenus/ui/lib/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@amenus/ui/components/avatar"
 import { Badge } from "@amenus/ui/components/badge"
@@ -49,10 +49,18 @@ const members = [
   },
 ]
 
-function RoleSelect({ label, defaultValue }: { label: string; defaultValue: string }) {
+function RoleSelect({
+  label,
+  defaultValue,
+  size,
+}: {
+  label: string
+  defaultValue: string
+  size?: ComponentProps<typeof SelectTrigger>["size"]
+}) {
   return (
     <Select defaultValue={defaultValue}>
-      <SelectTrigger size="sm" aria-label={label}>
+      <SelectTrigger size={size} aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -105,7 +113,7 @@ export default function TeamMembers() {
               {index > 0 && <ItemSeparator />}
               <Item size="sm">
                 <ItemMedia>
-                  <Avatar>
+                  <Avatar size="lg">
                     {!member.pending && (
                       <AvatarImage src={"https://avatar.vercel.sh/" + member.id} alt="" />
                     )}
@@ -123,7 +131,11 @@ export default function TeamMembers() {
                   {member.role === "Owner" ? (
                     <Badge variant="outline">Owner</Badge>
                   ) : (
-                    <RoleSelect label={"Role for " + member.name} defaultValue={member.role} />
+                    <RoleSelect
+                      size="sm"
+                      label={"Role for " + member.name}
+                      defaultValue={member.role}
+                    />
                   )}
                   <Button
                     variant="ghost"

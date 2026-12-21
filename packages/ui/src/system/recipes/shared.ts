@@ -872,7 +872,7 @@ export const disabledControlStates = [
 export const controlTypography = [
   {
     selector:
-      ':where( .ui-button, .ui-toolbar-item, .ui-toggle, .ui-tab, .ui-field, .ui-field-text, .ui-item, .ui-badge, .ui-menu, .ui-menu-item, .ui-compact-row, button[data-slot], input[data-slot], label[data-slot], [role="button"][data-slot], [data-slot="button-group-text"], [data-slot="field-label"], [data-slot="label"], [data-slot="navigation-menu-link"], [data-slot="pagination-ellipsis"], [data-slot="breadcrumb-item"], [data-slot="sidebar-group-label"], [data-slot="sidebar-menu-badge"], [data-sidebar="menu-item"], [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"], [data-slot="combobox-chips"], [data-slot="input-otp-slot"], [data-slot="questionnaire-choice"], [cmdk-group-heading] )',
+      ':where( .ui-button, .ui-toolbar-item, .ui-toggle, .ui-tab, .ui-field, .ui-field-text, .ui-badge, .ui-menu, .ui-menu-item, .ui-compact-row, button[data-slot], input[data-slot], label[data-slot], [role="button"][data-slot], [data-slot="button-group-text"], [data-slot="field-label"], [data-slot="label"], [data-slot="navigation-menu-link"], [data-slot="pagination-ellipsis"], [data-slot="breadcrumb-item"], [data-slot="sidebar-group-label"], [data-slot="sidebar-menu-badge"], [data-sidebar="menu-item"], [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"], [data-slot="combobox-chips"], [data-slot="input-otp-slot"], [data-slot="questionnaire-choice"], [cmdk-group-heading] )',
     declarations: [],
     children: [
       {

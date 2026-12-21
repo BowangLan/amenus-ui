@@ -4,6 +4,7 @@ const row = '[data-slot="item"]'
 const group = '[data-slot="item-group"]'
 const media = '[data-slot="item-media"]'
 const content = '[data-slot="item-content"]'
+const title = '[data-slot="item-title"]'
 const description = '[data-slot="item-description"]'
 const button = "[data-recipe-item-button]"
 const actions = '[data-slot="item-actions"]'
@@ -71,9 +72,10 @@ export const itemRecipe = defineRecipe({
       ],
     },
     title: {
-      selector: '[data-slot="item-title"]',
+      selector: title,
       base: [
-        ...small,
+        ["font-size", token("--ui-text")],
+        ["line-height", token("--ui-leading")],
         ["display", "var(--ui-item-title-display, flex)"],
         ["width", "fit-content"],
         ["align-items", "center"],
@@ -94,7 +96,7 @@ export const itemRecipe = defineRecipe({
         ["overflow", "hidden"],
         ["text-align", "left"],
         ["font-size", token("--ui-text-xs")],
-        ["line-height", "1.5"],
+        ["line-height", token("--ui-text-xs-leading")],
         ["font-weight", token("--ui-weight")],
         ["color", token("--muted-foreground")],
       ],
@@ -277,6 +279,15 @@ export const itemRecipe = defineRecipe({
         ["align-self", "start"],
       ],
     },
+    // An avatar stands for the whole row, so it centers on a title/description pair
+    // instead of pinning to the first line like an icon.
+    {
+      selector: `${row}:has(> ${content} > ${description}:last-child) > ${media}:has(> [data-slot="avatar"])`,
+      declarations: [
+        ["translate", "none"],
+        ["align-self", "center"],
+      ],
+    },
     { selector: `${media} svg`, declarations: [["pointer-events", "none"]] },
     { selector: `${media}:has(> ${indicator})`, declarations: [["position", "relative"]] },
     {
@@ -293,6 +304,13 @@ export const itemRecipe = defineRecipe({
       ],
     },
     { selector: `${content} + ${content}`, declarations: [["flex", "none"]] },
+    // A title and its description read as one label, so the content gap stays out from between them.
+    {
+      selector: `${content} > ${title} + ${description}`,
+      declarations: [
+        ["margin-block-start", "calc(-1 * var(--ui-item-content-gap, var(--ui-space-detail)))"],
+      ],
+    },
     {
       selector: `${description} > a`,
       declarations: [

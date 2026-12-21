@@ -12,6 +12,9 @@ const meta = '[data-slot="card-meta"]'
 const metrics = '[data-slot="card-metrics"]'
 const metric = '[data-slot="card-metric"]'
 const result = '[data-slot="card-result"]'
+const group = '[data-slot="item-group"]'
+const item = '[data-slot="item"]'
+const flushList = `[data-flush="true"], :has(> ${group} > [data-slot="item-separator"])`
 const smallText = [
   ["font-size", token("--ui-text")],
   ["line-height", token("--ui-leading")],
@@ -265,13 +268,18 @@ export const cardRecipe = defineRecipe({
         ["padding-bottom", token("--ui-space-detail")],
       ],
     },
-    { selector: `${content}[data-flush="true"]`, declarations: [["padding-inline", "0"]] },
-    // Rows in flush content keep the header's inset, so separators span the card edge to edge,
-    // and get list-row breathing room between their sections.
+    // Flush content, and any separated item list, spans the card so separators run edge to edge;
+    // its rows keep the card's inset so their content lines up with the header and other sections.
+    { selector: `${content}:is(${flushList})`, declarations: [["padding-inline", "0"]] },
     {
-      selector: `${content}[data-flush="true"] > [data-slot="item-group"] > [data-slot="item"]`,
+      selector: `${content}:is(${flushList}) > ${group} > ${item}`,
+      // Minus the row's 1px border, so content lands exactly on the card's inset.
+      declarations: [["padding-inline", "calc(var(--card-spacing) - 1px)"]],
+    },
+    // Flush rows also get list-row breathing room between their sections.
+    {
+      selector: `${content}[data-flush="true"] > ${group} > ${item}`,
       declarations: [
-        ["padding-inline", token("--card-spacing")],
         ["padding-block", token("--ui-space-section")],
         ["--ui-item-content-gap", token("--ui-space-group")],
       ],

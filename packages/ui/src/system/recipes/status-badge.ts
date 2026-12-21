@@ -11,8 +11,9 @@ export const statusBadgeRecipe = defineRecipe({
         ["align-items", "center"],
         ["gap", "calc(var(--spacing) * 1.5)"],
         ["border-radius", "2147483647px"],
+        // Same height as Badge and sm controls, so it lines up beside them.
+        ["height", token("--ui-badge")],
         ["padding-inline", "calc(var(--spacing) * 2.5)"],
-        ["padding-block", "var(--spacing)"],
         ["font-size", token("--ui-text-xs")],
         ["line-height", "1.5"],
         ["font-weight", token("--ui-medium")],
@@ -53,10 +54,7 @@ export const statusBadgeRecipe = defineRecipe({
   states: [
     {
       selector: `[data-slot="table-cell"] ${root}`,
-      declarations: [
-        ["padding-inline", "calc(var(--spacing) * 2)"],
-        ["padding-block", "calc(var(--spacing) * .5)"],
-      ],
+      declarations: [["padding-inline", "calc(var(--spacing) * 2)"]],
     },
   ],
 })
