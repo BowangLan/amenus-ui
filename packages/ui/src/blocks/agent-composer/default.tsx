@@ -166,12 +166,20 @@ function toContext(files: FileList, folder: boolean): ContextItem[] {
   }))
 }
 
-// Concentric with the send button, inset one gutter from the corner: its rendered radius
-// (capped at half its height, as pills are) plus the gutter. Profiles may round composer buttons.
-const composerRadius = {
+// Every row is concentric with the frame. The frame wraps the send button: its rendered radius
+// (capped at half its height, as pills are) plus the gutter. Chips share the controls' radius but
+// are shorter, so a pill chip's corner is tighter; the chip row moves in by the difference.
+const composerStyle = {
+  "--composer-control-radius": "var(--ui-composer-control-radius, var(--ui-action-radius))",
   "--ui-composer-radius":
-    "calc(min(var(--_detail-composer-button-radius, var(--ui-action-radius)), var(--ui-control) / 2) + var(--ui-composer-gutter))",
+    "calc(min(var(--composer-control-radius), var(--ui-control) / 2) + var(--ui-composer-gutter))",
 } as CSSProperties
+
+const chipRowStyle: CSSProperties = {
+  padding:
+    "max(0px, var(--ui-composer-radius) - min(var(--composer-control-radius), var(--ui-badge) / 2) - var(--ui-composer-gutter))",
+  paddingBottom: 0,
+}
 
 export default function AgentComposer() {
   const [draft, setDraft] = useState("")
@@ -230,14 +238,14 @@ export default function AgentComposer() {
         onChange={addFiles(true)}
       />
       {/* A stacked composer: rows run top to bottom. */}
-      <InputGroup variant="composer" className="flex-col items-stretch" style={composerRadius}>
+      <InputGroup variant="composer" className="flex-col items-stretch" style={composerStyle}>
         {context.length > 0 && (
-          <InputGroupAddon align="block-start">
+          <InputGroupAddon align="block-start" style={chipRowStyle}>
             <AttachmentGroup className="w-full min-w-0" aria-label="Context">
               {context.map((item) => {
                 const Icon = contextIcons[item.kind]
                 return (
-                  <Attachment key={item.id}>
+                  <Attachment key={item.id} className="rounded-(--composer-control-radius)">
                     <Icon />
                     <AttachmentTitle>{item.name}</AttachmentTitle>
                     <AttachmentAction

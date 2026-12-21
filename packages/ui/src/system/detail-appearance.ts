@@ -249,6 +249,8 @@ export function detailAppearanceRules(appearance: ResolvedAppearance): string {
   if (comp?.button) {
     const b = comp.button
     add(".ui-composer .ui-button", { "--control-icon": b.iconSize, "border-radius": b.radius })
+    // Set by a scoped rule, not a scope variable, so nested systems don't inherit it.
+    add(".ui-composer", { "--ui-composer-control-radius": b.radius })
     add(".ui-composer .ui-button.ui-ghost", { color: b.ghostInk })
     add(".ui-composer .ui-button.ui-ghost svg", { color: b.ghostIconInk })
   }
