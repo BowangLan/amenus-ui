@@ -4,7 +4,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@amenus/ui/components/card"
@@ -63,11 +62,9 @@ export default function SignIn() {
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter className="justify-center">
-        <CardDescription>
-          New here? <a href="/sign-up">Create an account</a>
-        </CardDescription>
-      </CardFooter>
+      <Button variant="ghost" nativeButton={false} render={<a href="/sign-up" />}>
+        New here? Create an account
+      </Button>
     </Card>
   )
 }
