@@ -45,7 +45,8 @@ export const cardRecipe = defineRecipe({
         ["--card-spacing", token("--ui-space-section")],
         ...smallText,
         ["border-radius", token("--ui-panel-radius")],
-        ["background-color", token("--card")],
+        ["--_ui-card-surface", token("--card")],
+        ["background-color", token("--_ui-card-surface")],
         ["color", token("--card-foreground")],
         ["box-shadow", "0 0 0 var(--ui-content-border-width) var(--ui-content-border)"],
       ],
@@ -199,6 +200,11 @@ export const cardRecipe = defineRecipe({
   defaults: { size: "default" },
   states: [
     { selector: `${card}:has(${footer})`, declarations: [["padding-bottom", "0"]] },
+    // The separator label masks its rule line, so it must match whatever the card paints.
+    {
+      selector: `${card} [data-slot="field-separator-content"]`,
+      declarations: [["background-color", token("--_ui-card-surface")]],
+    },
     { selector: `${card}:has(> img:first-child)`, declarations: [["padding-top", "0"]] },
     {
       selector: `${card} > img:first-child`,
@@ -319,14 +325,16 @@ export function renderCardProfile({ frame }: ResolvedTokens["components"]["card"
   const declarations: Rule["declarations"] =
     frame.mode === "ring"
       ? [
-          ["background-color", token("--card")],
+          ["--_ui-card-surface", token("--card")],
+          ["background-color", token("--_ui-card-surface")],
           ["color", token("--card-foreground")],
           ["outline", "none"],
           ["outline-offset", "0"],
           ["box-shadow", token("--_card-ring")],
         ]
       : [
-          ["background-color", frame.background],
+          ["--_ui-card-surface", frame.background],
+          ["background-color", token("--_ui-card-surface")],
           ["color", frame.foreground],
           ["outline", `${frame.strokeWidth} solid ${frame.strokeColor}`],
           ["outline-offset", `calc(-1 * ${frame.strokeWidth})`],
