@@ -1,4 +1,5 @@
 {
   "extends": "./app.context.json",
-  "conventions": ["context-menu"]
+  "conventions": ["context-menu"],
+  "density": "compact"
 }

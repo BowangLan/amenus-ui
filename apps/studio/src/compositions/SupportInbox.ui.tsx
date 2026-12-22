@@ -23,11 +23,7 @@ export function SupportInboxPage({ bindings }: { bindings: SupportInboxBindings 
           search={bindings.search}
           filters={bindings.filters}
         />
-        <CollectionSort
-          decisionId="support-inbox.sorting"
-          placement="separate-control"
-          sort={bindings.sort}
-        />
+        <CollectionSort placement="separate-control" sort={bindings.sort} />
       </CollectionToolbar>
       <CollectionSelection
         decisionId="support-inbox.selection"

@@ -175,8 +175,14 @@ const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
   2,
 )
 
-test("knowledge base indexes all 7 collection problems, patterns, and principles in sync with catalog", () => {
-  assert.equal(knowledge.problems.size, 7)
+test("knowledge base indexes all collection and child problems, patterns, and principles in sync with catalog", () => {
+  assert.equal(knowledge.problems.size, 9)
+  assert.ok(knowledge.problems.has("table.header-behavior"))
+  assert.ok(knowledge.problems.has("list.grouping"))
+  assert.ok(knowledge.patterns.has("table.header-behavior.scrolling"))
+  assert.ok(knowledge.patterns.has("table.header-behavior.sticky"))
+  assert.ok(knowledge.patterns.has("list.grouping.none"))
+  assert.ok(knowledge.patterns.has("list.grouping.collapsible"))
   assert.ok(knowledge.principles.has("principle.discoverability"))
   assert.ok(knowledge.principles.has("principle.input-parity"))
   assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu"))
@@ -256,7 +262,7 @@ export function BadRow({ bindings }: { bindings: Record<string, unknown> }) {
   assert.ok(codes.has("jsx/native-tag"))
 })
 
-test("rejects cross-pattern incompatibilities: column-header sort on list and expanded-row on cards", () => {
+test("enforces all four layout parent/requires rules generically via catalog data", () => {
   const listWithColumnSort = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="list"')
   const listDecisions = VALID_FULL_PAGE_DECISIONS.replace(
     "collection.presentation.table",
@@ -269,7 +275,13 @@ test("rejects cross-pattern incompatibilities: column-header sort on list and ex
     knowledge,
   })
   assert.equal(res1.ok, false)
-  assert.ok(res1.diagnostics.some((d) => d.code === "composition/incompatible-sort-placement"))
+  assert.ok(
+    res1.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("collection.presentation.table"),
+    ),
+  )
 
   const cardsWithExpanded = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="cards"')
     .replace('placement="column-header"', 'placement="separate-control"')
@@ -287,7 +299,107 @@ test("rejects cross-pattern incompatibilities: column-header sort on list and ex
     knowledge,
   })
   assert.equal(res2.ok, false)
-  assert.ok(res2.diagnostics.some((d) => d.code === "composition/incompatible-detail-presentation"))
+  assert.ok(
+    res2.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("collection.presentation.table") &&
+        d.message.includes("collection.presentation.list"),
+    ),
+  )
+
+  const listWithStickyHeader = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function BadHeader({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        decisionId="items.presentation"
+        layout="list"
+        headerBehavior="sticky"
+        headerDecisionId="items.header"
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const headerDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["List"],
+      references: ["collection.presentation.list"],
+      reason: "List.",
+    },
+    {
+      id: "items.header",
+      problem: "table.header-behavior",
+      context: ["Sticky"],
+      references: ["table.header-behavior.sticky"],
+      reason: "Sticky.",
+    },
+  ])
+  const res3 = checkCompositionPair({
+    uiPath: "BadHeader.ui.tsx",
+    uiSource: listWithStickyHeader,
+    decisionsSource: headerDecisions,
+    knowledge,
+  })
+  assert.equal(res3.ok, false)
+  assert.ok(
+    res3.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("table.header-behavior") &&
+        d.message.includes("collection.presentation.table"),
+    ),
+  )
+
+  const tableWithGrouping = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function BadGrouping({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        layout="table"
+        grouping="collapsible"
+        groupingDecisionId="items.grouping"
+        groups={bindings.groups}
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const groupingDecisions = JSON.stringify([
+    {
+      id: "items.grouping",
+      problem: "list.grouping",
+      context: ["Grouped"],
+      references: ["list.grouping.collapsible"],
+      reason: "Grouped.",
+    },
+  ])
+  const res4 = checkCompositionPair({
+    uiPath: "BadGrouping.ui.tsx",
+    uiSource: tableWithGrouping,
+    decisionsSource: groupingDecisions,
+    knowledge,
+  })
+  assert.equal(res4.ok, false)
+  assert.ok(
+    res4.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("list.grouping") &&
+        d.message.includes("collection.presentation.list"),
+    ),
+  )
 })
 
 test("rejects orphaned decisions, missing decisions, unknown references, and principle-only references", () => {
@@ -658,4 +770,199 @@ export function TournamentMatches({ bindings }: { bindings: Record<string, unkno
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test("resolves collection.sorting default from parent presentation (table -> column-header, list/cards -> separate-control)", () => {
+  const listWithDefaultSort = `
+import {
+  CollectionPresentation,
+  CollectionSort,
+  CollectionToolbar,
+  CollectionView,
+} from "@amenus/ui/patterns/collection"
+
+export function ListDefaultSort({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionToolbar>
+        <CollectionSort placement="separate-control" sort={bindings.sort} />
+      </CollectionToolbar>
+      <CollectionPresentation decisionId="items.presentation" layout="list" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const listDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["Title scanning dominates"],
+      references: ["collection.presentation.list"],
+      reason: "List layout.",
+    },
+  ])
+  const okList = checkCompositionPair({
+    uiPath: "ListDefaultSort.ui.tsx",
+    uiSource: listWithDefaultSort,
+    decisionsSource: listDecisions,
+    knowledge,
+  })
+  assert.equal(okList.ok, true, JSON.stringify(okList.diagnostics, null, 2))
+
+  // Departing from list's parent default ("separate-control") to "none" without decisionId fails
+  const listWithUndocumentedNone = listWithDefaultSort.replace(
+    'placement="separate-control" sort={bindings.sort}',
+    'placement="none"',
+  )
+  const badList = checkCompositionPair({
+    uiPath: "ListDefaultSort.ui.tsx",
+    uiSource: listWithUndocumentedNone,
+    decisionsSource: listDecisions,
+    knowledge,
+  })
+  assert.equal(badList.ok, false)
+  assert.ok(
+    badList.diagnostics.some(
+      (d) =>
+        d.code === "cross-file/missing-decision-for-departure" &&
+        d.message.includes('default "separate-control"'),
+    ),
+  )
+})
+
+test("enforces density from typed context and requires a record when departing from it", () => {
+  const defaultDensityContext = JSON.stringify({
+    inputs: ["pointer", "keyboard", "touch"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "default",
+  })
+  const compactDensityContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "compact",
+  })
+  const compactTableNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function CompactTable({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" density="compact" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  // Compact table without record fails when context density is "default"
+  const badDeparture = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: compactTableNoRecord,
+    contextSource: defaultDensityContext,
+    knowledge,
+  })
+  assert.equal(badDeparture.ok, false)
+  assert.ok(
+    badDeparture.diagnostics.some(
+      (d) =>
+        d.code === "context/undocumented-departure" &&
+        d.message.includes('context field "density" ("default")'),
+    ),
+  )
+
+  // Compact table without record passes when inherited context density is "compact"
+  const okInherited = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: compactTableNoRecord,
+    contextSource: compactDensityContext,
+    knowledge,
+  })
+  assert.equal(okInherited.ok, true, JSON.stringify(okInherited.diagnostics, null, 2))
+
+  // Compact table with a decisionId + record passes even when context density is "default"
+  const documentedCompactUi = compactTableNoRecord.replace(
+    'layout="table" density="compact"',
+    'decisionId="compact.presentation" layout="table" density="compact"',
+  )
+  const documentedCompactDecisions = JSON.stringify([
+    {
+      id: "compact.presentation",
+      problem: "collection.presentation",
+      context: ["High-density monitoring view needs more visible rows than the app default"],
+      references: ["collection.presentation.table", "principle.proportional-density"],
+      reason: "Override app default density to compact for monitoring scan speed.",
+    },
+  ])
+  const okDocumented = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: documentedCompactUi,
+    decisionsSource: documentedCompactDecisions,
+    contextSource: defaultDensityContext,
+    knowledge,
+  })
+  assert.equal(okDocumented.ok, true, JSON.stringify(okDocumented.diagnostics, null, 2))
+})
+
+test("enforces child use cases table.header-behavior and list.grouping defaults, records, and bindings", () => {
+  const stickyNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function StickyTable({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" headerBehavior="sticky" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const badSticky = checkCompositionPair({
+    uiPath: "StickyTable.ui.tsx",
+    uiSource: stickyNoRecord,
+    knowledge,
+  })
+  assert.equal(badSticky.ok, false)
+  assert.ok(
+    badSticky.diagnostics.some(
+      (d) =>
+        d.code === "cross-file/missing-decision-for-departure" &&
+        d.message.includes("table.header-behavior"),
+    ),
+  )
+
+  const groupedNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function GroupedList({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        decisionId="items.presentation"
+        layout="list"
+        grouping="collapsible"
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const groupedDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["Grouped list"],
+      references: ["collection.presentation.list"],
+      reason: "List layout.",
+    },
+  ])
+  const badGrouped = checkCompositionPair({
+    uiPath: "GroupedList.ui.tsx",
+    uiSource: groupedNoRecord,
+    decisionsSource: groupedDecisions,
+    knowledge,
+  })
+  assert.equal(badGrouped.ok, false)
+  const codes = new Set(badGrouped.diagnostics.map((d) => d.code))
+  assert.ok(codes.has("cross-file/missing-decision-for-departure"))
+  assert.ok(codes.has("composition/missing-mode-binding"))
 })

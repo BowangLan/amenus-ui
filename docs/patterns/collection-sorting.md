@@ -15,9 +15,10 @@ Users reorder a collection to surface highest-priority items, newest activity, o
 
 ## Default
 
-Start with `column-header` (`collection.sorting.column-header`) when the collection uses `layout="table"` and users sort by visible columns.
+The default follows the chosen [presentation](collection-presentation.md):
 
-Displace `column-header` with `separate-control` whenever the layout is `list` or `cards`, or when a `table` must sort by criteria that do not correspond to visible columns (such as relevance or composite priority). Use `none` when order is fixed by the workflow or queue position.
+- Under `layout="table"`: start with `column-header` (`collection.sorting.column-header`). Displace with `separate-control` only when sorting by non-column or compound criteria (such as relevance), or `none` when order is fixed.
+- Under `layout="list"` or `layout="cards"`: start with `separate-control` (`collection.sorting.separate-control`). Displace with `none` when order is fixed by the workflow or queue position.
 
 ## Approaches
 

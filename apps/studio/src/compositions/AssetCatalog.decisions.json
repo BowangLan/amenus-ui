@@ -20,14 +20,6 @@
     "alternative": "Use collection.narrowing.filter-menu if occasional users prefer dropdown facets."
   },
   {
-    "id": "assets.sorting",
-    "problem": "collection.sorting",
-    "parent": "assets.presentation",
-    "context": ["Users reorder templates by Most used or Title"],
-    "references": ["collection.sorting.separate-control", "principle.discoverability"],
-    "reason": "Card grids have no table column headers, so sorting belongs in a separate toolbar control."
-  },
-  {
     "id": "assets.row-actions",
     "problem": "item.secondary-actions",
     "context": [

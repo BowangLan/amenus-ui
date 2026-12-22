@@ -23,8 +23,16 @@ export type DecisionSiteSpec = {
   problem: string
   prop: string
   default: string
+  defaultByParent?: Readonly<Record<string, string>>
+  requires?: Readonly<Record<string, readonly string[]>>
   options: readonly string[]
   eligibility?: readonly EligibilityRule[]
+}
+
+export type ChildDecisionSiteSpec = DecisionSiteSpec & {
+  parent: string
+  decisionIdProp: string
+  modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
 }
 
 export function patternIdFor(problem: string, option: string): string {
@@ -45,7 +53,11 @@ export type CatalogComponentSpec = {
   literalProps?: readonly string[]
   literalEnums?: Readonly<Record<string, readonly string[]>>
   booleanProps?: readonly string[]
+  contextBackedProps?: Readonly<
+    Record<string, { contextField: ContextFieldName; fallback: string }>
+  >
   decisionSite?: DecisionSiteSpec
+  childDecisionSites?: readonly ChildDecisionSiteSpec[]
   modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
   allowedChildren: Readonly<Record<string, ChildSlotConstraint>>
 }
@@ -116,6 +128,14 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       problem: "collection.sorting",
       prop: "placement",
       default: "column-header",
+      defaultByParent: {
+        "collection.presentation.table": "column-header",
+        "collection.presentation.list": "separate-control",
+        "collection.presentation.cards": "separate-control",
+      },
+      requires: {
+        "column-header": ["collection.presentation.table"],
+      },
       options: ["column-header", "separate-control", "none"],
     },
     modeBindings: {
@@ -155,26 +175,61 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       "decisionId",
       "layout",
       "density",
+      "headerBehavior",
+      "headerDecisionId",
       "grouping",
-      "stickyHeader",
+      "groupingDecisionId",
       "items",
       "fields",
       "groups",
       "empty",
     ],
     requiredProps: ["layout", "items", "fields"],
-    literalProps: ["decisionId", "layout", "density", "grouping"],
+    literalProps: [
+      "decisionId",
+      "layout",
+      "density",
+      "headerBehavior",
+      "headerDecisionId",
+      "grouping",
+      "groupingDecisionId",
+    ],
     literalEnums: {
       density: ["default", "compact"],
+      headerBehavior: ["scrolling", "sticky"],
       grouping: ["none", "collapsible"],
     },
-    booleanProps: ["stickyHeader"],
+    contextBackedProps: {
+      density: { contextField: "density", fallback: "default" },
+    },
     decisionSite: {
       problem: "collection.presentation",
       prop: "layout",
       default: "table",
       options: ["table", "list", "cards"],
     },
+    childDecisionSites: [
+      {
+        problem: "table.header-behavior",
+        parent: "collection.presentation.table",
+        prop: "headerBehavior",
+        decisionIdProp: "headerDecisionId",
+        default: "scrolling",
+        options: ["scrolling", "sticky"],
+      },
+      {
+        problem: "list.grouping",
+        parent: "collection.presentation.list",
+        prop: "grouping",
+        decisionIdProp: "groupingDecisionId",
+        default: "none",
+        options: ["none", "collapsible"],
+        modeBindings: {
+          collapsible: { required: ["groups"] },
+          none: { forbidden: ["groups"] },
+        },
+      },
+    ],
     allowedChildren: {
       RowActions: { max: 1 },
       CollectionEmpty: { max: 1 },
@@ -253,6 +308,9 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       problem: "collection.detail-opening",
       prop: "presentation",
       default: "sheet",
+      requires: {
+        "expanded-row": ["collection.presentation.table", "collection.presentation.list"],
+      },
       options: ["expanded-row", "adjacent-inspector", "detail-view", "sheet", "none"],
     },
     modeBindings: {
@@ -314,29 +372,66 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
 
 export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): string[] {
   const errors: string[] = []
-  for (const spec of Object.values(COMPOSITION_CATALOG)) {
-    if (!spec.decisionSite) continue
-    const { problem, options } = spec.decisionSite
+  const validateSite = (componentName: string, site: DecisionSiteSpec, parent?: string) => {
+    const { problem, options } = site
     if (!knowledge.problems.has(problem)) {
-      errors.push(`Catalog component "${spec.name}" references unknown problem "${problem}"`)
+      errors.push(`Catalog component "${componentName}" references unknown problem "${problem}"`)
     }
-    if (!spec.decisionSite.options.includes(spec.decisionSite.default)) {
+    if (parent && !knowledge.patterns.has(parent)) {
       errors.push(
-        `Catalog component "${spec.name}" declares unknown default "${spec.decisionSite.default}"`,
+        `Catalog component "${componentName}" child problem "${problem}" references unknown parent pattern "${parent}"`,
       )
+    }
+    if (!options.includes(site.default)) {
+      errors.push(`Catalog component "${componentName}" declares unknown default "${site.default}"`)
+    }
+    for (const [parentPattern, parentDefault] of Object.entries(site.defaultByParent ?? {})) {
+      if (!knowledge.patterns.has(parentPattern)) {
+        errors.push(
+          `Catalog component "${componentName}" defaultByParent references unknown pattern "${parentPattern}"`,
+        )
+      }
+      if (!options.includes(parentDefault)) {
+        errors.push(
+          `Catalog component "${componentName}" defaultByParent["${parentPattern}"] declares unknown option "${parentDefault}"`,
+        )
+      }
+    }
+    for (const [opt, requiredPatterns] of Object.entries(site.requires ?? {})) {
+      if (!options.includes(opt)) {
+        errors.push(
+          `Catalog component "${componentName}" requires references unknown option "${opt}"`,
+        )
+      }
+      for (const reqPattern of requiredPatterns) {
+        if (!knowledge.patterns.has(reqPattern)) {
+          errors.push(
+            `Catalog component "${componentName}" requires["${opt}"] references unknown pattern "${reqPattern}"`,
+          )
+        }
+      }
     }
     for (const option of options) {
       const patternId = patternIdFor(problem, option)
       const indexed = knowledge.patterns.get(patternId)
       if (!indexed) {
         errors.push(
-          `Catalog component "${spec.name}" option "${option}" maps to undocumented pattern "${patternId}"`,
+          `Catalog component "${componentName}" option "${option}" maps to undocumented pattern "${patternId}"`,
         )
       } else if (indexed.problemId !== problem) {
         errors.push(
-          `Catalog component "${spec.name}" option "${option}" maps to "${patternId}" (belongs to "${indexed.problemId}", expected "${problem}")`,
+          `Catalog component "${componentName}" option "${option}" maps to "${patternId}" (belongs to "${indexed.problemId}", expected "${problem}")`,
         )
       }
+    }
+  }
+
+  for (const spec of Object.values(COMPOSITION_CATALOG)) {
+    if (spec.decisionSite) {
+      validateSite(spec.name, spec.decisionSite)
+    }
+    for (const childSite of spec.childDecisionSites ?? []) {
+      validateSite(spec.name, childSite, childSite.parent)
     }
   }
   return errors

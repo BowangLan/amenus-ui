@@ -10,12 +10,16 @@ export type ContextConvention = (typeof CONTEXT_CONVENTIONS)[number]
 export const CONTEXT_CONTAINER_ROLES = ["full-page", "embedded-panel", "split-pane"] as const
 export type ContextContainerRole = (typeof CONTEXT_CONTAINER_ROLES)[number]
 
-export type ContextFieldName = "inputs" | "conventions" | "containerRole"
+export const CONTEXT_DENSITIES = ["default", "compact"] as const
+export type ContextDensity = (typeof CONTEXT_DENSITIES)[number]
+
+export type ContextFieldName = "inputs" | "conventions" | "containerRole" | "density"
 
 export type CompositionContext = {
   inputs?: readonly ContextInput[]
   conventions?: readonly ContextConvention[]
   containerRole?: ContextContainerRole
+  density?: ContextDensity
 }
 
 export type ContextDiagnostic = {
@@ -30,7 +34,13 @@ export type ResolvedContextResult = {
   diagnostics: ContextDiagnostic[]
 }
 
-const ALLOWED_CONTEXT_KEYS = new Set(["extends", "inputs", "conventions", "containerRole"])
+const ALLOWED_CONTEXT_KEYS = new Set([
+  "extends",
+  "inputs",
+  "conventions",
+  "containerRole",
+  "density",
+])
 
 export function contextPathForUi(uiPath: string): string {
   if (uiPath.endsWith(".ui.tsx")) {
@@ -158,7 +168,7 @@ export function loadCompositionContext(options: {
         diagnostics.push({
           file: fileLabel,
           code: "context/unknown-field",
-          message: `Context file has unrecognized field "${key}". Allowed fields: extends, inputs, conventions, containerRole.`,
+          message: `Context file has unrecognized field "${key}". Allowed fields: extends, inputs, conventions, containerRole, density.`,
         })
       }
     }
@@ -212,6 +222,20 @@ export function loadCompositionContext(options: {
         })
       } else {
         local.containerRole = obj.containerRole as ContextContainerRole
+      }
+    }
+    if (obj.density !== undefined) {
+      if (
+        typeof obj.density !== "string" ||
+        !CONTEXT_DENSITIES.includes(obj.density as ContextDensity)
+      ) {
+        diagnostics.push({
+          file: fileLabel,
+          code: "context/invalid-field",
+          message: `Context field "density" has invalid value ${JSON.stringify(obj.density)}. Allowed values: ${CONTEXT_DENSITIES.map((v) => `"${v}"`).join(", ")}.`,
+        })
+      } else {
+        local.density = obj.density as ContextDensity
       }
     }
 

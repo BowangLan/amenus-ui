@@ -125,6 +125,7 @@ import {
 export type CollectionSurface = "card" | "plain"
 export type CollectionLayout = "table" | "list" | "cards"
 export type CollectionDensity = "default" | "compact"
+export type CollectionTableHeaderBehavior = "scrolling" | "sticky"
 export type CollectionGrouping = "none" | "collapsible"
 export type CollectionNarrowingMode =
   | "visible-controls"
@@ -195,18 +196,40 @@ export type CollectionFieldProps = {
 
 export type CollectionEmptyProps = CollectionEmptyBinding
 
-export type CollectionPresentationProps = {
+type CollectionPresentationBaseProps = {
   decisionId?: string
-  layout: CollectionLayout
   density?: CollectionDensity
-  grouping?: CollectionGrouping
-  stickyHeader?: boolean
   items: readonly CollectionItem[]
   fields: readonly CollectionFieldSpec[]
-  groups?: readonly CollectionGroup[]
   empty?: CollectionEmptyBinding
   children?: React.ReactNode
 }
+
+export type CollectionPresentationProps =
+  | (CollectionPresentationBaseProps & {
+      layout: "table"
+      headerBehavior?: CollectionTableHeaderBehavior
+      headerDecisionId?: string
+      grouping?: never
+      groupingDecisionId?: never
+      groups?: never
+    })
+  | (CollectionPresentationBaseProps & {
+      layout: "list"
+      grouping?: CollectionGrouping
+      groupingDecisionId?: string
+      groups?: readonly CollectionGroup[]
+      headerBehavior?: never
+      headerDecisionId?: never
+    })
+  | (CollectionPresentationBaseProps & {
+      layout: "cards"
+      headerBehavior?: never
+      headerDecisionId?: never
+      grouping?: never
+      groupingDecisionId?: never
+      groups?: never
+    })
 
 export type CollectionDetailProps = {
   decisionId?: string
@@ -873,8 +896,8 @@ export function CollectionEmpty(_props: CollectionEmptyProps) {
 export function CollectionPresentation({
   layout,
   density = "default",
+  headerBehavior = "scrolling",
   grouping = "none",
-  stickyHeader = false,
   items,
   fields: rawFields,
   groups,
@@ -996,11 +1019,12 @@ export function CollectionPresentation({
       (canExpand ? 1 : 0) +
       (anyVisibleRowAction ? 1 : 0)
 
+    const isStickyHeader = headerBehavior === "sticky"
     const tableNode = (
-      <div data-slot="collection-table-scroll" data-sticky={stickyHeader ? "true" : undefined}>
+      <div data-slot="collection-table-scroll" data-sticky={isStickyHeader ? "true" : undefined}>
         <Table
           flush={ctx?.surface === "card"}
-          sticky={stickyHeader}
+          sticky={isStickyHeader}
           compact={density === "compact"}
         >
           <TableHeader>

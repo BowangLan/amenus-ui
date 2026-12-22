@@ -11,6 +11,14 @@
     "alternative": "Use collection.presentation.table if aligned numeric comparison replaces grouped title triage."
   },
   {
+    "id": "issue-triage.grouping",
+    "problem": "list.grouping",
+    "parent": "issue-triage.presentation",
+    "context": ["Active issues organize naturally into In Progress, Todo, and Backlog sections"],
+    "references": ["list.grouping.collapsible", "principle.progressive-disclosure"],
+    "reason": "Collapsible status groups let engineers scan or fold workflow buckets independently."
+  },
+  {
     "id": "issue-triage.narrowing",
     "problem": "collection.narrowing",
     "context": [
@@ -19,14 +27,6 @@
     "references": ["collection.narrowing.filter-menu", "principle.progressive-disclosure"],
     "reason": "Grouping four facets into one Filter menu keeps the toolbar to a single row alongside views and search.",
     "alternative": "Use collection.narrowing.structured-query if engineers shift to composable key:value expressions."
-  },
-  {
-    "id": "issue-triage.sorting",
-    "problem": "collection.sorting",
-    "parent": "issue-triage.presentation",
-    "context": ["Members reorder issues by priority, updated date, or title"],
-    "references": ["collection.sorting.separate-control", "principle.discoverability"],
-    "reason": "Grouped list rows have no sortable column headers, so sorting moves to a dedicated toolbar control."
   },
   {
     "id": "issue-triage.row-actions",

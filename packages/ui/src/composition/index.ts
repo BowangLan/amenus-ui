@@ -4,6 +4,7 @@ export {
   patternIdFor,
   verifyCatalogAgainstKnowledge,
   type CatalogComponentSpec,
+  type ChildDecisionSiteSpec,
   type ChildSlotConstraint,
   type DecisionSiteSpec,
   type EligibilityRule,
@@ -12,6 +13,7 @@ export {
 export {
   CONTEXT_CONTAINER_ROLES,
   CONTEXT_CONVENTIONS,
+  CONTEXT_DENSITIES,
   CONTEXT_INPUTS,
   contextPathForUi,
   discoverContextPath,
@@ -19,6 +21,7 @@ export {
   type CompositionContext,
   type ContextContainerRole,
   type ContextConvention,
+  type ContextDensity,
   type ContextDiagnostic,
   type ContextFieldName,
   type ContextInput,

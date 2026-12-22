@@ -29,8 +29,8 @@ Two refinements follow from rule 1:
 ```text
 Data display                              shelf
 └─ collection.presentation                How should people compare many items?
-   ├─ table   opens: keeping column headers in view
-   ├─ list    opens: grouping
+   ├─ table   opens: table.header-behavior (scrolling | sticky)
+   ├─ list    opens: list.grouping (none | collapsible)
    └─ cards
 
 Attached to the collection and shared by all three presentations:
@@ -44,10 +44,6 @@ Attached to the collection and shared by all three presentations:
 
 ### Not yet aligned with this structure
 
-- `stickyHeader` and `grouping` are plain props with no ID. Under rule 2 each becomes a child use case with real alternatives or a default.
-- `density` is chosen per site with no record. Three fresh sessions split two to one on it. It belongs in the context file.
-- `collection.sorting` defaults to `column-header` whatever the presentation.
-- Four of the invariants below restate the tree by hand as "valid only with `layout=…`". They can go once those options sit under their parent in the catalog and the types.
 - Only one shelf and one branch exist. Hierarchical, chronological and media collections (tree, timeline, carousel) answer different use cases and need their own branches.
 
 ## Pattern guides
@@ -66,7 +62,7 @@ Attached to the collection and shared by all three presentations:
 
 A human or LLM authoring a collection interface works with three files (the context file is typically shared across views):
 
-1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), and `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins).
+1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`), and `density` (`"default" | "compact"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins). A site whose `density` matches the resolved context needs no decision record; departing from the inherited `density` requires a `decisionId` and record.
 2. **`<Name>.ui.tsx`** — A single exported React component accepting `{ bindings }` and returning one constrained JSX tree composed exclusively from `@amenus/ui/patterns/collection` (or `@amenus/ui/patterns/row-actions`). No native HTML tags, no `className`/`style`, no inline functions, no loops, and no unsupported components.
 3. **`<Name>.decisions.json`** — A JSON array recording every site that **departs from its problem's default** (sites using the documented default need no `decisionId` and no record unless they record a `gap`). Each entry records `id`, `problem`, optional `parent` (an upstream record ID in the same file), site-specific `context[]`, `references[]` (including `<problem>.<prop>` plus any relevant [principles](principles.md)), `reason`, optional `alternative`, and optional `gap`.
 
@@ -94,15 +90,17 @@ The composition vocabulary is **closed** and grows only by adding tested pattern
 
 ### Catalog defaults & context eligibility
 
-| Problem                        | Default (no record required) | Context eligibility rules                                                                                                                 |
-| ------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `collection.presentation`      | `table`                      | —                                                                                                                                         |
-| `collection.narrowing`         | `visible-controls`           | —                                                                                                                                         |
-| `collection.sorting`           | `column-header`              | —                                                                                                                                         |
-| `item.secondary-actions`       | `visible-menu`               | `context-only` and `reveal-on-hover` rejected when `inputs` includes `"touch"`; `context-only` requires `"context-menu"` in `conventions` |
-| `collection.multi-selection`   | `none`                       | —                                                                                                                                         |
-| `collection.detail-opening`    | `sheet`                      | —                                                                                                                                         |
-| `collection.result-navigation` | `page-controls`              | —                                                                                                                                         |
+| Problem                        | Default (no record required)                                              | Context eligibility rules                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection.presentation`      | `table`                                                                   | —                                                                                                                                         |
+| `table.header-behavior`        | `scrolling` (child of `collection.presentation.table`)                    | —                                                                                                                                         |
+| `list.grouping`                | `none` (child of `collection.presentation.list`)                          | —                                                                                                                                         |
+| `collection.narrowing`         | `visible-controls`                                                        | —                                                                                                                                         |
+| `collection.sorting`           | `column-header` under `table`; `separate-control` under `list` or `cards` | —                                                                                                                                         |
+| `item.secondary-actions`       | `visible-menu`                                                            | `context-only` and `reveal-on-hover` rejected when `inputs` includes `"touch"`; `context-only` requires `"context-menu"` in `conventions` |
+| `collection.multi-selection`   | `none`                                                                    | —                                                                                                                                         |
+| `collection.detail-opening`    | `sheet`                                                                   | —                                                                                                                                         |
+| `collection.result-navigation` | `page-controls`                                                           | —                                                                                                                                         |
 
 ### Allowed full-page slot structure
 
@@ -151,10 +149,11 @@ The composition vocabulary is **closed** and grows only by adding tested pattern
 
 ### Cross-pattern invariants enforced by `pnpm check:compositions`
 
-- `CollectionSort placement="column-header"` is valid only with `CollectionPresentation layout="table"`.
-- `CollectionPresentation stickyHeader` is valid only with `layout="table"`.
-- `CollectionPresentation grouping="collapsible"` is valid only with `layout="list"` and requires `groups={bindings.groups}`.
-- `CollectionDetail presentation="expanded-row"` is valid only with `layout="table"` or `layout="list"` (invalid with `layout="cards"`).
+- Pattern `parent` and `requires` constraints in `packages/ui/src/composition/catalog.ts` (and `CollectionPresentationProps`'s discriminated union on `layout`) are enforced by one generic rule (`composition/unmet-pattern-requirement`):
+  - `table.header-behavior` (`headerBehavior`) requires parent `collection.presentation.table`.
+  - `list.grouping` (`grouping`, `groups`) requires parent `collection.presentation.list` (and `grouping="collapsible"` requires `groups={bindings.groups}`).
+  - `collection.sorting.column-header` requires `collection.presentation.table`.
+  - `collection.detail-opening.expanded-row` requires `collection.presentation.table` or `collection.presentation.list`.
 - `CollectionSelection mode="selection-toolbar"` and `"contextual-commands"` require both `selection` and `commands`; `mode="selection-summary"` requires `selection` and forbids `commands`; `mode="none"` forbids `commands`.
 - `CollectionNarrowing mode="visible-controls"` and `"filter-menu"` require `filters`; `mode="structured-query"` and `"search-only"` require `search`.
 - `CollectionSort placement="column-header"` and `"separate-control"` require `sort`; `placement="none"` forbids `sort`.

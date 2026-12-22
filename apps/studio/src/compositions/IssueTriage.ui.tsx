@@ -24,11 +24,7 @@ export function IssueTriagePage({ bindings }: { bindings: IssueTriageBindings })
           filters={bindings.filters}
           views={bindings.views}
         />
-        <CollectionSort
-          decisionId="issue-triage.sorting"
-          placement="separate-control"
-          sort={bindings.sort}
-        />
+        <CollectionSort placement="separate-control" sort={bindings.sort} />
       </CollectionToolbar>
       <CollectionSelection
         decisionId="issue-triage.selection"
@@ -42,6 +38,7 @@ export function IssueTriagePage({ bindings }: { bindings: IssueTriageBindings })
         layout="list"
         density="compact"
         grouping="collapsible"
+        groupingDecisionId="issue-triage.grouping"
         items={bindings.items}
         fields={bindings.fields}
         groups={bindings.groups}
