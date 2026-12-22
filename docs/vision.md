@@ -38,14 +38,14 @@ Suppose Duplicate and Delete already appear in a row's context menu. A visible M
     "id": "issues.row.secondary-actions",
     "problem": "item.secondary-actions",
     "context": ["Dense issue list", "Existing context menu", "Touch support required"],
-    "references": ["item.secondary-actions.visible-menu", "principle.discoverability"],
+    "references": ["item.secondary-actions.button-and-context", "principle.discoverability"],
     "reason": "Keep More because the context menu alone has no established touch entry point.",
     "alternative": "Use the context menu alone if all supported inputs can reach the commands."
   }
 ]
 ```
 
-The access mode and command binding live in JSX alone. Every decision must reference at least one documented pattern or principle. The checker joins each record to its JSX element by ID. Changing the prose cannot change the UI. Changing the JSX to a context menu alone would invalidate the visible-menu reference. The [composition checks](composition-checks.md) catch that mismatch.
+The access mode and command binding live in JSX alone. Every decision must reference at least one documented pattern or principle. The checker joins each record to its JSX element by ID. Changing the prose cannot change the UI. Changing the JSX to a context menu alone would invalidate the `button-and-context` reference. The [composition checks](composition-checks.md) catch that mismatch.
 
 ## Who owns what
 

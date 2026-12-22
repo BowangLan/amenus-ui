@@ -41,7 +41,7 @@
     ],
     "references": ["item.secondary-actions.direct-action", "principle.progressive-disclosure"],
     "reason": "Direct-action promotes the primary Use command while keeping Duplicate and Archive in the secondary overflow menu.",
-    "alternative": "Use item.secondary-actions.visible-menu-only if Use no longer deserves a dedicated inline action."
+    "alternative": "Use item.secondary-actions.visible-menu if Use no longer deserves a dedicated inline action."
   },
   {
     "id": "assets.selection",

@@ -40,7 +40,7 @@
       "Touch users and occasional users need a visible menu trigger for the same commands"
     ],
     "references": [
-      "item.secondary-actions.visible-menu",
+      "item.secondary-actions.button-and-context",
       "principle.input-parity",
       "principle.discoverability"
     ],

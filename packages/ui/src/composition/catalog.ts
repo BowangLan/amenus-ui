@@ -13,7 +13,11 @@ export type ChildSlotConstraint = {
 export type DecisionSiteSpec = {
   problem: string
   prop: string
-  map: Readonly<Record<string, string>>
+  options: readonly string[]
+}
+
+export function patternIdFor(problem: string, option: string): string {
+  return `${problem}.${option}`
 }
 
 export type ModeBindingConstraint = {
@@ -79,13 +83,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.narrowing",
       prop: "mode",
-      map: {
-        "visible-controls": "collection.narrowing.visible-controls",
-        "filter-menu": "collection.narrowing.filter-menu",
-        "structured-query": "collection.narrowing.structured-query",
-        "search-only": "collection.narrowing.search-only",
-        none: "collection.narrowing.none",
-      },
+      options: ["visible-controls", "filter-menu", "structured-query", "search-only", "none"],
     },
     modeBindings: {
       "visible-controls": { required: ["filters"] },
@@ -105,11 +103,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.sorting",
       prop: "placement",
-      map: {
-        "column-header": "collection.sorting.column-header",
-        "separate-control": "collection.sorting.separate-control",
-        none: "collection.sorting.none",
-      },
+      options: ["column-header", "separate-control", "none"],
     },
     modeBindings: {
       "column-header": { required: ["sort"] },
@@ -130,12 +124,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.multi-selection",
       prop: "mode",
-      map: {
-        "selection-toolbar": "collection.multi-selection.selection-toolbar",
-        "contextual-commands": "collection.multi-selection.contextual-commands",
-        "selection-summary": "collection.multi-selection.selection-summary",
-        none: "collection.multi-selection.none",
-      },
+      options: ["selection-toolbar", "contextual-commands", "selection-summary", "none"],
     },
     modeBindings: {
       "selection-toolbar": { required: ["selection", "commands"] },
@@ -169,11 +158,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.presentation",
       prop: "layout",
-      map: {
-        table: "collection.presentation.table",
-        list: "collection.presentation.list",
-        cards: "collection.presentation.cards",
-      },
+      options: ["table", "list", "cards"],
     },
     allowedChildren: {
       RowActions: { max: 1 },
@@ -208,14 +193,14 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "item.secondary-actions",
       prop: "access",
-      map: {
-        "visible-menu": "item.secondary-actions.visible-menu-only",
-        "button-and-context": "item.secondary-actions.visible-menu",
-        "context-only": "item.secondary-actions.context-menu",
-        "direct-action": "item.secondary-actions.direct-action",
-        "reveal-on-hover": "item.secondary-actions.reveal-on-hover",
-        none: "item.secondary-actions.none",
-      },
+      options: [
+        "visible-menu",
+        "button-and-context",
+        "context-only",
+        "direct-action",
+        "reveal-on-hover",
+        "none",
+      ],
     },
     modeBindings: {
       "visible-menu": { required: ["commands"] },
@@ -236,13 +221,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.detail-opening",
       prop: "presentation",
-      map: {
-        "expanded-row": "collection.detail-opening.expanded-row",
-        "adjacent-inspector": "collection.detail-opening.adjacent-inspector",
-        "detail-view": "collection.detail-opening.detail-view",
-        sheet: "collection.detail-opening.sheet",
-        none: "collection.detail-opening.none",
-      },
+      options: ["expanded-row", "adjacent-inspector", "detail-view", "sheet", "none"],
     },
     modeBindings: {
       "expanded-row": { required: ["detail"] },
@@ -262,11 +241,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.result-navigation",
       prop: "mode",
-      map: {
-        "page-controls": "collection.result-navigation.page-controls",
-        "load-more": "collection.result-navigation.load-more",
-        "show-all": "collection.result-navigation.show-all",
-      },
+      options: ["page-controls", "load-more", "show-all"],
     },
     modeBindings: {
       "page-controls": { required: ["pagination"] },
@@ -308,11 +283,12 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
   const errors: string[] = []
   for (const spec of Object.values(COMPOSITION_CATALOG)) {
     if (!spec.decisionSite) continue
-    const { problem, map } = spec.decisionSite
+    const { problem, options } = spec.decisionSite
     if (!knowledge.problems.has(problem)) {
       errors.push(`Catalog component "${spec.name}" references unknown problem "${problem}"`)
     }
-    for (const [option, patternId] of Object.entries(map)) {
+    for (const option of options) {
+      const patternId = patternIdFor(problem, option)
       const indexed = knowledge.patterns.get(patternId)
       if (!indexed) {
         errors.push(

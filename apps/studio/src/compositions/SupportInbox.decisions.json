@@ -61,7 +61,7 @@
       "principle.input-parity"
     ],
     "reason": "Reveal-on-hover keeps the reserved action slot stable and quiet on desktop, reveals it on hover or keyboard focus, and leaves it visible on coarse touch pointers.",
-    "alternative": "Use item.secondary-actions.visible-menu-only if persistent discoverability is more valuable than reducing idle-row visual noise."
+    "alternative": "Use item.secondary-actions.visible-menu if persistent discoverability is more valuable than reducing idle-row visual noise."
   },
   {
     "id": "support-inbox.detail",

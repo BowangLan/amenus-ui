@@ -31,7 +31,7 @@ const VALID_ISSUE_ROW_DECISIONS = JSON.stringify(
       id: "issues.row.secondary-actions",
       problem: "item.secondary-actions",
       context: ["Dense issue list", "Existing context menu", "Touch support required"],
-      references: ["item.secondary-actions.visible-menu", "principle.discoverability"],
+      references: ["item.secondary-actions.button-and-context", "principle.discoverability"],
       reason: "Keep More because the context menu alone has no established touch entry point.",
       alternative: "Use context-only if all supported inputs can reach the commands.",
     },
@@ -148,7 +148,7 @@ const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
         "Copy email and View invoices must be keyboard and touch accessible",
         "No context menu convention",
       ],
-      references: ["item.secondary-actions.visible-menu-only", "principle.input-parity"],
+      references: ["item.secondary-actions.visible-menu", "principle.input-parity"],
       reason: "A visible More button exposes row commands cleanly without right-click reliance.",
     },
     {
@@ -175,8 +175,8 @@ test("knowledge base indexes all 7 collection problems, patterns, and principles
   assert.ok(knowledge.principles.has("principle.discoverability"))
   assert.ok(knowledge.principles.has("principle.input-parity"))
   assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu"))
-  assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu-only"))
-  assert.ok(knowledge.patterns.has("item.secondary-actions.context-menu"))
+  assert.ok(knowledge.patterns.has("item.secondary-actions.button-and-context"))
+  assert.ok(knowledge.patterns.has("item.secondary-actions.context-only"))
   assert.deepEqual(verifyCatalogAgainstKnowledge(knowledge), [])
 })
 
@@ -212,8 +212,8 @@ test("catches PR #5 traced failure when JSX switches to context-only without upd
   })
   assert.equal(res.ok, false)
   assert.ok(res.diagnostics.some((d) => d.code === "cross-file/pattern-mismatch"))
-  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.context-menu/)
-  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.visible-menu/)
+  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.context-only/)
+  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.button-and-context/)
 })
 
 test("rejects native HTML tags, className, style, spreads, inline functions, and unapproved imports", () => {

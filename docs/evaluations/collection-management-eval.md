@@ -17,7 +17,7 @@ Before running the head-to-head comparison, fresh `gpt-6-luna` (medium) sessions
 
 \* **Pass 1 finding fed back into guides:** On Pass 1, `CustomerDirectory` chose `adjacent-inspector` despite the requirement _"without cramping the wide table"_. Adding an explicit _Choosing between `sheet` and `adjacent-inspector`_ contrast in [detail-opening.md](../patterns/detail-opening.md) caused a clean fresh rerun (Pass 2) to select `sheet`.
 
-\*\* **Pass 2 checker finding:** On Pass 2, the fresh agent initially cited `item.secondary-actions.visible-menu` for `access="visible-menu"` (which maps to `item.secondary-actions.visible-menu-only` to preserve PR #5's `button-and-context` ID). `pnpm check:compositions` caught the mismatch immediately, and the agent fixed it on the next run. A callout was added to [secondary-actions.md](../patterns/secondary-actions.md).
+\*\* **Pass 2 checker finding (resolved by canonical ID derivation):** Before canonicalizing pattern IDs to `<problem>.<prop>`, the Pass 2 fresh agent initially cited `item.secondary-actions.visible-menu` for `access="visible-menu"` (which previously mapped to `visible-menu-only`). Pattern IDs now derive directly as `<problem>.<prop>` (`item.secondary-actions.visible-menu`, `item.secondary-actions.button-and-context`, `item.secondary-actions.context-only`).
 
 ### Reusable runtime & visual fixes discovered during Chromium verification
 
@@ -103,7 +103,7 @@ The a-priori answer key was fixed before launching any run: `table`, `visible-co
 | First-try `pnpm check:compositions` | —                               | **Pass (1st)**                  | **Pass (1st)**                  | **Pass (1st)**                  | **3/3**                      |
 | Unmapped secondary `density`        | —                               | `default`                       | `default`                       | `compact`                       | 2/3 (`default` vs `compact`) |
 
-- All 3 fresh runs achieved **21/21 unanimous agreement** and **21/21 exact match** against the a-priori key on the very first run (confirming that the [secondary-actions.md](../patterns/secondary-actions.md) callout eliminated the earlier `visible-menu` / `visible-menu-only` friction).
+- All 3 fresh runs achieved **21/21 unanimous agreement** and **21/21 exact match** against the a-priori key on the very first run. Pattern IDs have since been canonicalized to `<problem>.<prop>`, eliminating the earlier `visible-menu` / `visible-menu-only` asymmetry entirely.
 - The only variance occurred on the unmapped secondary `density` prop (2 `default`, 1 `compact`), where both variants render cleanly under the profile recipe.
 
 ---

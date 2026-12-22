@@ -47,7 +47,7 @@
       "This is a desktop-only power-user console with an established right-click context-menu convention",
       "Transfer filenames are long and need maximum horizontal room"
     ],
-    "references": ["item.secondary-actions.context-menu", "principle.progressive-disclosure"],
+    "references": ["item.secondary-actions.context-only", "principle.progressive-disclosure"],
     "reason": "Context-only access keeps one-row commands available through the established desktop convention while removing a repeated More button from each row."
   },
   {

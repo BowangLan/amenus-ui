@@ -1,6 +1,7 @@
 export {
   APPROVED_PATTERN_MODULES,
   COMPOSITION_CATALOG,
+  patternIdFor,
   verifyCatalogAgainstKnowledge,
   type CatalogComponentSpec,
   type ChildSlotConstraint,

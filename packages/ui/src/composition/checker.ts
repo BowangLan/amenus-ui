@@ -4,6 +4,7 @@ import ts from "typescript"
 import {
   APPROVED_PATTERN_MODULES,
   COMPOSITION_CATALOG,
+  patternIdFor,
   type CatalogComponentSpec,
 } from "#composition/catalog"
 import {
@@ -780,7 +781,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
     // Check decision site + mode bindings
     if (spec.decisionSite) {
-      const { problem, prop: modeProp, map } = spec.decisionSite
+      const { problem, prop: modeProp, options: allowedOptions } = spec.decisionSite
       const modeVal = props.get(modeProp)
       const decisionIdVal = props.get("decisionId")
       const decisionId = decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined
@@ -802,18 +803,14 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
       let selectedOption: string | undefined
       if (modeVal && modeVal.kind === "string") {
-        if (!Object.hasOwn(map, modeVal.value)) {
+        if (!allowedOptions.includes(modeVal.value)) {
           diagnostics.push({
             file: uiLabel,
             ...posOf(sf, modeVal.node),
             component: canonicalName,
             decisionId,
             code: "props/invalid-option",
-            message: `Prop "${modeProp}" on <${canonicalName}> has unsupported option "${modeVal.value}". Supported options: ${Object.keys(
-              map,
-            )
-              .map((k) => `"${k}"`)
-              .join(", ")}.`,
+            message: `Prop "${modeProp}" on <${canonicalName}> has unsupported option "${modeVal.value}". Supported options: ${allowedOptions.map((k) => `"${k}"`).join(", ")}.`,
           })
         } else {
           selectedOption = modeVal.value
@@ -872,8 +869,10 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
             })
           }
           if (selectedOption) {
-            const expectedPattern = map[selectedOption]!
-            const allProblemPatterns = new Set(Object.values(map))
+            const expectedPattern = patternIdFor(problem, selectedOption)
+            const allProblemPatterns = new Set(
+              allowedOptions.map((opt) => patternIdFor(problem, opt)),
+            )
             const citedConflicting = record.references.filter(
               (ref) => allProblemPatterns.has(ref) && ref !== expectedPattern,
             )

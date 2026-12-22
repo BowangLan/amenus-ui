@@ -50,7 +50,7 @@
       "The web app has no workspace-wide right-click menu convention"
     ],
     "references": [
-      "item.secondary-actions.visible-menu-only",
+      "item.secondary-actions.visible-menu",
       "principle.input-parity",
       "principle.discoverability"
     ],

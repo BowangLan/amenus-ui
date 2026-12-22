@@ -38,14 +38,14 @@ pnpm check:compositions --json path/to/CustomersPage.ui.tsx
 
 ## Trace a failure
 
-In the [worked example](patterns/secondary-actions.md), the catalog marks `RowActions` as a decision site for `item.secondary-actions`. It associates `button-and-context` with `item.secondary-actions.visible-menu` and `context-only` with `item.secondary-actions.context-menu`.
+In the [worked example](patterns/secondary-actions.md), the catalog marks `RowActions` as a decision site for `item.secondary-actions`. Every pattern ID derives directly from the JSX prop literal (`<problem>.<prop>`), so `button-and-context` derives `item.secondary-actions.button-and-context` and `context-only` derives `item.secondary-actions.context-only`.
 
 If an author changes only `access` to `context-only`, TypeScript accepts the value. `pnpm check:compositions` reports the mismatch immediately:
 
 ```text
 IssueRow.ui.tsx:5:5  RowActions  issues.row.secondary-actions
-  [cross-file/pattern-mismatch] Selected access="context-only" maps to pattern "item.secondary-actions.context-menu", which is not cited in IssueRow.decisions.json.
-  Record "issues.row.secondary-actions" cites conflicting pattern "item.secondary-actions.visible-menu".
+  [cross-file/pattern-mismatch] Selected access="context-only" maps to pattern "item.secondary-actions.context-only", which is not cited in IssueRow.decisions.json.
+  Record "issues.row.secondary-actions" cites conflicting pattern "item.secondary-actions.button-and-context".
   Review the product constraints and update either the JSX prop or the decision record.
 ```
 
