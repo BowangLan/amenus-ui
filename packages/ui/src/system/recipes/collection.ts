@@ -172,6 +172,7 @@ export const collectionRecipe = defineRecipe({
       selector: '[data-slot="collection-card-fields"]',
       base: [
         ["display", "grid"],
+        ["width", "100%"],
         ["gap", token("--ui-space-detail")],
         ["margin", "0"],
       ],
@@ -203,7 +204,8 @@ export const collectionRecipe = defineRecipe({
         ["align-items", "center"],
         ["gap", token("--ui-space-inline")],
         ["margin-inline-start", "auto"],
-        ["flex-shrink", "0"],
+        ["min-width", "0"],
+        ["max-width", "100%"],
         ["font-variant-numeric", "tabular-nums"],
         ...xsText,
         ["color", token("--muted-foreground")],
@@ -362,7 +364,8 @@ export const collectionRecipe = defineRecipe({
       ],
     },
     endAlign: {
-      selector: '[data-collection-align="end"]',
+      selector:
+        '[data-slot="table-head"][data-collection-align="end"], [data-slot="table-cell"][data-collection-align="end"]',
       base: [["text-align", "end"]],
     },
   },
@@ -424,11 +427,44 @@ export const collectionRecipe = defineRecipe({
       selector: "[data-collection-title]",
       declarations: [
         ["min-width", "0"],
+        ["flex", "0 1 auto"],
         ["max-width", "100%"],
         ["overflow", "hidden"],
         ["text-overflow", "ellipsis"],
         ["white-space", "nowrap"],
         ["text-align", "start"],
+      ],
+    },
+    {
+      selector: '[data-slot="collection-view"] [data-slot="item"]',
+      declarations: [["min-width", "0"]],
+    },
+    {
+      selector: '[data-slot="collection-view"] [data-slot="item-title"]',
+      declarations: [
+        ["max-width", "100%"],
+        ["min-width", "0"],
+      ],
+    },
+    {
+      selector:
+        '[data-slot="collection-view"] [data-slot="item-title"] > [data-slot="status-badge"]',
+      declarations: [["flex-shrink", "0"]],
+    },
+    {
+      selector: '[data-collection-card] > [data-slot="card-content"]',
+      declarations: [
+        ["display", "grid"],
+        ["justify-items", "start"],
+        ["gap", token("--ui-space-inline")],
+      ],
+    },
+    {
+      selector: '[data-slot="collection-list-meta"]',
+      container: "collection (max-width: 38rem)",
+      declarations: [
+        ["flex-basis", "100%"],
+        ["margin-inline-start", "0"],
       ],
     },
   ],
