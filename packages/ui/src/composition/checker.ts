@@ -911,13 +911,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
     // Check decision site + mode bindings + context eligibility
     if (spec.decisionSite) {
-      const {
-        problem,
-        prop: modeProp,
-        default: defaultOption,
-        options: allowedOptions,
-        eligibility,
-      } = spec.decisionSite
+      const { problem, prop: modeProp, options: allowedOptions, eligibility } = spec.decisionSite
       const modeVal = props.get(modeProp)
       const decisionIdVal = props.get("decisionId")
       const decisionId = decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined
@@ -952,17 +946,6 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
         } else {
           selectedOption = modeVal.value
         }
-      }
-
-      if (selectedOption && selectedOption !== defaultOption && !decisionId) {
-        requiresDecisionsFile = true
-        diagnostics.push({
-          file: uiLabel,
-          ...pos,
-          component: canonicalName,
-          code: "cross-file/missing-decision-for-departure",
-          message: `<${canonicalName} ${modeProp}="${selectedOption}"> departs from default "${defaultOption}" for "${problem}" and requires a literal "decisionId" linked to a record in ${decisionsLabel}.`,
-        })
       }
 
       // Context eligibility checks from catalog data
@@ -1172,6 +1155,51 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
   }
 
   const root = parseJsx(returned.jsx)
+
+  // Collect active pattern IDs across all decision sites in the tree
+  const activePatternIds = new Set<string>()
+  for (const el of allElements) {
+    const ds = el.spec.decisionSite
+    if (!ds) continue
+    const val = el.props.get(ds.prop)
+    if (val?.kind === "string" && ds.options.includes(val.value)) {
+      activePatternIds.add(patternIdFor(ds.problem, val.value))
+    }
+  }
+
+  // Evaluate default-departure requirements after all parent patterns are known
+  for (const el of allElements) {
+    const ds = el.spec.decisionSite
+    if (!ds) continue
+    const modeVal = el.props.get(ds.prop)
+    if (!modeVal || modeVal.kind !== "string" || !ds.options.includes(modeVal.value)) continue
+    const decisionIdVal = el.props.get("decisionId")
+    const decisionId = decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined
+
+    let effectiveDefault = ds.default
+    let matchedParent: string | undefined
+    if (ds.defaultByParent) {
+      for (const [parentPattern, parentDefault] of Object.entries(ds.defaultByParent)) {
+        if (activePatternIds.has(parentPattern)) {
+          effectiveDefault = parentDefault
+          matchedParent = parentPattern
+          break
+        }
+      }
+    }
+
+    if (modeVal.value !== effectiveDefault && !decisionId) {
+      requiresDecisionsFile = true
+      const parentNote = matchedParent ? ` (under "${matchedParent}")` : ""
+      diagnostics.push({
+        file: uiLabel,
+        ...posOf(sf, el.node),
+        component: el.canonicalName,
+        code: "cross-file/missing-decision-for-departure",
+        message: `<${el.canonicalName} ${ds.prop}="${modeVal.value}"> departs from default "${effectiveDefault}"${parentNote} for "${ds.problem}" and requires a literal "decisionId" linked to a record in ${decisionsLabel}.`,
+      })
+    }
+  }
 
   if (root && !root.spec.root) {
     diagnostics.push({

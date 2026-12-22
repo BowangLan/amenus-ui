@@ -28,11 +28,7 @@ export function AssetCatalogPage({ bindings }: { bindings: AssetCatalogBindings 
           search={bindings.search}
           filters={bindings.filters}
         />
-        <CollectionSort
-          decisionId="assets.sorting"
-          placement="separate-control"
-          sort={bindings.sort}
-        />
+        <CollectionSort placement="separate-control" sort={bindings.sort} />
       </CollectionToolbar>
       <CollectionSelection
         decisionId="assets.selection"

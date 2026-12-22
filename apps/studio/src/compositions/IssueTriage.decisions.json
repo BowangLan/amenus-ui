@@ -21,14 +21,6 @@
     "alternative": "Use collection.narrowing.structured-query if engineers shift to composable key:value expressions."
   },
   {
-    "id": "issue-triage.sorting",
-    "problem": "collection.sorting",
-    "parent": "issue-triage.presentation",
-    "context": ["Members reorder issues by priority, updated date, or title"],
-    "references": ["collection.sorting.separate-control", "principle.discoverability"],
-    "reason": "Grouped list rows have no sortable column headers, so sorting moves to a dedicated toolbar control."
-  },
-  {
     "id": "issue-triage.row-actions",
     "problem": "item.secondary-actions",
     "context": ["Each issue row exposes Duplicate and destructive Delete commands"],

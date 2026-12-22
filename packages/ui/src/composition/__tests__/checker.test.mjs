@@ -659,3 +659,61 @@ export function TournamentMatches({ bindings }: { bindings: Record<string, unkno
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("resolves collection.sorting default from parent presentation (table -> column-header, list/cards -> separate-control)", () => {
+  const listWithDefaultSort = `
+import {
+  CollectionPresentation,
+  CollectionSort,
+  CollectionToolbar,
+  CollectionView,
+} from "@amenus/ui/patterns/collection"
+
+export function ListDefaultSort({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionToolbar>
+        <CollectionSort placement="separate-control" sort={bindings.sort} />
+      </CollectionToolbar>
+      <CollectionPresentation decisionId="items.presentation" layout="list" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const listDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["Title scanning dominates"],
+      references: ["collection.presentation.list"],
+      reason: "List layout.",
+    },
+  ])
+  const okList = checkCompositionPair({
+    uiPath: "ListDefaultSort.ui.tsx",
+    uiSource: listWithDefaultSort,
+    decisionsSource: listDecisions,
+    knowledge,
+  })
+  assert.equal(okList.ok, true, JSON.stringify(okList.diagnostics, null, 2))
+
+  // Departing from list's parent default ("separate-control") to "none" without decisionId fails
+  const listWithUndocumentedNone = listWithDefaultSort.replace(
+    'placement="separate-control" sort={bindings.sort}',
+    'placement="none"',
+  )
+  const badList = checkCompositionPair({
+    uiPath: "ListDefaultSort.ui.tsx",
+    uiSource: listWithUndocumentedNone,
+    decisionsSource: listDecisions,
+    knowledge,
+  })
+  assert.equal(badList.ok, false)
+  assert.ok(
+    badList.diagnostics.some(
+      (d) =>
+        d.code === "cross-file/missing-decision-for-departure" &&
+        d.message.includes('default "separate-control"'),
+    ),
+  )
+})

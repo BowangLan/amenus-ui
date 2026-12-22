@@ -23,6 +23,7 @@ export type DecisionSiteSpec = {
   problem: string
   prop: string
   default: string
+  defaultByParent?: Readonly<Record<string, string>>
   options: readonly string[]
   eligibility?: readonly EligibilityRule[]
 }
@@ -116,6 +117,11 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       problem: "collection.sorting",
       prop: "placement",
       default: "column-header",
+      defaultByParent: {
+        "collection.presentation.table": "column-header",
+        "collection.presentation.list": "separate-control",
+        "collection.presentation.cards": "separate-control",
+      },
       options: ["column-header", "separate-control", "none"],
     },
     modeBindings: {
@@ -324,6 +330,20 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
       errors.push(
         `Catalog component "${spec.name}" declares unknown default "${spec.decisionSite.default}"`,
       )
+    }
+    for (const [parentPattern, parentDefault] of Object.entries(
+      spec.decisionSite.defaultByParent ?? {},
+    )) {
+      if (!knowledge.patterns.has(parentPattern)) {
+        errors.push(
+          `Catalog component "${spec.name}" defaultByParent references unknown pattern "${parentPattern}"`,
+        )
+      }
+      if (!spec.decisionSite.options.includes(parentDefault)) {
+        errors.push(
+          `Catalog component "${spec.name}" defaultByParent["${parentPattern}"] declares unknown option "${parentDefault}"`,
+        )
+      }
     }
     for (const option of options) {
       const patternId = patternIdFor(problem, option)

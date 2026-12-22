@@ -10,14 +10,6 @@
     "alternative": "Use collection.narrowing.visible-controls if facets shrink to three or fewer."
   },
   {
-    "id": "support-inbox.sorting",
-    "problem": "collection.sorting",
-    "parent": "support-inbox.presentation",
-    "context": ["Agents reorder tickets by Priority, SLA, or Subject"],
-    "references": ["collection.sorting.separate-control"],
-    "reason": "List rows have no sortable column headers, so sort controls move to the toolbar."
-  },
-  {
     "id": "support-inbox.selection",
     "problem": "collection.multi-selection",
     "context": ["Agents bulk-assign or close multiple selected tickets with confirmation on close"],
