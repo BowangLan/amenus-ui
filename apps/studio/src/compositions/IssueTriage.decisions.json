@@ -11,6 +11,14 @@
     "alternative": "Use collection.presentation.table if aligned numeric comparison replaces grouped title triage."
   },
   {
+    "id": "issue-triage.grouping",
+    "problem": "list.grouping",
+    "parent": "issue-triage.presentation",
+    "context": ["Active issues organize naturally into In Progress, Todo, and Backlog sections"],
+    "references": ["list.grouping.collapsible", "principle.progressive-disclosure"],
+    "reason": "Collapsible status groups let engineers scan or fold workflow buckets independently."
+  },
+  {
     "id": "issue-triage.narrowing",
     "problem": "collection.narrowing",
     "context": [

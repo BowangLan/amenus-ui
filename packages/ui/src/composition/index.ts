@@ -4,6 +4,7 @@ export {
   patternIdFor,
   verifyCatalogAgainstKnowledge,
   type CatalogComponentSpec,
+  type ChildDecisionSiteSpec,
   type ChildSlotConstraint,
   type DecisionSiteSpec,
   type EligibilityRule,

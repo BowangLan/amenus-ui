@@ -29,8 +29,8 @@ Two refinements follow from rule 1:
 ```text
 Data display                              shelf
 └─ collection.presentation                How should people compare many items?
-   ├─ table   opens: keeping column headers in view
-   ├─ list    opens: grouping
+   ├─ table   opens: table.header-behavior (scrolling | sticky)
+   ├─ list    opens: list.grouping (none | collapsible)
    └─ cards
 
 Attached to the collection and shared by all three presentations:
@@ -44,7 +44,6 @@ Attached to the collection and shared by all three presentations:
 
 ### Not yet aligned with this structure
 
-- `stickyHeader` and `grouping` are plain props with no ID. Under rule 2 each becomes a child use case with real alternatives or a default.
 - Four of the invariants below restate the tree by hand as "valid only with `layout=…`". They can go once those options sit under their parent in the catalog and the types.
 - Only one shelf and one branch exist. Hierarchical, chronological and media collections (tree, timeline, carousel) answer different use cases and need their own branches.
 
@@ -95,6 +94,8 @@ The composition vocabulary is **closed** and grows only by adding tested pattern
 | Problem                        | Default (no record required)                                              | Context eligibility rules                                                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `collection.presentation`      | `table`                                                                   | —                                                                                                                                         |
+| `table.header-behavior`        | `scrolling` (child of `collection.presentation.table`)                    | —                                                                                                                                         |
+| `list.grouping`                | `none` (child of `collection.presentation.list`)                          | —                                                                                                                                         |
 | `collection.narrowing`         | `visible-controls`                                                        | —                                                                                                                                         |
 | `collection.sorting`           | `column-header` under `table`; `separate-control` under `list` or `cards` | —                                                                                                                                         |
 | `item.secondary-actions`       | `visible-menu`                                                            | `context-only` and `reveal-on-hover` rejected when `inputs` includes `"touch"`; `context-only` requires `"context-menu"` in `conventions` |

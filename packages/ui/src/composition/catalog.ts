@@ -28,6 +28,12 @@ export type DecisionSiteSpec = {
   eligibility?: readonly EligibilityRule[]
 }
 
+export type ChildDecisionSiteSpec = DecisionSiteSpec & {
+  parent: string
+  decisionIdProp: string
+  modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
+}
+
 export function patternIdFor(problem: string, option: string): string {
   return `${problem}.${option}`
 }
@@ -50,6 +56,7 @@ export type CatalogComponentSpec = {
     Record<string, { contextField: ContextFieldName; fallback: string }>
   >
   decisionSite?: DecisionSiteSpec
+  childDecisionSites?: readonly ChildDecisionSiteSpec[]
   modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
   allowedChildren: Readonly<Record<string, ChildSlotConstraint>>
 }
@@ -164,20 +171,30 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       "decisionId",
       "layout",
       "density",
+      "headerBehavior",
+      "headerDecisionId",
       "grouping",
-      "stickyHeader",
+      "groupingDecisionId",
       "items",
       "fields",
       "groups",
       "empty",
     ],
     requiredProps: ["layout", "items", "fields"],
-    literalProps: ["decisionId", "layout", "density", "grouping"],
+    literalProps: [
+      "decisionId",
+      "layout",
+      "density",
+      "headerBehavior",
+      "headerDecisionId",
+      "grouping",
+      "groupingDecisionId",
+    ],
     literalEnums: {
       density: ["default", "compact"],
+      headerBehavior: ["scrolling", "sticky"],
       grouping: ["none", "collapsible"],
     },
-    booleanProps: ["stickyHeader"],
     contextBackedProps: {
       density: { contextField: "density", fallback: "default" },
     },
@@ -187,6 +204,28 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       default: "table",
       options: ["table", "list", "cards"],
     },
+    childDecisionSites: [
+      {
+        problem: "table.header-behavior",
+        parent: "collection.presentation.table",
+        prop: "headerBehavior",
+        decisionIdProp: "headerDecisionId",
+        default: "scrolling",
+        options: ["scrolling", "sticky"],
+      },
+      {
+        problem: "list.grouping",
+        parent: "collection.presentation.list",
+        prop: "grouping",
+        decisionIdProp: "groupingDecisionId",
+        default: "none",
+        options: ["none", "collapsible"],
+        modeBindings: {
+          collapsible: { required: ["groups"] },
+          none: { forbidden: ["groups"] },
+        },
+      },
+    ],
     allowedChildren: {
       RowActions: { max: 1 },
       CollectionEmpty: { max: 1 },
@@ -326,28 +365,28 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
 
 export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): string[] {
   const errors: string[] = []
-  for (const spec of Object.values(COMPOSITION_CATALOG)) {
-    if (!spec.decisionSite) continue
-    const { problem, options } = spec.decisionSite
+  const validateSite = (componentName: string, site: DecisionSiteSpec, parent?: string) => {
+    const { problem, options } = site
     if (!knowledge.problems.has(problem)) {
-      errors.push(`Catalog component "${spec.name}" references unknown problem "${problem}"`)
+      errors.push(`Catalog component "${componentName}" references unknown problem "${problem}"`)
     }
-    if (!spec.decisionSite.options.includes(spec.decisionSite.default)) {
+    if (parent && !knowledge.patterns.has(parent)) {
       errors.push(
-        `Catalog component "${spec.name}" declares unknown default "${spec.decisionSite.default}"`,
+        `Catalog component "${componentName}" child problem "${problem}" references unknown parent pattern "${parent}"`,
       )
     }
-    for (const [parentPattern, parentDefault] of Object.entries(
-      spec.decisionSite.defaultByParent ?? {},
-    )) {
+    if (!options.includes(site.default)) {
+      errors.push(`Catalog component "${componentName}" declares unknown default "${site.default}"`)
+    }
+    for (const [parentPattern, parentDefault] of Object.entries(site.defaultByParent ?? {})) {
       if (!knowledge.patterns.has(parentPattern)) {
         errors.push(
-          `Catalog component "${spec.name}" defaultByParent references unknown pattern "${parentPattern}"`,
+          `Catalog component "${componentName}" defaultByParent references unknown pattern "${parentPattern}"`,
         )
       }
-      if (!spec.decisionSite.options.includes(parentDefault)) {
+      if (!options.includes(parentDefault)) {
         errors.push(
-          `Catalog component "${spec.name}" defaultByParent["${parentPattern}"] declares unknown option "${parentDefault}"`,
+          `Catalog component "${componentName}" defaultByParent["${parentPattern}"] declares unknown option "${parentDefault}"`,
         )
       }
     }
@@ -356,13 +395,22 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
       const indexed = knowledge.patterns.get(patternId)
       if (!indexed) {
         errors.push(
-          `Catalog component "${spec.name}" option "${option}" maps to undocumented pattern "${patternId}"`,
+          `Catalog component "${componentName}" option "${option}" maps to undocumented pattern "${patternId}"`,
         )
       } else if (indexed.problemId !== problem) {
         errors.push(
-          `Catalog component "${spec.name}" option "${option}" maps to "${patternId}" (belongs to "${indexed.problemId}", expected "${problem}")`,
+          `Catalog component "${componentName}" option "${option}" maps to "${patternId}" (belongs to "${indexed.problemId}", expected "${problem}")`,
         )
       }
+    }
+  }
+
+  for (const spec of Object.values(COMPOSITION_CATALOG)) {
+    if (spec.decisionSite) {
+      validateSite(spec.name, spec.decisionSite)
+    }
+    for (const childSite of spec.childDecisionSites ?? []) {
+      validateSite(spec.name, childSite, childSite.parent)
     }
   }
   return errors

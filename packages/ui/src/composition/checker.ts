@@ -1067,6 +1067,165 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       }
     }
 
+    // Check child decision sites (e.g. table.header-behavior, list.grouping)
+    for (const childSite of spec.childDecisionSites ?? []) {
+      const {
+        problem,
+        prop: childProp,
+        decisionIdProp,
+        default: childDefault,
+        options: allowedOptions,
+        eligibility,
+        modeBindings,
+      } = childSite
+      const childVal = props.get(childProp)
+      const childDecisionIdVal = props.get(decisionIdProp)
+      const childDecisionId =
+        childDecisionIdVal?.kind === "string" ? childDecisionIdVal.value : undefined
+
+      if (childDecisionId) {
+        requiresDecisionsFile = true
+        if (usedDecisionIds.has(childDecisionId)) {
+          diagnostics.push({
+            file: uiLabel,
+            ...posOf(sf, childDecisionIdVal!.node),
+            component: canonicalName,
+            decisionId: childDecisionId,
+            code: "cross-file/reused-decision-id",
+            message: `${decisionIdProp} "${childDecisionId}" is already used by another decision site in this file.`,
+          })
+        } else {
+          usedDecisionIds.set(childDecisionId, {
+            component: canonicalName,
+            node: childDecisionIdVal!.node,
+          })
+        }
+      }
+
+      const selectedChildOption =
+        childVal?.kind === "string" && allowedOptions.includes(childVal.value)
+          ? childVal.value
+          : childVal === undefined && childDecisionId
+            ? childDefault
+            : undefined
+
+      if (selectedChildOption && eligibility) {
+        for (const rule of eligibility) {
+          if (!rule.options.includes(selectedChildOption)) continue
+          const resolvedFieldValue = resolvedContext[rule.contextField]
+          if (resolvedFieldValue === undefined) continue
+          const values = Array.isArray(resolvedFieldValue)
+            ? (resolvedFieldValue as readonly string[])
+            : [resolvedFieldValue as string]
+
+          if (rule.forbiddenValues?.some((v) => values.includes(v))) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, childVal?.node ?? opening),
+              component: canonicalName,
+              decisionId: childDecisionId,
+              code: "context/ineligible-option",
+              message: `<${canonicalName} ${childProp}="${selectedChildOption}"> is ineligible under resolved context field "${rule.contextField}" (${JSON.stringify(resolvedFieldValue)}): ${rule.reason}`,
+            })
+          }
+          if (rule.requiredValues?.some((v) => !values.includes(v))) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, childVal?.node ?? opening),
+              component: canonicalName,
+              decisionId: childDecisionId,
+              code: "context/ineligible-option",
+              message: `<${canonicalName} ${childProp}="${selectedChildOption}"> is ineligible under resolved context field "${rule.contextField}" (${JSON.stringify(resolvedFieldValue)}): ${rule.reason}`,
+            })
+          }
+        }
+      }
+
+      if (selectedChildOption && modeBindings?.[selectedChildOption]) {
+        const constraint = modeBindings[selectedChildOption]!
+        for (const reqBinding of constraint.required ?? []) {
+          if (!props.has(reqBinding)) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, childVal?.node ?? opening),
+              component: canonicalName,
+              decisionId: childDecisionId,
+              code: "composition/missing-mode-binding",
+              message: `<${canonicalName} ${childProp}="${selectedChildOption}"> requires the "${reqBinding}" prop.`,
+            })
+          }
+        }
+        for (const forbidBinding of constraint.forbidden ?? []) {
+          if (props.has(forbidBinding)) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, props.get(forbidBinding)!.node),
+              component: canonicalName,
+              decisionId: childDecisionId,
+              code: "composition/forbidden-mode-binding",
+              message: `<${canonicalName} ${childProp}="${selectedChildOption}"> cannot accept "${forbidBinding}".`,
+            })
+          }
+        }
+      }
+
+      if (childDecisionId && decisionsSource !== null) {
+        const record = records.get(childDecisionId)
+        if (!record) {
+          diagnostics.push({
+            file: uiLabel,
+            ...posOf(sf, childDecisionIdVal!.node),
+            component: canonicalName,
+            decisionId: childDecisionId,
+            code: "cross-file/missing-decision",
+            message: `No decision record with id "${childDecisionId}" found in ${decisionsLabel}.`,
+          })
+        } else {
+          if (record.problem && record.problem !== problem) {
+            diagnostics.push({
+              file: uiLabel,
+              ...pos,
+              component: canonicalName,
+              decisionId: childDecisionId,
+              code: "cross-file/problem-mismatch",
+              message: `<${canonicalName} ${childProp}> is a decision site for "${problem}", but record "${childDecisionId}" in ${decisionsLabel} declares problem "${record.problem}".`,
+            })
+          }
+          if (selectedChildOption) {
+            const expectedPattern = patternIdFor(problem, selectedChildOption)
+            const allProblemPatterns = new Set(
+              allowedOptions.map((opt) => patternIdFor(problem, opt)),
+            )
+            const citedConflicting = record.references.filter(
+              (ref) => allProblemPatterns.has(ref) && ref !== expectedPattern,
+            )
+            if (!record.references.includes(expectedPattern)) {
+              const conflictNote = citedConflicting.length
+                ? ` Record "${childDecisionId}" cites conflicting pattern ${citedConflicting.map((p) => `"${p}"`).join(", ")}.`
+                : ""
+              diagnostics.push({
+                file: uiLabel,
+                ...pos,
+                component: canonicalName,
+                decisionId: childDecisionId,
+                code: "cross-file/pattern-mismatch",
+                message: `Selected ${childProp}="${selectedChildOption}" maps to pattern "${expectedPattern}", which is not cited in ${decisionsLabel}.${conflictNote} Review the product constraints and update either the JSX prop or the decision record.`,
+              })
+            } else if (citedConflicting.length) {
+              diagnostics.push({
+                file: uiLabel,
+                ...pos,
+                component: canonicalName,
+                decisionId: childDecisionId,
+                code: "cross-file/conflicting-pattern",
+                message: `Record "${childDecisionId}" cites conflicting pattern ${citedConflicting.map((p) => `"${p}"`).join(", ")} alongside "${expectedPattern}".`,
+              })
+            }
+          }
+        }
+      }
+    }
+
     // Parse and validate children
     const children: ParsedElement[] = []
     if (ts.isJsxElement(node)) {
@@ -1201,6 +1360,29 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     }
   }
 
+  // Evaluate child decision site default departures
+  for (const el of allElements) {
+    for (const childSite of el.spec.childDecisionSites ?? []) {
+      const childVal = el.props.get(childSite.prop)
+      if (!childVal || childVal.kind !== "string" || !childSite.options.includes(childVal.value)) {
+        continue
+      }
+      const childDecisionIdVal = el.props.get(childSite.decisionIdProp)
+      const childDecisionId =
+        childDecisionIdVal?.kind === "string" ? childDecisionIdVal.value : undefined
+      if (childVal.value !== childSite.default && !childDecisionId) {
+        requiresDecisionsFile = true
+        diagnostics.push({
+          file: uiLabel,
+          ...posOf(sf, childVal.node),
+          component: el.canonicalName,
+          code: "cross-file/missing-decision-for-departure",
+          message: `<${el.canonicalName} ${childSite.prop}="${childVal.value}"> departs from default "${childSite.default}" for "${childSite.problem}" and requires a literal "${childSite.decisionIdProp}" linked to a record in ${decisionsLabel}.`,
+        })
+      }
+    }
+  }
+
   // Evaluate context-backed props (e.g. density): departing from resolved context requires a decision record
   for (const el of allElements) {
     if (!el.spec.contextBackedProps) continue
@@ -1257,37 +1439,34 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     const layout = layoutVal?.kind === "string" ? layoutVal.value : undefined
 
     if (presentation && layout) {
-      const stickyVal = presentation.props.get("stickyHeader")
-      if (stickyVal?.kind === "boolean" && stickyVal.value && layout !== "table") {
+      const headerBehaviorVal = presentation.props.get("headerBehavior")
+      if (
+        headerBehaviorVal?.kind === "string" &&
+        headerBehaviorVal.value === "sticky" &&
+        layout !== "table"
+      ) {
         diagnostics.push({
           file: uiLabel,
-          ...posOf(sf, stickyVal.node),
+          ...posOf(sf, headerBehaviorVal.node),
           component: "CollectionPresentation",
           code: "composition/incompatible-sticky-header",
-          message: `stickyHeader is only supported when layout="table" (current layout is "${layout}").`,
+          message: `headerBehavior="sticky" is only supported when layout="table" (current layout is "${layout}").`,
         })
       }
 
       const groupingVal = presentation.props.get("grouping")
-      if (groupingVal?.kind === "string" && groupingVal.value === "collapsible") {
-        if (layout !== "list") {
-          diagnostics.push({
-            file: uiLabel,
-            ...posOf(sf, groupingVal.node),
-            component: "CollectionPresentation",
-            code: "composition/incompatible-grouping",
-            message: `grouping="collapsible" is only supported when layout="list" (current layout is "${layout}").`,
-          })
-        }
-        if (!presentation.props.has("groups")) {
-          diagnostics.push({
-            file: uiLabel,
-            ...posOf(sf, groupingVal.node),
-            component: "CollectionPresentation",
-            code: "composition/missing-groups-binding",
-            message: `grouping="collapsible" requires the "groups" binding on <CollectionPresentation>.`,
-          })
-        }
+      if (
+        groupingVal?.kind === "string" &&
+        groupingVal.value === "collapsible" &&
+        layout !== "list"
+      ) {
+        diagnostics.push({
+          file: uiLabel,
+          ...posOf(sf, groupingVal.node),
+          component: "CollectionPresentation",
+          code: "composition/incompatible-grouping",
+          message: `grouping="collapsible" is only supported when layout="list" (current layout is "${layout}").`,
+        })
       }
 
       const sort = sorts[0]

@@ -74,13 +74,31 @@ Displace `table` with `list` when rapid vertical scanning of titles matters more
 
 Registered export: `CollectionPresentation` (and optional child slots `RowActions`, `CollectionEmpty`, `CollectionField`) from `@amenus/ui/patterns/collection`.
 
-| JSX `layout` prop | Pattern ID                      | Allowed options                 | Behavior owned by Amenus                                                                                                                                                                                                                                                                                                                             |
-| ----------------- | ------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"table"`         | `collection.presentation.table` | `density`, `stickyHeader`       | Renders `Table` with row headers, tabular numeric alignment, status badges, avatars, progress bars, selection checkboxes (when `CollectionSelection` is active), sortable headers (when `CollectionSort placement="column-header"`), expandable rows (when `CollectionDetail presentation="expanded-row"`), and local horizontal scroll containment. |
-| `"list"`          | `collection.presentation.list`  | `density`, `grouping`, `groups` | Renders `ItemGroup` and `Item` rows (or `Collapsible` sections when `grouping="collapsible"`), truncating long titles, aligning trailing metadata, and coordinating row selection, context menus, and expansion.                                                                                                                                     |
-| `"cards"`         | `collection.presentation.cards` | `density`                       | Renders a responsive container-query grid of `Card` items with header, status/badge metadata, structured key-value metrics, selection checkboxes, and detail/action triggers.                                                                                                                                                                        |
+| JSX `layout` prop | Pattern ID                      | Allowed options                                       | Behavior owned by Amenus                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | ------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"table"`         | `collection.presentation.table` | `density`, `headerBehavior`, `headerDecisionId`       | Renders `Table` with row headers, tabular numeric alignment, status badges, avatars, progress bars, selection checkboxes (when `CollectionSelection` is active), sortable headers (when `CollectionSort placement="column-header"`), expandable rows (when `CollectionDetail presentation="expanded-row"`), and local horizontal scroll containment. |
+| `"list"`          | `collection.presentation.list`  | `density`, `grouping`, `groupingDecisionId`, `groups` | Renders `ItemGroup` and `Item` rows (or `Collapsible` sections when `grouping="collapsible"`), truncating long titles, aligning trailing metadata, and coordinating row selection, context menus, and expansion.                                                                                                                                     |
+| `"cards"`         | `collection.presentation.cards` | `density`                                             | Renders a responsive container-query grid of `Card` items with header, status/badge metadata, structured key-value metrics, selection checkboxes, and detail/action triggers.                                                                                                                                                                        |
 
-Allowed props on `CollectionPresentation`: `decisionId`, `layout`, `density`, `grouping`, `stickyHeader`, `items`, `fields`, `groups`, `empty`. Forbidden: `className`, `style`, raw children outside allowed slots.
+Allowed props on `CollectionPresentation`: `decisionId`, `layout`, `density`, `headerBehavior`, `headerDecisionId`, `grouping`, `groupingDecisionId`, `items`, `fields`, `groups`, `empty`. Forbidden: `className`, `style`, raw children outside allowed slots.
+
+## Child use case: keeping column headers in view
+
+**Problem** `table.header-behavior` · **Parent** `collection.presentation.table` · **Default** `scrolling` (`table.header-behavior.scrolling`)
+
+This question exists only under `layout="table"`.
+
+- **Default (`table.header-behavior.scrolling`, `headerBehavior="scrolling"` or omitted):** The table grows naturally with the page and headers scroll with the document. Avoids nested vertical scroll traps on paginated or short tables (for example, `CustomerDirectory`).
+- **Departure (`table.header-behavior.sticky`, `headerBehavior="sticky"` with `headerDecisionId`):** Pins column headers inside a bounded scrollable table viewport (`max-height: 28rem; overflow-y: auto`) so numeric column labels stay visible while scanning tall unpaginated or live queues (for example, `TransferMonitor`).
+
+## Child use case: list grouping
+
+**Problem** `list.grouping` · **Parent** `collection.presentation.list` · **Default** `none` (`list.grouping.none`)
+
+This question exists only under `layout="list"`.
+
+- **Default (`list.grouping.none`, `grouping="none"` or omitted):** Renders a flat sequential list. Best for chronological feeds, notification logs, and unified priority queues (for example, `SupportInbox`).
+- **Departure (`list.grouping.collapsible`, `grouping="collapsible"` with `groupingDecisionId` and `groups={bindings.groups}`):** Organizes items into collapsible workflow or category sections with item counts and keyboard-accessible disclosure triggers (for example, `IssueTriage`).
 
 ## Verification
 
@@ -88,7 +106,7 @@ Allowed props on `CollectionPresentation`: `decisionId`, `layout`, `density`, `g
 2. Test long unbroken titles and 6+ columns in `table` at 1440px and 375px; confirm local horizontal scroll without page overflow.
 3. Test `list` with `grouping="collapsible"` by collapsing and expanding a group via keyboard and pointer; confirm group counts match visible items.
 4. Test `cards` at 1440px and 375px; confirm the container grid adapts cleanly without clipping badges or actions.
-5. Confirm `pnpm check:compositions` rejects `stickyHeader` on `list`/`cards` and `grouping="collapsible"` on `table`/`cards`.
+5. Confirm `pnpm check:compositions` rejects `headerBehavior="sticky"` on `list`/`cards` and `grouping="collapsible"` on `table`/`cards`.
 
 ## Sources and limits
 

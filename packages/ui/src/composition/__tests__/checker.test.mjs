@@ -175,8 +175,14 @@ const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
   2,
 )
 
-test("knowledge base indexes all 7 collection problems, patterns, and principles in sync with catalog", () => {
-  assert.equal(knowledge.problems.size, 7)
+test("knowledge base indexes all collection and child problems, patterns, and principles in sync with catalog", () => {
+  assert.equal(knowledge.problems.size, 9)
+  assert.ok(knowledge.problems.has("table.header-behavior"))
+  assert.ok(knowledge.problems.has("list.grouping"))
+  assert.ok(knowledge.patterns.has("table.header-behavior.scrolling"))
+  assert.ok(knowledge.patterns.has("table.header-behavior.sticky"))
+  assert.ok(knowledge.patterns.has("list.grouping.none"))
+  assert.ok(knowledge.patterns.has("list.grouping.collapsible"))
   assert.ok(knowledge.principles.has("principle.discoverability"))
   assert.ok(knowledge.principles.has("principle.input-parity"))
   assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu"))
@@ -789,4 +795,68 @@ export function CompactTable({ bindings }: { bindings: Record<string, unknown> }
     knowledge,
   })
   assert.equal(okDocumented.ok, true, JSON.stringify(okDocumented.diagnostics, null, 2))
+})
+
+test("enforces child use cases table.header-behavior and list.grouping defaults, records, and bindings", () => {
+  const stickyNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function StickyTable({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" headerBehavior="sticky" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const badSticky = checkCompositionPair({
+    uiPath: "StickyTable.ui.tsx",
+    uiSource: stickyNoRecord,
+    knowledge,
+  })
+  assert.equal(badSticky.ok, false)
+  assert.ok(
+    badSticky.diagnostics.some(
+      (d) =>
+        d.code === "cross-file/missing-decision-for-departure" &&
+        d.message.includes("table.header-behavior"),
+    ),
+  )
+
+  const groupedNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function GroupedList({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        decisionId="items.presentation"
+        layout="list"
+        grouping="collapsible"
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const groupedDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["Grouped list"],
+      references: ["collection.presentation.list"],
+      reason: "List layout.",
+    },
+  ])
+  const badGrouped = checkCompositionPair({
+    uiPath: "GroupedList.ui.tsx",
+    uiSource: groupedNoRecord,
+    decisionsSource: groupedDecisions,
+    knowledge,
+  })
+  assert.equal(badGrouped.ok, false)
+  const codes = new Set(badGrouped.diagnostics.map((d) => d.code))
+  assert.ok(codes.has("cross-file/missing-decision-for-departure"))
+  assert.ok(codes.has("composition/missing-mode-binding"))
 })

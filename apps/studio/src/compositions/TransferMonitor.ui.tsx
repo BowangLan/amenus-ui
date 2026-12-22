@@ -26,7 +26,8 @@ export function TransferMonitorPage({ bindings }: { bindings: TransferMonitorBin
       <CollectionPresentation
         layout="table"
         density="compact"
-        stickyHeader={true}
+        headerBehavior="sticky"
+        headerDecisionId="transfer-monitor.header-behavior"
         items={bindings.items}
         fields={bindings.fields}
         empty={bindings.empty}

@@ -38,6 +38,7 @@ export function IssueTriagePage({ bindings }: { bindings: IssueTriageBindings })
         layout="list"
         density="compact"
         grouping="collapsible"
+        groupingDecisionId="issue-triage.grouping"
         items={bindings.items}
         fields={bindings.fields}
         groups={bindings.groups}

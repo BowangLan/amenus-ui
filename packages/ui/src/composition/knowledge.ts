@@ -61,25 +61,30 @@ export function indexPatternKnowledge(rootDir: string = DEFAULT_ROOT): PatternKn
     }
 
     const titleMatch = source.match(/^#\s+(.+)$/m)
-    const problemMatch = source.match(/\*\*Problem\*\*\s+`([a-z0-9-]+\.[a-z0-9-]+)`/)
-    if (!problemMatch?.[1]) continue
+    const problemMatches = [...source.matchAll(/\*\*Problem\*\*\s+`([a-z0-9-]+\.[a-z0-9-]+)`/g)]
+    if (problemMatches.length === 0) continue
 
-    const problemId = problemMatch[1]
-    problems.set(problemId, {
-      id: problemId,
-      file: relativePath,
-      title: titleMatch?.[1]?.trim() ?? problemId,
-    })
-
-    const patternRe = new RegExp("`(" + escapeRegex(problemId) + "\\.[a-z0-9-]+)`", "g")
-    for (const match of source.matchAll(patternRe)) {
-      const patternId = match[1]
-      if (patternId && !patterns.has(patternId)) {
-        patterns.set(patternId, {
-          id: patternId,
-          problemId,
+    for (const match of problemMatches) {
+      const problemId = match[1]
+      if (!problemId) continue
+      if (!problems.has(problemId)) {
+        problems.set(problemId, {
+          id: problemId,
           file: relativePath,
+          title: titleMatch?.[1]?.trim() ?? problemId,
         })
+      }
+
+      const patternRe = new RegExp("`(" + escapeRegex(problemId) + "\\.[a-z0-9-]+)`", "g")
+      for (const patMatch of source.matchAll(patternRe)) {
+        const patternId = patMatch[1]
+        if (patternId && !patterns.has(patternId)) {
+          patterns.set(patternId, {
+            id: patternId,
+            problemId,
+            file: relativePath,
+          })
+        }
       }
     }
   }

@@ -9,6 +9,15 @@
     "reason": "Search-only provides immediate filename filtering without unused facet pickers."
   },
   {
+    "id": "transfer-monitor.header-behavior",
+    "problem": "table.header-behavior",
+    "context": [
+      "Unpaginated live queue can exceed viewport height while operators scan numeric metrics"
+    ],
+    "references": ["table.header-behavior.sticky", "principle.context-preservation"],
+    "reason": "Pinning column headers inside a bounded table scroll container keeps column labels visible without leaving the monitor."
+  },
+  {
     "id": "transfer-monitor.row-actions",
     "problem": "item.secondary-actions",
     "context": ["Long filenames need maximum horizontal width in the live queue"],
