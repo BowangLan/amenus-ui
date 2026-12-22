@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import test from "node:test"
+import { computeVisibleViewCount } from "../../patterns/bindings.ts"
 import {
   checkCompositionPair,
   indexPatternKnowledge,
@@ -965,4 +966,49 @@ export function GroupedList({ bindings }: { bindings: Record<string, unknown> })
   const codes = new Set(badGrouped.diagnostics.map((d) => d.code))
   assert.ok(codes.has("cross-file/missing-decision-for-departure"))
   assert.ok(codes.has("composition/missing-mode-binding"))
+})
+
+test("computeVisibleViewCount keeps all inline tabs when they fit and reserves More width on overflow", () => {
+  // 3 short tabs fit comfortably in 400px -> no More button needed
+  assert.equal(
+    computeVisibleViewCount({
+      containerWidth: 400,
+      itemWidths: [80, 90, 95],
+      moreButtonWidth: 80,
+      gap: 6,
+    }),
+    3,
+  )
+
+  // 8 active draw tabs (80px each) in 500px -> reserves 80px More + 6px gap (414px budget) -> 4 inline + 4 in More
+  assert.equal(
+    computeVisibleViewCount({
+      containerWidth: 500,
+      itemWidths: [80, 80, 80, 80, 80, 80, 80, 80],
+      moreButtonWidth: 80,
+      gap: 6,
+    }),
+    4,
+  )
+
+  // Narrow mobile width still keeps at least 1 inline tab and collapses the rest into More
+  assert.equal(
+    computeVisibleViewCount({
+      containerWidth: 140,
+      itemWidths: [90, 90, 90, 90],
+      moreButtonWidth: 80,
+      gap: 6,
+    }),
+    1,
+  )
+
+  // Unmeasured container (0 width) returns all items safely
+  assert.equal(
+    computeVisibleViewCount({
+      containerWidth: 0,
+      itemWidths: [80, 80, 80],
+      moreButtonWidth: 80,
+    }),
+    3,
+  )
 })

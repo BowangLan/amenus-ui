@@ -88,6 +88,62 @@ export const collectionRecipe = defineRecipe({
         ["min-width", "0"],
       ],
     },
+    views: {
+      selector: '[data-slot="collection-views"]',
+      base: [
+        ["position", "relative"],
+        ["display", "flex"],
+        ["align-items", "center"],
+        ["gap", token("--ui-space-tight")],
+        ["flex", "0 1 auto"],
+        ["min-width", "0"],
+        ["max-width", "100%"],
+      ],
+    },
+    viewsMeasure: {
+      selector: '[data-slot="collection-views-measure"]',
+      base: [
+        ["position", "absolute"],
+        ["inset-block-start", "0"],
+        ["inset-inline-start", "0"],
+        ["visibility", "hidden"],
+        ["pointer-events", "none"],
+        ["height", "0"],
+        ["overflow", "hidden"],
+        ["white-space", "nowrap"],
+        ["display", "inline-flex"],
+        ["align-items", "center"],
+        ["gap", token("--ui-space-tight")],
+      ],
+    },
+    viewsMeasureList: {
+      selector: '[data-slot="collection-views-measure-list"]',
+      base: [
+        ["display", "inline-flex"],
+        ["align-items", "center"],
+        ["gap", token("--ui-space-tight")],
+      ],
+    },
+    viewsMeasureItem: {
+      selector: '[data-slot="collection-views-measure-item"]',
+      base: [
+        ["display", "inline-flex"],
+        ["align-items", "center"],
+        ["padding-inline", token("--ui-control-px")],
+        ...smallText,
+        ["white-space", "nowrap"],
+      ],
+    },
+    viewsMeasureMore: {
+      selector: '[data-slot="collection-views-measure-more"]',
+      base: [
+        ["display", "inline-flex"],
+        ["align-items", "center"],
+        ["padding-inline", token("--ui-control-px")],
+        ...smallText,
+        ["white-space", "nowrap"],
+      ],
+    },
     search: {
       selector: '[data-slot="collection-search"]',
       base: [

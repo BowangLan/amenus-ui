@@ -14,7 +14,7 @@ If `CollectionSelection` uses `selection-toolbar`, active multi-selection tempor
 - **Query complexity and audience:** Do power users combine multiple attributes, exclusions, or shareable filter strings (e.g., `status:open priority:high`), or do general users expect labeled dropdowns?
 - **Available toolbar width:** Must narrowing coexist with sort controls, view tabs, and primary actions in a narrow card or split panel?
 - **Collection size:** Are there fewer than ~10 fixed items where narrowing controls add clutter without helping?
-- **Saved or preset views:** Are there 2–4 mutually exclusive top-level slices (such as All / Active / Backlog) that pair with finer filtering?
+- **Saved or preset views:** Are there top-level slices or draws (such as All / Active / Backlog, or 5–10 active draws/views) that pair with finer filtering? Supply them through `views={bindings.views}` with the initial preset in `views.active`; `CollectionNarrowing` automatically keeps as many views inline as fit the toolbar width and collapses overflow views into a trailing `More` dropdown menu (built-in responsive behavior, no separate decision record).
 
 ## Default
 
@@ -77,6 +77,17 @@ Registered export: `CollectionNarrowing` inside `CollectionToolbar` from `@amenu
 
 Allowed props on `CollectionNarrowing`: `decisionId`, `mode`, `search`, `filters`, `views`.
 
+### Built-in responsive view overflow (`views`)
+
+When `views={bindings.views}` is provided, `CollectionNarrowing` automatically measures the available toolbar width:
+
+- When all view options fit inline, they render as a standard `Tabs` strip with no overflow chrome.
+- When view options exceed the available width (for example, 5–10 active draws, saved views, or boards), the leading tabs stay inline and remaining views collapse into a trailing **`More`** `DropdownMenu` with radio selection and an overflow count badge.
+- Selecting an overflowed view keeps the inline tab order spatially stable (`principle.spatial-stability`) and highlights the `More` trigger with the active view label (`More · <label>`).
+- Default or preset view selection (such as opening directly on an "Upcoming" view) is supplied by the application binding (`views.active`), not hardcoded in JSX.
+
+This overflow behavior is built into `CollectionNarrowing` under Rule 2 (there is no competing UX reason to clip or wrap overflow tabs awkwardly), so it requires no separate pattern ID or decision record.
+
 ## Verification
 
 1. Apply a text search plus one or more facet filters; confirm the collection updates and displays the filtered empty state with a recovery action when zero items match.
@@ -86,9 +97,10 @@ Allowed props on `CollectionNarrowing`: `decisionId`, `mode`, `search`, `filters
 
 ## Sources and limits
 
-- [Linear · Filters](https://linear.app/docs/filters) keeps the toolbar uncluttered with a compact Filter menu and active filter pills.
-- [GitHub · Filtering and searching issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests) combines a structured `key:value` query bar with filter dropdowns.
+- [Linear · Filters & custom views](https://linear.app/docs/filters) keeps the toolbar uncluttered with a compact Filter menu, active filter pills, and view tabs that keep overflow views reachable without wrapping the toolbar.
+- [Notion · Database views](https://www.notion.com/help/views-filters-and-sorts) displays inline view tabs across the top of a database and collapses extra views into a trailing overflow picker when space is constrained.
+- [GitHub · Filtering issues & project views](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests) combines a structured `key:value` query bar with view tabs and overflow menus.
 - [Carbon · Data table toolbar](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines) places search and filtering in the toolbar directly above the table.
 - Local Amenus evidence: [Transfer action bar](../../packages/ui/src/blocks/toolbar/action-bar.tsx), [Transfer list](../../packages/ui/src/blocks/transfer-list/default.tsx), [Notifications](../../packages/ui/src/blocks/notifications/default.tsx), and [Linear recreation](../../apps/studio/src/recreations/linear/linear-recreation.tsx).
-- Current limit: nested boolean filter builders (`(A AND B) OR (C AND NOT D)`) and responsive inline view tabs with a trailing `More` overflow menu are outside the first constrained contract; `structured-query` supports space-separated `key:value` clauses and free-text terms, and `views` renders flat tabs.
+- Current limit: nested boolean filter builders (`(A AND B) OR (C AND NOT D)`) are outside the first constrained contract; `structured-query` supports space-separated `key:value` clauses and free-text terms.
 - When nothing fits: choose the nearest supported approach and record a `"gap"` string on its decision record describing the unmet requirement (see [Pattern index](README.md#when-no-approach-fits-recording-a-gap)).

@@ -85,6 +85,7 @@ import {
   X,
 } from "@amenus/ui/lib/icons"
 import {
+  computeVisibleViewCount,
   fieldText,
   useCollectionBindings,
   type CollectionAction,
@@ -579,6 +580,118 @@ function FacetSelect({
   )
 }
 
+function CollectionViewsBar({ views }: { views: CollectionViewsBinding }) {
+  const containerRef = React.useRef<HTMLDivElement | null>(null)
+  const measureListRef = React.useRef<HTMLDivElement | null>(null)
+  const measureMoreRef = React.useRef<HTMLSpanElement | null>(null)
+  const [visibleCount, setVisibleCount] = React.useState(views.options.length)
+
+  const optionSignature = views.options
+    .map((opt) => `${opt.value}:${opt.label}:${opt.count ?? ""}`)
+    .join("|")
+
+  React.useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const recompute = () => {
+      const containerWidth = container.getBoundingClientRect().width
+      const measureItems = measureListRef.current
+        ? Array.from(measureListRef.current.children).map((el) => el.getBoundingClientRect().width)
+        : []
+      const moreWidth = measureMoreRef.current?.getBoundingClientRect().width ?? 88
+      if (measureItems.length !== views.options.length || containerWidth <= 0) {
+        setVisibleCount(views.options.length)
+        return
+      }
+      const next = computeVisibleViewCount({
+        containerWidth,
+        itemWidths: measureItems,
+        moreButtonWidth: moreWidth,
+        gap: 6,
+        minVisible: 1,
+      })
+      setVisibleCount(next)
+    }
+
+    recompute()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(recompute)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [optionSignature, views.options.length])
+
+  const clampedVisible = Math.min(views.options.length, Math.max(1, visibleCount))
+  const visibleOptions = views.options.slice(0, clampedVisible)
+  const overflowOptions = views.options.slice(clampedVisible)
+  const activeOverflow = overflowOptions.find((opt) => opt.value === views.active)
+
+  return (
+    <div ref={containerRef} data-slot="collection-views">
+      <Tabs value={views.active} onValueChange={(next) => next && views.onChange(String(next))}>
+        <TabsList aria-label={views.label ?? "Views"}>
+          {visibleOptions.map((opt) => (
+            <TabsTrigger key={opt.value} value={opt.value}>
+              {opt.label}
+              {opt.count !== undefined && <CardMeta>{opt.count}</CardMeta>}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      {overflowOptions.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant={activeOverflow ? "secondary" : "ghost"}
+                size="sm"
+                data-slot="collection-views-more"
+                aria-label={
+                  activeOverflow
+                    ? `More ${views.label ?? "views"} (${activeOverflow.label} selected)`
+                    : `More ${views.label ?? "views"}`
+                }
+              />
+            }
+          >
+            <span>{activeOverflow ? `More · ${activeOverflow.label}` : "More"}</span>
+            {!activeOverflow && <Badge variant="secondary">{overflowOptions.length}</Badge>}
+            <ChevronDown aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{views.label ?? "More views"}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={views.active}
+              onValueChange={(next) => views.onChange(String(next))}
+            >
+              {overflowOptions.map((opt) => (
+                <DropdownMenuRadioItem key={opt.value} value={opt.value}>
+                  <span>{opt.label}</span>
+                  {opt.count !== undefined && <CardMeta>{opt.count}</CardMeta>}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <div aria-hidden="true" data-slot="collection-views-measure">
+        <div ref={measureListRef} data-slot="collection-views-measure-list">
+          {views.options.map((opt) => (
+            <span key={opt.value} data-slot="collection-views-measure-item">
+              {opt.label}
+              {opt.count !== undefined ? ` ${opt.count}` : ""}
+            </span>
+          ))}
+        </div>
+        <span ref={measureMoreRef} data-slot="collection-views-measure-more">
+          More 99
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function CollectionNarrowing({ mode, search, filters, views }: CollectionNarrowingProps) {
   const activeCount = countActiveFilters(filters)
   const hasActiveQuery = Boolean(search?.value.trim())
@@ -605,18 +718,7 @@ export function CollectionNarrowing({ mode, search, filters, views }: Collection
 
   return (
     <div data-slot="collection-narrowing">
-      {views && (
-        <Tabs value={views.active} onValueChange={(next) => next && views.onChange(String(next))}>
-          <TabsList aria-label={views.label ?? "Views"}>
-            {views.options.map((opt) => (
-              <TabsTrigger key={opt.value} value={opt.value}>
-                {opt.label}
-                {opt.count !== undefined && <CardMeta>{opt.count}</CardMeta>}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      )}
+      {views && views.options.length > 0 && <CollectionViewsBar views={views} />}
 
       {mode !== "none" && search && (
         <div data-slot="collection-search">

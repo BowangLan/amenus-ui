@@ -75,14 +75,14 @@ The composition vocabulary is **closed** and grows only by adding tested pattern
 
 ```json
 {
-  "id": "tournament.narrowing",
+  "id": "audit-log.narrowing",
   "problem": "collection.narrowing",
   "context": [
-    "Live tournament dashboard lists 5–10 active draws inline with a trailing More button"
+    "Security analysts need nested boolean queries such as (actor:bot AND NOT env:dev) OR severity:critical"
   ],
-  "references": ["collection.narrowing.visible-controls"],
-  "reason": "Nearest supported narrowing mode; supplied views render as flat tabs without width-aware overflow.",
-  "gap": "No narrowing approach lists 5–10 active draws inline with a trailing More overflow menu."
+  "references": ["collection.narrowing.structured-query"],
+  "reason": "Nearest supported narrowing mode; structured-query supports flat space-separated key:value clauses.",
+  "gap": "No narrowing approach supports nested boolean filter groups with AND/OR/NOT parentheses."
 }
 ```
 

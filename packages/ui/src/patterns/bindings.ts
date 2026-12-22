@@ -156,6 +156,42 @@ export type CollectionViewsBinding = {
   onChange: (value: string) => void
 }
 
+export function computeVisibleViewCount({
+  containerWidth,
+  itemWidths,
+  moreButtonWidth,
+  gap = 4,
+  minVisible = 1,
+}: {
+  containerWidth: number
+  itemWidths: readonly number[]
+  moreButtonWidth: number
+  gap?: number
+  minVisible?: number
+}): number {
+  const count = itemWidths.length
+  if (count === 0 || containerWidth <= 0) return count
+
+  let totalWidth = 0
+  for (let i = 0; i < count; i += 1) {
+    totalWidth += itemWidths[i]!
+    if (i > 0) totalWidth += gap
+  }
+  if (totalWidth <= containerWidth) return count
+
+  const budget = Math.max(0, containerWidth - moreButtonWidth - gap)
+  let used = 0
+  let visible = 0
+  for (let i = 0; i < count - 1; i += 1) {
+    const next = itemWidths[i]! + (i > 0 ? gap : 0)
+    if (used + next > budget) break
+    used += next
+    visible += 1
+  }
+
+  return Math.min(count - 1, Math.max(minVisible, visible))
+}
+
 export type CollectionSortOption = {
   key: string
   label: string
