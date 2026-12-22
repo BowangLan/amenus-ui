@@ -29,9 +29,11 @@ export {
   decisionsPathForUi,
   discoverCompositionFiles,
   formatDiagnostics,
+  formatGaps,
   type CheckPairOptions,
   type CheckPairResult,
   type CompositionDiagnostic,
+  type CompositionGap,
   type DecisionRecord,
 } from "#composition/checker"
 export {

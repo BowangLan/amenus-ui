@@ -1,5 +1,8 @@
 import assert from "node:assert/strict"
-import { resolve } from "node:path"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
 import test from "node:test"
 import {
   checkCompositionPair,
@@ -565,4 +568,94 @@ test("merges inherited context files via extends (child wins) and enforces conve
   assert.equal(res.ok, false)
   assert.ok(res.diagnostics.some((d) => d.code === "context/ineligible-option"))
   assert.match(res.diagnostics[0].message, /context field "conventions"/)
+})
+
+test("lists gap markers with a count without failing the composition check", () => {
+  const uiWithGap = `
+import {
+  CollectionNarrowing,
+  CollectionPresentation,
+  CollectionToolbar,
+  CollectionView,
+} from "@amenus/ui/patterns/collection"
+
+export function TournamentMatches({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionToolbar>
+        <CollectionNarrowing
+          decisionId="tournament.narrowing"
+          mode="visible-controls"
+          search={bindings.search}
+          filters={bindings.filters}
+          views={bindings.views}
+        />
+      </CollectionToolbar>
+      <CollectionPresentation layout="table" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const decisionsWithGap = JSON.stringify([
+    {
+      id: "tournament.narrowing",
+      problem: "collection.narrowing",
+      context: [
+        "Live tournament dashboard lists 5-10 active draws inline with a trailing More button",
+      ],
+      references: ["collection.narrowing.visible-controls"],
+      reason:
+        "Nearest supported narrowing mode; views binding renders tabs without an inline overflow button.",
+      gap: "No narrowing approach renders 5-10 inline view/draw tabs with a trailing More overflow menu.",
+    },
+  ])
+
+  const res = checkCompositionPair({
+    uiPath: "TournamentMatches.ui.tsx",
+    uiSource: uiWithGap,
+    decisionsSource: decisionsWithGap,
+    knowledge,
+  })
+  assert.equal(res.ok, true, JSON.stringify(res.diagnostics, null, 2))
+  assert.equal(res.gaps.length, 1)
+  assert.equal(res.gaps[0].decisionId, "tournament.narrowing")
+  assert.equal(res.gaps[0].problem, "collection.narrowing")
+  assert.match(res.gaps[0].description, /More overflow menu/)
+
+  // Blank gap string is rejected
+  const emptyGapRes = checkCompositionPair({
+    uiPath: "TournamentMatches.ui.tsx",
+    uiSource: uiWithGap,
+    decisionsSource: decisionsWithGap.replace(
+      "No narrowing approach renders 5-10 inline view/draw tabs with a trailing More overflow menu.",
+      "   ",
+    ),
+    knowledge,
+  })
+  assert.equal(emptyGapRes.ok, false)
+  assert.ok(emptyGapRes.diagnostics.some((d) => d.code === "decisions/invalid-gap"))
+
+  // CLI lists the gap and prints the count while exiting 0
+  const dir = mkdtempSync(join(tmpdir(), "amenus-gap-test-"))
+  try {
+    const uiFile = join(dir, "TournamentMatches.ui.tsx")
+    const decisionsFile = join(dir, "TournamentMatches.decisions.json")
+    writeFileSync(uiFile, uiWithGap, "utf8")
+    writeFileSync(decisionsFile, decisionsWithGap, "utf8")
+    const output = execFileSync(
+      process.execPath,
+      [
+        "--experimental-strip-types",
+        resolve(process.cwd(), "scripts/check-compositions.mjs"),
+        uiFile,
+      ],
+      { encoding: "utf8" },
+    )
+    assert.match(output, /1 gap/)
+    assert.match(output, /Pattern gaps \(1\):/)
+    assert.match(output, /tournament\.narrowing/)
+    assert.match(output, /More overflow menu/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

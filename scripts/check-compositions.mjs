@@ -5,6 +5,7 @@ import {
   checkCompositionPair,
   discoverCompositionFiles,
   formatDiagnostics,
+  formatGaps,
   indexPatternKnowledge,
   verifyCatalogAgainstKnowledge,
 } from "../packages/ui/src/composition/index.ts"
@@ -34,6 +35,7 @@ if (targets.length === 0) {
 
 const results = uiFiles.map((uiPath) => checkCompositionPair({ uiPath, knowledge, rootDir }))
 const allDiagnostics = results.flatMap((r) => r.diagnostics)
+const allGaps = results.flatMap((r) => r.gaps)
 const ok = catalogErrors.length === 0 && allDiagnostics.length === 0
 
 if (jsonOutput) {
@@ -43,6 +45,8 @@ if (jsonOutput) {
         ok,
         catalogErrors,
         checkedFiles: uiFiles.length,
+        gapCount: allGaps.length,
+        gaps: allGaps,
         knowledge: {
           problems: knowledge.problems.size,
           patterns: knowledge.patterns.size,
@@ -64,8 +68,11 @@ if (jsonOutput) {
   }
   if (ok) {
     console.log(
-      `Composition checks passed (${uiFiles.length} pair${uiFiles.length === 1 ? "" : "s"}, ${knowledge.problems.size} problems, ${knowledge.patterns.size} patterns, ${knowledge.principles.size} principles indexed).`,
+      `Composition checks passed (${uiFiles.length} pair${uiFiles.length === 1 ? "" : "s"}, ${allGaps.length} gap${allGaps.length === 1 ? "" : "s"}, ${knowledge.problems.size} problems, ${knowledge.patterns.size} patterns, ${knowledge.principles.size} principles indexed).`,
     )
+  }
+  if (allGaps.length > 0) {
+    console.log(`Pattern gaps (${allGaps.length}):\n${formatGaps(allGaps)}`)
   }
 }
 

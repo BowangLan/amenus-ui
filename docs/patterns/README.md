@@ -20,7 +20,29 @@ A human or LLM authoring a collection interface works with three files (the cont
 
 1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), and `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins).
 2. **`<Name>.ui.tsx`** — A single exported React component accepting `{ bindings }` and returning one constrained JSX tree composed exclusively from `@amenus/ui/patterns/collection` (or `@amenus/ui/patterns/row-actions`). No native HTML tags, no `className`/`style`, no inline functions, no loops, and no unsupported components.
-3. **`<Name>.decisions.json`** — A JSON array recording every site that **departs from its problem's default** (sites using the documented default need no `decisionId` and no record). Each entry records `id`, `problem`, optional `parent` (an upstream record ID in the same file), site-specific `context[]`, `references[]` (including `<problem>.<prop>` plus any relevant [principles](principles.md)), `reason`, and optional `alternative`.
+3. **`<Name>.decisions.json`** — A JSON array recording every site that **departs from its problem's default** (sites using the documented default need no `decisionId` and no record unless they record a `gap`). Each entry records `id`, `problem`, optional `parent` (an upstream record ID in the same file), site-specific `context[]`, `references[]` (including `<problem>.<prop>` plus any relevant [principles](principles.md)), `reason`, optional `alternative`, and optional `gap`.
+
+### When no approach fits (recording a gap)
+
+The composition vocabulary is **closed** and grows only by adding tested patterns to Amenus. When a product requirement does not cleanly fit any implemented approach:
+
+1. Choose the **nearest supported approach** in `<Name>.ui.tsx` (never escape into native HTML tags, custom styling, or unsupported components).
+2. Attach a `decisionId` on that slot (even if the nearest supported approach happens to be the problem's default) and add a concise `"gap"` string to its record in `<Name>.decisions.json` describing what requirement is unmet:
+
+```json
+{
+  "id": "tournament.narrowing",
+  "problem": "collection.narrowing",
+  "context": [
+    "Live tournament dashboard lists 5–10 active draws inline with a trailing More button"
+  ],
+  "references": ["collection.narrowing.visible-controls"],
+  "reason": "Nearest supported narrowing mode; supplied views render as flat tabs without width-aware overflow.",
+  "gap": "No narrowing approach lists 5–10 active draws inline with a trailing More overflow menu."
+}
+```
+
+`pnpm check:compositions` lists every recorded `gap` and prints the total gap count without failing the check, so missing capabilities surface explicitly for the next [implementation loop](../implementation-loop.md).
 
 ### Catalog defaults & context eligibility
 

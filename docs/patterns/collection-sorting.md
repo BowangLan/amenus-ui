@@ -76,3 +76,4 @@ Allowed props on `CollectionSort`: `decisionId`, `placement`, `sort`. (`sort` is
 - [GitHub · Sorting issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests) uses a separate Sort control in the list header because issues render as a compact list rather than a multi-column table.
 - Local Amenus evidence: [Transfer monitor](../../packages/ui/src/blocks/data-table/monitor.tsx) (column headers) and [Transfer list](../../packages/ui/src/blocks/transfer-list/default.tsx) (separate toolbar Select).
 - Current limit: multi-column secondary sort (Shift-click secondary tie-breaker column) is not yet modeled in the constrained sort binding.
+- When nothing fits: choose the nearest supported approach and record a `"gap"` string on its decision record describing the unmet requirement (see [Pattern index](README.md#when-no-approach-fits-recording-a-gap)).

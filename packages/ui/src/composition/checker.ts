@@ -32,6 +32,14 @@ export type DecisionRecord = {
   references: string[]
   reason: string
   alternative?: string
+  gap?: string
+}
+
+export type CompositionGap = {
+  file: string
+  decisionId: string
+  problem: string
+  description: string
 }
 
 type PropValue =
@@ -65,6 +73,7 @@ export type CheckPairResult = {
   decisionsPath: string
   resolvedContext: CompositionContext
   diagnostics: CompositionDiagnostic[]
+  gaps: CompositionGap[]
   decisionCount: number
 }
 
@@ -76,6 +85,7 @@ const ALLOWED_DECISION_KEYS = new Set([
   "references",
   "reason",
   "alternative",
+  "gap",
 ])
 
 const FORBIDDEN_PROPS = new Set(["className", "style", "dangerouslySetInnerHTML", "render"])
@@ -357,7 +367,21 @@ function parseDecisionsFile(
       }
     }
 
-    records.set(id, { id, problem, parent, context, references, reason, alternative })
+    let gap: string | undefined
+    if (obj.gap !== undefined) {
+      if (typeof obj.gap !== "string" || obj.gap.trim().length === 0) {
+        diagnostics.push({
+          file: fileLabel,
+          decisionId: id,
+          code: "decisions/invalid-gap",
+          message: `Decision "${id}" field "gap", when provided, must be a non-empty string describing the unmet requirement.`,
+        })
+      } else {
+        gap = obj.gap.trim()
+      }
+    }
+
+    records.set(id, { id, problem, parent, context, references, reason, alternative, gap })
   })
 
   // Validate parent references and cycle freedom within the file
@@ -433,6 +457,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       decisionsPath,
       resolvedContext,
       diagnostics,
+      gaps: [],
       decisionCount: 0,
     }
   }
@@ -448,6 +473,18 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     decisionsSource === null
       ? new Map<string, DecisionRecord>()
       : parseDecisionsFile(decisionsLabel, decisionsSource, knowledge, diagnostics)
+
+  const gaps: CompositionGap[] = []
+  for (const record of records.values()) {
+    if (record.gap) {
+      gaps.push({
+        file: decisionsLabel,
+        decisionId: record.id,
+        problem: record.problem,
+        description: record.gap,
+      })
+    }
+  }
 
   const sf = ts.createSourceFile(uiPath, uiSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 
@@ -471,6 +508,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       decisionsPath,
       resolvedContext,
       diagnostics,
+      gaps,
       decisionCount: records.size,
     }
   }
@@ -634,6 +672,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       decisionsPath,
       resolvedContext,
       diagnostics,
+      gaps,
       decisionCount: records.size,
     }
   }
@@ -653,6 +692,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       decisionsPath,
       resolvedContext,
       diagnostics,
+      gaps,
       decisionCount: records.size,
     }
   }
@@ -674,6 +714,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       decisionsPath,
       resolvedContext,
       diagnostics,
+      gaps,
       decisionCount: records.size,
     }
   }
@@ -1268,6 +1309,7 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     decisionsPath,
     resolvedContext,
     diagnostics,
+    gaps,
     decisionCount: records.size,
   }
 }
@@ -1280,6 +1322,12 @@ export function formatDiagnostics(diagnostics: readonly CompositionDiagnostic[])
       return `${d.file}${loc}${meta ? `  ${meta}` : ""}\n  [${d.code}] ${d.message}`
     })
     .join("\n\n")
+}
+
+export function formatGaps(gaps: readonly CompositionGap[]): string {
+  return gaps
+    .map((g) => `  ${g.file}  ${g.decisionId}  (${g.problem})\n    ${g.description}`)
+    .join("\n")
 }
 
 export function discoverCompositionFiles(dir: string): string[] {

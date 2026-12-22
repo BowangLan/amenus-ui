@@ -20,7 +20,7 @@ This document records the boundaries and open gaps observed while implementing, 
 
 ## 4. Interaction and layout patterns outside the first contract
 
-- **Responsive inline view/draw overflow (`More` menu).** As surfaced by the `TournamentMatches` stress test (_"5–10 active draws listed inline in the toolbar with a More button at the end"_), `CollectionNarrowing`'s `views` binding currently renders a flat `<TabsList>` without a width-aware overflow menu. Supporting responsive inline views with automatic overflow into a trailing `More` dropdown is a concrete candidate for the next pattern pass.
+- **Responsive inline view/draw overflow (`More` menu).** As surfaced by the `TournamentMatches` stress test (_"5–10 active draws listed inline in the toolbar with a More button at the end"_), `CollectionNarrowing`'s `views` binding currently renders a flat `<TabsList>` without a width-aware overflow menu. Authors can now flag this explicitly via the non-failing `gap` marker on the decision record, while implementing a responsive inline view-overflow pattern remains a candidate for the next pattern pass.
 
 - **Inline per-cell property editors.** Workflows like Linear's row-level status, priority, label, and assignee popover pickers directly inside a list row are not yet represented as interactive constrained field kinds. Today, edits run through `RowActions` commands or detail-panel actions.
 - **Compound boolean filter builders.** `CollectionNarrowing` supports inline facet pickers (`visible-controls`), grouped radio/checkbox menus (`filter-menu`), and space-separated `key:value` queries (`structured-query`), but not nested boolean logic (`(A AND B) OR (C AND NOT D)`), date-range pickers, or saved/shareable filter views.

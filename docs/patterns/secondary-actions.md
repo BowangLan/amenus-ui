@@ -135,3 +135,4 @@ The application supplies `commands` (either a static `CollectionCommand[]` for `
 - [Ant Design · Keep It Lightweight](https://ant.design/docs/spec/lightweight/) compares persistent tools with hover-revealed contextual tools.
 - [Linear · Selecting issues](https://linear.app/docs/creating-issues#select-issues) documents row context menus and keyboard shortcuts.
 - Current limit: arbitrary custom JSX popovers inside row actions are outside the constrained command contract; commands execute typed application handlers and may optionally declare `confirm` metadata for destructive confirmation.
+- When nothing fits: choose the nearest supported approach and record a `"gap"` string on its decision record describing the unmet requirement (see [Pattern index](README.md#when-no-approach-fits-recording-a-gap)).

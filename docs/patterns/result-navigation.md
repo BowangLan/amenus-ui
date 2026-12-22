@@ -82,3 +82,4 @@ Allowed props on `CollectionPagination`: `decisionId`, `mode`, `pagination`.
 - [Carbon · Pagination](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines) places pagination directly beneath the table container with item range and page-size controls.
 - Local Amenus evidence: [Customer table](../../packages/ui/src/blocks/data-table/default.tsx) (footer pagination and summary).
 - Current limit: automatic scroll-triggered infinite scrolling and virtualized 100k-row windowing are intentionally excluded from the first constrained contract; use `load-more` for explicit progressive loading and `page-controls` for large datasets.
+- When nothing fits: choose the nearest supported approach and record a `"gap"` string on its decision record describing the unmet requirement (see [Pattern index](README.md#when-no-approach-fits-recording-a-gap)).
