@@ -68,6 +68,6 @@ For example, an issue composer can contain a property group. The author selects 
 
 ## How the system improves
 
-Use the [implementation loop](implementation-loop.md) to try one decision in two existing views and identify the smallest change that would make it reusable.
+Start with the [pattern index](patterns/README.md). Follow the [implementation loop](implementation-loop.md) to gather evidence, try one decision in two views and identify the smallest change that would make it reusable.
 
 A missing precedent calls for better guidance. An invalid combination that passes validation calls for a tighter contract. A valid combination that loses an action on a narrow screen calls for a component fix and a regression test. Feed each finding back to its owner so the next application benefits from the same work.
