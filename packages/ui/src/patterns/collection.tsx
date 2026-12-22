@@ -196,20 +196,40 @@ export type CollectionFieldProps = {
 
 export type CollectionEmptyProps = CollectionEmptyBinding
 
-export type CollectionPresentationProps = {
+type CollectionPresentationBaseProps = {
   decisionId?: string
-  layout: CollectionLayout
   density?: CollectionDensity
-  headerBehavior?: CollectionTableHeaderBehavior
-  headerDecisionId?: string
-  grouping?: CollectionGrouping
-  groupingDecisionId?: string
   items: readonly CollectionItem[]
   fields: readonly CollectionFieldSpec[]
-  groups?: readonly CollectionGroup[]
   empty?: CollectionEmptyBinding
   children?: React.ReactNode
 }
+
+export type CollectionPresentationProps =
+  | (CollectionPresentationBaseProps & {
+      layout: "table"
+      headerBehavior?: CollectionTableHeaderBehavior
+      headerDecisionId?: string
+      grouping?: never
+      groupingDecisionId?: never
+      groups?: never
+    })
+  | (CollectionPresentationBaseProps & {
+      layout: "list"
+      grouping?: CollectionGrouping
+      groupingDecisionId?: string
+      groups?: readonly CollectionGroup[]
+      headerBehavior?: never
+      headerDecisionId?: never
+    })
+  | (CollectionPresentationBaseProps & {
+      layout: "cards"
+      headerBehavior?: never
+      headerDecisionId?: never
+      grouping?: never
+      groupingDecisionId?: never
+      groups?: never
+    })
 
 export type CollectionDetailProps = {
   decisionId?: string

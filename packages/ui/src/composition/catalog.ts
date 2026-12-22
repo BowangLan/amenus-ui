@@ -24,6 +24,7 @@ export type DecisionSiteSpec = {
   prop: string
   default: string
   defaultByParent?: Readonly<Record<string, string>>
+  requires?: Readonly<Record<string, readonly string[]>>
   options: readonly string[]
   eligibility?: readonly EligibilityRule[]
 }
@@ -131,6 +132,9 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
         "collection.presentation.table": "column-header",
         "collection.presentation.list": "separate-control",
         "collection.presentation.cards": "separate-control",
+      },
+      requires: {
+        "column-header": ["collection.presentation.table"],
       },
       options: ["column-header", "separate-control", "none"],
     },
@@ -304,6 +308,9 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       problem: "collection.detail-opening",
       prop: "presentation",
       default: "sheet",
+      requires: {
+        "expanded-row": ["collection.presentation.table", "collection.presentation.list"],
+      },
       options: ["expanded-row", "adjacent-inspector", "detail-view", "sheet", "none"],
     },
     modeBindings: {
@@ -388,6 +395,20 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
         errors.push(
           `Catalog component "${componentName}" defaultByParent["${parentPattern}"] declares unknown option "${parentDefault}"`,
         )
+      }
+    }
+    for (const [opt, requiredPatterns] of Object.entries(site.requires ?? {})) {
+      if (!options.includes(opt)) {
+        errors.push(
+          `Catalog component "${componentName}" requires references unknown option "${opt}"`,
+        )
+      }
+      for (const reqPattern of requiredPatterns) {
+        if (!knowledge.patterns.has(reqPattern)) {
+          errors.push(
+            `Catalog component "${componentName}" requires["${opt}"] references unknown pattern "${reqPattern}"`,
+          )
+        }
       }
     }
     for (const option of options) {

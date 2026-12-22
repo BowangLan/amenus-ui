@@ -1417,12 +1417,55 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     })
   }
 
-  // 3. Cross-component invariants within CollectionView
-  if (root && root.canonicalName === "CollectionView") {
-    const presentations = allElements.filter((el) => el.canonicalName === "CollectionPresentation")
-    const sorts = allElements.filter((el) => el.canonicalName === "CollectionSort")
-    const details = allElements.filter((el) => el.canonicalName === "CollectionDetail")
+  // 3. Generic catalog parent/requires enforcement across the composition tree
+  for (const el of allElements) {
+    const ds = el.spec.decisionSite
+    if (ds?.requires) {
+      const modeVal = el.props.get(ds.prop)
+      if (modeVal?.kind === "string" && ds.requires[modeVal.value]) {
+        const requiredAny = ds.requires[modeVal.value]!
+        if (!requiredAny.some((req) => activePatternIds.has(req))) {
+          const decisionIdVal = el.props.get("decisionId")
+          diagnostics.push({
+            file: uiLabel,
+            ...posOf(sf, modeVal.node),
+            component: el.canonicalName,
+            decisionId: decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined,
+            code: "composition/unmet-pattern-requirement",
+            message: `<${el.canonicalName} ${ds.prop}="${modeVal.value}"> (${patternIdFor(ds.problem, modeVal.value)}) requires ${requiredAny.map((p) => `"${p}"`).join(" or ")}.`,
+          })
+        }
+      }
+    }
 
+    for (const childSite of el.spec.childDecisionSites ?? []) {
+      const childPropVal = el.props.get(childSite.prop)
+      const childDecisionIdVal = el.props.get(childSite.decisionIdProp)
+      const childModeBindings = Object.values(childSite.modeBindings ?? {}).flatMap(
+        (b) => b.required ?? [],
+      )
+      const presentChildBinding = childModeBindings.find((b) => el.props.has(b))
+      const triggerNode =
+        childPropVal?.node ??
+        childDecisionIdVal?.node ??
+        (presentChildBinding ? el.props.get(presentChildBinding)!.node : undefined)
+
+      if (triggerNode && !activePatternIds.has(childSite.parent)) {
+        diagnostics.push({
+          file: uiLabel,
+          ...posOf(sf, triggerNode),
+          component: el.canonicalName,
+          decisionId: childDecisionIdVal?.kind === "string" ? childDecisionIdVal.value : undefined,
+          code: "composition/unmet-pattern-requirement",
+          message: `Child use case "${childSite.problem}" on <${el.canonicalName}> requires parent pattern "${childSite.parent}".`,
+        })
+      }
+    }
+  }
+
+  // Structural slot check: at most one CollectionSort across CollectionView + CollectionToolbar
+  if (root && root.canonicalName === "CollectionView") {
+    const sorts = allElements.filter((el) => el.canonicalName === "CollectionSort")
     if (sorts.length > 1) {
       diagnostics.push({
         file: uiLabel,
@@ -1432,84 +1475,6 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
         message:
           "A CollectionView allows at most one <CollectionSort> (either inside CollectionToolbar or directly inside CollectionView).",
       })
-    }
-
-    const presentation = presentations[0]
-    const layoutVal = presentation?.props.get("layout")
-    const layout = layoutVal?.kind === "string" ? layoutVal.value : undefined
-
-    if (presentation && layout) {
-      const headerBehaviorVal = presentation.props.get("headerBehavior")
-      if (
-        headerBehaviorVal?.kind === "string" &&
-        headerBehaviorVal.value === "sticky" &&
-        layout !== "table"
-      ) {
-        diagnostics.push({
-          file: uiLabel,
-          ...posOf(sf, headerBehaviorVal.node),
-          component: "CollectionPresentation",
-          code: "composition/incompatible-sticky-header",
-          message: `headerBehavior="sticky" is only supported when layout="table" (current layout is "${layout}").`,
-        })
-      }
-
-      const groupingVal = presentation.props.get("grouping")
-      if (
-        groupingVal?.kind === "string" &&
-        groupingVal.value === "collapsible" &&
-        layout !== "list"
-      ) {
-        diagnostics.push({
-          file: uiLabel,
-          ...posOf(sf, groupingVal.node),
-          component: "CollectionPresentation",
-          code: "composition/incompatible-grouping",
-          message: `grouping="collapsible" is only supported when layout="list" (current layout is "${layout}").`,
-        })
-      }
-
-      const sort = sorts[0]
-      const sortPlacement = sort?.props.get("placement")
-      if (
-        sort &&
-        sortPlacement?.kind === "string" &&
-        sortPlacement.value === "column-header" &&
-        layout !== "table"
-      ) {
-        diagnostics.push({
-          file: uiLabel,
-          ...posOf(sf, sortPlacement.node),
-          component: "CollectionSort",
-          decisionId:
-            sort.props.get("decisionId")?.kind === "string"
-              ? (sort.props.get("decisionId") as { kind: "string"; value: string }).value
-              : undefined,
-          code: "composition/incompatible-sort-placement",
-          message: `CollectionSort placement="column-header" requires CollectionPresentation layout="table" (current layout is "${layout}"). Use placement="separate-control" or "none".`,
-        })
-      }
-
-      const detail = details[0]
-      const detailPres = detail?.props.get("presentation")
-      if (
-        detail &&
-        detailPres?.kind === "string" &&
-        detailPres.value === "expanded-row" &&
-        layout === "cards"
-      ) {
-        diagnostics.push({
-          file: uiLabel,
-          ...posOf(sf, detailPres.node),
-          component: "CollectionDetail",
-          decisionId:
-            detail.props.get("decisionId")?.kind === "string"
-              ? (detail.props.get("decisionId") as { kind: "string"; value: string }).value
-              : undefined,
-          code: "composition/incompatible-detail-presentation",
-          message: `CollectionDetail presentation="expanded-row" is incompatible with CollectionPresentation layout="cards". Use "sheet", "adjacent-inspector", or "detail-view".`,
-        })
-      }
     }
   }
 

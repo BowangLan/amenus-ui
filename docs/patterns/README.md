@@ -44,7 +44,6 @@ Attached to the collection and shared by all three presentations:
 
 ### Not yet aligned with this structure
 
-- Four of the invariants below restate the tree by hand as "valid only with `layout=…`". They can go once those options sit under their parent in the catalog and the types.
 - Only one shelf and one branch exist. Hierarchical, chronological and media collections (tree, timeline, carousel) answer different use cases and need their own branches.
 
 ## Pattern guides
@@ -150,10 +149,11 @@ The composition vocabulary is **closed** and grows only by adding tested pattern
 
 ### Cross-pattern invariants enforced by `pnpm check:compositions`
 
-- `CollectionSort placement="column-header"` is valid only with `CollectionPresentation layout="table"`.
-- `CollectionPresentation stickyHeader` is valid only with `layout="table"`.
-- `CollectionPresentation grouping="collapsible"` is valid only with `layout="list"` and requires `groups={bindings.groups}`.
-- `CollectionDetail presentation="expanded-row"` is valid only with `layout="table"` or `layout="list"` (invalid with `layout="cards"`).
+- Pattern `parent` and `requires` constraints in `packages/ui/src/composition/catalog.ts` (and `CollectionPresentationProps`'s discriminated union on `layout`) are enforced by one generic rule (`composition/unmet-pattern-requirement`):
+  - `table.header-behavior` (`headerBehavior`) requires parent `collection.presentation.table`.
+  - `list.grouping` (`grouping`, `groups`) requires parent `collection.presentation.list` (and `grouping="collapsible"` requires `groups={bindings.groups}`).
+  - `collection.sorting.column-header` requires `collection.presentation.table`.
+  - `collection.detail-opening.expanded-row` requires `collection.presentation.table` or `collection.presentation.list`.
 - `CollectionSelection mode="selection-toolbar"` and `"contextual-commands"` require both `selection` and `commands`; `mode="selection-summary"` requires `selection` and forbids `commands`; `mode="none"` forbids `commands`.
 - `CollectionNarrowing mode="visible-controls"` and `"filter-menu"` require `filters`; `mode="structured-query"` and `"search-only"` require `search`.
 - `CollectionSort placement="column-header"` and `"separate-control"` require `sort`; `placement="none"` forbids `sort`.

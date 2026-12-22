@@ -262,7 +262,7 @@ export function BadRow({ bindings }: { bindings: Record<string, unknown> }) {
   assert.ok(codes.has("jsx/native-tag"))
 })
 
-test("rejects cross-pattern incompatibilities: column-header sort on list and expanded-row on cards", () => {
+test("enforces all four layout parent/requires rules generically via catalog data", () => {
   const listWithColumnSort = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="list"')
   const listDecisions = VALID_FULL_PAGE_DECISIONS.replace(
     "collection.presentation.table",
@@ -275,7 +275,13 @@ test("rejects cross-pattern incompatibilities: column-header sort on list and ex
     knowledge,
   })
   assert.equal(res1.ok, false)
-  assert.ok(res1.diagnostics.some((d) => d.code === "composition/incompatible-sort-placement"))
+  assert.ok(
+    res1.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("collection.presentation.table"),
+    ),
+  )
 
   const cardsWithExpanded = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="cards"')
     .replace('placement="column-header"', 'placement="separate-control"')
@@ -293,7 +299,107 @@ test("rejects cross-pattern incompatibilities: column-header sort on list and ex
     knowledge,
   })
   assert.equal(res2.ok, false)
-  assert.ok(res2.diagnostics.some((d) => d.code === "composition/incompatible-detail-presentation"))
+  assert.ok(
+    res2.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("collection.presentation.table") &&
+        d.message.includes("collection.presentation.list"),
+    ),
+  )
+
+  const listWithStickyHeader = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function BadHeader({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        decisionId="items.presentation"
+        layout="list"
+        headerBehavior="sticky"
+        headerDecisionId="items.header"
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const headerDecisions = JSON.stringify([
+    {
+      id: "items.presentation",
+      problem: "collection.presentation",
+      context: ["List"],
+      references: ["collection.presentation.list"],
+      reason: "List.",
+    },
+    {
+      id: "items.header",
+      problem: "table.header-behavior",
+      context: ["Sticky"],
+      references: ["table.header-behavior.sticky"],
+      reason: "Sticky.",
+    },
+  ])
+  const res3 = checkCompositionPair({
+    uiPath: "BadHeader.ui.tsx",
+    uiSource: listWithStickyHeader,
+    decisionsSource: headerDecisions,
+    knowledge,
+  })
+  assert.equal(res3.ok, false)
+  assert.ok(
+    res3.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("table.header-behavior") &&
+        d.message.includes("collection.presentation.table"),
+    ),
+  )
+
+  const tableWithGrouping = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function BadGrouping({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation
+        layout="table"
+        grouping="collapsible"
+        groupingDecisionId="items.grouping"
+        groups={bindings.groups}
+        items={bindings.items}
+        fields={bindings.fields}
+      />
+    </CollectionView>
+  )
+}
+`
+  const groupingDecisions = JSON.stringify([
+    {
+      id: "items.grouping",
+      problem: "list.grouping",
+      context: ["Grouped"],
+      references: ["list.grouping.collapsible"],
+      reason: "Grouped.",
+    },
+  ])
+  const res4 = checkCompositionPair({
+    uiPath: "BadGrouping.ui.tsx",
+    uiSource: tableWithGrouping,
+    decisionsSource: groupingDecisions,
+    knowledge,
+  })
+  assert.equal(res4.ok, false)
+  assert.ok(
+    res4.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("list.grouping") &&
+        d.message.includes("collection.presentation.list"),
+    ),
+  )
 })
 
 test("rejects orphaned decisions, missing decisions, unknown references, and principle-only references", () => {
