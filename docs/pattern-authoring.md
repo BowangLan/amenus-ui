@@ -4,6 +4,19 @@ Use this workflow to extend the [constrained JSX vocabulary and design guidance]
 
 Amenus maintainers own the shared knowledge. A **case study** describes what one product did in a particular situation. A **pattern guide** helps someone facing the same problem choose among approaches. Several cases can inform one guide, and one case can inform several guides. The application keeps its own JSX and decision JSON. A feature change can suggest a revision to a guide without changing it automatically.
 
+## Before you start: sort the source material
+
+Published systems group their guidance for readers, and one page usually mixes several kinds of content. Ant Design's Data List page alone covers list types, filtering, paging, detail navigation and batch operations, which are separate use cases here. Classify each section of a source, not each page.
+
+| If the section…                                   | It becomes               | Where it goes                                                                                      |
+| ------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------- |
+| Offers alternatives that depend on context        | A use case with patterns | A pattern guide, placed in the [library tree](patterns/README.md#how-the-library-is-organised)     |
+| Is always true and explains a trade-off           | A principle              | [principles.md](patterns/principles.md). Reuse an existing principle ID when the idea is the same  |
+| Has one right answer: a value, a format, an order | A rule                   | A catalog default, the context file, a recipe or the component itself. It gets no ID and no record |
+| Arranges a whole page                             | A page-level use case    | A guide whose patterns open the use cases beneath them                                             |
+
+Add one row per section to the [pattern index](patterns/README.md) with its source link and status before writing anything longer. Promote a row to a full guide when a composition needs it. Then follow the steps below for that guide.
+
 ## 1. Capture the case
 
 Record the source, the particular view and state, the user's task, the entry point and what the surrounding interface already provides. Include relevant data sizes, input methods and product conventions when known. Mark unknowns explicitly. A screenshot can establish the resting layout. To establish keyboard behavior, inspect the implementation or exercise it.

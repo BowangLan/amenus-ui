@@ -2,6 +2,54 @@
 
 This index covers the seven design problems for collection management interfaces plus the shared [design principles](principles.md). Every guide below documents the underlying decision, compares approaches with real product evidence, and maps each implemented JSX choice to a stable pattern ID checked by `pnpm check:compositions`.
 
+## How the library is organised
+
+The library is a tree of choices. An author walks it from the top and reads only the branch they chose.
+
+| Level          | What it is                                                                                                                 | Decided by the author?                    | Example                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| Shelf          | A browsing group borrowed from published systems such as Ant Design                                                        | No. It never appears in an ID or a record | Data display                                                    |
+| Use case       | A design question with several answers. IDs and guides call it a problem                                                   | —                                         | `collection.presentation` How should people compare many items? |
+| Pattern        | One answer to a use case, with its benefits and costs. Guides call it an approach. Patterns under one use case compete     | Yes. Pick one                             | `collection.presentation.table`                                 |
+| Child use case | A further question that exists only once a pattern is chosen. Its parent is that pattern, as the JSX nesting already shows | Yes, after its parent                     | Keeping column headers in view, under `table`                   |
+
+Three rules keep the tree useful:
+
+1. **Attach each use case at the highest node where it applies.** Narrowing, selection, row actions, paging and detail opening apply to tables, lists and cards alike. They attach to the collection and are decided once. Changing the presentation does not reopen them.
+2. **Every level is a choice among alternatives.** Anything with one right answer is a catalog default, a value in the context file, or behavior built into the component. It gets no ID and no record.
+3. **Keep the tree to about three levels:** page, region and pattern-specific. Each level is another chance to choose wrongly.
+
+Two refinements follow from rule 1:
+
+- **A pattern can require another.** When one pattern of a shared use case depends on a parent, keep the use case shared and state the requirement on that pattern. Column-header sorting requires a table. When every pattern of a use case needs the same parent, move the whole use case under that parent.
+- **A default can depend on the parent.** Sorting should default to column headers under a table and to a separate control under a list or cards.
+
+### The collection branch
+
+```text
+Data display                              shelf
+└─ collection.presentation                How should people compare many items?
+   ├─ table   opens: keeping column headers in view
+   ├─ list    opens: grouping
+   └─ cards
+
+Attached to the collection and shared by all three presentations:
+   collection.narrowing
+   collection.sorting             column-header requires table
+   collection.multi-selection
+   collection.detail-opening      expanded-row requires table or list
+   collection.result-navigation
+   item.secondary-actions
+```
+
+### Not yet aligned with this structure
+
+- `stickyHeader` and `grouping` are plain props with no ID. Under rule 2 each becomes a child use case with real alternatives or a default.
+- `density` is chosen per site with no record. Three fresh sessions split two to one on it. It belongs in the context file.
+- `collection.sorting` defaults to `column-header` whatever the presentation.
+- Four of the invariants below restate the tree by hand as "valid only with `layout=…`". They can go once those options sit under their parent in the catalog and the types.
+- Only one shelf and one branch exist. Hierarchical, chronological and media collections (tree, timeline, carousel) answer different use cases and need their own branches.
+
 ## Pattern guides
 
 | Problem ID                     | Design question                                                          | Implemented approaches                                                                           | Published guidance & product examples                                                                                                                                                                                                                                            | Evidence in Amenus                                                                                                                                                                                                              |
