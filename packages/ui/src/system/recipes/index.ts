@@ -19,6 +19,7 @@ import { cardRecipe } from "#system/recipes/card"
 import { chartRecipe } from "#system/recipes/chart"
 import { codeBlockRecipe, codeBlockLineRecipe } from "#system/recipes/code-block"
 import { collectionRecipe } from "#system/recipes/collection"
+import { detailPageRecipe } from "#system/recipes/detail-page"
 import { contentPrimitivesRecipe } from "#system/recipes/content-primitives"
 import { controlGroupsRecipe } from "#system/recipes/control-groups"
 import { messageRecipe, bubbleRecipe } from "#system/recipes/conversation"
@@ -79,6 +80,7 @@ export const recipes = [
   codeBlockRecipe,
   codeBlockLineRecipe,
   collectionRecipe,
+  detailPageRecipe,
   contentPrimitivesRecipe,
   controlGroupsRecipe,
   messageRecipe,

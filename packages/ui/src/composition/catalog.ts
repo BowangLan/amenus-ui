@@ -3,6 +3,7 @@ import type { PatternKnowledge } from "#composition/knowledge"
 
 export const APPROVED_PATTERN_MODULES = new Set<string>([
   "@amenus/ui/patterns/collection",
+  "@amenus/ui/patterns/detail-page",
   "@amenus/ui/patterns/row-actions",
 ])
 
@@ -59,6 +60,8 @@ export type CatalogComponentSpec = {
   decisionSite?: DecisionSiteSpec
   childDecisionSites?: readonly ChildDecisionSiteSpec[]
   modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
+  requiresParentPattern?: readonly string[]
+  requiredChildrenByOption?: Readonly<Record<string, readonly string[]>>
   allowedChildren: Readonly<Record<string, ChildSlotConstraint>>
 }
 
@@ -320,7 +323,9 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       sheet: { required: ["detail"] },
       none: { forbidden: ["detail"] },
     },
-    allowedChildren: {},
+    allowedChildren: {
+      DetailPage: { max: 1 },
+    },
   },
   CollectionPagination: {
     name: "CollectionPagination",
@@ -366,6 +371,109 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["label", "value"],
     requiredProps: ["value"],
+    allowedChildren: {},
+  },
+  DetailPage: {
+    name: "DetailPage",
+    module: "@amenus/ui/patterns/detail-page",
+    root: true,
+    requiresParentPattern: ["collection.detail-opening.detail-view"],
+    allowedProps: [
+      "decisionId",
+      "layout",
+      "density",
+      "sectionSeparation",
+      "separationDecisionId",
+      "item",
+      "backAction",
+      "actions",
+      "ariaLabel",
+    ],
+    requiredProps: ["layout"],
+    literalProps: [
+      "decisionId",
+      "layout",
+      "density",
+      "sectionSeparation",
+      "separationDecisionId",
+      "ariaLabel",
+    ],
+    literalEnums: {
+      density: ["default", "compact"],
+      sectionSeparation: ["dividers", "cards"],
+    },
+    contextBackedProps: {
+      density: { contextField: "density", fallback: "default" },
+    },
+    decisionSite: {
+      problem: "page.detail",
+      prop: "layout",
+      default: "basic",
+      options: ["basic", "two-column", "tabbed", "stepped"],
+    },
+    childDecisionSites: [
+      {
+        problem: "detail.section-separation",
+        parent: "page.detail.basic",
+        prop: "sectionSeparation",
+        decisionIdProp: "separationDecisionId",
+        default: "dividers",
+        options: ["dividers", "cards"],
+      },
+    ],
+    requiredChildrenByOption: {
+      tabbed: ["DetailTabs"],
+      stepped: ["DetailSteps"],
+    },
+    allowedChildren: {
+      DetailHeader: { max: 1 },
+      DetailProperties: { max: 1 },
+      DetailSection: { max: 12 },
+      DetailAside: { max: 1 },
+      DetailTabs: { max: 1 },
+      DetailSteps: { max: 1 },
+    },
+  },
+  DetailHeader: {
+    name: "DetailHeader",
+    module: "@amenus/ui/patterns/detail-page",
+    allowedProps: ["title", "subtitle", "backLabel"],
+    allowedChildren: {},
+  },
+  DetailProperties: {
+    name: "DetailProperties",
+    module: "@amenus/ui/patterns/detail-page",
+    allowedProps: ["title", "properties"],
+    allowedChildren: {},
+  },
+  DetailSection: {
+    name: "DetailSection",
+    module: "@amenus/ui/patterns/detail-page",
+    allowedProps: ["title", "description", "properties", "activity", "items"],
+    requiredProps: ["title"],
+    allowedChildren: {},
+  },
+  DetailAside: {
+    name: "DetailAside",
+    module: "@amenus/ui/patterns/detail-page",
+    requiresParentPattern: ["page.detail.two-column"],
+    allowedProps: ["title", "properties", "description"],
+    allowedChildren: {},
+  },
+  DetailTabs: {
+    name: "DetailTabs",
+    module: "@amenus/ui/patterns/detail-page",
+    requiresParentPattern: ["page.detail.tabbed"],
+    allowedProps: ["tabs"],
+    requiredProps: ["tabs"],
+    allowedChildren: {},
+  },
+  DetailSteps: {
+    name: "DetailSteps",
+    module: "@amenus/ui/patterns/detail-page",
+    requiresParentPattern: ["page.detail.stepped"],
+    allowedProps: ["steps"],
+    requiredProps: ["steps"],
     allowedChildren: {},
   },
 }
@@ -432,6 +540,27 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
     }
     for (const childSite of spec.childDecisionSites ?? []) {
       validateSite(spec.name, childSite, childSite.parent)
+    }
+    for (const reqParent of spec.requiresParentPattern ?? []) {
+      if (!knowledge.patterns.has(reqParent)) {
+        errors.push(
+          `Catalog component "${spec.name}" requiresParentPattern references unknown pattern "${reqParent}"`,
+        )
+      }
+    }
+    for (const [opt, reqChildren] of Object.entries(spec.requiredChildrenByOption ?? {})) {
+      if (spec.decisionSite && !spec.decisionSite.options.includes(opt)) {
+        errors.push(
+          `Catalog component "${spec.name}" requiredChildrenByOption references unknown option "${opt}"`,
+        )
+      }
+      for (const childName of reqChildren) {
+        if (!Object.hasOwn(spec.allowedChildren, childName)) {
+          errors.push(
+            `Catalog component "${spec.name}" requiredChildrenByOption["${opt}"] references non-child "${childName}"`,
+          )
+        }
+      }
     }
   }
   return errors

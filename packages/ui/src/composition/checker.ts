@@ -1408,17 +1408,36 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
   }
 
   if (root && !root.spec.root) {
+    const validRoots = Object.values(COMPOSITION_CATALOG)
+      .filter((s) => s.root)
+      .map((s) => s.name)
+      .join(", ")
     diagnostics.push({
       file: uiLabel,
       ...posOf(sf, root.node),
       component: root.canonicalName,
       code: "composition/invalid-root",
-      message: `<${root.canonicalName}> cannot be the root of a constrained composition. Expected CollectionView or CollectionRow.`,
+      message: `<${root.canonicalName}> cannot be the root of a constrained composition. Expected one of: ${validRoots}.`,
     })
   }
 
   // 3. Generic catalog parent/requires enforcement across the composition tree
   for (const el of allElements) {
+    if (el !== root && el.spec.requiresParentPattern) {
+      const requiredAny = el.spec.requiresParentPattern
+      if (!requiredAny.some((req) => activePatternIds.has(req))) {
+        const decisionIdVal = el.props.get("decisionId")
+        diagnostics.push({
+          file: uiLabel,
+          ...posOf(sf, el.node),
+          component: el.canonicalName,
+          decisionId: decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined,
+          code: "composition/unmet-pattern-requirement",
+          message: `<${el.canonicalName}> requires ${requiredAny.map((p) => `"${p}"`).join(" or ")}.`,
+        })
+      }
+    }
+
     const ds = el.spec.decisionSite
     if (ds?.requires) {
       const modeVal = el.props.get(ds.prop)
@@ -1434,6 +1453,26 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
             code: "composition/unmet-pattern-requirement",
             message: `<${el.canonicalName} ${ds.prop}="${modeVal.value}"> (${patternIdFor(ds.problem, modeVal.value)}) requires ${requiredAny.map((p) => `"${p}"`).join(" or ")}.`,
           })
+        }
+      }
+    }
+
+    if (ds && el.spec.requiredChildrenByOption) {
+      const modeVal = el.props.get(ds.prop)
+      if (modeVal?.kind === "string" && el.spec.requiredChildrenByOption[modeVal.value]) {
+        const presentChildren = new Set(el.children.map((c) => c.canonicalName))
+        for (const reqChild of el.spec.requiredChildrenByOption[modeVal.value]!) {
+          if (!presentChildren.has(reqChild)) {
+            const decisionIdVal = el.props.get("decisionId")
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, el.node),
+              component: el.canonicalName,
+              decisionId: decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined,
+              code: "composition/missing-slot",
+              message: `<${el.canonicalName} ${ds.prop}="${modeVal.value}"> requires a <${reqChild}> child.`,
+            })
+          }
         }
       }
     }

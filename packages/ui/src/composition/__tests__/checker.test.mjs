@@ -176,8 +176,16 @@ const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
   2,
 )
 
-test("knowledge base indexes all collection and child problems, patterns, and principles in sync with catalog", () => {
-  assert.equal(knowledge.problems.size, 9)
+test("knowledge base indexes all collection, detail-page, and child problems, patterns, and principles in sync with catalog", () => {
+  assert.equal(knowledge.problems.size, 11)
+  assert.ok(knowledge.problems.has("page.detail"))
+  assert.ok(knowledge.problems.has("detail.section-separation"))
+  assert.ok(knowledge.patterns.has("page.detail.basic"))
+  assert.ok(knowledge.patterns.has("page.detail.two-column"))
+  assert.ok(knowledge.patterns.has("page.detail.tabbed"))
+  assert.ok(knowledge.patterns.has("page.detail.stepped"))
+  assert.ok(knowledge.patterns.has("detail.section-separation.dividers"))
+  assert.ok(knowledge.patterns.has("detail.section-separation.cards"))
   assert.ok(knowledge.problems.has("table.header-behavior"))
   assert.ok(knowledge.problems.has("list.grouping"))
   assert.ok(knowledge.patterns.has("table.header-behavior.scrolling"))
@@ -1010,5 +1018,181 @@ test("computeVisibleViewCount keeps all inline tabs when they fit and reserves M
       moreButtonWidth: 80,
     }),
     3,
+  )
+})
+
+test("accepts valid DetailPage layouts and enforces page.detail child slot, separation, and CollectionDetail hosting rules", () => {
+  // Default basic DetailPage needs 0 decision records
+  const basicDefaultUi = `
+import { DetailHeader, DetailPage, DetailProperties, DetailSection } from "@amenus/ui/patterns/detail-page"
+
+export function SimpleDetail({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <DetailPage layout="basic" item={bindings.item}>
+      <DetailHeader />
+      <DetailProperties properties={bindings.properties} />
+      <DetailSection title="Overview" description={bindings.description} />
+    </DetailPage>
+  )
+}
+`
+  const okBasic = checkCompositionPair({
+    uiPath: "SimpleDetail.ui.tsx",
+    uiSource: basicDefaultUi,
+    knowledge,
+  })
+  assert.equal(okBasic.ok, true, JSON.stringify(okBasic.diagnostics, null, 2))
+
+  // Two-column DetailPage hosted inside CollectionDetail presentation="detail-view" passes
+  const hostedTwoColUi = `
+import {
+  CollectionDetail,
+  CollectionPresentation,
+  CollectionView,
+} from "@amenus/ui/patterns/collection"
+import {
+  DetailAside,
+  DetailHeader,
+  DetailPage,
+  DetailSection,
+} from "@amenus/ui/patterns/detail-page"
+
+export function IssuesWithDetail({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" items={bindings.items} fields={bindings.fields} />
+      <CollectionDetail decisionId="issues.detail" presentation="detail-view" detail={bindings.detail}>
+        <DetailPage decisionId="issues.detail-page" layout="two-column">
+          <DetailHeader />
+          <DetailSection title="Description" />
+          <DetailAside title="Properties" />
+        </DetailPage>
+      </CollectionDetail>
+    </CollectionView>
+  )
+}
+`
+  const hostedDecisions = JSON.stringify([
+    {
+      id: "issues.detail",
+      problem: "collection.detail-opening",
+      context: ["Long issue descriptions need full width"],
+      references: ["collection.detail-opening.detail-view"],
+      reason: "Full detail view.",
+    },
+    {
+      id: "issues.detail-page",
+      problem: "page.detail",
+      parent: "issues.detail",
+      context: ["Users read issue prose while referencing status and assignee"],
+      references: ["page.detail.two-column"],
+      reason: "Two-column split keeps properties visible.",
+    },
+  ])
+  const okHosted = checkCompositionPair({
+    uiPath: "IssuesWithDetail.ui.tsx",
+    uiSource: hostedTwoColUi,
+    decisionsSource: hostedDecisions,
+    knowledge,
+  })
+  assert.equal(okHosted.ok, true, JSON.stringify(okHosted.diagnostics, null, 2))
+
+  // Failing fixture 1: DetailAside under basic layout -> unmet-pattern-requirement
+  const badAside = basicDefaultUi
+    .replace("DetailProperties,", "DetailAside, DetailProperties,")
+    .replace(
+      "<DetailProperties properties={bindings.properties} />",
+      '<DetailAside title="Properties" />',
+    )
+  const resAside = checkCompositionPair({
+    uiPath: "BadAside.ui.tsx",
+    uiSource: badAside,
+    knowledge,
+  })
+  assert.equal(resAside.ok, false)
+  assert.ok(
+    resAside.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("page.detail.two-column"),
+    ),
+  )
+
+  // Failing fixture 2: tabbed layout missing DetailTabs -> missing-slot
+  const badTabbedUi = `
+import { DetailHeader, DetailPage } from "@amenus/ui/patterns/detail-page"
+
+export function MissingTabs({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <DetailPage decisionId="pr.layout" layout="tabbed" item={bindings.item}>
+      <DetailHeader />
+    </DetailPage>
+  )
+}
+`
+  const tabbedDecisions = JSON.stringify([
+    {
+      id: "pr.layout",
+      problem: "page.detail",
+      context: ["Multiple PR facets"],
+      references: ["page.detail.tabbed"],
+      reason: "Tabbed layout.",
+    },
+  ])
+  const resMissingTabs = checkCompositionPair({
+    uiPath: "MissingTabs.ui.tsx",
+    uiSource: badTabbedUi,
+    decisionsSource: tabbedDecisions,
+    knowledge,
+  })
+  assert.equal(resMissingTabs.ok, false)
+  assert.ok(
+    resMissingTabs.diagnostics.some(
+      (d) => d.code === "composition/missing-slot" && d.message.includes("<DetailTabs>"),
+    ),
+  )
+
+  // Failing fixture 3: sectionSeparation="cards" without separationDecisionId -> missing-decision-for-departure
+  const badSepUi = basicDefaultUi.replace(
+    'layout="basic"',
+    'layout="basic" sectionSeparation="cards"',
+  )
+  const resBadSep = checkCompositionPair({ uiPath: "BadSep.ui.tsx", uiSource: badSepUi, knowledge })
+  assert.equal(resBadSep.ok, false)
+  assert.ok(
+    resBadSep.diagnostics.some(
+      (d) =>
+        d.code === "cross-file/missing-decision-for-departure" &&
+        d.message.includes("detail.section-separation"),
+    ),
+  )
+
+  // Failing fixture 4: DetailPage hosted inside CollectionDetail presentation="sheet" -> unmet-pattern-requirement
+  const badHostedUi = hostedTwoColUi.replace(
+    'decisionId="issues.detail" presentation="detail-view"',
+    'presentation="sheet"',
+  )
+  const badHostedDecisions = JSON.stringify([
+    {
+      id: "issues.detail-page",
+      problem: "page.detail",
+      context: ["Two column"],
+      references: ["page.detail.two-column"],
+      reason: "Two-column split.",
+    },
+  ])
+  const resBadHosted = checkCompositionPair({
+    uiPath: "BadHosted.ui.tsx",
+    uiSource: badHostedUi,
+    decisionsSource: badHostedDecisions,
+    knowledge,
+  })
+  assert.equal(resBadHosted.ok, false)
+  assert.ok(
+    resBadHosted.diagnostics.some(
+      (d) =>
+        d.code === "composition/unmet-pattern-requirement" &&
+        d.message.includes("collection.detail-opening.detail-view"),
+    ),
   )
 })

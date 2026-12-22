@@ -110,6 +110,7 @@ import {
   type CollectionViewsBinding,
   type UseCollectionBindingsOptions,
 } from "@amenus/ui/patterns/bindings"
+import { DetailHostContext } from "@amenus/ui/patterns/detail-page"
 import {
   CollectionRow,
   CommandConfirmDialog,
@@ -236,6 +237,7 @@ export type CollectionDetailProps = {
   decisionId?: string
   presentation: CollectionDetailPresentation
   detail?: CollectionDetailBinding
+  children?: React.ReactNode
 }
 
 export type CollectionPaginationProps = {
@@ -1928,18 +1930,38 @@ export function CollectionView({ surface = "card", ariaLabel, children }: Collec
     selectionEl?.props.mode === "selection-toolbar" &&
     (selectionEl.props.selection?.selectedIds.length ?? 0) > 0
 
+  const customDetailPage =
+    detailPresentation === "detail-view" && detailEl?.props.children
+      ? detailEl.props.children
+      : null
+
+  const fullDetailNode = showingFullDetail ? (
+    customDetailPage ? (
+      <DetailHostContext.Provider
+        value={{
+          item: activeDetailItem,
+          backLabel: "Back to list",
+          onBack: closeDetail,
+          actions: detail.actions ? detail.actions(activeDetailItem) : [],
+        }}
+      >
+        {customDetailPage}
+      </DetailHostContext.Provider>
+    ) : (
+      <FullDetailView item={activeDetailItem} detail={detail} onClose={closeDetail} />
+    )
+  ) : null
+
   const body = showingFullDetail ? (
     surface === "card" ? (
       <Card>
         {headerNode}
-        <CardContent>
-          <FullDetailView item={activeDetailItem} detail={detail} onClose={closeDetail} />
-        </CardContent>
+        <CardContent>{fullDetailNode}</CardContent>
       </Card>
     ) : (
       <>
         {headerNode}
-        <FullDetailView item={activeDetailItem} detail={detail} onClose={closeDetail} />
+        {fullDetailNode}
       </>
     )
   ) : surface === "card" ? (
