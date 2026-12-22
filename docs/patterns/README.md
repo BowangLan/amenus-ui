@@ -79,6 +79,11 @@ A human or LLM authoring a collection interface produces two sibling files:
 - `CollectionPagination mode="page-controls"` and `"load-more"` require `pagination`.
 - Every decision site requires a unique literal `decisionId` paired 1-to-1 with an entry in `<Name>.decisions.json` whose `problem` matches the component and whose `references` include the exact pattern ID for the chosen prop value (and do not cite a conflicting approach's pattern ID).
 
+## Evaluation and remaining limitations
+
+- [Collection management evaluation](../evaluations/collection-management-eval.md) — Empirical results from independent fresh `codex` (`gpt-6-luna`, medium) sessions across five product contexts, head-to-head comparison against direct LLM generation, and subsequent requirement-change testing.
+- [Remaining limitations](limitations.md) — Static check boundaries, binding coupling, and interaction patterns outside the first constrained contract.
+
 ## How to extend the index
 
 Use the [implementation loop](../implementation-loop.md) and [pattern authoring workflow](../pattern-authoring.md) to gather evidence, propose a guide, implement and test the reusable pattern component, and register it in the catalog before allowing constrained JSX to select it.

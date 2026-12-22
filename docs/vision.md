@@ -2,7 +2,7 @@
 
 **Proposal.** A user describes a task. A designer or an LLM matches it to documented patterns and produces two files in the application. **JSX defines what to render. JSON records why the author chose it.** Amenus checks the files together. The application's normal build compiles the JSX. React renders it without calling a model or reading the decision file.
 
-Today, [blocks](../README.md) are hand-authored TSX and can use layout classes. The restrictions below would apply to designated composition files. This proposal leaves existing blocks, profiles and recipes unchanged.
+Today, [blocks](../README.md) are hand-authored Studio examples with embedded sample data that can use layout classes. Executable patterns in `packages/ui/src/patterns/` currently **sit beside** existing blocks: both compose the same `@amenus/ui/components/*` primitives and typed-recipe CSS pipeline, while patterns accept typed application bindings instead of hardcoded fixtures and enforce the constrained JSX rules below. Existing blocks remain unchanged in this phase; consolidating collection blocks onto the shared pattern runtime is a separate follow-up tracked in [limitations](patterns/limitations.md#2-architecture--existing-blocks).
 
 ## How a request becomes an interface
 
@@ -60,9 +60,11 @@ The access mode and command binding live in JSX alone. Every decision must refer
 
 A model can propose a new pattern. It cannot make that pattern available by writing a new tag, inline implementation or CSS override in a feature.
 
-## What is deterministic
+## What is bounded and repeatable
 
-A second LLM run can produce a different proposal. Rebuilding an accepted pair requires no new proposal. With the same files and pinned catalog, tools and bindings, the checks should yield the same diagnostics. With the same data, state, profile and rendering environment, the components should produce the same structure, layout and behavior. Data, focus, viewport and content length can change what appears according to those implementations.
+Rebuilding an accepted pair requires no new model proposal, and with pinned files, catalog, tools and bindings, static checks and React rendering produce repeatable results. The stronger design-system claim is **bounded selection**: every legal composition inside the tested option space renders through verified Amenus patterns, and independent authors given the same brief should land on consistent choices.
+
+Measure that property via **selection agreement**: run multiple fresh author or LLM sessions independently on the same natural-language brief, compare per-decision agreement across runs, and score them against a pre-committed answer key (see the [collection management evaluation](evaluations/collection-management-eval.md#3-selection-agreement--a-priori-answer-key-deploymenthistory), where three fresh sessions agreed on 21 of 21 primary decisions and matched the answer key). This guarantee covers the tested option space only; requirements outside the catalog (such as responsive inline draw overflow with a trailing `More` menu) remain gaps until a reusable pattern is implemented and tested.
 
 For example, an issue composer can contain a property group. The author selects which properties to expose. The group determines how editors wrap, how overflow works and how keyboard focus moves. The profile affects how much fits. None of those runtime adjustments needs another design decision from the model.
 
