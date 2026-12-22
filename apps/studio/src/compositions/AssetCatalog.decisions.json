@@ -3,83 +3,69 @@
     "id": "assets.presentation",
     "problem": "collection.presentation",
     "context": [
-      "Product teams browse reusable templates and design assets on desktop and mobile",
-      "Visual breathing room and multi-line summaries matter more than spreadsheet-style column comparison"
+      "Templates carry multi-line summaries and equal visual weight rather than tabular numeric comparisons"
     ],
     "references": ["collection.presentation.cards", "principle.proportional-density"],
-    "reason": "A responsive card grid gives each asset room for its preview, summary, and metadata while adapting to narrow mobile widths.",
-    "alternative": "Use collection.presentation.table if users need to compare several uniform structured fields across assets."
+    "reason": "A responsive card grid gives each template room for its description, status, and metrics.",
+    "alternative": "Use collection.presentation.table if side-by-side numeric comparison replaces visual browsing."
   },
   {
     "id": "assets.narrowing",
     "problem": "collection.narrowing",
     "context": [
-      "Power users filter across category, status, and license",
-      "The search field must accept structured tokens such as category:email status:published and offer clickable quick-filter tokens"
+      "Power users combine category, status, and license tokens such as category:email status:published"
     ],
     "references": ["collection.narrowing.structured-query", "principle.discoverability"],
-    "reason": "Structured query combines multi-attribute filtering in one search bar, and its clickable facet tokens help users discover available filters.",
-    "alternative": "Use collection.narrowing.filter-menu if users shift toward occasional facet filtering without typed queries."
+    "reason": "Matches the inherited structured-query convention and exposes clickable quick-filter tokens for discovery.",
+    "alternative": "Use collection.narrowing.filter-menu if occasional users prefer dropdown facets."
   },
   {
     "id": "assets.sorting",
     "problem": "collection.sorting",
-    "context": [
-      "The catalog uses a visual card grid rather than sortable table columns",
-      "Users need to order assets by Most used or Title"
-    ],
+    "parent": "assets.presentation",
+    "context": ["Users reorder templates by Most used or Title"],
     "references": ["collection.sorting.separate-control", "principle.discoverability"],
-    "reason": "A separate sort control exposes both non-column sort criteria in the catalog toolbar.",
-    "alternative": "Use collection.sorting.none if the product later adopts a fixed order that users should not change."
+    "reason": "Card grids have no table column headers, so sorting belongs in a separate toolbar control."
   },
   {
     "id": "assets.row-actions",
     "problem": "item.secondary-actions",
     "context": [
-      "Use is the dominant one-click action for each asset",
-      "Duplicate and Archive are secondary commands that should stay out of the way"
+      "One-click Use is the dominant per-template action; Duplicate and Archive are secondary"
     ],
     "references": ["item.secondary-actions.direct-action", "principle.progressive-disclosure"],
-    "reason": "Direct-action promotes the primary Use command while keeping Duplicate and Archive in the secondary overflow menu.",
-    "alternative": "Use item.secondary-actions.visible-menu if Use no longer deserves a dedicated inline action."
+    "reason": "Promotes Use directly on each card while keeping Duplicate and Archive in the overflow menu.",
+    "alternative": "Use item.secondary-actions.visible-menu if Use stops being the dominant per-card action."
   },
   {
     "id": "assets.selection",
     "problem": "collection.multi-selection",
     "context": [
-      "Teams may select multiple assets to track the size of a bundle",
-      "Selection does not trigger inline bulk mutation commands"
+      "Teams check multiple templates solely to track bundle size with no inline bulk mutations"
     ],
     "references": [
       "collection.multi-selection.selection-summary",
       "principle.progressive-disclosure"
     ],
-    "reason": "Selection summary reports the selected count and supports clearing the selection without suggesting unavailable batch commands.",
-    "alternative": "Use collection.multi-selection.selection-toolbar if the product later adds explicit batch operations."
+    "reason": "Reports selected count and Clear without introducing unused batch mutation buttons."
   },
   {
     "id": "assets.detail",
     "problem": "collection.detail-opening",
     "context": [
-      "Reviewers inspect several templates sequentially",
-      "They need the catalog grid to remain visible beside the current template details"
+      "Reviewers step sequentially across multiple templates while keeping the grid visible"
     ],
     "references": [
       "collection.detail-opening.adjacent-inspector",
       "principle.context-preservation"
     ],
-    "reason": "An adjacent inspector keeps the grid visible and lets reviewers switch the inspected asset without closing an overlay.",
-    "alternative": "Use collection.detail-opening.sheet if medium-width layouts leave too little room for a persistent split view."
+    "reason": "An adjacent inspector updates on click without requiring an overlay dismiss between templates."
   },
   {
     "id": "assets.pagination",
     "problem": "collection.result-navigation",
-    "context": [
-      "The catalog is growing beyond the initial set of visible assets",
-      "Users browse progressively from the top and should reveal more templates in place"
-    ],
+    "context": ["Catalog is browsed progressively from the top rather than by numbered page jumps"],
     "references": ["collection.result-navigation.load-more", "principle.progressive-disclosure"],
-    "reason": "Load more appends the next asset slice in place, supporting progressive browsing without numbered-page navigation.",
-    "alternative": "Use collection.result-navigation.page-controls if users later need to jump to stable positions in a very large catalog."
+    "reason": "Appends additional templates in place while keeping the footer reachable."
   }
 ]

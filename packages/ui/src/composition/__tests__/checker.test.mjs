@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
+import { resolve } from "node:path"
 import test from "node:test"
 import {
   checkCompositionPair,
   indexPatternKnowledge,
+  loadCompositionContext,
   verifyCatalogAgainstKnowledge,
 } from "../index.ts"
 
@@ -334,4 +336,233 @@ test("rejects mode-specific binding errors and duplicate slots", () => {
   const codes = new Set(res.diagnostics.map((d) => d.code))
   assert.ok(codes.has("composition/missing-mode-binding"))
   assert.ok(codes.has("composition/forbidden-mode-binding"))
+})
+
+test("rejects touch + context-only and touch + reveal-on-hover via catalog eligibility rules", () => {
+  const touchContext = JSON.stringify({
+    inputs: ["pointer", "keyboard", "touch"],
+    conventions: ["context-menu"],
+    containerRole: "full-page",
+  })
+
+  const contextOnlyUi = VALID_ISSUE_ROW_UI.replace(
+    'access="button-and-context"',
+    'access="context-only"',
+  )
+  const contextOnlyDecisions = JSON.stringify([
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      context: ["Long titles"],
+      references: ["item.secondary-actions.context-only"],
+      reason: "Omit button.",
+    },
+  ])
+  const res1 = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: contextOnlyUi,
+    decisionsSource: contextOnlyDecisions,
+    contextSource: touchContext,
+    knowledge,
+  })
+  assert.equal(res1.ok, false)
+  assert.ok(res1.diagnostics.some((d) => d.code === "context/ineligible-option"))
+  assert.match(res1.diagnostics[0].message, /context field "inputs"/)
+
+  const revealUi = VALID_ISSUE_ROW_UI.replace(
+    'access="button-and-context"',
+    'access="reveal-on-hover"',
+  )
+  const revealDecisions = JSON.stringify([
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      context: ["Quiet rows"],
+      references: ["item.secondary-actions.reveal-on-hover"],
+      reason: "Reveal on hover.",
+    },
+  ])
+  const res2 = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: revealUi,
+    decisionsSource: revealDecisions,
+    contextSource: touchContext,
+    knowledge,
+  })
+  assert.equal(res2.ok, false)
+  assert.ok(res2.diagnostics.some((d) => d.code === "context/ineligible-option"))
+  assert.match(res2.diagnostics[0].message, /context field "inputs"/)
+
+  // Desktop-only with context-menu convention passes
+  const desktopContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: ["context-menu"],
+    containerRole: "full-page",
+  })
+  const res3 = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: contextOnlyUi,
+    decisionsSource: contextOnlyDecisions,
+    contextSource: desktopContext,
+    knowledge,
+  })
+  assert.equal(res3.ok, true, JSON.stringify(res3.diagnostics, null, 2))
+})
+
+test("rejects unknown or cyclic parent references on decision records", () => {
+  const unknownParent = JSON.stringify([
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      parent: "missing.parent",
+      context: ["Existing context menu"],
+      references: ["item.secondary-actions.button-and-context"],
+      reason: "Keep both triggers.",
+    },
+  ])
+  const res1 = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: VALID_ISSUE_ROW_UI,
+    decisionsSource: unknownParent,
+    knowledge,
+  })
+  assert.equal(res1.ok, false)
+  assert.ok(res1.diagnostics.some((d) => d.code === "decisions/unknown-parent"))
+
+  const cyclicDecisions = JSON.stringify([
+    {
+      id: "customers.presentation",
+      problem: "collection.presentation",
+      parent: "customers.sort",
+      context: ["Need table"],
+      references: ["collection.presentation.table"],
+      reason: "Table.",
+    },
+    {
+      id: "customers.sort",
+      problem: "collection.sorting",
+      parent: "customers.presentation",
+      context: ["Sort headers"],
+      references: ["collection.sorting.column-header"],
+      reason: "Headers.",
+    },
+  ])
+  const minimalUi = `
+import { CollectionPresentation, CollectionSort, CollectionToolbar, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function CyclicPage({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionToolbar>
+        <CollectionSort decisionId="customers.sort" placement="column-header" sort={bindings.sort} />
+      </CollectionToolbar>
+      <CollectionPresentation decisionId="customers.presentation" layout="table" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const res2 = checkCompositionPair({
+    uiPath: "CyclicPage.ui.tsx",
+    uiSource: minimalUi,
+    decisionsSource: cyclicDecisions,
+    knowledge,
+  })
+  assert.equal(res2.ok, false)
+  assert.ok(res2.diagnostics.some((d) => d.code === "decisions/cyclic-parent"))
+})
+
+test("allows default sites without decisionId/record and rejects departures without decisionId", () => {
+  const allDefaultsUi = `
+import {
+  CollectionDetail,
+  CollectionNarrowing,
+  CollectionPagination,
+  CollectionPresentation,
+  CollectionSelection,
+  CollectionSort,
+  CollectionToolbar,
+  CollectionView,
+  RowActions,
+} from "@amenus/ui/patterns/collection"
+
+export function DefaultsOnly({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionToolbar>
+        <CollectionNarrowing mode="visible-controls" search={bindings.search} filters={bindings.filters} />
+        <CollectionSort placement="column-header" sort={bindings.sort} />
+      </CollectionToolbar>
+      <CollectionSelection mode="none" />
+      <CollectionPresentation layout="table" items={bindings.items} fields={bindings.fields}>
+        <RowActions access="visible-menu" commands={bindings.rowCommands} />
+      </CollectionPresentation>
+      <CollectionDetail presentation="sheet" detail={bindings.detail} />
+      <CollectionPagination mode="page-controls" pagination={bindings.pagination} />
+    </CollectionView>
+  )
+}
+`
+  const okDefaults = checkCompositionPair({
+    uiPath: "DefaultsOnly.ui.tsx",
+    uiSource: allDefaultsUi,
+    knowledge,
+  })
+  assert.equal(okDefaults.ok, true, JSON.stringify(okDefaults.diagnostics, null, 2))
+
+  const undocumentedDeparture = allDefaultsUi
+    .replace('layout="table"', 'layout="list"')
+    .replace('placement="column-header"', 'placement="separate-control"')
+  const badDeparture = checkCompositionPair({
+    uiPath: "DefaultsOnly.ui.tsx",
+    uiSource: undocumentedDeparture,
+    knowledge,
+  })
+  assert.equal(badDeparture.ok, false)
+  assert.ok(
+    badDeparture.diagnostics.some((d) => d.code === "cross-file/missing-decision-for-departure"),
+  )
+})
+
+test("merges inherited context files via extends (child wins) and enforces conventions eligibility", () => {
+  const transferContextPath = resolve(
+    process.cwd(),
+    "apps/studio/src/compositions/TransferMonitor.context.json",
+  )
+  const resolved = loadCompositionContext({
+    contextPath: transferContextPath,
+    rootDir: process.cwd(),
+  })
+  assert.equal(resolved.diagnostics.length, 0, JSON.stringify(resolved.diagnostics, null, 2))
+  assert.deepEqual(resolved.context.inputs, ["pointer", "keyboard"])
+  assert.deepEqual(resolved.context.conventions, ["context-menu"])
+  assert.equal(resolved.context.containerRole, "full-page")
+
+  const noConventionContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: [],
+    containerRole: "full-page",
+  })
+  const contextOnlyUi = VALID_ISSUE_ROW_UI.replace(
+    'access="button-and-context"',
+    'access="context-only"',
+  )
+  const contextOnlyDecisions = JSON.stringify([
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      context: ["Long titles"],
+      references: ["item.secondary-actions.context-only"],
+      reason: "Omit button.",
+    },
+  ])
+  const res = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: contextOnlyUi,
+    decisionsSource: contextOnlyDecisions,
+    contextSource: noConventionContext,
+    knowledge,
+  })
+  assert.equal(res.ok, false)
+  assert.ok(res.diagnostics.some((d) => d.code === "context/ineligible-option"))
+  assert.match(res.diagnostics[0].message, /context field "conventions"/)
 })

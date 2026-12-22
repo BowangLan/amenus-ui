@@ -3,77 +3,64 @@
     "id": "issue-triage.presentation",
     "problem": "collection.presentation",
     "context": [
-      "About 35 active issues are grouped into In Progress, Todo, and Backlog sections",
-      "Members scan issue titles on desktop and touch devices and need collapsible status groups"
+      "About 35 active issues are organized into In Progress, Todo, and Backlog status sections",
+      "Fast vertical title scanning matters more than aligned numeric columns"
     ],
     "references": ["collection.presentation.list", "principle.proportional-density"],
-    "reason": "A compact grouped list supports fast title scanning and preserves the status sections without requiring horizontal scrolling.",
-    "alternative": "Use collection.presentation.table if comparing aligned structured fields becomes the primary task."
+    "reason": "A compact grouped list preserves collapsible status sections without horizontal table scrolling.",
+    "alternative": "Use collection.presentation.table if aligned numeric comparison replaces grouped title triage."
   },
   {
     "id": "issue-triage.narrowing",
     "problem": "collection.narrowing",
     "context": [
-      "Members switch among All Issues, Active, and Backlog view slices and search by issue title or ID",
-      "Four occasional facets cover status, priority, project, and assignee",
-      "Search and sort need to fit in a single toolbar row"
+      "Four occasional facets (status, priority, project, assignee) coexist with All/Active/Backlog view tabs and search"
     ],
     "references": ["collection.narrowing.filter-menu", "principle.progressive-disclosure"],
-    "reason": "A filter menu keeps the four occasional facets available without expanding the toolbar into multiple rows, while search and preset views remain accessible.",
-    "alternative": "Use collection.narrowing.structured-query if experienced users need composable field:value expressions."
+    "reason": "Grouping four facets into one Filter menu keeps the toolbar to a single row alongside views and search.",
+    "alternative": "Use collection.narrowing.structured-query if engineers shift to composable key:value expressions."
   },
   {
     "id": "issue-triage.sorting",
     "problem": "collection.sorting",
-    "context": [
-      "Issues are presented as grouped list rows rather than aligned table columns",
-      "Members sort by priority, updated date, or title"
-    ],
+    "parent": "issue-triage.presentation",
+    "context": ["Members reorder issues by priority, updated date, or title"],
     "references": ["collection.sorting.separate-control", "principle.discoverability"],
-    "reason": "A separate sort control exposes all three sort keys in the toolbar, where list rows have no column headers."
+    "reason": "Grouped list rows have no sortable column headers, so sorting moves to a dedicated toolbar control."
   },
   {
     "id": "issue-triage.row-actions",
     "problem": "item.secondary-actions",
-    "context": [
-      "Experienced desktop engineers expect to right-click an issue row to Duplicate or Delete it",
-      "Touch users and occasional users need a visible menu trigger for the same commands"
-    ],
+    "context": ["Each issue row exposes Duplicate and destructive Delete commands"],
     "references": [
       "item.secondary-actions.button-and-context",
       "principle.input-parity",
       "principle.discoverability"
     ],
-    "reason": "The visible button and context menu expose one shared command set through both familiar desktop and touch-friendly paths."
+    "reason": "Combining the inherited context-menu convention with a visible More button preserves touch access from inherited inputs while matching desktop expectations."
   },
   {
     "id": "issue-triage.selection",
     "problem": "collection.multi-selection",
     "context": [
-      "Engineers select multiple issues to Assign to Maya or Archive",
-      "Batch commands must remain accessible without hiding the top views and filter controls"
+      "Engineers bulk-assign or archive multiple issues while keeping view tabs and filters visible"
     ],
     "references": ["collection.multi-selection.contextual-commands", "principle.reversible-safety"],
-    "reason": "A contextual command bar keeps batch actions and the selected scope available while the view and filter toolbar stays visible; destructive Archive uses confirmation."
+    "reason": "A bottom contextual bar surfaces batch commands and confirmation without displacing the top view/filter toolbar."
   },
   {
     "id": "issue-triage.detail",
     "problem": "collection.detail-opening",
-    "context": [
-      "Issue descriptions can be long and include properties and activity history",
-      "Dismissal must return focus to the issue in the list"
-    ],
+    "context": ["Issue descriptions, properties, and activity timelines need full reading width"],
     "references": ["collection.detail-opening.detail-view", "principle.context-preservation"],
-    "reason": "A full-width detail view gives long issue content room to read and supplies a return path with focus restoration to the opening row."
+    "reason": "A dedicated detail view gives long issue prose full width and restores focus to the triggering row on Escape."
   },
   {
     "id": "issue-triage.results",
     "problem": "collection.result-navigation",
-    "context": [
-      "The active working set is about 35 issues",
-      "All active issues must remain visible together inside their status groups without numeric pages splitting groups"
-    ],
+    "parent": "issue-triage.presentation",
+    "context": ["Active working set is bounded (~35 issues) across collapsible status groups"],
     "references": ["collection.result-navigation.show-all"],
-    "reason": "Show all keeps the bounded triage set together and avoids page boundaries splitting status groups."
+    "reason": "Showing all active issues prevents numeric page boundaries from splitting collapsible status groups."
   }
 ]

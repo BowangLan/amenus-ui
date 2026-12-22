@@ -6,8 +6,24 @@ export {
   type CatalogComponentSpec,
   type ChildSlotConstraint,
   type DecisionSiteSpec,
+  type EligibilityRule,
   type ModeBindingConstraint,
 } from "#composition/catalog"
+export {
+  CONTEXT_CONTAINER_ROLES,
+  CONTEXT_CONVENTIONS,
+  CONTEXT_INPUTS,
+  contextPathForUi,
+  discoverContextPath,
+  loadCompositionContext,
+  type CompositionContext,
+  type ContextContainerRole,
+  type ContextConvention,
+  type ContextDiagnostic,
+  type ContextFieldName,
+  type ContextInput,
+  type ResolvedContextResult,
+} from "#composition/context"
 export {
   checkCompositionPair,
   decisionsPathForUi,

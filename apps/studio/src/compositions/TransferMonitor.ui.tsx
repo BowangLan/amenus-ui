@@ -20,15 +20,10 @@ export function TransferMonitorPage({ bindings }: { bindings: TransferMonitorBin
           mode="search-only"
           search={bindings.search}
         />
-        <CollectionSort
-          decisionId="transfer-monitor.sorting"
-          placement="column-header"
-          sort={bindings.sort}
-        />
+        <CollectionSort placement="column-header" sort={bindings.sort} />
       </CollectionToolbar>
-      <CollectionSelection decisionId="transfer-monitor.selection" mode="none" />
+      <CollectionSelection mode="none" />
       <CollectionPresentation
-        decisionId="transfer-monitor.presentation"
         layout="table"
         density="compact"
         stickyHeader={true}

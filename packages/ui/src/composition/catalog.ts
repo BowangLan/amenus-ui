@@ -1,3 +1,4 @@
+import type { ContextFieldName } from "#composition/context"
 import type { PatternKnowledge } from "#composition/knowledge"
 
 export const APPROVED_PATTERN_MODULES = new Set<string>([
@@ -10,10 +11,20 @@ export type ChildSlotConstraint = {
   max?: number
 }
 
+export type EligibilityRule = {
+  options: readonly string[]
+  contextField: ContextFieldName
+  forbiddenValues?: readonly string[]
+  requiredValues?: readonly string[]
+  reason: string
+}
+
 export type DecisionSiteSpec = {
   problem: string
   prop: string
+  default: string
   options: readonly string[]
+  eligibility?: readonly EligibilityRule[]
 }
 
 export function patternIdFor(problem: string, option: string): string {
@@ -78,11 +89,12 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionNarrowing",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "search", "filters", "views"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode"],
     decisionSite: {
       problem: "collection.narrowing",
       prop: "mode",
+      default: "visible-controls",
       options: ["visible-controls", "filter-menu", "structured-query", "search-only", "none"],
     },
     modeBindings: {
@@ -98,11 +110,12 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionSort",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "placement", "sort"],
-    requiredProps: ["decisionId", "placement"],
+    requiredProps: ["placement"],
     literalProps: ["decisionId", "placement"],
     decisionSite: {
       problem: "collection.sorting",
       prop: "placement",
+      default: "column-header",
       options: ["column-header", "separate-control", "none"],
     },
     modeBindings: {
@@ -116,7 +129,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionSelection",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "selection", "commands", "rowActionBehavior"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode", "rowActionBehavior"],
     literalEnums: {
       rowActionBehavior: ["disable", "hide", "keep"],
@@ -124,6 +137,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.multi-selection",
       prop: "mode",
+      default: "none",
       options: ["selection-toolbar", "contextual-commands", "selection-summary", "none"],
     },
     modeBindings: {
@@ -148,7 +162,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       "groups",
       "empty",
     ],
-    requiredProps: ["decisionId", "layout", "items", "fields"],
+    requiredProps: ["layout", "items", "fields"],
     literalProps: ["decisionId", "layout", "density", "grouping"],
     literalEnums: {
       density: ["default", "compact"],
@@ -158,6 +172,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.presentation",
       prop: "layout",
+      default: "table",
       options: ["table", "list", "cards"],
     },
     allowedChildren: {
@@ -188,11 +203,12 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "RowActions",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "access", "commands"],
-    requiredProps: ["decisionId", "access"],
+    requiredProps: ["access"],
     literalProps: ["decisionId", "access"],
     decisionSite: {
       problem: "item.secondary-actions",
       prop: "access",
+      default: "visible-menu",
       options: [
         "visible-menu",
         "button-and-context",
@@ -200,6 +216,21 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
         "direct-action",
         "reveal-on-hover",
         "none",
+      ],
+      eligibility: [
+        {
+          options: ["context-only", "reveal-on-hover"],
+          contextField: "inputs",
+          forbiddenValues: ["touch"],
+          reason:
+            'Row action modes without a persistent visible touch path cannot be used when context field "inputs" includes "touch".',
+        },
+        {
+          options: ["context-only"],
+          contextField: "conventions",
+          requiredValues: ["context-menu"],
+          reason: 'Context-only row actions require "context-menu" in context field "conventions".',
+        },
       ],
     },
     modeBindings: {
@@ -216,11 +247,12 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionDetail",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "presentation", "detail"],
-    requiredProps: ["decisionId", "presentation"],
+    requiredProps: ["presentation"],
     literalProps: ["decisionId", "presentation"],
     decisionSite: {
       problem: "collection.detail-opening",
       prop: "presentation",
+      default: "sheet",
       options: ["expanded-row", "adjacent-inspector", "detail-view", "sheet", "none"],
     },
     modeBindings: {
@@ -236,11 +268,12 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionPagination",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "pagination"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode"],
     decisionSite: {
       problem: "collection.result-navigation",
       prop: "mode",
+      default: "page-controls",
       options: ["page-controls", "load-more", "show-all"],
     },
     modeBindings: {
@@ -286,6 +319,11 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
     const { problem, options } = spec.decisionSite
     if (!knowledge.problems.has(problem)) {
       errors.push(`Catalog component "${spec.name}" references unknown problem "${problem}"`)
+    }
+    if (!spec.decisionSite.options.includes(spec.decisionSite.default)) {
+      errors.push(
+        `Catalog component "${spec.name}" declares unknown default "${spec.decisionSite.default}"`,
+      )
     }
     for (const option of options) {
       const patternId = patternIdFor(problem, option)

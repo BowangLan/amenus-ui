@@ -1,73 +1,34 @@
 [
   {
-    "id": "transfer-monitor.presentation",
-    "problem": "collection.presentation",
-    "context": [
-      "Operators compare transfer size, progress, rate, peers, and status across 5–25 active rows",
-      "The console is desktop-only and needs persistent aligned column headers",
-      "Long filenames need the width of a dense operational table"
-    ],
-    "references": ["collection.presentation.table", "principle.proportional-density"],
-    "reason": "A compact table with sticky headers keeps the numeric transfer metrics aligned and scannable while preserving vertical space for the bounded live queue."
-  },
-  {
     "id": "transfer-monitor.narrowing",
     "problem": "collection.narrowing",
     "context": [
-      "Operators need fast free-text filtering of active transfers",
-      "The workflow does not need facet dropdowns"
+      "Operators filter active transfers by filename only; no categorical facets are needed"
     ],
     "references": ["collection.narrowing.search-only"],
-    "reason": "Search-only gives operators direct text filtering without adding unused facet controls."
-  },
-  {
-    "id": "transfer-monitor.sorting",
-    "problem": "collection.sorting",
-    "context": [
-      "Operators sort by visible transfer table columns",
-      "The table exposes sortable transfer metrics"
-    ],
-    "references": ["collection.sorting.column-header"],
-    "reason": "Clickable column headers put sorting beside the values operators are comparing."
-  },
-  {
-    "id": "transfer-monitor.selection",
-    "problem": "collection.multi-selection",
-    "context": [
-      "Operators act on one transfer at a time",
-      "No batch actions are needed for the active queue"
-    ],
-    "references": ["collection.multi-selection.none"],
-    "reason": "Disabling multi-selection avoids checkboxes and batch controls that do not support this single-transfer workflow."
+    "reason": "Search-only provides immediate filename filtering without unused facet pickers."
   },
   {
     "id": "transfer-monitor.row-actions",
     "problem": "item.secondary-actions",
-    "context": [
-      "This is a desktop-only power-user console with an established right-click context-menu convention",
-      "Transfer filenames are long and need maximum horizontal room"
-    ],
+    "context": ["Long filenames need maximum horizontal width in the live queue"],
     "references": ["item.secondary-actions.context-only", "principle.progressive-disclosure"],
-    "reason": "Context-only access keeps one-row commands available through the established desktop convention while removing a repeated More button from each row."
+    "reason": "Inherited desktop-only inputs and context-menu convention allow omitting per-row More buttons to preserve filename space."
   },
   {
     "id": "transfer-monitor.detail",
     "problem": "collection.detail-opening",
     "context": [
-      "Clicking a transfer row should reveal its destination path, peers, and total size",
-      "Operators need this supplementary metadata directly underneath the row while staying in the queue"
+      "Brief supplementary transfer metadata (destination path, peers, size) is checked in place"
     ],
     "references": ["collection.detail-opening.expanded-row", "principle.context-preservation"],
-    "reason": "Expanded-row details reveal brief metadata in vertical context without opening an overlay or leaving the queue."
+    "reason": "Expanding the row reveals brief metadata directly underneath without an overlay or leaving the queue."
   },
   {
     "id": "transfer-monitor.pagination",
     "problem": "collection.result-navigation",
-    "context": [
-      "The active transfer queue is bounded at approximately 5–25 rows",
-      "Operators need the full active queue visible without pagination controls"
-    ],
+    "context": ["Live queue stays bounded at 5–25 active transfers"],
     "references": ["collection.result-navigation.show-all"],
-    "reason": "Show-all keeps the complete bounded queue available and omits page controls."
+    "reason": "Show-all keeps the complete bounded queue visible without paging chrome."
   }
 ]

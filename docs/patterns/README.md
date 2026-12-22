@@ -16,10 +16,23 @@ This index covers the seven design problems for collection management interfaces
 
 ## Authoring a constrained collection page
 
-A human or LLM authoring a collection interface produces two sibling files:
+A human or LLM authoring a collection interface works with three files (the context file is typically shared across views):
 
-1. **`<Name>.ui.tsx`** — A single exported React component accepting `{ bindings }` (typed against the application's bindings interface) and returning one constrained JSX tree composed exclusively from `@amenus/ui/patterns/collection` (or `@amenus/ui/patterns/row-actions`). No native HTML tags, no `className`/`style`, no inline functions, no loops, and no unsupported components.
-2. **`<Name>.decisions.json`** — A JSON array recording every decision site referenced by a literal `decisionId` in the JSX file. Each entry records `id`, `problem`, `context` (non-empty array of concrete product facts), `references` (must include the pattern ID matching the chosen JSX prop, plus any relevant [principles](principles.md)), `reason`, and optional `alternative`.
+1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), and `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins).
+2. **`<Name>.ui.tsx`** — A single exported React component accepting `{ bindings }` and returning one constrained JSX tree composed exclusively from `@amenus/ui/patterns/collection` (or `@amenus/ui/patterns/row-actions`). No native HTML tags, no `className`/`style`, no inline functions, no loops, and no unsupported components.
+3. **`<Name>.decisions.json`** — A JSON array recording every site that **departs from its problem's default** (sites using the documented default need no `decisionId` and no record). Each entry records `id`, `problem`, optional `parent` (an upstream record ID in the same file), site-specific `context[]`, `references[]` (including `<problem>.<prop>` plus any relevant [principles](principles.md)), `reason`, and optional `alternative`.
+
+### Catalog defaults & context eligibility
+
+| Problem                        | Default (no record required) | Context eligibility rules                                                                                                                 |
+| ------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `collection.presentation`      | `table`                      | —                                                                                                                                         |
+| `collection.narrowing`         | `visible-controls`           | —                                                                                                                                         |
+| `collection.sorting`           | `column-header`              | —                                                                                                                                         |
+| `item.secondary-actions`       | `visible-menu`               | `context-only` and `reveal-on-hover` rejected when `inputs` includes `"touch"`; `context-only` requires `"context-menu"` in `conventions` |
+| `collection.multi-selection`   | `none`                       | —                                                                                                                                         |
+| `collection.detail-opening`    | `sheet`                      | —                                                                                                                                         |
+| `collection.result-navigation` | `page-controls`              | —                                                                                                                                         |
 
 ### Allowed full-page slot structure
 
@@ -77,7 +90,9 @@ A human or LLM authoring a collection interface produces two sibling files:
 - `CollectionSort placement="column-header"` and `"separate-control"` require `sort`; `placement="none"` forbids `sort`.
 - `CollectionDetail presentation !== "none"` requires `detail`; `presentation="none"` forbids `detail`.
 - `CollectionPagination mode="page-controls"` and `"load-more"` require `pagination`.
-- Every decision site requires a unique literal `decisionId` paired 1-to-1 with an entry in `<Name>.decisions.json` whose `problem` matches the component and whose `references` include the exact pattern ID for the chosen prop value (and do not cite a conflicting approach's pattern ID).
+- Every decision site that departs from its problem's default requires a unique literal `decisionId` paired 1-to-1 with an entry in `<Name>.decisions.json` whose `problem` matches the component and whose `references` include `<problem>.<prop>` (and do not cite a conflicting approach's pattern ID). Sites using the default need no `decisionId` and no record.
+- Optional `parent` references on decision records must target an existing record in the same file with no cycles.
+- Catalog eligibility rules are checked against the resolved `app.context.json` / `<Name>.context.json` context (for example, `context-only` and `reveal-on-hover` fail when `inputs` includes `"touch"`, and `context-only` fails when `conventions` omits `"context-menu"`).
 
 ## Evaluation and remaining limitations
 

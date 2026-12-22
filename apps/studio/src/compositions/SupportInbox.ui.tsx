@@ -55,11 +55,7 @@ export function SupportInboxPage({ bindings }: { bindings: SupportInboxBindings 
         presentation="adjacent-inspector"
         detail={bindings.detail}
       />
-      <CollectionPagination
-        decisionId="support-inbox.pagination"
-        mode="page-controls"
-        pagination={bindings.pagination}
-      />
+      <CollectionPagination mode="page-controls" pagination={bindings.pagination} />
     </CollectionView>
   )
 }

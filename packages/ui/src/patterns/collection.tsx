@@ -166,7 +166,7 @@ export type CollectionToolbarProps = {
 }
 
 export type CollectionNarrowingProps = {
-  decisionId: string
+  decisionId?: string
   mode: CollectionNarrowingMode
   search?: CollectionSearchBinding
   filters?: CollectionFiltersBinding
@@ -174,13 +174,13 @@ export type CollectionNarrowingProps = {
 }
 
 export type CollectionSortProps = {
-  decisionId: string
+  decisionId?: string
   placement: CollectionSortPlacement
   sort?: CollectionSortBinding
 }
 
 export type CollectionSelectionProps = {
-  decisionId: string
+  decisionId?: string
   mode: CollectionSelectionMode
   selection?: CollectionSelectionBinding
   commands?: readonly CollectionBatchCommand[]
@@ -196,7 +196,7 @@ export type CollectionFieldProps = {
 export type CollectionEmptyProps = CollectionEmptyBinding
 
 export type CollectionPresentationProps = {
-  decisionId: string
+  decisionId?: string
   layout: CollectionLayout
   density?: CollectionDensity
   grouping?: CollectionGrouping
@@ -209,13 +209,13 @@ export type CollectionPresentationProps = {
 }
 
 export type CollectionDetailProps = {
-  decisionId: string
+  decisionId?: string
   presentation: CollectionDetailPresentation
   detail?: CollectionDetailBinding
 }
 
 export type CollectionPaginationProps = {
-  decisionId: string
+  decisionId?: string
   mode: CollectionPaginationMode
   pagination?: CollectionPaginationBinding
 }
