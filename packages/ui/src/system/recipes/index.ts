@@ -66,6 +66,7 @@ import { tableRecipe } from "#system/recipes/table"
 import { tabsRecipe } from "#system/recipes/tabs"
 import { toastRecipe } from "#system/recipes/toast"
 import { traceRecipe } from "#system/recipes/trace"
+import { treeRecipe } from "#system/recipes/tree"
 
 export const recipes = [
   alertRecipe,
@@ -124,6 +125,7 @@ export const recipes = [
   tabsRecipe,
   toastRecipe,
   traceRecipe,
+  treeRecipe,
 ]
 
 export const renderRecipeStyles = () =>

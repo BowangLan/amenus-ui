@@ -13,13 +13,17 @@ export type ContextContainerRole = (typeof CONTEXT_CONTAINER_ROLES)[number]
 export const CONTEXT_DENSITIES = ["default", "compact"] as const
 export type ContextDensity = (typeof CONTEXT_DENSITIES)[number]
 
-export type ContextFieldName = "inputs" | "conventions" | "containerRole" | "density"
+export const CONTEXT_DATA_SHAPES = ["flat", "hierarchical"] as const
+export type ContextDataShape = (typeof CONTEXT_DATA_SHAPES)[number]
+
+export type ContextFieldName = "inputs" | "conventions" | "containerRole" | "density" | "dataShape"
 
 export type CompositionContext = {
   inputs?: readonly ContextInput[]
   conventions?: readonly ContextConvention[]
   containerRole?: ContextContainerRole
   density?: ContextDensity
+  dataShape?: ContextDataShape
 }
 
 export type ContextDiagnostic = {
@@ -40,6 +44,7 @@ const ALLOWED_CONTEXT_KEYS = new Set([
   "conventions",
   "containerRole",
   "density",
+  "dataShape",
 ])
 
 export function contextPathForUi(uiPath: string): string {
@@ -168,7 +173,7 @@ export function loadCompositionContext(options: {
         diagnostics.push({
           file: fileLabel,
           code: "context/unknown-field",
-          message: `Context file has unrecognized field "${key}". Allowed fields: extends, inputs, conventions, containerRole, density.`,
+          message: `Context file has unrecognized field "${key}". Allowed fields: extends, inputs, conventions, containerRole, density, dataShape.`,
         })
       }
     }
@@ -236,6 +241,20 @@ export function loadCompositionContext(options: {
         })
       } else {
         local.density = obj.density as ContextDensity
+      }
+    }
+    if (obj.dataShape !== undefined) {
+      if (
+        typeof obj.dataShape !== "string" ||
+        !CONTEXT_DATA_SHAPES.includes(obj.dataShape as ContextDataShape)
+      ) {
+        diagnostics.push({
+          file: fileLabel,
+          code: "context/invalid-field",
+          message: `Context field "dataShape" has invalid value ${JSON.stringify(obj.dataShape)}. Allowed values: ${CONTEXT_DATA_SHAPES.map((v) => `"${v}"`).join(", ")}.`,
+        })
+      } else {
+        local.dataShape = obj.dataShape as ContextDataShape
       }
     }
 

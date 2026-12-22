@@ -13,6 +13,7 @@ export {
 export {
   CONTEXT_CONTAINER_ROLES,
   CONTEXT_CONVENTIONS,
+  CONTEXT_DATA_SHAPES,
   CONTEXT_DENSITIES,
   CONTEXT_INPUTS,
   contextPathForUi,
@@ -21,6 +22,7 @@ export {
   type CompositionContext,
   type ContextContainerRole,
   type ContextConvention,
+  type ContextDataShape,
   type ContextDensity,
   type ContextDiagnostic,
   type ContextFieldName,

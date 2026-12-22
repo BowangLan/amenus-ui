@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import test from "node:test"
 import { computeVisibleViewCount } from "../../patterns/bindings.ts"
+import { computeNodeCheckState, filterTreeNodes } from "../../patterns/tree-helpers.ts"
 import {
   checkCompositionPair,
   indexPatternKnowledge,
@@ -176,8 +177,12 @@ const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
   2,
 )
 
-test("knowledge base indexes all collection, detail-page, and child problems, patterns, and principles in sync with catalog", () => {
-  assert.equal(knowledge.problems.size, 11)
+test("knowledge base indexes all collection, detail-page, tree, and child problems, patterns, and principles in sync with catalog", () => {
+  assert.equal(knowledge.problems.size, 12)
+  assert.ok(knowledge.problems.has("hierarchy.tree"))
+  assert.ok(knowledge.patterns.has("hierarchy.tree.outline"))
+  assert.ok(knowledge.patterns.has("hierarchy.tree.tree-table"))
+  assert.ok(knowledge.patterns.has("hierarchy.tree.checkable"))
   assert.ok(knowledge.problems.has("page.detail"))
   assert.ok(knowledge.problems.has("detail.section-separation"))
   assert.ok(knowledge.patterns.has("page.detail.basic"))
@@ -1195,4 +1200,139 @@ export function MissingTabs({ bindings }: { bindings: Record<string, unknown> })
         d.message.includes("collection.detail-opening.detail-view"),
     ),
   )
+})
+
+test("enforces hierarchy.tree data-shape eligibility, mode bindings, default departures, and pure tree helpers", () => {
+  const hierarchicalContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "default",
+    dataShape: "hierarchical",
+  })
+  const flatContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "default",
+    dataShape: "flat",
+  })
+
+  const outlineTreeUi = `
+import { TreeHeader, TreeToolbar, TreeView } from "@amenus/ui/patterns/tree"
+
+export function RepoTree({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <TreeView
+      variant="outline"
+      nodes={bindings.nodes}
+      expandedIds={bindings.expandedIds}
+      onToggleExpand={bindings.onToggleExpand}
+      activeId={bindings.activeId}
+      onSelectNode={bindings.onSelectNode}
+    >
+      <TreeHeader title="Files" />
+      <TreeToolbar search={bindings.search} />
+    </TreeView>
+  )
+}
+`
+  // Default outline tree passes with 0 records under hierarchical dataShape
+  const okOutline = checkCompositionPair({
+    uiPath: "RepoTree.ui.tsx",
+    uiSource: outlineTreeUi,
+    contextSource: hierarchicalContext,
+    knowledge,
+  })
+  assert.equal(okOutline.ok, true, JSON.stringify(okOutline.diagnostics, null, 2))
+
+  // Failing fixture 1: TreeView rejected when dataShape is "flat"
+  const badFlatTree = checkCompositionPair({
+    uiPath: "RepoTree.ui.tsx",
+    uiSource: outlineTreeUi,
+    contextSource: flatContext,
+    knowledge,
+  })
+  assert.equal(badFlatTree.ok, false)
+  assert.ok(
+    badFlatTree.diagnostics.some(
+      (d) =>
+        d.code === "context/ineligible-option" && d.message.includes('context field "dataShape"'),
+    ),
+  )
+
+  // Failing fixture 2: flat CollectionPresentation rejected when dataShape is "hierarchical"
+  const flatTableUi = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function FlatTable({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  const badHierarchicalFlat = checkCompositionPair({
+    uiPath: "FlatTable.ui.tsx",
+    uiSource: flatTableUi,
+    contextSource: hierarchicalContext,
+    knowledge,
+  })
+  assert.equal(badHierarchicalFlat.ok, false)
+  assert.ok(
+    badHierarchicalFlat.diagnostics.some(
+      (d) =>
+        d.code === "context/ineligible-option" && d.message.includes('context field "dataShape"'),
+    ),
+  )
+
+  // Failing fixture 3: tree-table without fields and without decisionId fails both rules
+  const badTreeTable = outlineTreeUi.replace('variant="outline"', 'variant="tree-table"')
+  const resBadTable = checkCompositionPair({
+    uiPath: "BadTreeTable.ui.tsx",
+    uiSource: badTreeTable,
+    contextSource: hierarchicalContext,
+    knowledge,
+  })
+  assert.equal(resBadTable.ok, false)
+  const badTableCodes = new Set(resBadTable.diagnostics.map((d) => d.code))
+  assert.ok(badTableCodes.has("composition/missing-mode-binding"))
+  assert.ok(badTableCodes.has("cross-file/missing-decision-for-departure"))
+
+  // Failing fixture 4: outline given forbidden selection binding fails
+  const badOutlineSelection = outlineTreeUi.replace(
+    "onSelectNode={bindings.onSelectNode}",
+    "selection={bindings.selection}",
+  )
+  const resBadSel = checkCompositionPair({
+    uiPath: "BadOutlineSelection.ui.tsx",
+    uiSource: badOutlineSelection,
+    contextSource: hierarchicalContext,
+    knowledge,
+  })
+  assert.equal(resBadSel.ok, false)
+  assert.ok(resBadSel.diagnostics.some((d) => d.code === "composition/forbidden-mode-binding"))
+
+  // Pure tree helpers: tri-state cascading check state + ancestor-preserving filter
+  const sampleTree = [
+    {
+      id: "root",
+      label: "packages",
+      children: [
+        { id: "ui", label: "ui", children: [{ id: "tree", label: "tree.tsx" }] },
+        { id: "docs", label: "docs" },
+      ],
+    },
+  ]
+  assert.equal(computeNodeCheckState(sampleTree[0], new Set(["tree"])), "indeterminate")
+  assert.equal(computeNodeCheckState(sampleTree[0], new Set(["tree", "docs"])), "checked")
+  assert.equal(computeNodeCheckState(sampleTree[0], new Set()), "unchecked")
+
+  const filtered = filterTreeNodes(sampleTree, "tree.tsx")
+  assert.equal(filtered.length, 1)
+  assert.equal(filtered[0].id, "root")
+  assert.equal(filtered[0].children?.length, 1)
+  assert.equal(filtered[0].children?.[0].id, "ui")
+  assert.equal(filtered[0].children?.[0].children?.[0].id, "tree")
 })

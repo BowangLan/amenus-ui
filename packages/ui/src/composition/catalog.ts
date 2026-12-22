@@ -5,6 +5,7 @@ export const APPROVED_PATTERN_MODULES = new Set<string>([
   "@amenus/ui/patterns/collection",
   "@amenus/ui/patterns/detail-page",
   "@amenus/ui/patterns/row-actions",
+  "@amenus/ui/patterns/tree",
 ])
 
 export type ChildSlotConstraint = {
@@ -210,6 +211,15 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       prop: "layout",
       default: "table",
       options: ["table", "list", "cards"],
+      eligibility: [
+        {
+          options: ["table", "list", "cards"],
+          contextField: "dataShape",
+          forbiddenValues: ["hierarchical"],
+          reason:
+            'Flat collection presentations cannot be used when context field "dataShape" is "hierarchical"; use TreeView (hierarchy.tree) instead.',
+        },
+      ],
     },
     childDecisionSites: [
       {
@@ -474,6 +484,73 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     requiresParentPattern: ["page.detail.stepped"],
     allowedProps: ["steps"],
     requiredProps: ["steps"],
+    allowedChildren: {},
+  },
+  TreeView: {
+    name: "TreeView",
+    module: "@amenus/ui/patterns/tree",
+    root: true,
+    allowedProps: [
+      "decisionId",
+      "variant",
+      "surface",
+      "density",
+      "ariaLabel",
+      "nodes",
+      "expandedIds",
+      "onToggleExpand",
+      "activeId",
+      "onSelectNode",
+      "search",
+      "fields",
+      "selection",
+    ],
+    requiredProps: ["variant", "nodes", "expandedIds", "onToggleExpand"],
+    literalProps: ["decisionId", "variant", "surface", "density", "ariaLabel"],
+    literalEnums: {
+      surface: ["card", "plain"],
+      density: ["default", "compact"],
+    },
+    contextBackedProps: {
+      density: { contextField: "density", fallback: "default" },
+    },
+    decisionSite: {
+      problem: "hierarchy.tree",
+      prop: "variant",
+      default: "outline",
+      options: ["outline", "tree-table", "checkable"],
+      eligibility: [
+        {
+          options: ["outline", "tree-table", "checkable"],
+          contextField: "dataShape",
+          forbiddenValues: ["flat"],
+          reason:
+            'TreeView (hierarchy.tree) requires hierarchical bindings and cannot be used when context field "dataShape" is "flat"; use CollectionPresentation instead.',
+        },
+      ],
+    },
+    modeBindings: {
+      outline: { forbidden: ["fields", "selection"] },
+      "tree-table": { required: ["fields"], forbidden: ["selection"] },
+      checkable: { required: ["selection"], forbidden: ["fields"] },
+    },
+    allowedChildren: {
+      TreeHeader: { max: 1 },
+      TreeToolbar: { max: 1 },
+      RowActions: { max: 1 },
+    },
+  },
+  TreeHeader: {
+    name: "TreeHeader",
+    module: "@amenus/ui/patterns/tree",
+    allowedProps: ["title", "description", "badge", "primaryAction"],
+    requiredProps: ["title"],
+    allowedChildren: {},
+  },
+  TreeToolbar: {
+    name: "TreeToolbar",
+    module: "@amenus/ui/patterns/tree",
+    allowedProps: ["search", "onExpandAll", "onCollapseAll"],
     allowedChildren: {},
   },
 }
