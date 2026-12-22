@@ -717,3 +717,76 @@ export function ListDefaultSort({ bindings }: { bindings: Record<string, unknown
     ),
   )
 })
+
+test("enforces density from typed context and requires a record when departing from it", () => {
+  const defaultDensityContext = JSON.stringify({
+    inputs: ["pointer", "keyboard", "touch"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "default",
+  })
+  const compactDensityContext = JSON.stringify({
+    inputs: ["pointer", "keyboard"],
+    conventions: [],
+    containerRole: "full-page",
+    density: "compact",
+  })
+  const compactTableNoRecord = `
+import { CollectionPresentation, CollectionView } from "@amenus/ui/patterns/collection"
+
+export function CompactTable({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView>
+      <CollectionPresentation layout="table" density="compact" items={bindings.items} fields={bindings.fields} />
+    </CollectionView>
+  )
+}
+`
+  // Compact table without record fails when context density is "default"
+  const badDeparture = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: compactTableNoRecord,
+    contextSource: defaultDensityContext,
+    knowledge,
+  })
+  assert.equal(badDeparture.ok, false)
+  assert.ok(
+    badDeparture.diagnostics.some(
+      (d) =>
+        d.code === "context/undocumented-departure" &&
+        d.message.includes('context field "density" ("default")'),
+    ),
+  )
+
+  // Compact table without record passes when inherited context density is "compact"
+  const okInherited = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: compactTableNoRecord,
+    contextSource: compactDensityContext,
+    knowledge,
+  })
+  assert.equal(okInherited.ok, true, JSON.stringify(okInherited.diagnostics, null, 2))
+
+  // Compact table with a decisionId + record passes even when context density is "default"
+  const documentedCompactUi = compactTableNoRecord.replace(
+    'layout="table" density="compact"',
+    'decisionId="compact.presentation" layout="table" density="compact"',
+  )
+  const documentedCompactDecisions = JSON.stringify([
+    {
+      id: "compact.presentation",
+      problem: "collection.presentation",
+      context: ["High-density monitoring view needs more visible rows than the app default"],
+      references: ["collection.presentation.table", "principle.proportional-density"],
+      reason: "Override app default density to compact for monitoring scan speed.",
+    },
+  ])
+  const okDocumented = checkCompositionPair({
+    uiPath: "CompactTable.ui.tsx",
+    uiSource: documentedCompactUi,
+    decisionsSource: documentedCompactDecisions,
+    contextSource: defaultDensityContext,
+    knowledge,
+  })
+  assert.equal(okDocumented.ok, true, JSON.stringify(okDocumented.diagnostics, null, 2))
+})

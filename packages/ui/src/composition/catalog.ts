@@ -46,6 +46,9 @@ export type CatalogComponentSpec = {
   literalProps?: readonly string[]
   literalEnums?: Readonly<Record<string, readonly string[]>>
   booleanProps?: readonly string[]
+  contextBackedProps?: Readonly<
+    Record<string, { contextField: ContextFieldName; fallback: string }>
+  >
   decisionSite?: DecisionSiteSpec
   modeBindings?: Readonly<Record<string, ModeBindingConstraint>>
   allowedChildren: Readonly<Record<string, ChildSlotConstraint>>
@@ -175,6 +178,9 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       grouping: ["none", "collapsible"],
     },
     booleanProps: ["stickyHeader"],
+    contextBackedProps: {
+      density: { contextField: "density", fallback: "default" },
+    },
     decisionSite: {
       problem: "collection.presentation",
       prop: "layout",

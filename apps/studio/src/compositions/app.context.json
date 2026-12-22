@@ -1,5 +1,6 @@
 {
   "inputs": ["pointer", "keyboard", "touch"],
   "conventions": [],
-  "containerRole": "full-page"
+  "containerRole": "full-page",
+  "density": "default"
 }

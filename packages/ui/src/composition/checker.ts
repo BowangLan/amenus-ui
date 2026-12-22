@@ -1201,6 +1201,30 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     }
   }
 
+  // Evaluate context-backed props (e.g. density): departing from resolved context requires a decision record
+  for (const el of allElements) {
+    if (!el.spec.contextBackedProps) continue
+    const decisionIdVal = el.props.get("decisionId")
+    const decisionId = decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined
+    for (const [propName, binding] of Object.entries(el.spec.contextBackedProps)) {
+      const propVal = el.props.get(propName)
+      const resolvedField = resolvedContext[binding.contextField]
+      const expectedValue = typeof resolvedField === "string" ? resolvedField : binding.fallback
+      const effectiveValue = propVal?.kind === "string" ? propVal.value : binding.fallback
+
+      if (effectiveValue !== expectedValue && !decisionId) {
+        requiresDecisionsFile = true
+        diagnostics.push({
+          file: uiLabel,
+          ...posOf(sf, propVal?.node ?? el.node),
+          component: el.canonicalName,
+          code: "context/undocumented-departure",
+          message: `<${el.canonicalName} ${propName}="${effectiveValue}"> departs from inherited context field "${binding.contextField}" ("${expectedValue}") and requires a literal "decisionId" linked to a record in ${decisionsLabel}.`,
+        })
+      }
+    }
+  }
+
   if (root && !root.spec.root) {
     diagnostics.push({
       file: uiLabel,

@@ -45,7 +45,6 @@ Attached to the collection and shared by all three presentations:
 ### Not yet aligned with this structure
 
 - `stickyHeader` and `grouping` are plain props with no ID. Under rule 2 each becomes a child use case with real alternatives or a default.
-- `density` is chosen per site with no record. Three fresh sessions split two to one on it. It belongs in the context file.
 - Four of the invariants below restate the tree by hand as "valid only with `layout=…`". They can go once those options sit under their parent in the catalog and the types.
 - Only one shelf and one branch exist. Hierarchical, chronological and media collections (tree, timeline, carousel) answer different use cases and need their own branches.
 
@@ -65,7 +64,7 @@ Attached to the collection and shared by all three presentations:
 
 A human or LLM authoring a collection interface works with three files (the context file is typically shared across views):
 
-1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), and `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins).
+1. **`app.context.json` / `<Name>.context.json`** — Typed inherited context declaring `inputs` (`"pointer" | "keyboard" | "touch"`), `conventions` (`"context-menu" | "structured-query"`), `containerRole` (`"full-page" | "embedded-panel" | "split-pane"`), and `density` (`"default" | "compact"`). A view context file can extend an app-level file via `"extends": "./app.context.json"` (fields merge; child wins). A site whose `density` matches the resolved context needs no decision record; departing from the inherited `density` requires a `decisionId` and record.
 2. **`<Name>.ui.tsx`** — A single exported React component accepting `{ bindings }` and returning one constrained JSX tree composed exclusively from `@amenus/ui/patterns/collection` (or `@amenus/ui/patterns/row-actions`). No native HTML tags, no `className`/`style`, no inline functions, no loops, and no unsupported components.
 3. **`<Name>.decisions.json`** — A JSON array recording every site that **departs from its problem's default** (sites using the documented default need no `decisionId` and no record unless they record a `gap`). Each entry records `id`, `problem`, optional `parent` (an upstream record ID in the same file), site-specific `context[]`, `references[]` (including `<problem>.<prop>` plus any relevant [principles](principles.md)), `reason`, optional `alternative`, and optional `gap`.
 

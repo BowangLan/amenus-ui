@@ -38,7 +38,6 @@ export function CustomerDirectoryPage({ bindings }: { bindings: CustomerDirector
       />
       <CollectionPresentation
         layout="table"
-        density="default"
         items={bindings.items}
         fields={bindings.fields}
         empty={bindings.empty}

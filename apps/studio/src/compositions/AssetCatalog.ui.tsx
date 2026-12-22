@@ -38,7 +38,6 @@ export function AssetCatalogPage({ bindings }: { bindings: AssetCatalogBindings 
       <CollectionPresentation
         decisionId="assets.presentation"
         layout="cards"
-        density="default"
         items={bindings.items}
         fields={bindings.fields}
         empty={bindings.empty}
