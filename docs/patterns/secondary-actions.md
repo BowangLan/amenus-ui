@@ -1,6 +1,6 @@
 # How should people access secondary actions on a row?
 
-**Problem** `item.secondary-actions` · **Status** Worked example for the [proposed design language](../vision.md). The pattern identifiers below are illustrative. The existing React components can demonstrate these approaches, but there is no composition compiler yet.
+**Problem** `item.secondary-actions` · **Status** Proposed [constrained JSX pattern](../vision.md). The Studio example exists today. The JSX API and decision checks below are illustrative.
 
 ## Scope and inherited context
 
@@ -31,23 +31,30 @@ These approaches can coexist. A visible button and a context menu can expose the
 
 ## Decision for a mixed-input workspace
 
-Assume the workspace must support touch, mouse and keyboard. Experienced users already know the right-click menu and its keyboard shortcut. The More button shortens the visible title, but it is the only established touch entry point. Keep the visible trigger and share the commands. The [example decision record](../vision.md#record-the-choice-then-compile-it) captures those assumptions.
+Assume the workspace must support touch, mouse and keyboard. Experienced users already know the right-click menu and its keyboard shortcut. The More button shortens the visible title, but it is the only established touch entry point. Keep the visible trigger and share the commands. The [paired JSX and JSON example](../vision.md#one-choice-in-two-files) shows exactly what the author supplies.
 
 Now remove the touch requirement for a desktop deployment. The pointer and keyboard paths still cover the same commands. Omitting the extra trigger can give that space back to the title. Check that the slot actually disappears when the trigger is omitted.
 
-## Proposed executable contract
+## Proposed React contract
 
-For `item.secondary-actions.visible-menu`, the author selects a nonempty, ordered set of registered actions and optionally identifies an existing context menu on the same row. The application supplies the current item, command handlers and availability rules.
+The author places one `RowActions` in the row’s trailing slot, selects an `access` mode, supplies a registered command binding and links a decision with `decisionId`. These two options illustrate the proposed mapping. The remaining approaches above are documented alternatives.
 
-The pattern owns the trailing slot, accessible button name, menu structure, placement and focus behavior. When two menus share a command, both read its label, disabled state and handler from the same definition. Reject an unknown action or a shared menu bound to a different item.
+| JSX access mode      | Pattern ID                            | Behavior owned by Amenus                                                              |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `button-and-context` | `item.secondary-actions.visible-menu` | Render a visible More button and connect the row's context menu to the same commands. |
+| `context-only`       | `item.secondary-actions.context-menu` | Keep the context menu and its keyboard path. Release the button's space to the title. |
+
+The application supplies the current issue and an ordered list of commands. It owns each command's label, availability, permissions and handler. Both entry points share those definitions. Amenus owns the accessible trigger name, menu layout, focus behavior and the empty state. If no commands are available to show, omit both entry points and the reserved space.
+
+The [cross-file check](../composition-checks.md#trace-a-failure) catches a reference that contradicts the selected mode. The reviewer still needs to establish whether the supported devices have a usable path.
 
 ## Verification
 
 1. Try a long issue title and multiple labels at wide and narrow widths. Check for overlap and unintended changes in title width when the pointer enters the row.
-2. Open the menu by keyboard, dismiss it and verify that focus returns to its trigger. Exercise the visible trigger on touch without hovering first.
-3. Open each menu on the same row. Check that Duplicate targets that issue and that a disabled Delete command cannot run from either menu.
-4. Repeat with another profile. The space available may change. Both entry points should still target the same issue.
+2. In each mode, open the menu by keyboard, dismiss it and check where focus returns. In the visible mode, tap More without hovering first.
+3. In the visible mode, open each menu on the same row. Check that Duplicate targets that issue and that a disabled Delete command cannot run from either menu.
+4. Try an empty command list and confirm that no gap or focusable trigger remains. Repeat with another profile and check that commands still target the same issue.
 
 ## Sources and limits
 
-The [Studio implementation](../../apps/studio/src/recreations/linear/issue-view.tsx) is the local case. Ant Design's [Keep It Lightweight](https://ant.design/docs/spec/lightweight/) supplies examples of persistent and revealed tools. The mixed-input and compact desktop cases are hypothetical comparisons. The verification steps describe expected behavior for a future implementation.
+The [Studio implementation](../../apps/studio/src/recreations/linear/issue-view.tsx) is the local case. Ant Design's [Keep It Lightweight](https://ant.design/docs/spec/lightweight/) supplies examples of persistent and revealed tools. The mixed-input and desktop-only cases are hypothetical comparisons. The verification steps describe expected behavior for a future implementation.

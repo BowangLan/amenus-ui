@@ -2,7 +2,7 @@
 
 A pnpm and Turborepo workspace for a shadcn component library using Base UI and source registry. Amenus UI Studio (`@amenus/studio`) is the Vite workbench in `apps/studio`. It previews components from `@amenus/ui` in `packages/ui`.
 
-**Where Amenus is headed.** The [design vision](docs/vision.md) proposes a typed language for composing interfaces. People and LLMs choose documented patterns. Amenus owns the markup, layout and styling. See [how to document a pattern](docs/pattern-authoring.md) and the [issue row example](docs/patterns/secondary-actions.md).
+**[Design vision](docs/vision.md)** · A person or an LLM composes an interface in constrained JSX and records the design decisions in JSON. Amenus checks the pair and its React components own the DOM, layout and interaction behavior. Explore the proposed [validation rules](docs/composition-checks.md), [pattern authoring workflow](docs/pattern-authoring.md) and [issue row example](docs/patterns/secondary-actions.md).
 
 **The profile specification documents design intent. The profile configuration implements it. The design system guarantees its correct propagation.**
 

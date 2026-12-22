@@ -1,8 +1,8 @@
 # From a product example to a reusable pattern
 
-Use this workflow to extend the [proposed composition language](vision.md). Preserve enough of the original situation that another designer or model can tell when the same choice would be a mistake.
+Use this workflow to extend the [constrained JSX vocabulary and design guidance](vision.md). Preserve enough of the original situation that another designer or model can tell when the same choice would be a mistake.
 
-Keep two records. A **case study** describes what one product did in a particular situation. A **pattern guide** helps someone facing the same problem choose among approaches. Several cases can inform one guide, and one case can inform several guides.
+Amenus maintainers own the shared knowledge. A **case study** describes what one product did in a particular situation. A **pattern guide** helps someone facing the same problem choose among approaches. Several cases can inform one guide, and one case can inform several guides. The application keeps its own JSX and decision JSON. A feature change can suggest a revision to a guide without changing it automatically.
 
 ## 1. Capture the case
 
@@ -40,20 +40,26 @@ Compare cases by task, content, space and surrounding conventions. Preserve disa
 
 Use these headings for a new entry. When an existing guide addresses the same problem, add the missing case or refine its boundaries there.
 
-| Section             | What to write                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Problem and scope   | A stable identifier, the user's goal, the parent composition and decisions inherited from it                                    |
-| Context to inspect  | Facts that can change the answer, how to obtain them and what remains unknown                                                   |
-| Default             | The starting approach, why it usually works here and what would displace it                                                     |
-| Approaches          | For each option, its interaction, benefits, costs, examples and a situation where it fails                                      |
-| Decision record     | The actual choice for one case, its grounds, references and any exception to the default                                        |
-| Executable contract | Supported parameters, child slots, required application bindings, invalid combinations and behavior owned by the implementation |
-| Verification        | Contrasting cases for selection and concrete states to exercise for each implementation                                         |
-| Sources and limits  | Product links, inspected code, observed states, inferred explanations and unresolved questions                                  |
+| Section             | What to write                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Problem and scope   | A stable identifier, the user's goal, the parent composition and decisions inherited from it                            |
+| Context to inspect  | Facts that can change the answer, how to obtain them and what remains unknown                                           |
+| Default             | The starting approach, why it usually works here and what would displace it                                             |
+| Approaches          | For each option, its interaction, benefits, costs, examples and a situation where it fails                              |
+| Decision record     | A JSX example paired by ID with a JSON decision, its context, references and any exception to the default               |
+| Executable contract | Registered React exports, allowed props, child slots, bindings, decision sites and behavior owned by the implementation |
+| Verification        | Contrasting cases for selection and concrete states to exercise for each implementation                                 |
+| Sources and limits  | Product links, inspected code, observed states, inferred explanations and unresolved questions                          |
 
-A documented approach can be useful for comparison before it has an implementation. Mark its availability. Only implemented and verified approaches should be selectable by a compiler.
+## 5. Connect the guide to an implementation
 
-## 5. Feed findings back into the system
+1. **Research.** A person or an LLM can draft the comparison and propose an example. Design maintainers review the evidence, assign stable IDs to the problem and approaches, and mark which options are documentation only.
+2. **Implementation.** Amenus engineers implement a reusable React pattern with shared components and recipes. They register its allowed props and children, identify which choices need a decision record and map each supported variant to its guide entry.
+3. **Verification.** Keep an accepted JSX and JSON pair alongside examples that must fail, such as a styling override, a missing record or a mismatched reference. Run [the proposed checks](composition-checks.md) against those examples. Exercise the rendered pattern before making it available to applications.
+
+A guide can change without a React release when the evidence or explanation improves. A new composition option needs an implementation and tests before authors can select it.
+
+## 6. Feed findings back into the system
 
 A review should identify exactly what changed and which examples would reveal a regression.
 
