@@ -94,3 +94,4 @@ Allowed props on `CollectionSelection`: `decisionId`, `mode`, `selection`, `comm
 - [Linear · Selecting issues](https://linear.app/docs/creating-issues#select-issues) surfaces contextual batch commands and keyboard shortcuts while keeping filters visible.
 - Local Amenus evidence: [Customer table](../../packages/ui/src/blocks/data-table/default.tsx) (checkboxes, indeterminate header, selected count).
 - Current limit: "select all across all server pages" (beyond loaded/visible items) requires application-provided `totalCount` and explicit batch command handling; Amenus surfaces the count reported by `selection.selectedIds.length`.
+- When nothing fits: choose the nearest supported approach and record a `"gap"` string on its decision record describing the unmet requirement (see [Pattern index](README.md#when-no-approach-fits-recording-a-gap)).

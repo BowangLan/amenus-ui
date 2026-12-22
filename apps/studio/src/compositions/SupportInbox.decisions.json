@@ -3,89 +3,51 @@
     "id": "support-inbox.narrowing",
     "problem": "collection.narrowing",
     "context": [
-      "Agents search tickets by subject and customer domain",
-      "The queue has four facets: status, priority, channel, and owner",
-      "Keeping four facet controls out of the toolbar preserves room for scanning and sorting"
+      "Queue has four facets (status, priority, channel, owner) plus subject/domain search"
     ],
     "references": ["collection.narrowing.filter-menu", "principle.progressive-disclosure"],
-    "reason": "A single filter menu keeps the four facets available without crowding the compact queue toolbar, while search remains directly accessible.",
-    "alternative": "Use collection.narrowing.visible-controls if the workflow narrows to three or fewer frequently used facets and the toolbar has room."
+    "reason": "A single Filter menu keeps four facets out of the narrow split-pane toolbar while leaving search directly visible.",
+    "alternative": "Use collection.narrowing.visible-controls if facets shrink to three or fewer."
   },
   {
     "id": "support-inbox.sorting",
     "problem": "collection.sorting",
-    "context": [
-      "The list can be reordered by Priority, SLA, or Subject",
-      "List rows do not provide aligned column headers for sort controls",
-      "Agents need a compact explicit sorting control"
-    ],
+    "parent": "support-inbox.presentation",
+    "context": ["Agents reorder tickets by Priority, SLA, or Subject"],
     "references": ["collection.sorting.separate-control"],
-    "reason": "A separate sort control exposes all three supported criteria in a list layout without implying that the row metadata forms sortable columns.",
-    "alternative": "Use collection.sorting.column-header if the queue changes to a table with aligned sortable columns."
+    "reason": "List rows have no sortable column headers, so sort controls move to the toolbar."
   },
   {
     "id": "support-inbox.selection",
     "problem": "collection.multi-selection",
-    "context": [
-      "Agents frequently assign or close multiple selected tickets",
-      "Bulk close requires confirmation before tickets are marked solved",
-      "Per-row menus should be disabled when multiple tickets are selected"
-    ],
+    "context": ["Agents bulk-assign or close multiple selected tickets with confirmation on close"],
     "references": ["collection.multi-selection.selection-toolbar", "principle.reversible-safety"],
-    "reason": "A prominent selection toolbar makes the selected count and batch scope clear, confirms destructive bulk close, and disables individual row menus during multi-selection.",
-    "alternative": "Use collection.multi-selection.contextual-commands if keeping the top toolbar stationary becomes more important than giving batch actions prominent placement."
+    "reason": "A dedicated selection toolbar clarifies batch scope, confirms bulk close, and disables per-row menus during multi-select."
   },
   {
     "id": "support-inbox.presentation",
     "problem": "collection.presentation",
-    "context": [
-      "Agents triage a high-volume queue by scanning ticket subjects first",
-      "Each ticket needs status, priority, channel, and SLA cues alongside its customer domain",
-      "The queue must remain readable inside a narrow split pane"
-    ],
+    "context": ["Agents scan ticket subjects and SLA cues inside the inherited split-pane layout"],
     "references": ["collection.presentation.list", "principle.proportional-density"],
-    "reason": "A compact flat list prioritizes rapid subject scanning and adapts to a narrow inspector split without spreadsheet-like column alignment.",
-    "alternative": "Use collection.presentation.table if vertical comparison of several structured attributes becomes the primary task."
+    "reason": "A compact list keeps subject lines scannable inside a narrow split pane without horizontal table scrolling."
   },
   {
     "id": "support-inbox.row-actions",
     "problem": "item.secondary-actions",
     "context": [
-      "Desktop rows have room for a trailing action slot",
-      "Persistent More buttons create visual noise across idle rows",
-      "Touch users still need a visible way to open row commands"
+      "Idle rows look noisy with repeated More icons, while horizontal room exists for a reserved slot"
     ],
-    "references": [
-      "item.secondary-actions.reveal-on-hover",
-      "principle.spatial-stability",
-      "principle.input-parity"
-    ],
-    "reason": "Reveal-on-hover keeps the reserved action slot stable and quiet on desktop, reveals it on hover or keyboard focus, and leaves it visible on coarse touch pointers.",
-    "alternative": "Use item.secondary-actions.visible-menu-only if persistent discoverability is more valuable than reducing idle-row visual noise."
+    "references": ["item.secondary-actions.reveal-on-hover", "principle.spatial-stability"],
+    "reason": "Inherited desktop-only inputs permit revealing the reserved More trigger on hover or keyboard focus without shifting titles."
   },
   {
     "id": "support-inbox.detail",
     "problem": "collection.detail-opening",
-    "context": [
-      "Agents rapidly move from ticket to ticket while reading customer diagnostics",
-      "The ticket details must remain beside the queue during sequential review"
-    ],
+    "context": ["Agents step rapidly from ticket to ticket reading customer diagnostics"],
     "references": [
       "collection.detail-opening.adjacent-inspector",
       "principle.context-preservation"
     ],
-    "reason": "An adjacent inspector updates with each selected ticket so agents can review diagnostics without dismissing an overlay between items.",
-    "alternative": "Use collection.detail-opening.sheet if the list and inspector cannot fit comfortably side by side."
-  },
-  {
-    "id": "support-inbox.pagination",
-    "problem": "collection.result-navigation",
-    "context": [
-      "The queue spans hundreds of historical tickets",
-      "Agents need numbered page navigation and a visible range readout"
-    ],
-    "references": ["collection.result-navigation.page-controls", "principle.discoverability"],
-    "reason": "Numbered page controls and range readouts provide stable landmarks across a large historical queue and let agents jump directly between result pages.",
-    "alternative": "Use collection.result-navigation.load-more only if sequential browsing replaces direct page navigation and range tracking."
+    "reason": "An adjacent inspector updates immediately on row click without closing an overlay between tickets."
   }
 ]

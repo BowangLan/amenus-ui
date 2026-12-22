@@ -6,12 +6,12 @@ Today, [blocks](../README.md) are hand-authored Studio examples with embedded sa
 
 ## How a request becomes an interface
 
-The goal is for every supported composition to work well, even when two designers pick different approaches. A pattern guide helps an author choose. A tested React implementation makes that choice repeatable.
+The composition vocabulary is **closed** and grows only by adding and testing new patterns in Amenus. Authors compose registered pattern slots (`CollectionView`, `CollectionToolbar`, `CollectionPresentation`, and their sibling slots) rather than inventing ad-hoc markup or styling. The goal is for every supported composition to work well, even when two designers pick different approaches. A pattern guide helps an author choose. A tested React implementation makes that choice repeatable.
 
-1. **Establish context.** The user supplies the goal and product constraints. A script lists the parent view's slots, registered patterns and available application bindings. An LLM can match these facts to the project's conventions and ask about gaps that change the choice, such as which devices must work.
-2. **Select a pattern.** A person or model compares the task with the guide's default, alternatives, examples and reasons to depart from the default. A list inside an existing dashboard inherits a different scope from a full collection browser. The same component can support both.
-3. **Author the pair.** The author chooses registered components, their arrangement, allowed props and named application bindings. They record each consequential choice once and link it to the JSX with a stable ID.
-4. **Check and render.** Static checks reject invalid compositions or incomplete decisions before the build. React runs the accepted composition. Amenus patterns implement layout and interaction using shared components. The application supplies live data and executes commands.
+1. **Establish context.** A typed context file (`app.context.json`, optionally extended by `<View>.context.json`) declares shared environment facts: supported `inputs`, established `conventions`, and `containerRole`. Child context files inherit and override their parent via `extends`.
+2. **Select a pattern.** A person or model compares the task with the guide's default, alternatives, examples and eligibility rules against the resolved context. A site that accepts the problem's documented default needs no decision record. When no supported approach fits a requirement, choose the nearest supported approach and record a `gap` describing what is unmet.
+3. **Author the pair.** The author chooses registered components, their arrangement, allowed props and named application bindings. Each departure from a default — or any site recording a `gap` — gets a stable `decisionId` linked to a record in `*.decisions.json` (optionally citing an upstream `parent` record in the same file).
+4. **Check and render.** Static checks reject invalid compositions, context-ineligible options, undocumented departures or incomplete decisions before the build, and list any recorded `gap` markers with a count without failing the check. React runs the accepted composition. Amenus patterns implement layout and interaction using shared components. The application supplies live data and executes commands.
 
 ## One choice in two files
 
@@ -38,14 +38,14 @@ Suppose Duplicate and Delete already appear in a row's context menu. A visible M
     "id": "issues.row.secondary-actions",
     "problem": "item.secondary-actions",
     "context": ["Dense issue list", "Existing context menu", "Touch support required"],
-    "references": ["item.secondary-actions.visible-menu", "principle.discoverability"],
+    "references": ["item.secondary-actions.button-and-context", "principle.discoverability"],
     "reason": "Keep More because the context menu alone has no established touch entry point.",
     "alternative": "Use the context menu alone if all supported inputs can reach the commands."
   }
 ]
 ```
 
-The access mode and command binding live in JSX alone. Every decision must reference at least one documented pattern or principle. The checker joins each record to its JSX element by ID. Changing the prose cannot change the UI. Changing the JSX to a context menu alone would invalidate the visible-menu reference. The [composition checks](composition-checks.md) catch that mismatch.
+The access mode and command binding live in JSX alone. Every decision must reference at least one documented pattern or principle. The checker joins each record to its JSX element by ID. Changing the prose cannot change the UI. Changing the JSX to a context menu alone would invalidate the `button-and-context` reference. The [composition checks](composition-checks.md) catch that mismatch.
 
 ## Who owns what
 

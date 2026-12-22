@@ -1,0 +1,5 @@
+{
+  "inputs": ["pointer", "keyboard", "touch"],
+  "conventions": [],
+  "containerRole": "full-page"
+}

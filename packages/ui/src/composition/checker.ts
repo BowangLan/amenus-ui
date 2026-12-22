@@ -4,8 +4,10 @@ import ts from "typescript"
 import {
   APPROVED_PATTERN_MODULES,
   COMPOSITION_CATALOG,
+  patternIdFor,
   type CatalogComponentSpec,
 } from "#composition/catalog"
+import { loadCompositionContext, type CompositionContext } from "#composition/context"
 import {
   hasKnownReference,
   indexPatternKnowledge,
@@ -25,10 +27,19 @@ export type CompositionDiagnostic = {
 export type DecisionRecord = {
   id: string
   problem: string
+  parent?: string
   context: string[]
   references: string[]
   reason: string
   alternative?: string
+  gap?: string
+}
+
+export type CompositionGap = {
+  file: string
+  decisionId: string
+  problem: string
+  description: string
 }
 
 type PropValue =
@@ -48,8 +59,10 @@ type ParsedElement = {
 export type CheckPairOptions = {
   uiPath: string
   decisionsPath?: string
+  contextPath?: string | null
   uiSource?: string
   decisionsSource?: string
+  contextSource?: string
   knowledge?: PatternKnowledge
   rootDir?: string
 }
@@ -58,17 +71,21 @@ export type CheckPairResult = {
   ok: boolean
   uiPath: string
   decisionsPath: string
+  resolvedContext: CompositionContext
   diagnostics: CompositionDiagnostic[]
+  gaps: CompositionGap[]
   decisionCount: number
 }
 
 const ALLOWED_DECISION_KEYS = new Set([
   "id",
   "problem",
+  "parent",
   "context",
   "references",
   "reason",
   "alternative",
+  "gap",
 ])
 
 const FORBIDDEN_PROPS = new Set(["className", "style", "dangerouslySetInnerHTML", "render"])
@@ -322,6 +339,20 @@ function parseDecisionsFile(
       })
     }
 
+    let parent: string | undefined
+    if (obj.parent !== undefined) {
+      if (typeof obj.parent !== "string" || !obj.parent.trim()) {
+        diagnostics.push({
+          file: fileLabel,
+          decisionId: id,
+          code: "decisions/invalid-parent",
+          message: `Decision "${id}" field "parent", when provided, must be a non-empty string.`,
+        })
+      } else {
+        parent = obj.parent.trim()
+      }
+    }
+
     let alternative: string | undefined
     if (obj.alternative !== undefined) {
       if (typeof obj.alternative !== "string" || !obj.alternative.trim()) {
@@ -336,8 +367,51 @@ function parseDecisionsFile(
       }
     }
 
-    records.set(id, { id, problem, context, references, reason, alternative })
+    let gap: string | undefined
+    if (obj.gap !== undefined) {
+      if (typeof obj.gap !== "string" || obj.gap.trim().length === 0) {
+        diagnostics.push({
+          file: fileLabel,
+          decisionId: id,
+          code: "decisions/invalid-gap",
+          message: `Decision "${id}" field "gap", when provided, must be a non-empty string describing the unmet requirement.`,
+        })
+      } else {
+        gap = obj.gap.trim()
+      }
+    }
+
+    records.set(id, { id, problem, parent, context, references, reason, alternative, gap })
   })
+
+  // Validate parent references and cycle freedom within the file
+  for (const [id, record] of records) {
+    if (!record.parent) continue
+    if (!records.has(record.parent)) {
+      diagnostics.push({
+        file: fileLabel,
+        decisionId: id,
+        code: "decisions/unknown-parent",
+        message: `Decision "${id}" declares parent "${record.parent}", which does not exist in ${fileLabel}.`,
+      })
+      continue
+    }
+    const seen = new Set<string>([id])
+    let cursor: string | undefined = record.parent
+    while (cursor) {
+      if (seen.has(cursor)) {
+        diagnostics.push({
+          file: fileLabel,
+          decisionId: id,
+          code: "decisions/cyclic-parent",
+          message: `Decision "${id}" has a cyclic parent chain through "${cursor}".`,
+        })
+        break
+      }
+      seen.add(cursor)
+      cursor = records.get(cursor)?.parent
+    }
+  }
 
   return records
 }
@@ -353,6 +427,17 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
   const diagnostics: CompositionDiagnostic[] = []
 
+  const contextResult = loadCompositionContext({
+    contextPath: options.contextPath,
+    contextSource: options.contextSource,
+    uiPath,
+    rootDir: options.rootDir,
+  })
+  const resolvedContext = contextResult.context
+  for (const diag of contextResult.diagnostics) {
+    diagnostics.push(diag)
+  }
+
   const uiSource =
     options.uiSource !== undefined
       ? options.uiSource
@@ -366,7 +451,15 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       code: "io/missing-ui",
       message: `Composition file not found: ${uiLabel}`,
     })
-    return { ok: false, uiPath, decisionsPath, diagnostics, decisionCount: 0 }
+    return {
+      ok: false,
+      uiPath,
+      decisionsPath,
+      resolvedContext,
+      diagnostics,
+      gaps: [],
+      decisionCount: 0,
+    }
   }
 
   const decisionsSource =
@@ -378,15 +471,20 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
   const records =
     decisionsSource === null
-      ? (() => {
-          diagnostics.push({
-            file: decisionsLabel,
-            code: "io/missing-decisions",
-            message: `Paired decisions file not found: ${decisionsLabel}`,
-          })
-          return new Map<string, DecisionRecord>()
-        })()
+      ? new Map<string, DecisionRecord>()
       : parseDecisionsFile(decisionsLabel, decisionsSource, knowledge, diagnostics)
+
+  const gaps: CompositionGap[] = []
+  for (const record of records.values()) {
+    if (record.gap) {
+      gaps.push({
+        file: decisionsLabel,
+        decisionId: record.id,
+        problem: record.problem,
+        description: record.gap,
+      })
+    }
+  }
 
   const sf = ts.createSourceFile(uiPath, uiSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 
@@ -404,7 +502,15 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
         message: ts.flattenDiagnosticMessageText(diag.messageText, " "),
       })
     }
-    return { ok: false, uiPath, decisionsPath, diagnostics, decisionCount: records.size }
+    return {
+      ok: false,
+      uiPath,
+      decisionsPath,
+      resolvedContext,
+      diagnostics,
+      gaps,
+      decisionCount: records.size,
+    }
   }
 
   // 1. Inspect top-level statements: imports + single exported component function
@@ -560,7 +666,15 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       code: "syntax/missing-component",
       message: "Composition file must export a function component accepting `{ bindings }`.",
     })
-    return { ok: false, uiPath, decisionsPath, diagnostics, decisionCount: records.size }
+    return {
+      ok: false,
+      uiPath,
+      decisionsPath,
+      resolvedContext,
+      diagnostics,
+      gaps,
+      decisionCount: records.size,
+    }
   }
 
   const bindingsIdent = extractBindingsParamName(componentFn)
@@ -572,7 +686,15 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       code: "syntax/invalid-wrapper-params",
       message: "Composition component must take a single destructured `{ bindings }` parameter.",
     })
-    return { ok: false, uiPath, decisionsPath, diagnostics, decisionCount: records.size }
+    return {
+      ok: false,
+      uiPath,
+      decisionsPath,
+      resolvedContext,
+      diagnostics,
+      gaps,
+      decisionCount: records.size,
+    }
   }
 
   const bindingsName = bindingsIdent
@@ -586,12 +708,21 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       code: "syntax/invalid-body",
       message: err.message,
     })
-    return { ok: false, uiPath, decisionsPath, diagnostics, decisionCount: records.size }
+    return {
+      ok: false,
+      uiPath,
+      decisionsPath,
+      resolvedContext,
+      diagnostics,
+      gaps,
+      decisionCount: records.size,
+    }
   }
 
   // 2. Recursively parse and validate JSX tree
   const usedDecisionIds = new Map<string, { component: string; node: ts.Node }>()
   const allElements: ParsedElement[] = []
+  let requiresDecisionsFile = false
 
   function parseJsx(node: ts.JsxElement | ts.JsxSelfClosingElement): ParsedElement | null {
     const opening = ts.isJsxElement(node) ? node.openingElement : node
@@ -778,14 +909,21 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
       }
     }
 
-    // Check decision site + mode bindings
+    // Check decision site + mode bindings + context eligibility
     if (spec.decisionSite) {
-      const { problem, prop: modeProp, map } = spec.decisionSite
+      const {
+        problem,
+        prop: modeProp,
+        default: defaultOption,
+        options: allowedOptions,
+        eligibility,
+      } = spec.decisionSite
       const modeVal = props.get(modeProp)
       const decisionIdVal = props.get("decisionId")
       const decisionId = decisionIdVal?.kind === "string" ? decisionIdVal.value : undefined
 
       if (decisionId) {
+        requiresDecisionsFile = true
         if (usedDecisionIds.has(decisionId)) {
           diagnostics.push({
             file: uiLabel,
@@ -802,21 +940,61 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
 
       let selectedOption: string | undefined
       if (modeVal && modeVal.kind === "string") {
-        if (!Object.hasOwn(map, modeVal.value)) {
+        if (!allowedOptions.includes(modeVal.value)) {
           diagnostics.push({
             file: uiLabel,
             ...posOf(sf, modeVal.node),
             component: canonicalName,
             decisionId,
             code: "props/invalid-option",
-            message: `Prop "${modeProp}" on <${canonicalName}> has unsupported option "${modeVal.value}". Supported options: ${Object.keys(
-              map,
-            )
-              .map((k) => `"${k}"`)
-              .join(", ")}.`,
+            message: `Prop "${modeProp}" on <${canonicalName}> has unsupported option "${modeVal.value}". Supported options: ${allowedOptions.map((k) => `"${k}"`).join(", ")}.`,
           })
         } else {
           selectedOption = modeVal.value
+        }
+      }
+
+      if (selectedOption && selectedOption !== defaultOption && !decisionId) {
+        requiresDecisionsFile = true
+        diagnostics.push({
+          file: uiLabel,
+          ...pos,
+          component: canonicalName,
+          code: "cross-file/missing-decision-for-departure",
+          message: `<${canonicalName} ${modeProp}="${selectedOption}"> departs from default "${defaultOption}" for "${problem}" and requires a literal "decisionId" linked to a record in ${decisionsLabel}.`,
+        })
+      }
+
+      // Context eligibility checks from catalog data
+      if (selectedOption && eligibility) {
+        for (const rule of eligibility) {
+          if (!rule.options.includes(selectedOption)) continue
+          const resolvedFieldValue = resolvedContext[rule.contextField]
+          if (resolvedFieldValue === undefined) continue
+          const values = Array.isArray(resolvedFieldValue)
+            ? (resolvedFieldValue as readonly string[])
+            : [resolvedFieldValue as string]
+
+          if (rule.forbiddenValues?.some((v) => values.includes(v))) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, modeVal!.node),
+              component: canonicalName,
+              decisionId,
+              code: "context/ineligible-option",
+              message: `<${canonicalName} ${modeProp}="${selectedOption}"> is ineligible under resolved context field "${rule.contextField}" (${JSON.stringify(resolvedFieldValue)}): ${rule.reason}`,
+            })
+          }
+          if (rule.requiredValues?.some((v) => !values.includes(v))) {
+            diagnostics.push({
+              file: uiLabel,
+              ...posOf(sf, modeVal!.node),
+              component: canonicalName,
+              decisionId,
+              code: "context/ineligible-option",
+              message: `<${canonicalName} ${modeProp}="${selectedOption}"> is ineligible under resolved context field "${rule.contextField}" (${JSON.stringify(resolvedFieldValue)}): ${rule.reason}`,
+            })
+          }
         }
       }
 
@@ -872,8 +1050,10 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
             })
           }
           if (selectedOption) {
-            const expectedPattern = map[selectedOption]!
-            const allProblemPatterns = new Set(Object.values(map))
+            const expectedPattern = patternIdFor(problem, selectedOption)
+            const allProblemPatterns = new Set(
+              allowedOptions.map((opt) => patternIdFor(problem, opt)),
+            )
             const citedConflicting = record.references.filter(
               (ref) => allProblemPatterns.has(ref) && ref !== expectedPattern,
             )
@@ -1102,7 +1282,16 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     }
   }
 
-  // 4. Orphaned decision records
+  // 4. Missing decisions file (only required when a site departs from default or cites a decisionId)
+  if (decisionsSource === null && requiresDecisionsFile) {
+    diagnostics.push({
+      file: decisionsLabel,
+      code: "io/missing-decisions",
+      message: `Paired decisions file not found: ${decisionsLabel}`,
+    })
+  }
+
+  // 5. Orphaned decision records
   for (const [id] of records) {
     if (!usedDecisionIds.has(id)) {
       diagnostics.push({
@@ -1118,7 +1307,9 @@ export function checkCompositionPair(options: CheckPairOptions): CheckPairResult
     ok: diagnostics.length === 0,
     uiPath,
     decisionsPath,
+    resolvedContext,
     diagnostics,
+    gaps,
     decisionCount: records.size,
   }
 }
@@ -1131,6 +1322,12 @@ export function formatDiagnostics(diagnostics: readonly CompositionDiagnostic[])
       return `${d.file}${loc}${meta ? `  ${meta}` : ""}\n  [${d.code}] ${d.message}`
     })
     .join("\n\n")
+}
+
+export function formatGaps(gaps: readonly CompositionGap[]): string {
+  return gaps
+    .map((g) => `  ${g.file}  ${g.decisionId}  (${g.problem})\n    ${g.description}`)
+    .join("\n")
 }
 
 export function discoverCompositionFiles(dir: string): string[] {

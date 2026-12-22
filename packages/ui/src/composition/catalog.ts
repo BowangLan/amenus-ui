@@ -1,3 +1,4 @@
+import type { ContextFieldName } from "#composition/context"
 import type { PatternKnowledge } from "#composition/knowledge"
 
 export const APPROVED_PATTERN_MODULES = new Set<string>([
@@ -10,10 +11,24 @@ export type ChildSlotConstraint = {
   max?: number
 }
 
+export type EligibilityRule = {
+  options: readonly string[]
+  contextField: ContextFieldName
+  forbiddenValues?: readonly string[]
+  requiredValues?: readonly string[]
+  reason: string
+}
+
 export type DecisionSiteSpec = {
   problem: string
   prop: string
-  map: Readonly<Record<string, string>>
+  default: string
+  options: readonly string[]
+  eligibility?: readonly EligibilityRule[]
+}
+
+export function patternIdFor(problem: string, option: string): string {
+  return `${problem}.${option}`
 }
 
 export type ModeBindingConstraint = {
@@ -74,18 +89,13 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionNarrowing",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "search", "filters", "views"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode"],
     decisionSite: {
       problem: "collection.narrowing",
       prop: "mode",
-      map: {
-        "visible-controls": "collection.narrowing.visible-controls",
-        "filter-menu": "collection.narrowing.filter-menu",
-        "structured-query": "collection.narrowing.structured-query",
-        "search-only": "collection.narrowing.search-only",
-        none: "collection.narrowing.none",
-      },
+      default: "visible-controls",
+      options: ["visible-controls", "filter-menu", "structured-query", "search-only", "none"],
     },
     modeBindings: {
       "visible-controls": { required: ["filters"] },
@@ -100,16 +110,13 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionSort",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "placement", "sort"],
-    requiredProps: ["decisionId", "placement"],
+    requiredProps: ["placement"],
     literalProps: ["decisionId", "placement"],
     decisionSite: {
       problem: "collection.sorting",
       prop: "placement",
-      map: {
-        "column-header": "collection.sorting.column-header",
-        "separate-control": "collection.sorting.separate-control",
-        none: "collection.sorting.none",
-      },
+      default: "column-header",
+      options: ["column-header", "separate-control", "none"],
     },
     modeBindings: {
       "column-header": { required: ["sort"] },
@@ -122,7 +129,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionSelection",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "selection", "commands", "rowActionBehavior"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode", "rowActionBehavior"],
     literalEnums: {
       rowActionBehavior: ["disable", "hide", "keep"],
@@ -130,12 +137,8 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.multi-selection",
       prop: "mode",
-      map: {
-        "selection-toolbar": "collection.multi-selection.selection-toolbar",
-        "contextual-commands": "collection.multi-selection.contextual-commands",
-        "selection-summary": "collection.multi-selection.selection-summary",
-        none: "collection.multi-selection.none",
-      },
+      default: "none",
+      options: ["selection-toolbar", "contextual-commands", "selection-summary", "none"],
     },
     modeBindings: {
       "selection-toolbar": { required: ["selection", "commands"] },
@@ -159,7 +162,7 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
       "groups",
       "empty",
     ],
-    requiredProps: ["decisionId", "layout", "items", "fields"],
+    requiredProps: ["layout", "items", "fields"],
     literalProps: ["decisionId", "layout", "density", "grouping"],
     literalEnums: {
       density: ["default", "compact"],
@@ -169,11 +172,8 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     decisionSite: {
       problem: "collection.presentation",
       prop: "layout",
-      map: {
-        table: "collection.presentation.table",
-        list: "collection.presentation.list",
-        cards: "collection.presentation.cards",
-      },
+      default: "table",
+      options: ["table", "list", "cards"],
     },
     allowedChildren: {
       RowActions: { max: 1 },
@@ -203,19 +203,35 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "RowActions",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "access", "commands"],
-    requiredProps: ["decisionId", "access"],
+    requiredProps: ["access"],
     literalProps: ["decisionId", "access"],
     decisionSite: {
       problem: "item.secondary-actions",
       prop: "access",
-      map: {
-        "visible-menu": "item.secondary-actions.visible-menu-only",
-        "button-and-context": "item.secondary-actions.visible-menu",
-        "context-only": "item.secondary-actions.context-menu",
-        "direct-action": "item.secondary-actions.direct-action",
-        "reveal-on-hover": "item.secondary-actions.reveal-on-hover",
-        none: "item.secondary-actions.none",
-      },
+      default: "visible-menu",
+      options: [
+        "visible-menu",
+        "button-and-context",
+        "context-only",
+        "direct-action",
+        "reveal-on-hover",
+        "none",
+      ],
+      eligibility: [
+        {
+          options: ["context-only", "reveal-on-hover"],
+          contextField: "inputs",
+          forbiddenValues: ["touch"],
+          reason:
+            'Row action modes without a persistent visible touch path cannot be used when context field "inputs" includes "touch".',
+        },
+        {
+          options: ["context-only"],
+          contextField: "conventions",
+          requiredValues: ["context-menu"],
+          reason: 'Context-only row actions require "context-menu" in context field "conventions".',
+        },
+      ],
     },
     modeBindings: {
       "visible-menu": { required: ["commands"] },
@@ -231,18 +247,13 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionDetail",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "presentation", "detail"],
-    requiredProps: ["decisionId", "presentation"],
+    requiredProps: ["presentation"],
     literalProps: ["decisionId", "presentation"],
     decisionSite: {
       problem: "collection.detail-opening",
       prop: "presentation",
-      map: {
-        "expanded-row": "collection.detail-opening.expanded-row",
-        "adjacent-inspector": "collection.detail-opening.adjacent-inspector",
-        "detail-view": "collection.detail-opening.detail-view",
-        sheet: "collection.detail-opening.sheet",
-        none: "collection.detail-opening.none",
-      },
+      default: "sheet",
+      options: ["expanded-row", "adjacent-inspector", "detail-view", "sheet", "none"],
     },
     modeBindings: {
       "expanded-row": { required: ["detail"] },
@@ -257,16 +268,13 @@ export const COMPOSITION_CATALOG: Readonly<Record<string, CatalogComponentSpec>>
     name: "CollectionPagination",
     module: "@amenus/ui/patterns/collection",
     allowedProps: ["decisionId", "mode", "pagination"],
-    requiredProps: ["decisionId", "mode"],
+    requiredProps: ["mode"],
     literalProps: ["decisionId", "mode"],
     decisionSite: {
       problem: "collection.result-navigation",
       prop: "mode",
-      map: {
-        "page-controls": "collection.result-navigation.page-controls",
-        "load-more": "collection.result-navigation.load-more",
-        "show-all": "collection.result-navigation.show-all",
-      },
+      default: "page-controls",
+      options: ["page-controls", "load-more", "show-all"],
     },
     modeBindings: {
       "page-controls": { required: ["pagination"] },
@@ -308,11 +316,17 @@ export function verifyCatalogAgainstKnowledge(knowledge: PatternKnowledge): stri
   const errors: string[] = []
   for (const spec of Object.values(COMPOSITION_CATALOG)) {
     if (!spec.decisionSite) continue
-    const { problem, map } = spec.decisionSite
+    const { problem, options } = spec.decisionSite
     if (!knowledge.problems.has(problem)) {
       errors.push(`Catalog component "${spec.name}" references unknown problem "${problem}"`)
     }
-    for (const [option, patternId] of Object.entries(map)) {
+    if (!spec.decisionSite.options.includes(spec.decisionSite.default)) {
+      errors.push(
+        `Catalog component "${spec.name}" declares unknown default "${spec.decisionSite.default}"`,
+      )
+    }
+    for (const option of options) {
+      const patternId = patternIdFor(problem, option)
       const indexed = knowledge.patterns.get(patternId)
       if (!indexed) {
         errors.push(

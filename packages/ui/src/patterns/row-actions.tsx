@@ -49,7 +49,7 @@ export type RowActionsAccess =
   | "none"
 
 export type RowActionsProps = {
-  decisionId: string
+  decisionId?: string
   access: RowActionsAccess
   commands?: readonly CollectionCommand[] | CollectionRowCommandsBinding
 }

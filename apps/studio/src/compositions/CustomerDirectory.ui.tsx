@@ -1,20 +1,20 @@
 import {
-  CollectionView,
-  CollectionHeader,
-  CollectionToolbar,
-  CollectionNarrowing,
-  CollectionSort,
-  CollectionSelection,
-  CollectionPresentation,
   CollectionDetail,
+  CollectionHeader,
+  CollectionNarrowing,
   CollectionPagination,
+  CollectionPresentation,
+  CollectionSelection,
+  CollectionSort,
+  CollectionToolbar,
+  CollectionView,
   RowActions,
 } from "@amenus/ui/patterns/collection"
 import type { CustomerDirectoryBindings } from "./bindings"
 
 export function CustomerDirectoryPage({ bindings }: { bindings: CustomerDirectoryBindings }) {
   return (
-    <CollectionView surface="plain">
+    <CollectionView surface="card">
       <CollectionHeader
         title="Customer directory"
         description="Compare plans, account status, seats, and monthly revenue."
@@ -23,17 +23,11 @@ export function CustomerDirectoryPage({ bindings }: { bindings: CustomerDirector
       />
       <CollectionToolbar>
         <CollectionNarrowing
-          decisionId="customers.narrowing"
           mode="visible-controls"
           search={bindings.search}
           filters={bindings.filters}
-          views={bindings.views}
         />
-        <CollectionSort
-          decisionId="customers.sorting"
-          placement="column-header"
-          sort={bindings.sort}
-        />
+        <CollectionSort placement="column-header" sort={bindings.sort} />
       </CollectionToolbar>
       <CollectionSelection
         decisionId="customers.selection"
@@ -43,29 +37,16 @@ export function CustomerDirectoryPage({ bindings }: { bindings: CustomerDirector
         rowActionBehavior="disable"
       />
       <CollectionPresentation
-        decisionId="customers.presentation"
         layout="table"
         density="default"
         items={bindings.items}
         fields={bindings.fields}
         empty={bindings.empty}
       >
-        <RowActions
-          decisionId="customers.row-actions"
-          access="visible-menu"
-          commands={bindings.rowCommands}
-        />
+        <RowActions access="visible-menu" commands={bindings.rowCommands} />
       </CollectionPresentation>
-      <CollectionDetail
-        decisionId="customers.detail"
-        presentation="sheet"
-        detail={bindings.detail}
-      />
-      <CollectionPagination
-        decisionId="customers.pagination"
-        mode="page-controls"
-        pagination={bindings.pagination}
-      />
+      <CollectionDetail presentation="sheet" detail={bindings.detail} />
+      <CollectionPagination mode="page-controls" pagination={bindings.pagination} />
     </CollectionView>
   )
 }
