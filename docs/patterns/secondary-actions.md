@@ -1,60 +1,137 @@
 # How should people access secondary actions on a row?
 
-**Problem** `item.secondary-actions` · **Status** Proposed [constrained JSX pattern](../vision.md). The Studio example exists today. The JSX API and decision checks below are illustrative.
+**Problem** `item.secondary-actions` · **Status** Implemented constrained JSX pattern.
 
 ## Scope and inherited context
 
-In Studio's [Linear recreation](../../apps/studio/src/recreations/linear/issue-view.tsx), the issue title opens the issue. Priority, status, project, labels and assignee already have direct controls. The row also shows the issue ID. The remaining question is how someone can find operations such as Duplicate and Delete without interrupting scanning.
+In a collection row—whether a compact issue row, an aligned table row, or a summary card—the primary interaction opens or selects the item. Secondary commands such as Duplicate, Copy email, Archive, or Delete need a predictable entry point without interrupting scanning or crowding out the title.
 
-**Observed in the recreation.** The row includes both a context menu and a visible More button. This establishes what the Studio example renders. The rationale below is a proposed design decision for this scenario. It makes no claim about Linear's internal research.
+In Studio's [Linear recreation](../../apps/studio/src/recreations/linear/issue-view.tsx), the issue row exposes Duplicate and Delete through both a context menu and a visible More button. In the [Customer table](../../packages/ui/src/blocks/data-table/default.tsx), each row renders a single More button without a context menu. Comparing both cases clarifies when a context menu earns its complexity versus when a visible button alone is sufficient.
 
-## What to inspect
+This choice interacts with [multi-selection](multi-selection.md): when several rows are selected, individual row actions can be kept, disabled, or hidden via `CollectionSelection`'s `rowActionBehavior` prop so users do not confuse a single-row command with a batch operation.
 
-- Which actions must be obvious on first use? Which ones already have another accessible entry point?
-- What needs space in the row? Check long titles and several labels at the narrowest supported width.
-- Is the problem repeated visual noise, insufficient room for content, or both? A hidden trigger with a reserved slot only addresses the first.
-- Which input methods does the product support? Is a context menu already a learned convention here?
+## Context to inspect
 
-## Default and alternatives
+- **Discoverability vs. frequency:** Must commands be obvious on first use, or is one single command (such as Copy email or Retry) frequent enough to warrant direct one-click exposure?
+- **Supported input methods:** Must touch, keyboard, and mouse users all reach the commands? A right-click context menu alone has no standard touch gesture.
+- **Horizontal budget:** Check long titles and multiple metadata fields at the narrowest supported width. Does a persistent trigger cause unacceptable truncation?
+- **Visual density vs. space:** Is the problem repeated visual noise across idle rows, or actual lack of horizontal room? Revealing a button on hover/focus reserves the slot and solves only visual noise.
+- **Product convention:** Do users already rely on right-clicking rows across the workspace (as in Linear or desktop file managers)?
 
-Start with a visible More button when people need to discover a group of secondary actions. It costs one slot and gives the group a stable location. Review these alternatives before adding a trigger to every row.
+## Default
 
-| Approach                 | When to use it                                                                                                                | What can go wrong                                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Direct action            | A frequently used command such as assigning an issue benefits from one-click access.                                          | Repeating several commands can crowd out the title. Promote specific commands individually.                   |
-| Visible menu             | A shared list with occasional users needs a discoverable entry point for Duplicate and Delete.                                | The trigger competes with other metadata. Measure what truncates.                                             |
-| Reveal on hover or focus | A desktop list has room for a stable slot but idle rows look busy.                                                            | Hover alone misses keyboard and touch users. Revealing the button can move content unless space is reserved.  |
-| Existing context menu    | A dense workspace already exposes the same commands through a familiar menu with equivalent access for every supported input. | Removing the visible trigger can leave users unable to find or invoke an action. Check the other paths first. |
-| Selection toolbar        | Archiving several selected rows is the common task.                                                                           | Selection adds a step for a single row. Make the affected items clear before running a command.               |
+Start with `visible-menu` (`item.secondary-actions.visible-menu-only`) when rows have 2+ secondary commands and the product does not establish a right-click context menu convention. It gives pointer, keyboard, and touch users one stable, discoverable entry point.
 
-These approaches can coexist. A visible button and a context menu can expose the same commands. Keep both when the second entry point makes the commands accessible to more people.
+Displace `visible-menu` with:
 
-## Decision for a mixed-input workspace
+- `button-and-context` when experienced desktop users expect right-click context menus AND the product must also support touch or occasional users.
+- `context-only` when the product is desktop-only (no touch requirement), right-click + keyboard shortcuts are established conventions, and reclaiming the trailing button width meaningfully improves title legibility.
+- `direct-action` when one high-frequency command benefits from immediate one-click access (remaining commands go into an adjacent overflow menu).
+- `reveal-on-hover` when desktop rows have horizontal room for a reserved slot but persistent buttons create visual clutter (coarse/touch pointers automatically keep the trigger visible).
+- `none` when items have no per-row secondary commands (all actions live in the detail view or batch toolbar).
 
-Assume the workspace must support touch, mouse and keyboard. Experienced users already know the right-click menu and its keyboard shortcut. The More button shortens the visible title, but it is the only established touch entry point. Keep the visible trigger and share the commands. The [paired JSX and JSON example](../vision.md#one-choice-in-two-files) shows exactly what the author supplies.
+## Approaches
 
-Now remove the touch requirement for a desktop deployment. The pointer and keyboard paths still cover the same commands. Omitting the extra trigger can give that space back to the title. Check that the slot actually disappears when the trigger is omitted.
+| Approach                      | Pattern ID                                 | When to use it                                                                                                                                              | What can go wrong                                                                                                                                |
+| ----------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Visible menu                  | `item.secondary-actions.visible-menu-only` | General web tables and lists where occasional users need a discoverable More menu without expecting right-click behavior (e.g., Customer table Copy email). | Takes one trailing slot per row; power users in desktop-style tools may still try right-clicking.                                                |
+| Visible menu and context menu | `item.secondary-actions.visible-menu`      | Mixed-input workspaces where power users right-click rows and touch/new users rely on a visible More button (e.g., Linear recreation).                      | Both entry points must stay synchronized from one command list; still costs one trailing slot.                                                   |
+| Context menu only             | `item.secondary-actions.context-menu`      | Desktop-only dense workspaces with an established right-click + keyboard shortcut convention where reclaiming horizontal room for titles matters.           | Touch users and unfamiliar keyboard users cannot discover or trigger commands without another path.                                              |
+| Direct action                 | `item.secondary-actions.direct-action`     | One frequent command (such as Copy, Retry, or Pin) warrants one-click access; secondary commands stay in an optional overflow menu.                         | Promoting multiple direct buttons crowds out titles and creates noisy rows; promote at most one primary inline command.                          |
+| Reveal on hover or focus      | `item.secondary-actions.reveal-on-hover`   | Dense desktop lists that have room for a stable trailing slot, where idle rows feel busy with repeated More icons.                                          | Fails if space is not reserved (causes layout shift on hover) or if touch devices hide the trigger (Amenus keeps it visible on coarse pointers). |
+| No row actions                | `item.secondary-actions.none`              | Read-only collections or workflows where actions happen only inside the detail panel or batch toolbar.                                                      | Forces extra navigation when users want to act on a single row quickly.                                                                          |
 
-## Proposed React contract
+## Decision record
 
-The author places one `RowActions` in the row’s trailing slot, selects an `access` mode, supplies a registered command binding and links a decision with `decisionId`. These two options illustrate the proposed mapping. The remaining approaches above are documented alternatives.
+Mixed-input issue list (`button-and-context`):
 
-| JSX access mode      | Pattern ID                            | Behavior owned by Amenus                                                              |
-| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| `button-and-context` | `item.secondary-actions.visible-menu` | Render a visible More button and connect the row's context menu to the same commands. |
-| `context-only`       | `item.secondary-actions.context-menu` | Keep the context menu and its keyboard path. Release the button's space to the title. |
+```tsx
+<CollectionRow item={bindings.issue}>
+  <RowTitle text={bindings.issueTitle} />
+  <RowActions
+    decisionId="issues.row.secondary-actions"
+    access="button-and-context"
+    commands={bindings.issueCommands}
+  />
+</CollectionRow>
+```
 
-The application supplies the current issue and an ordered list of commands. It owns each command's label, availability, permissions and handler. Both entry points share those definitions. Amenus owns the accessible trigger name, menu layout, focus behavior and the empty state. If no commands are available to show, omit both entry points and the reserved space.
+```json
+[
+  {
+    "id": "issues.row.secondary-actions",
+    "problem": "item.secondary-actions",
+    "context": ["Dense issue list", "Existing context menu", "Touch support required"],
+    "references": [
+      "item.secondary-actions.visible-menu",
+      "principle.discoverability",
+      "principle.input-parity"
+    ],
+    "reason": "Keep More because the context menu alone has no established touch entry point.",
+    "alternative": "Use item.secondary-actions.context-menu if touch support is dropped and desktop keyboard/context paths cover every user."
+  }
+]
+```
 
-The [cross-file check](../composition-checks.md#trace-a-failure) catches a reference that contradicts the selected mode. The reviewer still needs to establish whether the supported devices have a usable path.
+Customer table with button-only Copy email (`visible-menu`):
+
+```tsx
+<CollectionPresentation
+  decisionId="customers.presentation"
+  layout="table"
+  items={bindings.items}
+  fields={bindings.fields}
+>
+  <RowActions
+    decisionId="customers.row-actions"
+    access="visible-menu"
+    commands={bindings.rowCommands}
+  />
+</CollectionPresentation>
+```
+
+```json
+[
+  {
+    "id": "customers.row-actions",
+    "problem": "item.secondary-actions",
+    "context": [
+      "Customer table needs keyboard-accessible Copy email and View invoices commands without opening the row",
+      "No workspace-wide right-click context menu convention exists"
+    ],
+    "references": ["item.secondary-actions.visible-menu-only", "principle.discoverability"],
+    "reason": "A visible More menu button gives mouse, keyboard, and touch users direct access to Copy email without introducing an unexpected context menu.",
+    "alternative": "Switch to item.secondary-actions.direct-action if Copy email becomes the single dominant per-row action."
+  }
+]
+```
+
+## Executable contract
+
+Registered export: `RowActions` inside `CollectionPresentation` or `CollectionRow` from `@amenus/ui/patterns/collection` (also re-exported from `@amenus/ui/patterns/row-actions`).
+
+| JSX `access` prop      | Pattern ID                                 | Behavior owned by Amenus                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"visible-menu"`       | `item.secondary-actions.visible-menu-only` | Render a visible More icon button opening a `DropdownMenu` bound to `commands`. No context menu is attached.                                                                                 |
+| `"button-and-context"` | `item.secondary-actions.visible-menu`      | Render a visible More button and connect the enclosing row's `ContextMenu` to the exact same `commands`.                                                                                     |
+| `"context-only"`       | `item.secondary-actions.context-menu`      | Attach the row's `ContextMenu` and keyboard menu trigger (`Shift+F10` / ContextMenu key). Release the trailing button slot to content.                                                       |
+| `"direct-action"`      | `item.secondary-actions.direct-action`     | Render the first command marked `primary: true` (or the first command) as a compact direct `Button`, placing any remaining commands in a trailing More `DropdownMenu`.                       |
+| `"reveal-on-hover"`    | `item.secondary-actions.reveal-on-hover`   | Render the More button inside a reserved `ItemActions reveal` slot that stays spatially stable, fades in on `:hover`/`:focus-within` on fine pointers, and stays visible on coarse pointers. |
+| `"none"`               | `item.secondary-actions.none`              | Omit row triggers and context menu bindings entirely.                                                                                                                                        |
+
+The application supplies `commands` (either a static `CollectionCommand[]` for `CollectionRow` or a `(item) => CollectionCommand[]` resolver for `CollectionPresentation`). Amenus owns accessible trigger names (`Actions for <item>`), destructive separator grouping, disabled state enforcement, keyboard focus return, and omitting both trigger and reserved space when no commands are available for an item.
 
 ## Verification
 
-1. Try a long issue title and multiple labels at wide and narrow widths. Check for overlap and unintended changes in title width when the pointer enters the row.
-2. In each mode, open the menu by keyboard, dismiss it and check where focus returns. In the visible mode, tap More without hovering first.
-3. In the visible mode, open each menu on the same row. Check that Duplicate targets that issue and that a disabled Delete command cannot run from either menu.
-4. Try an empty command list and confirm that no gap or focusable trigger remains. Repeat with another profile and check that commands still target the same issue.
+1. Test a long title and multiple badges at 1440px and 375px; verify zero overlap and zero title-width jump on hover in `reveal-on-hover` and `visible-menu`.
+2. In `button-and-context`, invoke Duplicate from both the More button and the context menu on the same row; confirm both target that exact item and respect `disabled: true`.
+3. In `visible-menu`, navigate by keyboard (`Tab`, `Enter`, arrow keys, `Escape`), trigger Copy email, and confirm focus returns to the More trigger.
+4. Pass an empty command list for a row and confirm no button, gap, or focusable trigger remains.
+5. Confirm `pnpm check:compositions` rejects changing `access="button-and-context"` to `access="context-only"` while the decision still cites `item.secondary-actions.visible-menu`.
 
 ## Sources and limits
 
-The [Studio implementation](../../apps/studio/src/recreations/linear/issue-view.tsx) is the local case. Ant Design's [Keep It Lightweight](https://ant.design/docs/spec/lightweight/) supplies examples of persistent and revealed tools. The mixed-input and desktop-only cases are hypothetical comparisons. The verification steps describe expected behavior for a future implementation.
+- Local Amenus evidence: [Linear issue row](../../apps/studio/src/recreations/linear/issue-view.tsx) and [Customer table](../../packages/ui/src/blocks/data-table/default.tsx).
+- [Ant Design · Keep It Lightweight](https://ant.design/docs/spec/lightweight/) compares persistent tools with hover-revealed contextual tools.
+- [Linear · Selecting issues](https://linear.app/docs/creating-issues#select-issues) documents row context menus and keyboard shortcuts.
+- Current limit: arbitrary custom JSX popovers inside row actions are outside the constrained command contract; commands execute typed application handlers and may optionally declare `confirm` metadata for destructive confirmation.

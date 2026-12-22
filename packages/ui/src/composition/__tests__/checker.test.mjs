@@ -1,0 +1,337 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import {
+  checkCompositionPair,
+  indexPatternKnowledge,
+  verifyCatalogAgainstKnowledge,
+} from "../index.ts"
+
+const knowledge = indexPatternKnowledge()
+
+const VALID_ISSUE_ROW_UI = `
+import { CollectionRow, RowActions, RowTitle } from "@amenus/ui/patterns/collection"
+
+export function IssueRow({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionRow item={bindings.issue}>
+      <RowTitle text={bindings.issueTitle} />
+      <RowActions
+        decisionId="issues.row.secondary-actions"
+        access="button-and-context"
+        commands={bindings.issueCommands}
+      />
+    </CollectionRow>
+  )
+}
+`
+
+const VALID_ISSUE_ROW_DECISIONS = JSON.stringify(
+  [
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      context: ["Dense issue list", "Existing context menu", "Touch support required"],
+      references: ["item.secondary-actions.visible-menu", "principle.discoverability"],
+      reason: "Keep More because the context menu alone has no established touch entry point.",
+      alternative: "Use context-only if all supported inputs can reach the commands.",
+    },
+  ],
+  null,
+  2,
+)
+
+const VALID_FULL_PAGE_UI = `
+import {
+  CollectionDetail,
+  CollectionHeader,
+  CollectionNarrowing,
+  CollectionPagination,
+  CollectionPresentation,
+  CollectionSelection,
+  CollectionSort,
+  CollectionToolbar,
+  CollectionView,
+  RowActions,
+} from "@amenus/ui/patterns/collection"
+
+export function CustomersPage({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionView surface="card">
+      <CollectionHeader
+        title="Customers"
+        description="Accounts with an active or trial subscription."
+        primaryAction={bindings.createCustomer}
+      />
+      <CollectionToolbar>
+        <CollectionNarrowing
+          decisionId="customers.narrowing"
+          mode="visible-controls"
+          search={bindings.search}
+          filters={bindings.filters}
+        />
+        <CollectionSort
+          decisionId="customers.sort"
+          placement="column-header"
+          sort={bindings.sort}
+        />
+      </CollectionToolbar>
+      <CollectionSelection
+        decisionId="customers.selection"
+        mode="selection-toolbar"
+        selection={bindings.selection}
+        commands={bindings.batchCommands}
+        rowActionBehavior="disable"
+      />
+      <CollectionPresentation
+        decisionId="customers.presentation"
+        layout="table"
+        density="default"
+        items={bindings.items}
+        fields={bindings.fields}
+        empty={bindings.empty}
+      >
+        <RowActions
+          decisionId="customers.row-actions"
+          access="visible-menu"
+          commands={bindings.rowCommands}
+        />
+      </CollectionPresentation>
+      <CollectionDetail
+        decisionId="customers.detail"
+        presentation="sheet"
+        detail={bindings.detail}
+      />
+      <CollectionPagination
+        decisionId="customers.pagination"
+        mode="page-controls"
+        pagination={bindings.pagination}
+      />
+    </CollectionView>
+  )
+}
+`
+
+const VALID_FULL_PAGE_DECISIONS = JSON.stringify(
+  [
+    {
+      id: "customers.narrowing",
+      problem: "collection.narrowing",
+      context: ["Two frequently changed facets: plan and status", "Desktop admin directory"],
+      references: ["collection.narrowing.visible-controls", "principle.discoverability"],
+      reason: "Inline pickers keep both high-frequency facets visible without opening a menu.",
+    },
+    {
+      id: "customers.sort",
+      problem: "collection.sorting",
+      context: ["Table displays every sortable attribute as a column"],
+      references: ["collection.sorting.column-header"],
+      reason: "Column header sorting lets operators sort directly on Seats and Revenue.",
+    },
+    {
+      id: "customers.selection",
+      problem: "collection.multi-selection",
+      context: ["Batch export and pause actions apply to multiple accounts"],
+      references: ["collection.multi-selection.selection-toolbar", "principle.reversible-safety"],
+      reason: "A dedicated batch toolbar surfaces exact count and disables single-row actions.",
+    },
+    {
+      id: "customers.presentation",
+      problem: "collection.presentation",
+      context: ["Operators compare plan, status, seats, and revenue across records"],
+      references: ["collection.presentation.table"],
+      reason: "An aligned table supports vertical comparison of numeric columns.",
+    },
+    {
+      id: "customers.row-actions",
+      problem: "item.secondary-actions",
+      context: [
+        "Copy email and View invoices must be keyboard and touch accessible",
+        "No context menu convention",
+      ],
+      references: ["item.secondary-actions.visible-menu-only", "principle.input-parity"],
+      reason: "A visible More button exposes row commands cleanly without right-click reliance.",
+    },
+    {
+      id: "customers.detail",
+      problem: "collection.detail-opening",
+      context: ["Wide billing table with medium-depth account history"],
+      references: ["collection.detail-opening.sheet", "principle.context-preservation"],
+      reason: "A slide-over sheet keeps the wide table uncramped while preserving scroll context.",
+    },
+    {
+      id: "customers.pagination",
+      problem: "collection.result-navigation",
+      context: ["Hundreds of customer accounts needing deterministic page jumps"],
+      references: ["collection.result-navigation.page-controls"],
+      reason: "Numbered page controls show range bounds and support direct page navigation.",
+    },
+  ],
+  null,
+  2,
+)
+
+test("knowledge base indexes all 7 collection problems, patterns, and principles in sync with catalog", () => {
+  assert.equal(knowledge.problems.size, 7)
+  assert.ok(knowledge.principles.has("principle.discoverability"))
+  assert.ok(knowledge.principles.has("principle.input-parity"))
+  assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu"))
+  assert.ok(knowledge.patterns.has("item.secondary-actions.visible-menu-only"))
+  assert.ok(knowledge.patterns.has("item.secondary-actions.context-menu"))
+  assert.deepEqual(verifyCatalogAgainstKnowledge(knowledge), [])
+})
+
+test("accepts valid PR #5 IssueRow pair and valid full 7-area CustomersPage pair", () => {
+  const rowRes = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: VALID_ISSUE_ROW_UI,
+    decisionsSource: VALID_ISSUE_ROW_DECISIONS,
+    knowledge,
+  })
+  assert.equal(rowRes.ok, true, JSON.stringify(rowRes.diagnostics, null, 2))
+
+  const pageRes = checkCompositionPair({
+    uiPath: "CustomersPage.ui.tsx",
+    uiSource: VALID_FULL_PAGE_UI,
+    decisionsSource: VALID_FULL_PAGE_DECISIONS,
+    knowledge,
+  })
+  assert.equal(pageRes.ok, true, JSON.stringify(pageRes.diagnostics, null, 2))
+  assert.equal(pageRes.decisionCount, 7)
+})
+
+test("catches PR #5 traced failure when JSX switches to context-only without updating decision", () => {
+  const mutatedUi = VALID_ISSUE_ROW_UI.replace(
+    'access="button-and-context"',
+    'access="context-only"',
+  )
+  const res = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: mutatedUi,
+    decisionsSource: VALID_ISSUE_ROW_DECISIONS,
+    knowledge,
+  })
+  assert.equal(res.ok, false)
+  assert.ok(res.diagnostics.some((d) => d.code === "cross-file/pattern-mismatch"))
+  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.context-menu/)
+  assert.match(res.diagnostics[0].message, /item\.secondary-actions\.visible-menu/)
+})
+
+test("rejects native HTML tags, className, style, spreads, inline functions, and unapproved imports", () => {
+  const badUi = `
+import { CollectionRow, RowActions, RowTitle } from "@amenus/ui/patterns/collection"
+import { Button } from "@amenus/ui/components/button"
+
+export function BadRow({ bindings }: { bindings: Record<string, unknown> }) {
+  return (
+    <CollectionRow item={bindings.issue} className="p-4" style={{ color: "red" }} {...bindings}>
+      <div>
+        <RowTitle text={bindings.issueTitle} />
+        <Button onClick={() => {}} />
+      </div>
+      <RowActions
+        decisionId="issues.row.secondary-actions"
+        access="button-and-context"
+        commands={bindings.issueCommands}
+      />
+    </CollectionRow>
+  )
+}
+`
+  const res = checkCompositionPair({
+    uiPath: "BadRow.ui.tsx",
+    uiSource: badUi,
+    decisionsSource: VALID_ISSUE_ROW_DECISIONS,
+    knowledge,
+  })
+  assert.equal(res.ok, false)
+  const codes = new Set(res.diagnostics.map((d) => d.code))
+  assert.ok(codes.has("import/unapproved-module"))
+  assert.ok(codes.has("props/forbidden-prop"))
+  assert.ok(codes.has("jsx/spread-attribute"))
+  assert.ok(codes.has("jsx/native-tag"))
+})
+
+test("rejects cross-pattern incompatibilities: column-header sort on list and expanded-row on cards", () => {
+  const listWithColumnSort = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="list"')
+  const listDecisions = VALID_FULL_PAGE_DECISIONS.replace(
+    "collection.presentation.table",
+    "collection.presentation.list",
+  )
+  const res1 = checkCompositionPair({
+    uiPath: "BadSort.ui.tsx",
+    uiSource: listWithColumnSort,
+    decisionsSource: listDecisions,
+    knowledge,
+  })
+  assert.equal(res1.ok, false)
+  assert.ok(res1.diagnostics.some((d) => d.code === "composition/incompatible-sort-placement"))
+
+  const cardsWithExpanded = VALID_FULL_PAGE_UI.replace('layout="table"', 'layout="cards"')
+    .replace('placement="column-header"', 'placement="separate-control"')
+    .replace('presentation="sheet"', 'presentation="expanded-row"')
+  const cardsDecisions = VALID_FULL_PAGE_DECISIONS.replace(
+    "collection.presentation.table",
+    "collection.presentation.cards",
+  )
+    .replace("collection.sorting.column-header", "collection.sorting.separate-control")
+    .replace("collection.detail-opening.sheet", "collection.detail-opening.expanded-row")
+  const res2 = checkCompositionPair({
+    uiPath: "BadDetail.ui.tsx",
+    uiSource: cardsWithExpanded,
+    decisionsSource: cardsDecisions,
+    knowledge,
+  })
+  assert.equal(res2.ok, false)
+  assert.ok(res2.diagnostics.some((d) => d.code === "composition/incompatible-detail-presentation"))
+})
+
+test("rejects orphaned decisions, missing decisions, unknown references, and principle-only references", () => {
+  const principleOnly = JSON.stringify([
+    {
+      id: "issues.row.secondary-actions",
+      problem: "item.secondary-actions",
+      context: ["Touch required"],
+      references: ["principle.discoverability"],
+      reason: "Visible trigger.",
+    },
+    {
+      id: "orphan.id",
+      problem: "collection.sorting",
+      context: ["Extra record"],
+      references: ["collection.sorting.none", "nonexistent.pattern"],
+      reason: "Unused.",
+    },
+  ])
+  const res = checkCompositionPair({
+    uiPath: "IssueRow.ui.tsx",
+    uiSource: VALID_ISSUE_ROW_UI,
+    decisionsSource: principleOnly,
+    knowledge,
+  })
+  assert.equal(res.ok, false)
+  const codes = new Set(res.diagnostics.map((d) => d.code))
+  assert.ok(codes.has("cross-file/pattern-mismatch"))
+  assert.ok(codes.has("cross-file/orphaned-decision"))
+  assert.ok(codes.has("decisions/unknown-reference"))
+})
+
+test("rejects mode-specific binding errors and duplicate slots", () => {
+  const badSelection = VALID_FULL_PAGE_UI.replace("commands={bindings.batchCommands}", "").replace(
+    'placement="column-header"',
+    'placement="none"',
+  )
+  const badDecisions = VALID_FULL_PAGE_DECISIONS.replace(
+    "collection.sorting.column-header",
+    "collection.sorting.none",
+  )
+  const res = checkCompositionPair({
+    uiPath: "BadBindings.ui.tsx",
+    uiSource: badSelection,
+    decisionsSource: badDecisions,
+    knowledge,
+  })
+  assert.equal(res.ok, false)
+  const codes = new Set(res.diagnostics.map((d) => d.code))
+  assert.ok(codes.has("composition/missing-mode-binding"))
+  assert.ok(codes.has("composition/forbidden-mode-binding"))
+})

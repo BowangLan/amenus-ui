@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#system/*": "./src/system/*.ts"
+    "#system/*": "./src/system/*.ts",
+    "#composition/*": "./src/composition/*.ts"
   },
   "exports": {
     "./core.css": "./src/styles/core.css",
@@ -16,6 +17,8 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./blocks/*": "./src/blocks/*.tsx",
+    "./patterns/*": "./src/patterns/*.tsx",
+    "./composition": "./src/composition/index.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./system/recipes/*": "./src/system/recipes/*.ts",
     "./system": "./src/system/index.ts",
