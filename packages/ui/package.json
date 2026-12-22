@@ -17,6 +17,7 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./blocks/*": "./src/blocks/*.tsx",
+    "./patterns/bindings": "./src/patterns/bindings.ts",
     "./patterns/*": "./src/patterns/*.tsx",
     "./composition": "./src/composition/index.ts",
     "./hooks/*": "./src/hooks/*.ts",
