@@ -246,6 +246,7 @@ export function RowContextMenuShell({
   disabled,
   onRun,
   renderTrigger,
+  preserveSlot,
   children,
 }: {
   enabled: boolean
@@ -254,6 +255,7 @@ export function RowContextMenuShell({
   disabled?: boolean
   onRun: (command: CollectionCommand) => void
   renderTrigger?: React.ReactElement
+  preserveSlot?: string
   children: React.ReactNode
 }) {
   if (!enabled || commands.length === 0) {
@@ -265,9 +267,19 @@ export function RowContextMenuShell({
 
   const { normal, destructive } = partitionCommands(commands)
 
+  const triggerRender = renderTrigger
+    ? preserveSlot
+      ? (triggerProps: React.HTMLAttributes<HTMLElement>) =>
+          React.cloneElement(renderTrigger, {
+            ...triggerProps,
+            "data-slot": preserveSlot,
+          } as Record<string, unknown>)
+      : renderTrigger
+    : undefined
+
   return (
     <ContextMenu>
-      <ContextMenuTrigger render={renderTrigger}>{children}</ContextMenuTrigger>
+      <ContextMenuTrigger render={triggerRender}>{children}</ContextMenuTrigger>
       <ContextMenuContent aria-label={`Actions for ${itemLabel}`}>
         {normal.map((cmd) => {
           const Icon = cmd.icon
@@ -351,6 +363,7 @@ export function CollectionRow({ item, interactive = true, children }: Collection
         itemLabel={itemLabel}
         commands={commands}
         onRun={run}
+        preserveSlot="item"
         renderTrigger={<Item interactive={interactive} size="default" />}
       >
         {children}

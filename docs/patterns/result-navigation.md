@@ -66,7 +66,7 @@ Registered export: `CollectionPagination` inside `CollectionView` from `@amenus/
 | ----------------- | -------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `"page-controls"` | `collection.result-navigation.page-controls` | `pagination`          | Renders item range summary, optional page-size `Select`, and `Pagination` with Previous, numbered `PaginationLink` items (with ellipsis for long ranges), and Next buttons; disables boundary triggers appropriately. |
 | `"load-more"`     | `collection.result-navigation.load-more`     | `pagination`          | Renders loaded vs. total count summary and a Load more `Button` (hidden/replaced with completion note once all items are loaded).                                                                                     |
-| `"show-all"`      | `collection.result-navigation.show-all`      | optional `pagination` | Renders a quiet total count readout without paging controls.                                                                                                                                                          |
+| `"show-all"`      | `collection.result-navigation.show-all`      | optional `pagination` | Renders a quiet total count readout without paging controls. Pass `pagination={bindings.pagination}` to report `pagination.totalItems`, or omit it to count `items.length` directly.                                  |
 
 Allowed props on `CollectionPagination`: `decisionId`, `mode`, `pagination`.
 

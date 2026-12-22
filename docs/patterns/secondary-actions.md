@@ -110,6 +110,9 @@ Customer table with button-only Copy email (`visible-menu`):
 
 Registered export: `RowActions` inside `CollectionPresentation` or `CollectionRow` from `@amenus/ui/patterns/collection` (also re-exported from `@amenus/ui/patterns/row-actions`).
 
+> [!NOTE]
+> Pay attention to the pattern ID distinction: `access="visible-menu"` (button only, no context menu) maps to `item.secondary-actions.visible-menu-only`, while `access="button-and-context"` (both button and context menu) maps to `item.secondary-actions.visible-menu`.
+
 | JSX `access` prop      | Pattern ID                                 | Behavior owned by Amenus                                                                                                                                                                     |
 | ---------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `"visible-menu"`       | `item.secondary-actions.visible-menu-only` | Render a visible More icon button opening a `DropdownMenu` bound to `commands`. No context menu is attached.                                                                                 |

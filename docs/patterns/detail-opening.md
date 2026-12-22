@@ -28,6 +28,13 @@ Displace `sheet` with:
 - `detail-view` when items are full documents with long descriptions, activity timelines, and rich properties that deserve the full workspace width (Linear issues, GitHub issues).
 - `none` when every required attribute is already shown in the collection presentation.
 
+### Choosing between `sheet` and `adjacent-inspector`
+
+Both keep the collection's scroll and filter context intact, so decide by horizontal budget and switching rhythm:
+
+- Choose **`sheet`** when the collection is a wide multi-column table (5+ columns) or users inspect one item at a time and **must not cramp the table** into a narrow split pane.
+- Choose **`adjacent-inspector`** when users rapidly step through many items sequentially (clicking row after row without closing an overlay) and the collection fits comfortably beside an inspector column.
+
 ## Approaches
 
 | Approach             | Pattern ID                                     | Interaction and structure                                                                                                                                              | When to use it                                                                                                                       | What can go wrong                                                                                              |
@@ -71,13 +78,13 @@ Displace `sheet` with:
 
 Registered export: `CollectionDetail` inside `CollectionView` from `@amenus/ui/patterns/collection`.
 
-| JSX `presentation` prop | Pattern ID                                     | Layout compatibility                              | Behavior owned by Amenus                                                                                                                                                                                 |
-| ----------------------- | ---------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"expanded-row"`        | `collection.detail-opening.expanded-row`       | `table` and `list` only (checker rejects `cards`) | Adds an accessible disclosure chevron (`aria-expanded`) to each row and renders structured detail fields/description/actions directly beneath the expanded row.                                          |
-| `"adjacent-inspector"`  | `collection.detail-opening.adjacent-inspector` | `table`, `list`, `cards`                          | Places a responsive side panel beside the collection on wide containers (stacking cleanly on narrow viewports) with close button, structured fields, description, timeline/activity, and detail actions. |
-| `"detail-view"`         | `collection.detail-opening.detail-view`        | `table`, `list`, `cards`                          | Swaps the collection view for a full-width detail layout with a Back trigger, `Escape` return, automatic heading focus, and focus restoration to the opening row.                                        |
-| `"sheet"`               | `collection.detail-opening.sheet`              | `table`, `list`, `cards`                          | Opens a scoped right-side `Sheet` containing structured detail header, properties, description, activity, and actions, with focus trap and return on close.                                              |
-| `"none"`                | `collection.detail-opening.none`               | `table`, `list`, `cards`                          | Disables item detail opening.                                                                                                                                                                            |
+| JSX `presentation` prop | Pattern ID                                     | Layout compatibility                              | Behavior owned by Amenus                                                                                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"expanded-row"`        | `collection.detail-opening.expanded-row`       | `table` and `list` only (checker rejects `cards`) | Adds an accessible disclosure chevron (`aria-expanded`) to each row and renders `item.detail.properties`, `item.detail.description`, and `detail.actions` (falling back to the item's collection fields) directly beneath the expanded row. |
+| `"adjacent-inspector"`  | `collection.detail-opening.adjacent-inspector` | `table`, `list`, `cards`                          | Places a responsive side panel beside the collection on wide containers (stacking cleanly on narrow viewports) with close button, structured fields, description, timeline/activity, and detail actions.                                    |
+| `"detail-view"`         | `collection.detail-opening.detail-view`        | `table`, `list`, `cards`                          | Swaps the collection view for a full-width detail layout with a Back trigger, `Escape` return, automatic heading focus, and focus restoration to the opening row.                                                                           |
+| `"sheet"`               | `collection.detail-opening.sheet`              | `table`, `list`, `cards`                          | Opens a scoped right-side `Sheet` containing structured detail header, properties, description, activity, and actions, with focus trap and return on close.                                                                                 |
+| `"none"`                | `collection.detail-opening.none`               | `table`, `list`, `cards`                          | Disables item detail opening.                                                                                                                                                                                                               |
 
 Allowed props on `CollectionDetail`: `decisionId`, `presentation`, `detail`. (`detail` is required when `presentation !== "none"`, and forbidden when `presentation="none"`.)
 

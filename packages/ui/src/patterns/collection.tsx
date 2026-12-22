@@ -535,10 +535,14 @@ function FacetSelect({
   value: string
   onChange: (next: string) => void
 }) {
+  const selectedLabel =
+    value === "all"
+      ? `All ${facet.label.toLowerCase()}`
+      : (facet.options.find((opt) => opt.value === value)?.label ?? value)
   return (
     <Select value={value} onValueChange={(next) => next && onChange(next)}>
       <SelectTrigger aria-label={`Filter by ${facet.label}`}>
-        <SelectValue />
+        <SelectValue>{selectedLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All {facet.label.toLowerCase()}</SelectItem>
@@ -734,6 +738,10 @@ export function CollectionSort({ placement, sort }: CollectionSortProps) {
 
   const activeKey = sort.value?.key ?? "default"
   const direction = sort.value?.direction ?? "asc"
+  const activeLabel =
+    activeKey === "default"
+      ? "Default order"
+      : `Sort: ${sort.options.find((opt) => opt.key === activeKey)?.label ?? activeKey}`
 
   return (
     <div data-slot="collection-sort">
@@ -748,7 +756,7 @@ export function CollectionSort({ placement, sort }: CollectionSortProps) {
         }}
       >
         <SelectTrigger aria-label="Sort by">
-          <SelectValue />
+          <SelectValue>{activeLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="default">Default order</SelectItem>
@@ -1130,6 +1138,7 @@ export function CollectionPresentation({
                     commands={commands}
                     disabled={rowActionsDisabled}
                     onRun={run}
+                    preserveSlot="table-row"
                     renderTrigger={<TableRow data-state={selected ? "selected" : undefined} />}
                   >
                     {rowCells}
@@ -1182,6 +1191,7 @@ export function CollectionPresentation({
                 commands={commands}
                 disabled={rowActionsDisabled}
                 onRun={run}
+                preserveSlot="item"
                 renderTrigger={
                   <Item
                     interactive
@@ -1335,6 +1345,7 @@ export function CollectionPresentation({
             commands={commands}
             disabled={rowActionsDisabled}
             onRun={run}
+            preserveSlot="card"
             renderTrigger={
               <Card
                 size="sm"
@@ -1615,7 +1626,7 @@ export function CollectionPagination({ mode, pagination }: CollectionPaginationP
               onValueChange={(next) => next && pagination.onPageSizeChange?.(Number(next))}
             >
               <SelectTrigger size="sm" aria-label="Items per page">
-                <SelectValue />
+                <SelectValue>{pagination.pageSize} / page</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {pagination.pageSizeOptions.map((size) => (

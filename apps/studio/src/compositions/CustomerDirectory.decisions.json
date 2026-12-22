@@ -1,0 +1,80 @@
+[
+  {
+    "id": "customers.presentation",
+    "problem": "collection.presentation",
+    "context": [
+      "Account managers compare customer, plan, status, seats, and monthly revenue across hundreds of B2B accounts",
+      "The five-column comparison is required on desktop and tablet"
+    ],
+    "references": ["collection.presentation.table", "principle.proportional-density"],
+    "reason": "An aligned table keeps the five structured attributes comparable across customer rows.",
+    "alternative": "A list would reduce the horizontal comparison needed for seats and revenue."
+  },
+  {
+    "id": "customers.narrowing",
+    "problem": "collection.narrowing",
+    "context": [
+      "Account managers frequently filter by the Plan and Status facets",
+      "They also search by customer name or email"
+    ],
+    "references": ["collection.narrowing.visible-controls", "principle.discoverability"],
+    "reason": "Two high-frequency facets and free-text search fit visible controls, making available narrowing options easy to find."
+  },
+  {
+    "id": "customers.sorting",
+    "problem": "collection.sorting",
+    "context": [
+      "Account managers compare seat counts and monthly revenue across customers",
+      "They expect to sort by clicking either of those column headers"
+    ],
+    "references": ["collection.sorting.column-header", "principle.discoverability"],
+    "reason": "Header sorting puts the requested sort actions where users scan the Seats and Monthly revenue values."
+  },
+  {
+    "id": "customers.selection",
+    "problem": "collection.multi-selection",
+    "context": [
+      "Users export or pause multiple selected customer accounts at once",
+      "Pausing selected accounts requires explicit confirmation and a clear target count",
+      "Single-row actions must not be confused with batch commands during selection"
+    ],
+    "references": ["collection.multi-selection.selection-toolbar", "principle.reversible-safety"],
+    "reason": "A dedicated selection toolbar separates batch commands from row actions, while its selected count and confirmation make destructive scope clear."
+  },
+  {
+    "id": "customers.row-actions",
+    "problem": "item.secondary-actions",
+    "context": [
+      "Each customer row offers Copy email, View invoices, and Pause account",
+      "The actions must be reachable by keyboard and touch",
+      "The web app has no workspace-wide right-click menu convention"
+    ],
+    "references": [
+      "item.secondary-actions.visible-menu-only",
+      "principle.input-parity",
+      "principle.discoverability"
+    ],
+    "reason": "A visible per-row menu trigger exposes all three actions without relying on a context gesture, and supports keyboard and touch access."
+  },
+  {
+    "id": "customers.detail",
+    "problem": "collection.detail-opening",
+    "context": [
+      "Clicking a customer opens account details and recent billing activity for one account at a time",
+      "The five-column table must not be cramped while details are open",
+      "Users need to retain their table scroll position"
+    ],
+    "references": ["collection.detail-opening.sheet", "principle.context-preservation"],
+    "reason": "A sheet keeps the wide comparison table anchored behind the detail surface while showing one account's properties and billing activity."
+  },
+  {
+    "id": "customers.pagination",
+    "problem": "collection.result-navigation",
+    "context": [
+      "The directory contains hundreds of customer accounts",
+      "Account managers need range readouts and numbered navigation across all results"
+    ],
+    "references": ["collection.result-navigation.page-controls", "principle.discoverability"],
+    "reason": "Page controls provide explicit result ranges and direct numbered navigation for a large structured collection."
+  }
+]
