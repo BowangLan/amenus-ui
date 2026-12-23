@@ -23,10 +23,6 @@ const playgroundRouteView = preloadable(
   () => import("./pages/playground/page"),
   <p className="p-4">Loading playground…</p>,
 )
-const compositionsRouteView = preloadable(
-  () => import("./pages/compositions/page"),
-  <p className="p-4">Loading compositions…</p>,
-)
 export const impactRouteView = preloadable(
   () => import("./components/showcase/impact-page"),
   <p className="p-4">Loading impact…</p>,
@@ -229,8 +225,6 @@ export function App({ initialDark, initialSystem = "neutral" }: AppProps = {}) {
             path="/json-parity"
             element={<jsonParityRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}
           />
-          <Route path="/compositions" element={<compositionsRouteView.Component />} />
-          <Route path="/compositions/:id" element={<compositionsRouteView.Component />} />
           <Route
             path="/playground"
             element={<playgroundRouteView.Component dark={dark} onToggleTheme={toggleTheme} />}

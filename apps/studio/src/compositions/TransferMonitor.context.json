@@ -1,6 +1,0 @@
-{
-  "extends": "./app.context.json",
-  "inputs": ["pointer", "keyboard"],
-  "conventions": ["context-menu"],
-  "density": "compact"
-}

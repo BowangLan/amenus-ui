@@ -1,6 +1,0 @@
-{
-  "extends": "./app.context.json",
-  "inputs": ["pointer", "keyboard"],
-  "containerRole": "split-pane",
-  "density": "compact"
-}
