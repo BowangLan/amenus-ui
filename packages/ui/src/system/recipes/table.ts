@@ -123,20 +123,6 @@ export const tableRecipe = defineRecipe({
     },
     { selector: '[data-slot="table-footer"] td', declarations: [["border-top", border]] },
     {
-      selector: `${head}:first-child`,
-      declarations: [
-        ["border-start-start-radius", token("--radius")],
-        ["border-end-start-radius", token("--radius")],
-      ],
-    },
-    {
-      selector: `${head}:last-child`,
-      declarations: [
-        ["border-start-end-radius", token("--radius")],
-        ["border-end-end-radius", token("--radius")],
-      ],
-    },
-    {
       selector: `${row}:has([aria-expanded="true"])`,
       declarations: [["background-color", token("--ui-row-hover")]],
     },

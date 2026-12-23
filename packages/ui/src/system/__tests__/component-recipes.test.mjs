@@ -13,3 +13,8 @@ test("Status Badge emits the same tones exposed by its recipe contract", () => {
   assert.match(css, /\[data-slot="table-cell"\] \[data-slot="status-badge"\]/)
   assert.match(css, /data-slot="status-badge-dot"/)
 })
+
+test("Table headers match table rows with no extra border radius", () => {
+  const css = renderRecipeStyles()
+  assert.doesNotMatch(css, /\[data-slot="table-head"\]:(first|last)-child\s*\{[^}]*radius/)
+})
